@@ -1,0 +1,84 @@
+// Tests for `docs-mcp viz`: the page data and the /files/ gate. Both are pure over an
+// engine or an allow-set, so neither binds a port. The workspace is not a git work tree,
+// so dates fall back to the filesystem and the git-visible set is passed in by hand.
+
+import { describe, it, expect, afterEach } from "vitest";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { TempWorkspace } from "@docs-mcp/test-utils";
+import { buildVizData, servablePath } from "../commands/viz.js";
+
+let ws: TempWorkspace;
+afterEach(() => ws?.cleanup());
+
+describe("buildVizData", () => {
+  it("takes types, statuses, and retired statuses from the workspace config, not from the pages", async () => {
+    ws = new TempWorkspace();
+    writeFileSync(
+      join(ws.root, "docs-mcp.config.json"),
+      JSON.stringify({
+        roots: { source: "source/initiatives", wiki: "wiki" },
+        documents: { types: ["adr", "rfc"], validStatuses: ["open", "draft", "accepted", "superseded"] },
+        search: { statusPenalties: { superseded: 0.1, accepted: 1 } },
+      }),
+    );
+    ws.reloadConfig();
+    ws.addInitiative("example");
+    ws.writeSource("example/decisions/ADR-PROJ-0001-a.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0001",
+      title: "A",
+      status: "draft",
+      initiative: "example",
+      owners: ["platform-team"],
+    });
+
+    const data = await buildVizData(ws.engine);
+    expect(data.types).toEqual(["adr", "rfc"]);
+    expect(data.statuses).toEqual(["open", "draft", "accepted", "superseded"]);
+    expect(data.retired).toEqual(["superseded"]);
+    const node = data.nodes.find(n => n.id === "ADR-PROJ-0001");
+    expect(node?.owners).toEqual(["platform-team"]);
+    expect(node?.modified).toBeTruthy();
+  });
+
+  it("drops a document git would not commit, and every edge that touches it", async () => {
+    ws = new TempWorkspace();
+    ws.addInitiative("example");
+    const fm = { doc_type: "adr", status: "accepted", initiative: "example" };
+    ws.writeSource("example/decisions/ADR-PROJ-0001-a.md", {
+      ...fm,
+      id: "ADR-PROJ-0001",
+      title: "Shown",
+      links: ["ADR-PROJ-0002"],
+    });
+    ws.writeSource("example/decisions/ADR-PROJ-0002-b.md", { ...fm, id: "ADR-PROJ-0002", title: "Private" });
+
+    const data = await buildVizData(ws.engine, {
+      visible: new Set(["source/initiatives/example/decisions/ADR-PROJ-0001-a.md"]),
+    });
+    expect(data.nodes.map(n => n.id)).toEqual(["ADR-PROJ-0001"]);
+    expect(data.edges).toEqual([]);
+  });
+});
+
+describe("servablePath", () => {
+  const allowed = new Set(["source/initiatives/example/decisions/ADR-PROJ-0001-a.md", "package.json"]);
+
+  it("serves a git-visible file and refuses everything else", () => {
+    expect(servablePath("/source/initiatives/example/decisions/ADR-PROJ-0001-a.md", allowed)).toBe(
+      "source/initiatives/example/decisions/ADR-PROJ-0001-a.md",
+    );
+    expect(servablePath("/package.json?ts=1", allowed)).toBe("package.json");
+    expect(servablePath("/.git/config", allowed)).toBeNull();
+    expect(servablePath("/graph.json", allowed)).toBeNull();
+  });
+
+  it("rejects traversal in raw and encoded forms", () => {
+    expect(servablePath("/source/../package.json", allowed)).toBeNull();
+    expect(servablePath("/source/%2e%2e/package.json", allowed)).toBeNull();
+    expect(servablePath("/./package.json", allowed)).toBeNull();
+    expect(servablePath("/%00", allowed)).toBeNull();
+    expect(servablePath("/%zz", allowed)).toBeNull();
+  });
+});

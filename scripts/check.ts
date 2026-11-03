@@ -1,0 +1,9 @@
+/**
+ * Path contract: `pnpm run check` is `tsx scripts/check.ts`, and .githooks/pre-commit
+ * runs it. The command itself lives at packages/cli/src/commands/check.ts; this file only
+ * routes to it.
+ */
+
+import { main } from "@docs-mcp/cli/main.js";
+
+process.exitCode = await main(["check", ...process.argv.slice(2)]);

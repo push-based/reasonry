@@ -1,0 +1,37 @@
+{
+  "name": "@docs-mcp/mcp",
+  "version": "2.0.0",
+  "description": "The docs-mcp MCP servers: internal and external server factories, tools, resources, and prompts",
+  "license": "MIT",
+  "bin": {
+    "docs-mcp-external": "./bin/docs-mcp-external.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@docs-mcp/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./*.js": {
+      "@docs-mcp/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.lib.json"
+  },
+  "dependencies": {
+    "@docs-mcp/core": "workspace:*",
+    "@docs-mcp/host": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.3.6"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

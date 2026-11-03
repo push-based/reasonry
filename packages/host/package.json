@@ -1,0 +1,30 @@
+{
+  "name": "@docs-mcp/host",
+  "version": "2.0.0",
+  "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for docs-mcp",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@docs-mcp/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./*.js": {
+      "@docs-mcp/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.lib.json"
+  },
+  "dependencies": {
+    "@docs-mcp/core": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

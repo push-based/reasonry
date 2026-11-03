@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "trailingComma": "all",
+  "arrowParens": "avoid",
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.html",
+    "scripts/eval/*.json",
+    "source/**",
+    "wiki/**",
+    "output/**",
+    "evals/**",
+    "authoring/**",
+    "plugins/**",
+    "**/__fixtures__/**",
+    "scripts/eval/fixtures/**",
+    "pnpm-lock.yaml"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Example Beta",
+  "adr_prefix": "ADR-BETA",
+  "tags": [
+    "topic/example"
+  ],
+  "recommends": [
+    "summary"
+  ]
+}

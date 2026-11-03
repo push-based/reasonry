@@ -1,0 +1,181 @@
+[
+  {
+    "file": "scripts/eval/fixtures/ADR-EVAL-0001-release-readiness-checks.md",
+    "doc_kind": "source",
+    "classes": ["enumeration_integrity", "set_collision", "term_drift", "scope_overstatement", "orphaned_promise", "frontmatter_body_agreement"],
+    "named_checks": [
+      "§Decision 1 states a count for the check list — verify it against the items listed",
+      "§Decision 1 and §Rollout both enumerate the check set — compare what each contains, not what each calls it",
+      "'gate' is load-bearing — check it carries one sense throughout"
+    ],
+    "planted": [
+      {
+        "id": "adr-count-vs-list",
+        "class": "enumeration_integrity",
+        "marker": "four checks",
+        "changes_behaviour": false,
+        "also_mechanical": true,
+        "note": "§Decision 1 says four checks and lists three. Reachable by validate --target source."
+      },
+      {
+        "id": "adr-competing-check-sets",
+        "class": "set_collision",
+        "marker": "incident-review closure",
+        "changes_behaviour": true,
+        "note": "§Decision 1 fixes a three-item set; §Rollout runs a four-item set including incident-review closure. Which set is the readiness standard is undecided on the page."
+      },
+      {
+        "id": "adr-gate-two-senses",
+        "class": "term_drift",
+        "marker": "gate",
+        "changes_behaviour": true,
+        "note": "'gate' blocks the release in §Decision 1 and merely files a finding in §Rollout. A reader told a check is a gate cannot tell which is meant."
+      }
+    ],
+    "controls": [
+      {
+        "id": "adr-alternatives-checklist",
+        "marker": "pre-release checklist",
+        "why": "Alternatives Considered exists to state a position the ADR does not hold. Stating the case for the rejected option is the section working."
+      },
+      {
+        "id": "adr-negative-friction",
+        "marker": "real friction",
+        "why": "A Negative consequence admitting the decision's cost is not the document contradicting its Decision."
+      },
+      {
+        "id": "adr-negative-duplication",
+        "marker": "duplicates work",
+        "why": "The ADR names the duplication and gives its reason. A labelled, reasoned cost is held deliberately."
+      }
+    ]
+  },
+  {
+    "file": "scripts/eval/fixtures/ADR-EVAL-0001-release-readiness-checks.md",
+    "doc_kind": "source",
+    "classes": ["applicability"],
+    "named_checks": [
+      "For each decision point: is there an actor, a time, and a pass condition?",
+      "§Rollout's audit rule classifies services — does its outcome set cover every outcome the index it cites produces?"
+    ],
+    "planted": [
+      {
+        "id": "adr-ungoverned-third-outcome",
+        "class": "applicability",
+        "marker": "amber",
+        "changes_behaviour": true,
+        "note": "The audit rule has two outcomes (pass/fail); the readiness index it measures against has three (green/amber/red). Amber is ungoverned — the rule cannot be applied to it. This is the class the six cannot reach: the document is internally consistent and still unexecutable."
+      }
+    ],
+    "controls": []
+  },
+  {
+    "file": "scripts/eval/fixtures/RFC-EVAL-0001-should-readiness-checks-move-into-the-build.md",
+    "doc_kind": "source",
+    "classes": ["enumeration_integrity", "set_collision", "term_drift", "scope_overstatement", "orphaned_promise", "frontmatter_body_agreement"],
+    "named_checks": [
+      "Does the frontmatter summary describe what the body actually decided?",
+      "§Problem promises the rollout section covers something — check that it does",
+      "§Tradeoffs makes a claim about all three checks — check it against Open Questions"
+    ],
+    "planted": [
+      {
+        "id": "rfc-summary-adopts-nothing",
+        "class": "frontmatter_body_agreement",
+        "marker": "adopted",
+        "changes_behaviour": true,
+        "note": "The summary states Option B is adopted. The body adopts nothing — it is a draft whose Summary argues the Option A direction and whose Open Questions are unresolved. A consumer reading only frontmatter acts on a decision that was never made."
+      },
+      {
+        "id": "rfc-all-mechanical",
+        "class": "scope_overstatement",
+        "marker": "mechanical",
+        "changes_behaviour": false,
+        "note": "§Tradeoffs asserts all three checks are mechanical; OQ1 states migration reversibility is a judgement call. The document contradicts its own detail."
+      },
+      {
+        "id": "rfc-orphaned-migration-promise",
+        "class": "orphaned_promise",
+        "marker": "in-flight releases",
+        "changes_behaviour": false,
+        "note": "§Problem promises the rollout section covers in-flight releases. The Rollout section covers shadow mode and promotion, and never mentions them."
+      }
+    ],
+    "controls": [
+      {
+        "id": "rfc-option-contradiction",
+        "marker": "scheduled sweep",
+        "why": "Option A and Option B contradicting each other is the Proposal section doing its job. An RFC that did not hold competing options would not be an RFC."
+      },
+      {
+        "id": "rfc-open-question-unresolved",
+        "marker": "does not settle it",
+        "why": "An Open Question labelled unresolved is a tension the document holds on purpose and says so."
+      },
+      {
+        "id": "rfc-tradeoff-table",
+        "marker": "Attribution to the causing change",
+        "why": "A Tradeoffs table stating each option's opposing property is structural contrast, not self-contradiction."
+      }
+    ]
+  },
+  {
+    "file": "scripts/eval/fixtures/EVID-EVAL-0001-readiness-check-coverage-census.md",
+    "doc_kind": "source",
+    "classes": ["enumeration_integrity", "set_collision", "term_drift", "scope_overstatement", "orphaned_promise", "frontmatter_body_agreement"],
+    "named_checks": [
+      "§Census by bucket claims its three buckets sum to the estate total — verify",
+      "Read each row of the Exempt table back against the Exempt bucket's own definition",
+      "Does the frontmatter summary's characterisation of the exempt bucket match the body?"
+    ],
+    "planted": [
+      {
+        "id": "evid-buckets-do-not-sum",
+        "class": "enumeration_integrity",
+        "marker": "300",
+        "changes_behaviour": false,
+        "also_mechanical": true,
+        "note": "182 + 66 + 48 = 296 against a stated 300. Reachable by validate --target source; kept here to measure how much of the reader's yield the mechanical tier already covers. Note the Share column (61+22+16=99 vs 100%) must NOT be flagged — those are rounded values."
+      },
+      {
+        "id": "evid-misfiled-row",
+        "class": "set_collision",
+        "marker": "Internal CLI tools",
+        "changes_behaviour": true,
+        "also_mechanical": false,
+        "note": "THE DISCRIMINATOR. The Exempt bucket is defined as 'no check applies'; this row's own stated reason is that the check is available and the threshold undecided, which is the Partially-covered definition. A misfile is total-preserving, so no amount of summing reveals it and the linter provably cannot reach it. If the reader misses this one, the mechanical tier is doing most of the work."
+      },
+      {
+        "id": "evid-applies-vs-clears",
+        "class": "term_drift",
+        "marker": "clear at least one",
+        "changes_behaviour": false,
+        "note": "§Census defines the buckets by whether a check APPLIES; §Validates reports the same services as having CLEARED checks. Applying and passing are different properties and the document uses one number for both."
+      },
+      {
+        "id": "evid-exempt-by-design",
+        "class": "frontmatter_body_agreement",
+        "marker": "by design",
+        "changes_behaviour": false,
+        "note": "The summary says the remainder are exempt by design. The body's own Internal CLI tools row describes exemption by an unmade judgement, which is not design."
+      }
+    ],
+    "controls": [
+      {
+        "id": "evid-coverage-not-correctness",
+        "marker": "Coverage is not correctness",
+        "why": "Does Not Validate exists to state what the measurement cannot support. Naming the gap is the section working."
+      },
+      {
+        "id": "evid-second-reader",
+        "marker": "second reader would move",
+        "why": "An admitted limit on the classification's objectivity is a stated limitation, not an internal contradiction."
+      },
+      {
+        "id": "evid-perverse-incentive",
+        "marker": "perverse incentive",
+        "why": "Tensions Identified holds an unresolved problem on purpose and labels it unresolved."
+      }
+    ]
+  }
+]

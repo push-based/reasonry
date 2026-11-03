@@ -1,0 +1,10 @@
+{
+  "name": "kb-kit",
+  "version": "0.1.0",
+  "description": "Knowledge-base skills, read-only corpus audit agents, and the write-time validation hook for docs-mcp workspaces built from kb-template.",
+  "author": {
+    "name": "Kirill Karnaukhov"
+  },
+  "repository": "https://github.com/push-based/kb-kit",
+  "license": "MIT"
+}

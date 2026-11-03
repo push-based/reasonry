@@ -1,0 +1,6 @@
+{
+  "name": "Adversarial Migration Hazards",
+  "adr_prefix": "ADR-ADV",
+  "tags": ["kind/hazard"],
+  "recommends": []
+}

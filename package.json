@@ -1,0 +1,59 @@
+{
+  "name": "kb-kit-workspace",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The docs-mcp engine, copied from kb-template, so kb-kit can run its evals without a kb-template checkout",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "nx run-many -t build",
+    "clean": "rm -rf packages/*/dist",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "tsx -C @docs-mcp/source scripts/check.ts",
+    "mcp": "tsx -C @docs-mcp/source packages/cli/src/bin.ts serve",
+    "mcp:internal": "tsx -C @docs-mcp/source packages/cli/src/bin.ts serve",
+    "mcp:external": "tsx -C @docs-mcp/source packages/cli/src/bin.ts serve --external",
+    "eval": "tsx -C @docs-mcp/source scripts/eval/run-recall.ts",
+    "eval:consistency": "tsx -C @docs-mcp/source scripts/eval/run-consistency.ts",
+    "snapshot": "tsx -C @docs-mcp/source scripts/eval/run-snapshot.ts",
+    "prepare": "pnpm run build"
+  },
+  "dependencies": {
+    "@docs-mcp/cli": "workspace:*",
+    "@docs-mcp/core": "workspace:*",
+    "@docs-mcp/host": "workspace:*",
+    "@docs-mcp/mcp": "workspace:*"
+  },
+  "devDependencies": {
+    "@docs-mcp/test-utils": "workspace:*",
+    "@types/node": "^22.19.17",
+    "@vitest/coverage-v8": "^4.1.10",
+    "fast-check": "^4.0.0",
+    "gray-matter": "^4.0.3",
+    "nx": "23.2.1",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.2005",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vite": "8.1.3",
+    "vitest": "^4.1.2",
+    "zod": "^4.3.6"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@11.26.0",
+  "nx": {
+    "includedScripts": [
+      "test",
+      "typecheck"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "kb-kit": {
+      "source": { "source": "directory", "path": "." }
+    }
+  },
+  "enabledPlugins": {
+    "kb-kit@kb-kit": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@docs-mcp/core",
+  "version": "2.0.0",
+  "description": "The docs-mcp engine: configuration, documents, validation, graph, search, references, hooks, and skills",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@docs-mcp/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./*.js": {
+      "@docs-mcp/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.lib.json"
+  },
+  "dependencies": {
+    "@types/mdast": "^4.0.4",
+    "fastest-levenshtein": "^1.0.16",
+    "flexsearch": "^0.8.212",
+    "graphology": "0.26.0",
+    "graphology-communities-louvain": "2.0.2",
+    "graphology-components": "1.5.4",
+    "graphology-metrics": "2.4.0",
+    "graphology-shortest-path": "2.1.0",
+    "gray-matter": "^4.0.3",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "unist-util-visit": "^5.1.0",
+    "zod": "^4.3.6"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

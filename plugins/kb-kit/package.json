@@ -1,0 +1,29 @@
+{
+  "name": "@push-based/kb-kit",
+  "version": "0.1.0",
+  "description": "Knowledge-base skills, read-only corpus audit agents, and the write-time validation hook for docs-mcp workspaces, for Claude Code and other agent harnesses.",
+  "type": "module",
+  "bin": {
+    "kb-kit": "bin/kb-kit.mjs"
+  },
+  "files": [
+    ".claude-plugin",
+    "agents",
+    "bin",
+    "hooks",
+    "skills",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node bin/kb-kit.mjs --self-test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/push-based/kb-kit.git",
+    "directory": "plugins/kb-kit"
+  },
+  "license": "MIT"
+}

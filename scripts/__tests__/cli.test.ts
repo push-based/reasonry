@@ -1,0 +1,230 @@
+/**
+ * The `docs-mcp` dispatcher, driven in-process against a temp workspace. What the
+ * commands print is what the pre-commit hook and the edit hook show a human, so the
+ * assertions are on the text as well as the exit code.
+ */
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { TempWorkspace } from "@docs-mcp/test-utils";
+import { main, USAGE } from "@docs-mcp/cli/main.js";
+
+let ws: TempWorkspace;
+let logs: string[];
+let errs: string[];
+
+beforeEach(() => {
+  ws = new TempWorkspace();
+  ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+  ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
+    doc_type: "adr",
+    id: "ADR-PROJ-0001",
+    title: "Alpha",
+    status: "accepted",
+    initiative: "my-initiative",
+    date: "2026-01-01",
+    tags: ["topic/x"],
+    owners: ["x"],
+    reviewers: ["y"],
+    links: [],
+  });
+  logs = [];
+  errs = [];
+  vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => {
+    logs.push(a.join(" "));
+  });
+  vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => {
+    errs.push(a.join(" "));
+  });
+  vi.spyOn(process.stderr, "write").mockImplementation((chunk: string | Uint8Array) => {
+    errs.push(String(chunk));
+    return true;
+  });
+  vi.spyOn(process.stdout, "write").mockImplementation((chunk: string | Uint8Array) => {
+    logs.push(String(chunk));
+    return true;
+  });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  ws.cleanup();
+});
+
+const io = () => ({ cwd: ws.root, execPath: process.execPath });
+
+describe("docs-mcp check", () => {
+  it("passes a clean workspace with the tally the pre-commit hook reads", async () => {
+    expect(await main(["check"], io())).toBe(0);
+    const text = logs.join("\n");
+    expect(text).toContain("  [ ok ] source      0 error(s), 0 warning(s)");
+    expect(text).toContain("  [ ok ] initiative  0 error(s), 0 warning(s)");
+    expect(text).toContain("  [ ok ] artifacts");
+    expect(text).toContain("PASSED — 0 error(s), 0 warning(s)");
+  });
+
+  it("fails on a schema error and lists it", async () => {
+    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0002",
+      title: "Bad",
+      status: "not-a-status",
+      initiative: "my-initiative",
+      date: "2026-01-01",
+      tags: ["topic/x"],
+      owners: ["x"],
+      reviewers: ["y"],
+      links: [],
+    });
+    expect(await main(["check"], io())).toBe(1);
+    const text = logs.join("\n");
+    expect(text).toMatch(/\[FAIL\] source      1 error\(s\)/);
+    expect(text).toContain("source errors:");
+    expect(text).toContain('ADR-PROJ-0002: Invalid status "not-a-status"');
+    expect(text).toContain("FAILED — 1 error(s)");
+  });
+
+  it("--strict fails on warnings and says so", async () => {
+    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0003.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0003",
+      title: "Warn",
+      status: "accepted",
+      initiative: "my-initiative",
+      date: "2026-01-01",
+      tags: ["topic/x"],
+      owners: ["x"],
+      reviewers: ["y"],
+      links: [],
+      zebra: 1,
+    });
+    expect(await main(["check", "--strict"], io())).toBe(1);
+    expect(logs.join("\n")).toContain("(strict: warnings fail)");
+    expect(await main(["check"], io())).toBe(0);
+  });
+});
+
+describe("docs-mcp check and graph.json", () => {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: ws.root, stdio: "ignore" });
+  const addDoc = () =>
+    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0002",
+      title: "Beta",
+      status: "accepted",
+      initiative: "my-initiative",
+      date: "2026-01-02",
+      tags: ["topic/x"],
+      owners: ["x"],
+      reviewers: ["y"],
+      links: [],
+    });
+
+  it("leaves an untracked graph.json alone, stale or not", async () => {
+    expect(await main(["graph", "build"], io())).toBe(0);
+    addDoc();
+    logs = [];
+    expect(await main(["check"], io())).toBe(0);
+    expect(logs.join("\n")).not.toMatch(/\] graph /);
+  });
+
+  it("requires a tracked graph.json to match the corpus, names what changed, and passes after a rebuild", async () => {
+    expect(await main(["graph", "build"], io())).toBe(0);
+    git("init", "-q");
+    git("add", "graph.json");
+    logs = [];
+    expect(await main(["check"], io())).toBe(0);
+    expect(logs.join("\n")).toContain("  [ ok ] graph       tracked, fresh");
+
+    addDoc();
+    logs = [];
+    expect(await main(["check"], io())).toBe(1);
+    const text = logs.join("\n");
+    expect(text).toContain("  [FAIL] graph       tracked, stale: 1 file(s) changed since it was built");
+    expect(text).toContain("graph errors:");
+    expect(text).toContain("run `docs-mcp graph build` and commit the result");
+    expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0002.md");
+    expect(text).toContain("FAILED — 0 error(s), 0 warning(s)");
+
+    expect(await main(["graph", "build"], io())).toBe(0);
+    logs = [];
+    expect(await main(["check"], io())).toBe(0);
+    expect(logs.join("\n")).toContain("  [ ok ] graph       tracked, fresh");
+  });
+});
+
+describe("docs-mcp validate", () => {
+  it("prints the same report the validate tool prints", async () => {
+    expect(await main(["validate", "--target=source"], io())).toBe(0);
+    const text = logs.join("\n");
+    expect(text).toContain("# Validation Report (source)");
+    expect(text).toContain("**Valid:** Yes");
+    expect(text).toContain("✅ All checks passed.");
+  });
+
+  it("rejects dirs with a target that scans no directory, and an unknown target, as usage errors", async () => {
+    expect(await main(["validate", "--target=all", "--dirs=x"], io())).toBe(2);
+    expect(errs.join("\n")).toContain('`dirs` cannot be combined with target "all"');
+    expect(await main(["validate", "--target=nope"], io())).toBe(2);
+    expect(await main(["validate", "some/path.md"], io())).toBe(2);
+  });
+
+  it("--files reports findings for the named file and stays exit 0", async () => {
+    const rel = "source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0009.md";
+    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0009.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0009",
+      title: "Bad",
+      status: "not-a-status",
+      initiative: "my-initiative",
+      date: "2026-01-01",
+      tags: ["topic/x"],
+      owners: ["x"],
+      reviewers: ["y"],
+      links: [],
+    });
+    expect(await main(["validate", "--files", rel], io())).toBe(0);
+    const text = logs.join("\n");
+    expect(text).toContain("docs-mcp validate-file: 1 error(s), 0 warning(s) in 1 file(s)");
+    expect(text).toContain(`\n${rel}`);
+    expect(text).toContain('  ❌ Invalid status "not-a-status"');
+    expect(text).toContain(
+      "Fix against the frontmatter schemas in packages/core/src/features/validate/source-schema.ts",
+    );
+    // --strict turns the findings into a failure.
+    expect(await main(["validate", "--files", "--strict", rel], io())).toBe(1);
+  });
+
+  it("--files is silent for a clean file and for a path outside the corpus", async () => {
+    expect(
+      await main(["validate", "--files", "source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0001.md"], io()),
+    ).toBe(0);
+    expect(await main(["validate", "--files", "README.md"], io())).toBe(0);
+    expect(logs).toEqual([]);
+  });
+});
+
+describe("docs-mcp graph build", () => {
+  it("writes graph.json under the workspace root and prints the rebuilt line", async () => {
+    expect(await main(["graph", "build"], io())).toBe(0);
+    expect(logs.join("\n")).toMatch(/✅ Graph rebuilt: 1 nodes, 0 edges\. Graph schema v\d+\./);
+    const graphPath = join(ws.root, "graph.json");
+    expect(existsSync(graphPath)).toBe(true);
+    expect(Object.keys(JSON.parse(readFileSync(graphPath, "utf-8")).nodes)).toEqual(["ADR-PROJ-0001"]);
+  });
+
+  it("is a usage error without the build subcommand", async () => {
+    expect(await main(["graph"], io())).toBe(2);
+    expect(await main(["graph", "nope"], io())).toBe(2);
+  });
+});
+
+describe("dispatcher", () => {
+  it("prints usage for help, and usage plus the unknown name for anything else", async () => {
+    expect(await main(["--help"], io())).toBe(0);
+    expect(logs.join("")).toBe(USAGE);
+    expect(await main(["nope"], io())).toBe(2);
+    expect(errs.join("")).toContain('docs-mcp: unknown command "nope"');
+    expect(await main([], io())).toBe(2);
+  });
+});

@@ -1,0 +1,37 @@
+{
+  "name": "@docs-mcp/cli",
+  "version": "2.0.0",
+  "description": "The docs-mcp command: serve, check, validate, graph, upsert, viz",
+  "license": "MIT",
+  "bin": {
+    "docs-mcp": "./bin/docs-mcp.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "viz"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "@docs-mcp/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./*.js": {
+      "@docs-mcp/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.lib.json"
+  },
+  "dependencies": {
+    "@docs-mcp/core": "workspace:*",
+    "@docs-mcp/host": "workspace:*",
+    "@docs-mcp/mcp": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

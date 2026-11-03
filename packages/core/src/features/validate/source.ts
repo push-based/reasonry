@@ -1,0 +1,195 @@
+/**
+ * Source document validation — walks the corpus, runs the frontmatter schema plus
+ * the two deterministic body checks over every file, and reports cross-file id
+ * collisions.
+ */
+
+import { readFile } from "node:fs/promises";
+import { parseFrontmatter, extractBody } from "../../kernel/md/frontmatter.js";
+import { SKIP_FILES } from "../../kernel/doc/constants.js";
+import { RAW_EVIDENCE_DIR, initiativeDir } from "../../kernel/config/layout.js";
+import { getInitiativeSlugs, getDefaultScanDirs, dirExists, collectFiles } from "../../kernel/fs/walk.js";
+import type { Engine } from "../../kernel/engine.js";
+import { validateSourceFrontmatter } from "./source-schema.js";
+import { checkIntraDocument } from "../conformance/self-consistency.js";
+import { checkTemplateConformance } from "../conformance/template.js";
+import { runDocumentHooks } from "../hooks/document.js";
+import type { HookRegistry } from "../hooks/contract.js";
+
+export interface SourceValidationIssue {
+  file: string;
+  id: string;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface SourceValidationResult {
+  totalFiles: number;
+  totalErrors: number;
+  totalWarnings: number;
+  issues: SourceValidationIssue[];
+}
+
+export interface ValidateSourceOptions {
+  dirs?: string[];
+  strict?: boolean;
+  /**
+   * Instance hooks (RFC-KI-0038), loaded by the host and passed in as values. A
+   * document's registered `validate` hook runs here after the engine's own schema;
+   * its `parse` hook runs too, output discarded, so `check` fails on what
+   * `rebuild_graph` would refuse. Absent means no hooks.
+   */
+  hooks?: HookRegistry;
+  /** When supplied, an attachment git would not commit is an error on the document. */
+  committable?: (absPath: string) => boolean;
+}
+
+export interface ValidateSourceDocumentOptions {
+  /** Absolute path the document has, or would have. It need not exist. */
+  filePath: string;
+  /** The document's full text, frontmatter included. */
+  content: string;
+  hooks?: HookRegistry;
+  committable?: (absPath: string) => boolean;
+  /** The initiative slugs the workspace holds; computed once per run by the caller. */
+  validInitiatives: string[];
+}
+
+export interface DocumentValidation {
+  /** The document's frontmatter, or null when there is none. */
+  frontmatter: ReturnType<typeof parseFrontmatter>;
+  errors: string[];
+  warnings: string[];
+}
+
+/**
+ * Every per-document check the source core runs, over one document's text: the
+ * frontmatter schema, instance hooks and attachments, the intra-document checks, and
+ * body-template conformance. The corpus walk and the cross-file id collision check
+ * stay in `validateSourceCore`; `upsert_document` runs this over a candidate before
+ * it writes, so the same rules gate a save that gate a commit.
+ */
+export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocumentOptions): DocumentValidation {
+  const { filePath, content } = opts;
+  const fm = parseFrontmatter(content);
+  if (!fm) return { frontmatter: null, errors: ["No YAML frontmatter found"], warnings: [] };
+
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const schema = validateSourceFrontmatter(engine, fm, filePath, { validInitiatives: opts.validInitiatives });
+  errors.push(...schema.errors);
+  warnings.push(...schema.warnings);
+
+  const body = extractBody(content);
+
+  // Instance hooks and attachments (RFC-KI-0038). Runs whenever the source core
+  // runs, so a domain rule fails a save, a check, and the validate tool alike. A
+  // broken hook module never reaches here: the registry marks it and the initiative
+  // core reports it once, on the manifest.
+  const hookOut = runDocumentHooks({
+    frontmatter: fm,
+    body,
+    docPath: filePath,
+    relPath: engine.relativePath(filePath),
+    initiativeRoot: typeof fm.initiative === "string" ? initiativeDir(engine.sourceRoot, fm.initiative) : null,
+    workspaceRoot: engine.root,
+    hooks: opts.hooks,
+    committable: opts.committable,
+  });
+  errors.push(...hookOut.errors);
+  warnings.push(...hookOut.warnings);
+
+  // Intra-document checks (RFC-KI-0022 Option D). Warnings only — these are
+  // heuristics over prose, and the mechanical tier must not block a document on a
+  // judgement it cannot actually make. The semantic half is the reader sub-agent's.
+  warnings.push(...checkIntraDocument(fm, body));
+
+  // Body-template conformance. Same tier and same reasoning as the intra-document
+  // checks above: a section set and a size ceiling are mechanically decidable, so
+  // they run here; the register half of the writing standard is not, so it does not.
+  warnings.push(...checkTemplateConformance(fm, body, content.split("\n").length, engine.config.templates));
+
+  return { frontmatter: fm, errors, warnings };
+}
+
+export async function validateSourceCore(
+  engine: Engine,
+  opts?: ValidateSourceOptions,
+): Promise<SourceValidationResult> {
+  const hooks = opts?.hooks ?? engine.hooks;
+  const committable = opts?.committable ?? engine.committable;
+  const VALID_INITIATIVES = getInitiativeSlugs(engine);
+  const scanDirs = opts?.dirs?.length ? opts.dirs : getDefaultScanDirs(engine);
+  const activeDirs: string[] = [];
+  for (const d of scanDirs) {
+    if (await dirExists(d)) activeDirs.push(d);
+  }
+  if (!activeDirs.length) return { totalFiles: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
+
+  const allFiles: string[] = [];
+  for (const dir of activeDirs) {
+    // Exclude evidence/raw the same way find_references does, so the two walkers agree:
+    // a raw capture that happens to carry frontmatter is not held to the document schema.
+    allFiles.push(...(await collectFiles(dir, SKIP_FILES)).filter(p => !p.includes(RAW_EVIDENCE_DIR)));
+  }
+
+  const issues: SourceValidationIssue[] = [];
+  let totalErrors = 0;
+  let totalWarnings = 0;
+  // id → the files declaring it, for the cross-file collision check below.
+  const idOwners = new Map<string, string[]>();
+  const issueByFile = new Map<string, SourceValidationIssue>();
+
+  function issueFor(file: string, id: string): SourceValidationIssue {
+    let issue = issueByFile.get(file);
+    if (!issue) {
+      issue = { file, id, errors: [], warnings: [] };
+      issues.push(issue);
+      issueByFile.set(file, issue);
+    }
+    return issue;
+  }
+
+  for (const filePath of allFiles) {
+    const content = await readFile(filePath, "utf-8");
+    const relPath = engine.relativePath(filePath);
+    const {
+      frontmatter: fm,
+      errors,
+      warnings,
+    } = validateSourceDocument(engine, {
+      filePath,
+      content,
+      hooks,
+      committable,
+      validInitiatives: VALID_INITIATIVES,
+    });
+
+    if (fm?.id) {
+      const id = fm.id;
+      idOwners.set(id, [...(idOwners.get(id) ?? []), relPath]);
+    }
+    if (errors.length || warnings.length) {
+      const issue = issueFor(relPath, (fm?.id as string) || "?");
+      issue.errors.push(...errors);
+      issue.warnings.push(...warnings);
+      totalErrors += errors.length;
+      totalWarnings += warnings.length;
+    }
+  }
+
+  // Duplicate IDs are invisible to the per-file schema check but corrupt everything
+  // downstream that keys documents by id (graph nodes, xref resolution, lookup): the
+  // Maps silently keep whichever file was read last. Fail loudly on every participant
+  // so a mis-minted ID surfaces here instead of quietly shadowing a real document.
+  for (const [id, owners] of idOwners) {
+    if (owners.length < 2) continue;
+    for (const file of owners) {
+      const others = owners.filter(o => o !== file);
+      issueFor(file, id).errors.push(`Duplicate id "${id}" — also declared by: ${others.join(", ")}`);
+      totalErrors++;
+    }
+  }
+
+  return { totalFiles: allFiles.length, totalErrors, totalWarnings, issues };
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Graph Visualization</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d1117; color: #c9d1d9; overflow: hidden; }
+    #graph { width: 100vw; height: 100vh; }
+
+    /* Controls */
+    #controls {
+      position: fixed; top: 16px; left: 16px; z-index: 10;
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      padding: 16px; width: 280px; font-size: 13px;
+    }
+    #controls h2 { font-size: 15px; margin-bottom: 12px; color: #58a6ff; }
+    #controls label { display: block; margin-bottom: 4px; color: #8b949e; }
+    #controls select, #controls input[type="text"] {
+      width: 100%; padding: 6px 8px; margin-bottom: 10px;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+      color: #c9d1d9; font-size: 13px;
+    }
+    .filter-row { display: flex; gap: 8px; }
+    .filter-row select { flex: 1; }
+    #controls .stats { color: #8b949e; font-size: 12px; margin-top: 8px; border-top: 1px solid #30363d; padding-top: 8px; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed; display: none; z-index: 20;
+      background: #1c2128; border: 1px solid #30363d; border-radius: 8px;
+      padding: 12px 16px; max-width: 360px; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); pointer-events: none;
+    }
+    #tooltip h3 { font-size: 14px; color: #58a6ff; margin-bottom: 6px; }
+    #tooltip .meta { color: #8b949e; margin-bottom: 4px; }
+    #tooltip .tags span {
+      display: inline-block; background: #1f6feb33; color: #58a6ff;
+      padding: 1px 6px; border-radius: 3px; font-size: 11px; margin: 2px 2px 0 0;
+    }
+
+    /* Legend */
+    #legend {
+      position: fixed; bottom: 16px; left: 16px; z-index: 10;
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      padding: 12px 16px; font-size: 12px;
+    }
+    #legend h3 { font-size: 13px; margin-bottom: 8px; color: #8b949e; }
+    .legend-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .legend-line { width: 20px; height: 2px; }
+  </style>
+</head>
+<body>
+  <svg id="graph"></svg>
+
+  <div id="controls">
+    <h2>Knowledge Graph</h2>
+    <a href="board.html" style="display:block;margin:-6px 0 10px;font-size:12px;color:#8b949e">Status board →</a>
+    <label for="search">Search</label>
+    <input type="text" id="search" placeholder="Filter by ID or title…">
+    <div class="filter-row">
+      <div>
+        <label for="initiative">Initiative</label>
+        <select id="initiative">
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div>
+        <label for="docType">Type</label>
+        <select id="docType">
+          <option value="all">All</option>
+        </select>
+      </div>
+    </div>
+    <label for="status">Status</label>
+    <select id="status">
+      <option value="all">All</option>
+    </select>
+    <label for="edgeType">Edge Type</label>
+    <select id="edgeType">
+      <option value="all">All</option>
+    </select>
+    <label class="toggle-row" style="display:flex;align-items:center;gap:8px;margin:10px 0 4px">
+      <input type="checkbox" id="focusMode" checked>
+      <span>Focus mode <span style="color:#8b949e;font-size:11px">(show neighbours)</span></span>
+    </label>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div id="tooltip">
+    <h3 id="tip-title"></h3>
+    <div class="meta" id="tip-meta"></div>
+    <div class="tags" id="tip-tags"></div>
+  </div>
+
+  <div id="legend">
+    <h3>Node Types</h3>
+    <div id="legend-nodes"></div>
+    <h3 style="margin-top:8px">Edge Types</h3>
+    <div id="legend-edges"></div>
+  </div>
+
+  <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
+  <script src="graph-viz.js"></script>
+</body>
+</html>
