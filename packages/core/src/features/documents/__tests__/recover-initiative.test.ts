@@ -34,7 +34,7 @@ function makeAbsent(slug: string): void {
 describe("recoverInitiativeManifest", () => {
   // 1 ── refuses a VALID manifest ─────────────────────────────────────────────
   it("refuses to overwrite a VALID manifest", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
     // Precondition: the loader agrees the manifest is valid.
     expect(ws.engine.manifest("my-initiative").state).toBe("valid");
 
@@ -45,7 +45,7 @@ describe("recoverInitiativeManifest", () => {
 
   // 2 ── unknown slug ─────────────────────────────────────────────────────────
   it("throws for an unknown slug", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(recoverInitiativeManifest(ws.engine, { slug: "ghost-initiative", execute: false })).rejects.toThrow(
       /Unknown initiative "ghost-initiative"/,
@@ -57,7 +57,7 @@ describe("recoverInitiativeManifest", () => {
     makeAbsent("my-initiative");
     expect(ws.engine.manifest("my-initiative").state).toBe("absent");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
     expect(res.priorState).toBe("absent");
     expect(res.executed).toBe(false);
@@ -74,7 +74,7 @@ describe("recoverInitiativeManifest", () => {
   it("execute:true on an absent manifest writes the file and the loader then reports it valid", async () => {
     makeAbsent("my-initiative");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: true });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
 
     expect(res.executed).toBe(true);
     expect(existsSync(manifestPath("my-initiative"))).toBe(true);
@@ -142,7 +142,7 @@ describe("recoverInitiativeManifest", () => {
       "# body",
     );
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
     // Union of {beta,alpha} ∪ {alpha,x} ∪ {gamma,beta} ∪ {} → deduped + sorted.
     expect(res.inferredTags).toEqual(["kind/x", "topic/alpha", "topic/beta", "topic/gamma"]);
@@ -153,7 +153,7 @@ describe("recoverInitiativeManifest", () => {
   });
 
   // 6 ── adr_prefix derivation from the charter ────────────────────────────────
-  it("derives adrPrefix from the charter and writes it into the manifest", async () => {
+  it("derives the prefix from the charter's legacy adr_prefix and writes it into the manifest", async () => {
     makeAbsent("my-initiative");
     ws.writeSource(
       "my-initiative/context/charter.md",
@@ -169,34 +169,35 @@ describe("recoverInitiativeManifest", () => {
 
     const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
 
-    expect(res.adrPrefix).toBe("ADR-RECOV");
-    expect(JSON.parse(res.content).adr_prefix).toBe("ADR-RECOV");
-    expect(res.content).toContain("adr_prefix");
+    expect(res.prefix).toBe("RECOV");
+    expect(res.prefixSource).toBe("charter");
+    expect(JSON.parse(res.content).prefix).toBe("RECOV");
+    expect(res.content).not.toContain("adr_prefix");
   });
 
-  it("returns adrPrefix null and OMITS adr_prefix from the manifest when there is no charter", async () => {
+  it("refuses without a prefix from any source, and takes one from the argument", async () => {
     makeAbsent("my-initiative"); // no charter written
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
-
-    expect(res.adrPrefix).toBeNull();
-    // Omitted, not defaulted: the key is absent from the serialized manifest.
-    expect("adr_prefix" in JSON.parse(res.content)).toBe(false);
-    expect(res.content).not.toContain("adr_prefix");
+    await expect(recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false })).rejects.toThrow(
+      /No ID prefix for "my-initiative"/,
+    );
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "ARG", execute: false });
+    expect(res.prefixSource).toBe("argument");
+    expect(JSON.parse(res.content).prefix).toBe("ARG");
   });
 
   // 7 ── corrupt (present-but-invalid) manifest ────────────────────────────────
   it("treats a present-but-invalid manifest as priorState invalid and replaces it on execute", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     // Corrupt the manifest with malformed JSON.
     ws.writeRaw(manifestPath("my-initiative"), "{ this is not valid json ");
     ws.reset();
     expect(ws.engine.manifest("my-initiative").state).toBe("invalid");
 
-    const dry = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const dry = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
     expect(dry.priorState).toBe("invalid");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: true });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
     expect(res.executed).toBe(true);
 
     ws.reset();
@@ -231,7 +232,7 @@ describe("recoverInitiativeManifest", () => {
     );
     ws.reset();
 
-    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: true });
+    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
     ws.reset();
 
     const result = await validate(ws.engine, "initiative");

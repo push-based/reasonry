@@ -116,7 +116,7 @@ describe("recall harness — measures the aliases effect (RFC-KI-0007) end-to-en
 
   it("recall is 0 without an alias and 1 with it, for a cross-vocabulary query", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"], recommends: [] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"], recommends: [] });
 
     const gold = [{ query: "singlesignon", expected: ["ADR-PROJ-0001"] }];
 

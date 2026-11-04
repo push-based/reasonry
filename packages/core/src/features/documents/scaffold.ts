@@ -96,6 +96,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
       `Cannot scaffold into "${initiative}": its initiative.json is invalid (${initLoad.diagnostics.join("; ")}). Fix the manifest, or run recover_initiative.`,
     );
   }
+  const initiativePrefix = initLoad.config?.prefix ?? "";
   // Tags validated against the initiative's own vocabulary (initiative.json → `tags`).
   // Explicit `tags` is preferred; the legacy `domain` + `layers` inputs are checked
   // against the same vocabulary. An initiative with no declared vocab is unconstrained.
@@ -122,7 +123,6 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     ? tagsInput
     : [domain, ...layersList].filter((t): t is string => Boolean(t));
 
-  const ADR_PREFIX = initLoad.config?.adr_prefix ?? "ADR";
   const initDir = initiativeDir(engine.sourceRoot, initiative);
 
   function getDefaultTargetDir(): string {
@@ -134,7 +134,8 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const canonicalType = docType === "evid" ? "evidence" : docType;
 
   function getIdPrefix(): string {
-    return expectedIdPrefix(canonicalType, ADR_PREFIX);
+    const start = typeBlock(engine.config, canonicalType)?.id.start ?? canonicalType.toUpperCase();
+    return expectedIdPrefix(start, initiativePrefix);
   }
 
   function getIdPattern(): RegExp {

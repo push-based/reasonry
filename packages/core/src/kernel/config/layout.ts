@@ -4,7 +4,7 @@
  * process; every function takes the root it works under.
  */
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 /** Subdirectory containing context documents (charter, glossary, etc.) */
@@ -30,13 +30,19 @@ export const GRAPH_FILE = "graph.json";
 
 /**
  * Initiative directory names under a source root, sorted by code unit; [] when the root
- * is missing. Sorted because readdir order is a property of the filesystem, and every
- * scan (and so every node and edge order in graph.json) starts from this list.
+ * is missing. A folder is an initiative exactly when it holds initiative.json. Sorted
+ * because readdir order is a property of the filesystem, and every scan (and so every
+ * node and edge order in graph.json) starts from this list.
  */
 export function listInitiativeSlugs(sourceRoot: string): string[] {
+  return listSourceFolders(sourceRoot).filter(name => existsSync(join(sourceRoot, name, INITIATIVE_CONFIG_FILE)));
+}
+
+/** Every visible folder under a source root, initiative or not, sorted by code unit. */
+export function listSourceFolders(sourceRoot: string): string[] {
   try {
     return readdirSync(sourceRoot, { withFileTypes: true })
-      .filter(d => d.isDirectory())
+      .filter(d => d.isDirectory() && !d.name.startsWith("."))
       .map(d => d.name)
       .sort();
   } catch {
@@ -61,7 +67,11 @@ export function changelogFile(sourceRoot: string, slug: string): string {
   return join(sourceRoot, slug, CHANGELOG_FILE);
 }
 
-/** Read the adr_prefix field from an initiative's charter, or null. */
+/**
+ * Read the adr_prefix field from an initiative's charter, or null. Only recovery reads it:
+ * before version 1 a charter could carry the prefix, and recovery rebuilds a manifest from
+ * what the folder still holds.
+ */
 export function readCharterAdrPrefix(sourceRoot: string, slug: string): string | null {
   try {
     const content = readFileSync(charterFile(sourceRoot, slug), "utf-8");

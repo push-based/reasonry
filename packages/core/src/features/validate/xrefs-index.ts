@@ -214,8 +214,9 @@ export function resolveRef(
   ref: string,
   docPath: string,
   index: Map<string, DocRecord>,
+  roleId: RegExp,
 ): { type: string; value: string; absPath?: string; exists: boolean | null } {
-  if (/^(ADR-|RFC-|EVID-)/.test(ref)) {
+  if (roleId.test(ref)) {
     return { type: "id", value: ref, exists: index.has(ref) };
   }
   if (ref.includes("/") || ref.endsWith(".md")) {

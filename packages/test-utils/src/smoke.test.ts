@@ -14,16 +14,16 @@ describe("TempWorkspace helper (smoke)", () => {
 
   it("exposes an added initiative manifest through the engine", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"], recommends: ["summary"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"], recommends: ["summary"] });
     const cfg = ws.engine.manifestConfig("my-initiative");
-    expect(cfg?.adr_prefix).toBe("ADR-PROJ");
+    expect(cfg?.prefix).toBe("PROJ");
     expect(cfg?.tags).toContain("topic/x");
     expect(cfg?.recommends).toContain("summary");
   });
 
   it("makes written source docs discoverable by the document store", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-first.md",
       {

@@ -1,18 +1,21 @@
 /**
- * Document ID grammar: the shared mint/validate derivation and the pattern builders
- * an engine memoizes from its initiatives' prefixes. Pure functions of their inputs.
+ * Document ID grammar: the shared mint/validate derivation and the pattern builders an
+ * engine memoizes from its initiatives' prefixes and its type blocks' ID rules. Pure
+ * functions of their inputs.
+ *
+ * A numbered ID is START-PREFIX-NNNN: START from the type block, PREFIX from the
+ * initiative's manifest (ADR-VT-0001). A named ID is START-NAME (PLAN-ROADMAP), and a
+ * fixed one is START alone (CHARTER); both repeat across initiatives.
  */
 
-export function adrPrefixInfix(adrPrefix: string): string {
-  return adrPrefix.replace(/^ADR-?/, "");
+export interface IdRule {
+  start: string;
+  form: "numbered" | "named" | "fixed";
 }
 
-/** The ID prefix a (docType, adr_prefix) pair mints — and is validated against. */
-export function expectedIdPrefix(docType: "adr" | "rfc" | "evidence", adrPrefix: string): string {
-  if (docType === "adr") return adrPrefix;
-  const infix = adrPrefixInfix(adrPrefix);
-  const head = docType === "rfc" ? "RFC" : "EVID";
-  return infix ? `${head}-${infix}` : head;
+/** The ID prefix a type's numbered IDs carry in an initiative — minted and validated alike. */
+export function expectedIdPrefix(start: string, prefix: string): string {
+  return `${start}-${prefix}`;
 }
 
 export function escapeForRegex(s: string): string {
@@ -20,56 +23,52 @@ export function escapeForRegex(s: string): string {
 }
 
 export interface IdPatterns {
-  /** Global regex over every ADR/RFC/EVID id form the workspace's prefixes admit. */
+  /** Global regex over every decision, question, and evidence ID the workspace's prefixes admit. */
   anyAdr: RegExp;
+  /** Anchored test for "this reference names a decision, question, or evidence ID". */
+  roleId: RegExp;
   /** Anchored patterns a wiki page's `sources` entry may match. */
   wikiSource: RegExp[];
 }
 
-export function buildAnyAdrPattern(prefixes: string[]): RegExp {
-  // Anchored derivation, with empty infixes (a bare "ADR" prefix) dropped so they
-  // cannot inject an empty alternation branch into the patterns below.
-  const infixes = prefixes.map(adrPrefixInfix).filter(Boolean);
-  const adrPart = infixes.length ? `ADR-(?:${infixes.join("|")})-\\d{3,4}` : "ADR-[A-Z][A-Z0-9]+-\\d{3,4}";
-  // The optional infix group wraps the alternation so the trailing "-" applies to
-  // every infix, not just the last one (`(?:(?:PROJ|OPS)-)?`, not `(?:PROJ|OPS-)?`).
-  const rfcPart = infixes.length ? `RFC-(?:(?:${infixes.join("|")})-)?\\d{4}` : "RFC-\\d{4}";
-  const evidPart = infixes.length ? `EVID-(?:(?:${infixes.join("|")})-)?\\d{4}` : "EVID-\\d{4}";
-  return new RegExp(`\\b(${adrPart}|${rfcPart}|${evidPart})\\b`, "g");
+const alternation = (items: string[]) => items.map(escapeForRegex).join("|");
+
+/** Any prefix the workspace's initiatives declare; any well-formed prefix when there are none. */
+function prefixPart(prefixes: string[]): string {
+  return prefixes.length ? `(?:${alternation(prefixes)})` : "[A-Z][A-Z0-9]*";
 }
 
-export function buildWikiSourceIdPatterns(prefixes: string[], slugs: string[]): RegExp[] {
-  const infixes = prefixes.map(adrPrefixInfix).filter(Boolean); // e.g. ["PROJ", "OPS"]
-
-  // ADR patterns — initiative-prefixed (ADR-PROJ-0001, ADR-OPS-0026)
-  const adrPatterns = prefixes.length
-    ? prefixes.map(p => new RegExp(`^${p}-\\d{3,4}$`))
-    : [/^ADR-[A-Z][A-Z0-9]+-\d{3,4}$/];
-
-  // RFC patterns — plain (RFC-0004) and initiative-prefixed (RFC-PROJ-0013, RFC-OPS-0005)
-  const rfcPatterns: RegExp[] = [/^RFC-\d{4}$/];
-  for (const infix of infixes) {
-    rfcPatterns.push(new RegExp(`^RFC-${infix}-\\d{4}$`));
-  }
-
-  // EVID patterns — plain (EVID-0004) and initiative-prefixed (EVID-PROJ-0006, EVID-OPS-0003)
-  const evidPatterns: RegExp[] = [/^EVID-\d{4}$/];
-  for (const infix of infixes) {
-    evidPatterns.push(new RegExp(`^EVID-${infix}-\\d{4}$`));
-  }
-
-  // Charter/context/plan — bare (CHARTER) and namespaced (my-initiative/CHARTER)
-  const contextPatterns: RegExp[] = [/^CHARTER$/, /^CONTEXT-[A-Z][A-Z0-9_-]*$/, /^PLAN-[A-Z][A-Z0-9_-]*$/];
-  for (const slug of slugs) {
-    const escaped = escapeForRegex(slug);
-    contextPatterns.push(new RegExp(`^${escaped}/CHARTER$`));
-    contextPatterns.push(new RegExp(`^${escaped}/CONTEXT-[A-Z][A-Z0-9_-]*$`));
-    contextPatterns.push(new RegExp(`^${escaped}/PLAN-[A-Z][A-Z0-9_-]*$`));
-  }
-
-  return [...adrPatterns, ...rfcPatterns, ...evidPatterns, ...contextPatterns];
+/** @param roleStarts the ID starts of the decision, question, and evidence types */
+export function buildAnyAdrPattern(prefixes: string[], roleStarts: string[]): RegExp {
+  return new RegExp(`\\b((?:${alternation(roleStarts)})-${prefixPart(prefixes)}-\\d{3,4})\\b`, "g");
 }
 
-export function deriveIdPatterns(prefixes: string[], slugs: string[]): IdPatterns {
-  return { anyAdr: buildAnyAdrPattern(prefixes), wikiSource: buildWikiSourceIdPatterns(prefixes, slugs) };
+/** @param rules the ID rules of every type a wiki page may cite (all but reports) */
+export function buildWikiSourceIdPatterns(prefixes: string[], slugs: string[], rules: IdRule[]): RegExp[] {
+  const out: RegExp[] = [];
+  for (const { start, form } of rules) {
+    const head = escapeForRegex(start);
+    if (form === "numbered") {
+      out.push(new RegExp(`^${head}-${prefixPart(prefixes)}-\\d{3,4}$`));
+      continue;
+    }
+    // Named and fixed IDs repeat across initiatives: bare, and namespaced by slug.
+    const tail = form === "named" ? "-[A-Z][A-Z0-9_-]*" : "";
+    out.push(new RegExp(`^${head}${tail}$`));
+    for (const slug of slugs) out.push(new RegExp(`^${escapeForRegex(slug)}/${head}${tail}$`));
+  }
+  return out;
+}
+
+export function deriveIdPatterns(
+  prefixes: string[],
+  slugs: string[],
+  roleStarts: string[],
+  citableRules: IdRule[],
+): IdPatterns {
+  return {
+    anyAdr: buildAnyAdrPattern(prefixes, roleStarts),
+    roleId: new RegExp(`^(?:${alternation(roleStarts)})-`),
+    wikiSource: buildWikiSourceIdPatterns(prefixes, slugs, citableRules),
+  };
 }

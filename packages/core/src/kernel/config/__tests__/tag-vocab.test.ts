@@ -14,8 +14,8 @@ let ws: TempWorkspace;
 
 beforeAll(() => {
   ws = new TempWorkspace();
-  ws.addInitiative(A, { adr_prefix: "ADR-ALPHA", tags: A_TAGS, recommends: ["summary"] });
-  ws.addInitiative(B, { adr_prefix: "ADR-BETA", tags: B_TAGS, recommends: ["summary"] });
+  ws.addInitiative(A, { prefix: "ALPHA", tags: A_TAGS, recommends: ["summary"] });
+  ws.addInitiative(B, { prefix: "BETA", tags: B_TAGS, recommends: ["summary"] });
 });
 
 afterAll(() => ws.cleanup());

@@ -115,7 +115,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
         // coercing them to "[object Object]"). resolveRef assumes a string;
         // skip and let the frontmatter schema report the real shape error.
         if (typeof ref !== "string") continue;
-        const resolved = resolveRef(ref, doc.path, index);
+        const resolved = resolveRef(ref, doc.path, index, engine.idPatterns().roleId);
         // "unknown" — neither an id-shaped token nor a path — is reported when it resolves
         // to nothing (a bare word is a real broken reference), but not when the index does
         // hold it: a real id whose prefix the pattern simply does not list (e.g. RPT-) has
@@ -174,7 +174,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
     if (isActiveDoc) {
       const fieldLabel = xrefFieldLabel(FLAT_LINKS_KEY);
       for (const ref of doc.links[FLAT_LINKS_KEY] || []) {
-        if (!/^(ADR-|RFC-|EVID-)/.test(ref)) continue;
+        if (!engine.idPatterns().roleId.test(ref)) continue;
         const target = index.get(ref);
         if (!target) continue;
         const targetStatus = (target.fm.status as string) || "";

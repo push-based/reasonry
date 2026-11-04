@@ -252,7 +252,7 @@ describe("minting through scaffoldDocument", () => {
   // holding a placeholder id is invisible to the store, the index and validate, and no
   // longer sets the ID floor either.
   it("skips a _template- file the document store also skips", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/_template-adr.md",
       {
@@ -280,7 +280,7 @@ describe("minting through scaffoldDocument", () => {
   });
 
   it("overflows the 4-digit pad rather than wrapping when the sequence passes 9999", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-9999-last.md",
       {
@@ -305,30 +305,30 @@ describe("minting through scaffoldDocument", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("scaffoldDocument id prefixes", () => {
-  it("drops the RFC/EVID infix entirely when adr_prefix has none", async () => {
-    // "ADR".replace(/^ADR-?/, "") === "" → the infix-less branch of getIdPrefix.
-    ws.addInitiative("bare-initiative", { adr_prefix: "ADR" });
+  it("joins each type's ID start and the initiative's prefix", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    const adr = await scaffoldDocument(ws.engine, { type: "adr", initiative: "bare-initiative", title: "A" });
-    const rfc = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "bare-initiative", title: "B" });
-    const evid = await scaffoldDocument(ws.engine, { type: "evid", initiative: "bare-initiative", title: "C" });
+    const adr = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "A" });
+    const rfc = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "B" });
+    const evid = await scaffoldDocument(ws.engine, { type: "evid", initiative: "my-initiative", title: "C" });
 
-    expect([adr.id, rfc.id, evid.id]).toEqual(["ADR-0001", "RFC-0001", "EVID-0001"]);
+    expect([adr.id, rfc.id, evid.id]).toEqual(["ADR-PROJ-0001", "RFC-PROJ-0001", "EVID-PROJ-0001"]);
   });
 
-  it("falls back to the literal prefix ADR when there is no manifest and no charter", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+  it("refuses a folder without a manifest: it is not an initiative", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     rmSync(join(ws.sourceRoot, "my-initiative", "initiative.json"));
-    ws.reset(); // the manifest is now "absent", so scaffolding is allowed to proceed
+    ws.reset();
 
-    const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "No Manifest" });
-    expect(res.id).toBe("ADR-0001");
+    await expect(
+      scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "No Manifest" }),
+    ).rejects.toThrow(/initiative must be one of/);
   });
 });
 
 describe("scaffoldDocument placement", () => {
   it("throws naming the missing directory when targetDir does not exist", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const missing = join(ws.sourceRoot, "my-initiative", "decisions", "nowhere");
 
     await expect(
@@ -337,7 +337,7 @@ describe("scaffoldDocument placement", () => {
   });
 
   it("descends into a draft/ subdir of an EXPLICIT targetDir, for ADRs only", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const pending = join(ws.sourceRoot, "my-initiative", "decisions", "pending");
     mkdirSync(join(pending, "draft"), { recursive: true });
     mkdirSync(join(ws.sourceRoot, "my-initiative", "proposals", "draft"), { recursive: true });
@@ -358,7 +358,7 @@ describe("scaffoldDocument placement", () => {
 
 describe("scaffoldDocument emitted content", () => {
   it("emits exactly this file for a minimal ADR (frontmatter keys, order, blank lines, sections)", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "My Decision" });
 
@@ -393,7 +393,7 @@ describe("scaffoldDocument emitted content", () => {
   });
 
   it("splices the tags line between initiative and owners, and honours explicit owners/reviewers", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -414,7 +414,7 @@ describe("scaffoldDocument emitted content", () => {
   // "<layer>" placeholder that the initiative vocabulary would reject. Only the values
   // actually supplied are emitted.
   it("emits only the tags given, not <domain>/<layer> placeholders", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x", "layer/api"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "layer/api"] });
 
     const domainOnly = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -434,7 +434,7 @@ describe("scaffoldDocument emitted content", () => {
   });
 
   it("kebabs punctuation out of the file name while the title round-trips verbatim", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -451,7 +451,7 @@ describe("scaffoldDocument emitted content", () => {
   // back to the id alone rather than ending in a bare hyphen (which would collide any two
   // such titles on the same name).
   it("falls back to the id for the file name when the title kebabs to nothing", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -466,7 +466,7 @@ describe("scaffoldDocument emitted content", () => {
   });
 
   it("writes byte-for-byte what the preceding dry run previewed", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const preview = await scaffoldDocument(ws.engine, {
       type: "evid",
@@ -491,7 +491,7 @@ describe("scaffoldDocument emitted content", () => {
 
 describe("DocumentEntry fields not covered by store.test.ts", () => {
   it("maps succeeded_by / aliases arrays through, and coerces a non-array to []", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/decisions/superseded/ADR-PROJ-0001-old.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -521,7 +521,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
   });
 
   it("extracts provenance/* into its own field while leaving `tags` complete", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/evidence/EVID-PROJ-0001-p.md", {
       doc_type: "evidence",
       id: "EVID-PROJ-0001",
@@ -539,7 +539,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
   });
 
   it("namespaces a charter id the same way it namespaces context/plan", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/context/charter.md", {
       doc_type: "charter",
       id: "CHARTER",
@@ -554,7 +554,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
   });
 
   it("keeps a doc that has a title but no id, giving it the empty-string id", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/evidence/EVID-untitled.md", { doc_type: "evidence", title: "Has Title Only" });
 
     const docs = await getAllDocuments(ws.engine, true);
@@ -566,7 +566,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
 
 describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
   it("skips SCHEMA./index./log./README. but keeps names that merely start with those words", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     for (const name of ["SCHEMA.md", "index.md", "log.md", "README.md"]) {
       ws.writeWiki(name, { title: name, summary: "s", initiative: "my-initiative" }, "# skip");
     }
@@ -579,7 +579,7 @@ describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
   });
 
   it("keeps a wiki _template- page, which the same name under source/ would have skipped", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeWiki("_template-page.md", { title: "Template", summary: "s", initiative: "my-initiative" }, "# t");
     ws.writeSource(
       "my-initiative/decisions/_template-adr.md",
@@ -602,7 +602,7 @@ describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
 
 describe("getDocumentById resolution order and fallback scope", () => {
   it("prefers an exact id over a namespaced suffix match", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     // Namespaced to "my-initiative/CONTEXT-ARCH".
     ws.writeSource("my-initiative/context/CONTEXT-ARCH.md", {
       doc_type: "context",
@@ -634,7 +634,7 @@ describe("getDocumentById resolution order and fallback scope", () => {
   // a freshly written context or plan doc resolves through the fallback regardless of the
   // 30-second cache age.
   it("finds a fresh evidence AND a fresh context doc through the disk fallback", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     await getAllDocuments(ws.engine, true); // cache built while both files are still absent
 
     ws.writeSource("my-initiative/evidence/EVID-PROJ-0001-e.md", {
@@ -664,7 +664,7 @@ describe("getDocumentById resolution order and fallback scope", () => {
   });
 
   it("returns the entry BUILT FROM DISK on the fallback path, with a bare (un-namespaced) id", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     await getAllDocuments(ws.engine, true);
     // reports/ is a default scan dir, so the fallback reaches it.
     ws.writeReport(
@@ -692,7 +692,7 @@ describe("getDocumentById resolution order and fallback scope", () => {
 // pushes the returned array cannot corrupt a later reader within the 30-second window.
 describe("getAllDocuments cache isolation", () => {
   it("hands out a copy, so a caller's in-place mutation does not leak to the next caller", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -722,7 +722,7 @@ describe("getAllDocuments cache isolation", () => {
 
 describe("lookupCore scan surface", () => {
   beforeEach(() => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-x.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -821,7 +821,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
   }
 
   beforeEach(() => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
   });
 
   it("shape D: normalizes an UNQUOTED bare scalar into a two-element flow array", async () => {
@@ -970,7 +970,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
 describe("transitionStatus rewrite reach and placement", () => {
   it("rewrites the date to today and reports the exact action strings for a no-move transition", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const path = ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -996,7 +996,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   // updateStatus rewrites status/date only inside the frontmatter block. When the
   // frontmatter carries no `status` key, a `status:` line in the body is left untouched.
   it("leaves a body line alone when the frontmatter carries no status key", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     writeRawDoc(
       "decisions/accepted",
       "ADR-PROJ-0001-a.md",
@@ -1023,7 +1023,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   });
 
   it("creates the status subfolder under proposals/ when an ADR happens to live there", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/proposals/ADR-PROJ-0001-misfiled.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -1050,7 +1050,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   });
 
   it("neither moves nor changelogs a document that lives outside any initiative tree", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     // source/reports/ has no decisions|proposals|evidence ancestor and no "initiatives"
     // path segment, so both the move and the changelog are skipped — even for an ADR.
     const path = ws.writeReport(
@@ -1077,7 +1077,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   // changelog.md replaces the planned success action with a failure, so the action list —
   // what an agent reads back as the record of what happened — does not lie.
   it("reports the changelog append as failed when there is no changelog.md", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/decisions/draft/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -1117,7 +1117,7 @@ describe("reportIssue", () => {
   }
 
   it("emits exactly this file for a minimal drift report", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
 
     const res = await reportIssue(ws.engine, {
@@ -1154,7 +1154,7 @@ describe("reportIssue", () => {
   });
 
   it("keeps related_sources in the order given and titles from the FIRST one", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
     seedAdr("ADR-PROJ-0002", "my-initiative", "Y");
 
@@ -1170,7 +1170,7 @@ describe("reportIssue", () => {
   });
 
   it("ignores sources with no initiative field when picking the report's initiative", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
     seedAdr("ADR-PROJ-0002", null, "Y"); // no `initiative:` key at all
 
@@ -1185,7 +1185,7 @@ describe("reportIssue", () => {
   });
 
   it("labels the report cross-initiative when NO source declares an initiative", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", null, "X");
 
     const res = await reportIssue(ws.engine, { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "d" });
@@ -1194,7 +1194,7 @@ describe("reportIssue", () => {
   });
 
   it("places the Context section between Observation and Resolution when context is given", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
 
     const res = await reportIssue(ws.engine, {
@@ -1213,7 +1213,7 @@ describe("reportIssue", () => {
   // `execute`, so a dry run touches the filesystem. Every other dry run in this feature
   // is read-only, and that is the contract callers rely on when they preview.
   it("leaves source/reports/ untouched during a DRY RUN", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
     const reportsDir = join(ws.root, "source", "reports");
     rmSync(reportsDir, { recursive: true, force: true });
@@ -1227,7 +1227,7 @@ describe("reportIssue", () => {
   });
 
   it("names every unresolved source in one INVALID_SOURCE_ID error", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     seedAdr("ADR-PROJ-0001", "my-initiative", "X");
 
     await expect(
@@ -1298,7 +1298,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
     expect(res.inferredTags).toEqual(["topic/alpha", "topic/charter-only", "topic/plan-only"]);
     expect(res.documentsScanned).toBe(3);
@@ -1336,7 +1336,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     ws.writeRaw(join(ws.sourceRoot, "my-initiative", "evidence", "plain.md"), "# Just prose, no frontmatter\n");
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
     expect(res.inferredTags).toEqual(["topic/alpha"]);
     expect(res.documentsScanned).toBe(1);
@@ -1359,7 +1359,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
     expect(res.inferredTags).toEqual(["topic/alpha"]);
   });
 
@@ -1393,18 +1393,18 @@ describe("recoverInitiativeManifest inference scope", () => {
     const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
 
     expect(res.content).toBe(
-      '{\n  "adr_prefix": "ADR-RECOV",\n  "tags": [\n    "topic/alpha",\n    "topic/beta"\n  ],\n  "recommends": []\n}\n',
+      '{\n  "prefix": "RECOV",\n  "tags": [\n    "topic/alpha",\n    "topic/beta"\n  ],\n  "recommends": []\n}\n',
     );
     expect(res.path).toBe(join("source", "initiatives", "my-initiative", "initiative.json"));
   });
 
-  it("serializes an empty vocabulary as `tags: []` with no adr_prefix key", async () => {
+  it("serializes an empty vocabulary as `tags: []`", async () => {
     makeAbsent("my-initiative");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
-    expect(res.content).toBe('{\n  "tags": [],\n  "recommends": []\n}\n');
-    expect(res.adrPrefix).toBeNull();
+    expect(res.content).toBe('{\n  "prefix": "PROJ",\n  "tags": [],\n  "recommends": []\n}\n');
+    expect(res.prefixSource).toBe("argument");
     expect(res.documentsScanned).toBe(0);
   });
 
@@ -1435,7 +1435,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     expect((await getAllDocuments(ws.engine)).map(d => d.id)).toEqual([]); // still the stale cache
 
-    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: true });
+    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
 
     expect((await getAllDocuments(ws.engine)).map(d => d.id)).toEqual(["ADR-PROJ-0001"]);
   });

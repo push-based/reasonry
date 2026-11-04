@@ -29,11 +29,11 @@ function manifestPath(w: TempWorkspace, slug: string): string {
 describe("recover_initiative tool", () => {
   it("previews (dry-run) a manifest for a manifest-less initiative without writing", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("legacy", { adr_prefix: "ADR-LEG" });
+    ws.addInitiative("legacy", { prefix: "LEG" });
     rmSync(manifestPath(ws, "legacy")); // make it manifest-less
     ws.reset();
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", execute: false });
+    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", prefix: "LEG", execute: false });
     const out = text(r);
 
     expect(r.isError).toBeFalsy();
@@ -45,11 +45,11 @@ describe("recover_initiative tool", () => {
 
   it("writes the manifest on execute", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("legacy", { adr_prefix: "ADR-LEG" });
+    ws.addInitiative("legacy", { prefix: "LEG" });
     rmSync(manifestPath(ws, "legacy"));
     ws.reset();
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", execute: true });
+    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", prefix: "LEG", execute: true });
     expect(r.isError).toBeFalsy();
     expect(text(r)).toContain("Wrote");
     expect(existsSync(manifestPath(ws, "legacy"))).toBe(true);
@@ -57,7 +57,7 @@ describe("recover_initiative tool", () => {
 
   it("refuses to overwrite a valid manifest (isError)", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("healthy", { adr_prefix: "ADR-OK", tags: ["topic/x"] });
+    ws.addInitiative("healthy", { prefix: "OK", tags: ["topic/x"] });
 
     const r = await recoverInitiativeTool(ws.engine).handler({ slug: "healthy", execute: false });
     expect(r.isError).toBe(true);
@@ -92,7 +92,7 @@ describe("validate tool — initiative target", () => {
 
   it("reports clean when all manifests are valid", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("healthy", { adr_prefix: "ADR-OK" });
+    ws.addInitiative("healthy", { prefix: "OK" });
 
     const r = await validateTool(ws.engine).handler({ target: "initiative", strict: false });
     const out = text(r);

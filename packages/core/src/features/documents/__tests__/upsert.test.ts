@@ -37,7 +37,7 @@ const ADR_BODY = [
 ].join("\n");
 
 function seed(extra: Record<string, unknown> = {}): string {
-  ws.addInitiative(INIT, { adr_prefix: "ADR-PROJ", tags: ["topic/performance", "kind/decision"] });
+  ws.addInitiative(INIT, { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   return ws.writeSource(
     `${INIT}/decisions/accepted/ADR-PROJ-0001-caching.md`,
     {
@@ -308,7 +308,7 @@ export default {
 
   async function seedHooks(): Promise<ReturnType<typeof loadHookRegistry>> {
     const file = uniq();
-    const dir = ws.addInitiative(INIT, { adr_prefix: "ADR-PROJ", tags: ["kind/decision"], hooks: file });
+    const dir = ws.addInitiative(INIT, { prefix: "PROJ", tags: ["kind/decision"], hooks: file });
     ws.writeRaw(join(dir, file), MODULE);
     return loadHookRegistry(ws.engine);
   }
@@ -381,7 +381,7 @@ export default {
   });
 
   it("refuses to run while a hook module is broken", async () => {
-    ws.addInitiative(INIT, { adr_prefix: "ADR-PROJ", tags: [], hooks: "missing.mjs" });
+    ws.addInitiative(INIT, { prefix: "PROJ", tags: [], hooks: "missing.mjs" });
     const hooks = await loadHookRegistry(ws.engine);
     await expect(upsertDocument(ws.engine, { type: "adr", initiative: INIT, title: "X", hooks })).rejects.toThrow(
       /Cannot upsert while a hook module is broken — my-initiative: hooks module not found/,

@@ -52,7 +52,6 @@ export const BaseFrontmatterSchema = z
     // (the settling doc points at what it settled); `refined_by` stays loser-side.
     resolves: z.array(z.string()).optional(),
     refined_by: z.array(z.string()).optional(),
-    adr_prefix: z.string().optional(),
     // Alternate search terms / keywords (RFC-KI-0007) — cross-vocabulary recall aids,
     // folded into the indexed body at index time (not a native search field).
     aliases: z.array(z.string()).optional(),
@@ -81,7 +80,6 @@ const KNOWN_SOURCE_FIELDS: ReadonlySet<string> = new Set([
   "succeeded_by",
   "resolves",
   "refined_by",
-  "adr_prefix",
   "aliases",
   "provenance",
   "links",
@@ -106,6 +104,7 @@ const RETIRED_SOURCE_FIELDS: Readonly<Record<string, string>> = {
   related: "links",
   evidence: "links (the target's own doc_type says it is evidence)",
   depends_on: "links",
+  adr_prefix: "`prefix` in the initiative's initiative.json",
 };
 
 export function validateSourceFrontmatter(
@@ -267,14 +266,14 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 12. ID prefix must match the initiative's adr_prefix — the shape scaffold mints
-  // (ADR-<PREFIX>-NNNN / RFC-<infix>-NNNN / EVID-<infix>-NNNN). Applies only to
-  // adr/rfc/evidence: charter/context/plan carry bare ids and reports have their own
-  // validator. Skipped when no adr_prefix is resolvable (absent manifest, no charter
-  // fallback) — an unconfigured initiative is unconstrained, like the tag gate.
-  if ((TAGS_REQUIRED_TYPES as readonly string[]).includes(docType) && initCfg?.adr_prefix) {
+  // 12. ID prefix must match the initiative's prefix and the type's ID start — the shape
+  // scaffold mints (START-PREFIX-NNNN). Applies only to adr/rfc/evidence: charter/context/
+  // plan carry named ids and reports have their own validator. Skipped when the manifest
+  // is absent or invalid, which validate reports on its own.
+  const idStart = typeBlock(engine.config, docType)?.id.start;
+  if ((TAGS_REQUIRED_TYPES as readonly string[]).includes(docType) && initCfg && idStart) {
     const idStr = fm.id as string | undefined;
-    const expected = expectedIdPrefix(docType as "adr" | "rfc" | "evidence", initCfg.adr_prefix);
+    const expected = expectedIdPrefix(idStart, initCfg.prefix);
     if (idStr && !new RegExp(`^${escapeForRegex(expected)}-\\d+$`).test(idStr)) {
       errors.push(`Invalid id "${idStr}" for initiative "${initiative}" (expected: ${expected}-NNNN)`);
     }

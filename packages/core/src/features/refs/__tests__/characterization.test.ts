@@ -42,7 +42,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     // ── ADR-PROJ-0001: referenced only from the wiki ──────────────────────────
     ws.writeSource(
@@ -337,7 +337,7 @@ describe("orphansCore — wiki pages count as documents", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     // Referenced only from a wiki page.
     ws.writeSource(
@@ -413,7 +413,7 @@ describe("refsCore — inline id regex is rebuilt per call", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     // Body mention of an id belonging to a prefix that does not exist yet.
     ws.writeSource(
@@ -457,7 +457,7 @@ describe("refsCore — inline id regex is rebuilt per call", () => {
     // Phase 2 — a second initiative appears on disk (addInitiative resets the id
     // pattern cache). No module reload happens: refs.ts must re-derive its regex
     // inside the call, or the inline mention stays invisible (RFC-KI-0011).
-    ws.addInitiative("other-initiative", { adr_prefix: "ADR-OPS" });
+    ws.addInitiative("other-initiative", { prefix: "OPS" });
     const after = await refsCore(ws.engine, ["ADR-OPS-0001"]);
     const entry = after.references["ADR-OPS-0001"];
     expect(sourceIds(entry)).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
@@ -510,7 +510,7 @@ describe("refsCore/orphansCore — wiki pages when no initiative directory exist
 
     // Adding an EMPTY initiative — no documents, nothing to do with the wiki — is
     // enough to make the same wiki page visible.
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const after = await refsCore(ws.engine, ["ADR-PROJ-0001"]);
     expect(sourceIds(after.references["ADR-PROJ-0001"])).toEqual(["WIKI/RULES/NAMING"]);
@@ -526,7 +526,7 @@ describe("refsCore — a non-string entry inside `links`", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
@@ -568,7 +568,7 @@ describe("refsCore — a non-string entry inside a wiki `sources`", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },

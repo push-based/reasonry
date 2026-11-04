@@ -34,7 +34,7 @@ function removeManifest(slug: string): void {
   ws.reset();
 }
 
-/** Write a charter carrying an adr_prefix — the loader's charter-fallback source. */
+/** Write a charter carrying a legacy adr_prefix, which the loader no longer reads. */
 function writeCharter(slug: string, adrPrefix: string): void {
   ws.writeRaw(
     charterFile(ws.sourceRoot, slug),
@@ -66,7 +66,7 @@ describe("loadInitiativeConfigResult state machine", () => {
   it("1. valid manifest → state 'valid', config populated, no diagnostics", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/x", "kind/decision"],
       recommends: ["summary"],
     });
@@ -75,26 +75,25 @@ describe("loadInitiativeConfigResult state machine", () => {
     expect(r.state).toBe("valid");
     expect(r.diagnostics).toEqual([]);
     expect(r.config).not.toBeNull();
-    expect(r.config?.adr_prefix).toBe("ADR-PROJ");
+    expect(r.config?.prefix).toBe("PROJ");
     expect(r.config?.tags).toEqual(["topic/x", "kind/decision"]);
   });
 
-  it("2. absent manifest + charter adr_prefix → 'absent', config from charter, no diagnostics", () => {
+  it("2. absent manifest + charter adr_prefix → 'absent', config null: the charter is not a fallback", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative");
     writeCharter("my-initiative", "ADR-CHART");
 
     const r = ws.engine.manifest("my-initiative");
     expect(r.state).toBe("absent");
     expect(r.diagnostics).toEqual([]);
-    expect(r.config).not.toBeNull();
-    expect(r.config?.adr_prefix).toBe("ADR-CHART");
+    expect(r.config).toBeNull();
   });
 
   it("3. absent manifest + no charter → 'absent', config null, no diagnostics", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative"); // addInitiative writes no charter
 
     const r = ws.engine.manifest("my-initiative");
@@ -103,9 +102,9 @@ describe("loadInitiativeConfigResult state machine", () => {
     expect(r.config).toBeNull();
   });
 
-  it("4. malformed JSON → 'invalid', diagnostics mention JSON, degrades to charter fallback (no throw)", () => {
+  it("4. malformed JSON → 'invalid', diagnostics mention JSON, config null (no throw)", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     writeCharter("my-initiative", "ADR-CHART"); // fallback source present
     corruptManifest("my-initiative", "{ not valid json ][");
 
@@ -116,14 +115,13 @@ describe("loadInitiativeConfigResult state machine", () => {
     expect(r.state).toBe("invalid");
     expect(r.diagnostics.length).toBeGreaterThan(0);
     expect(r.diagnostics.some(d => /json/i.test(d))).toBe(true);
-    // Value still degrades to the charter fallback rather than throwing.
-    expect(r.config).not.toBeNull();
-    expect(r.config?.adr_prefix).toBe("ADR-CHART");
+    // No fallback: the charter's legacy prefix is ignored.
+    expect(r.config).toBeNull();
   });
 
   it("5. schema violation ({tags:'nope'}) → 'invalid', diagnostics non-empty", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     corruptManifest("my-initiative", JSON.stringify({ tags: "nope" }));
 
     const r = ws.engine.manifest("my-initiative");
@@ -134,7 +132,7 @@ describe("loadInitiativeConfigResult state machine", () => {
 
   it("6. non-object ([1,2]) → 'invalid', diagnostics mention object", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     corruptManifest("my-initiative", JSON.stringify([1, 2]));
 
     const r = ws.engine.manifest("my-initiative");
@@ -147,9 +145,9 @@ describe("loadInitiativeConfigResult state machine", () => {
 // ── Backward-compat of the loadInitiativeConfig wrapper (the "no throw" design) ─
 
 describe("loadInitiativeConfig wrapper never throws", () => {
-  it("7a. invalid manifest with a charter → returns the degraded fallback config (no throw)", () => {
+  it("7a. invalid manifest with a charter → returns null, the same as the result-shaped API (no throw)", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     writeCharter("my-initiative", "ADR-CHART");
     corruptManifest("my-initiative", "{ broken");
 
@@ -157,14 +155,14 @@ describe("loadInitiativeConfig wrapper never throws", () => {
     expect(() => {
       cfg = ws.engine.manifestConfig("my-initiative");
     }).not.toThrow();
-    expect(cfg).not.toBeNull();
-    // Identical degraded value to the result-shaped API's .config.
+    expect(cfg).toBeNull();
+    // Identical value to the result-shaped API's .config.
     expect(cfg).toEqual(ws.engine.manifest("my-initiative").config);
   });
 
   it("7b. invalid manifest with no charter → returns null (no throw)", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     corruptManifest("my-initiative", "{ broken"); // no charter written
 
     let cfg: unknown = "unset";
@@ -180,7 +178,7 @@ describe("loadInitiativeConfig wrapper never throws", () => {
 describe("tag gate reacts to manifest state", () => {
   it("8. invalid manifest → ERROR that the manifest is invalid (gate no longer silently off)", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
     corruptManifest("my-initiative", "{ broken json");
 
     const { errors } = validateSourceFrontmatter(ws.engine, adrDoc("my-initiative", ["topic/x"]), "test.md", {
@@ -191,7 +189,7 @@ describe("tag gate reacts to manifest state", () => {
 
   it("9. absent manifest → NO manifest-invalid error; tags pass through unconstrained", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative"); // legitimately unconstrained
 
     const { errors } = validateSourceFrontmatter(
@@ -208,7 +206,7 @@ describe("tag gate reacts to manifest state", () => {
 
   it("10. valid manifest still rejects an out-of-vocab tag (sanity)", () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/allowed"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/allowed"] });
 
     const { errors } = validateSourceFrontmatter(
       ws.engine,
@@ -225,7 +223,7 @@ describe("tag gate reacts to manifest state", () => {
 describe("scaffoldDocument reacts to manifest state", () => {
   it("11. invalid manifest → REJECTS before writing (execute:false still throws)", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
     corruptManifest("my-initiative", "{ broken");
 
     await expect(
@@ -235,7 +233,7 @@ describe("scaffoldDocument reacts to manifest state", () => {
 
   it("12a. valid manifest → scaffolds normally", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
 
     const r = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -247,19 +245,14 @@ describe("scaffoldDocument reacts to manifest state", () => {
     expect(r.executed).toBe(false);
   });
 
-  it("12b. absent manifest with charter adr_prefix → scaffolds normally", async () => {
+  it("12b. absent manifest with charter adr_prefix → refuses: the folder is not an initiative", async () => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative");
     writeCharter("my-initiative", "ADR-CHART");
 
-    const r = await scaffoldDocument(ws.engine, {
-      type: "adr",
-      initiative: "my-initiative",
-      title: "Works absent",
-      execute: false,
-    });
-    expect(r.id).toMatch(/^ADR-CHART-\d{4}$/);
-    expect(r.executed).toBe(false);
+    await expect(
+      scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Absent", execute: false }),
+    ).rejects.toThrow(/initiative must be one of/);
   });
 });

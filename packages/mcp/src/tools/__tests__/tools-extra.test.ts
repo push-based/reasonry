@@ -28,7 +28,7 @@ function text(r: ToolResult): string {
 function setup(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", {
-    adr_prefix: "ADR-PROJ",
+    prefix: "PROJ",
     tags: ["topic/performance", "kind/decision"],
     recommends: ["summary"],
   });
@@ -318,7 +318,7 @@ describe("query_graph tool", () => {
 /** An initiative holding a single draft ADR ready to be transitioned. */
 function setupDraftAdr(): TempWorkspace {
   const w = new TempWorkspace();
-  w.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/performance"] });
+  w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance"] });
   w.writeSource(
     "my-initiative/decisions/draft/ADR-PROJ-0001-caching.md",
     {

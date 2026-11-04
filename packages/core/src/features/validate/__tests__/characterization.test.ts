@@ -73,7 +73,7 @@ function wikiPage(over: Record<string, unknown> = {}): Record<string, unknown> {
 
 function freshWorkspace(): TempWorkspace {
   const ws = new TempWorkspace();
-  ws.addInitiative(INIT, { adr_prefix: "ADR-PROJ", tags: ["topic/x", "kind/decision"], recommends: [] });
+  ws.addInitiative(INIT, { prefix: "PROJ", tags: ["topic/x", "kind/decision"], recommends: [] });
   return ws;
 }
 
@@ -264,8 +264,8 @@ describe("validate() orchestrator", () => {
     // The orchestrator checks index membership like the CLI sweep, so a clean
     // workspace lists its pages in index.md.
     ws.writeRaw(join(ws.wikiRoot, "index.md"), "# Index\n\n- [Page](rules/page.md)\n");
-    // A directory under source/initiatives/ with no manifest and no charter is NOT an
-    // initiative, so it neither counts nor warns.
+    // A directory under source/initiatives/ with no manifest is NOT an initiative: it
+    // does not count, and validate warns once that its documents are not scanned.
     mkdirSync(join(ws.sourceRoot, "stray"), { recursive: true });
     ws.reset();
 
@@ -279,10 +279,10 @@ describe("validate() orchestrator", () => {
     expect(result.xrefs!.totalErrors).toBe(1);
     expect(result.xrefs!.issues.map(i => i.type)).toEqual(["broken_id"]);
     expect(result.initiative!.totalInitiatives).toBe(1);
-    expect(result.initiative!.totalWarnings).toBe(0);
+    expect(result.initiative!.totalWarnings).toBe(1);
 
     expect(result.totalErrors).toBe(2);
-    expect(result.totalWarnings).toBe(0);
+    expect(result.totalWarnings).toBe(1);
     expect(result.valid).toBe(false);
   });
 
@@ -1117,43 +1117,43 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     ws.reset();
   }
 
-  const KNOWN_LIST = "name, adr_prefix, tags, recommends, agent, hooks";
+  const KNOWN_LIST = "name, prefix, tags, recommends, hooks";
+  const BASE = { prefix: "PROJ", tags: [], recommends: [] };
 
-  it("lists every authored key in the unknown-key message and omits the suggestion when nothing is close", async () => {
-    writeManifest(INIT, JSON.stringify({ adr_prefix: "ADR-PROJ", description: "a prose blurb" }));
+  it("lists every known key in the unknown-key error and omits the suggestion when nothing is close", async () => {
+    writeManifest(INIT, JSON.stringify({ ...BASE, description: "a prose blurb" }));
 
     const result = await validateInitiativeCore(ws.engine);
 
     expect(result.issues).toHaveLength(1);
     expect(result.issues[0].file).toBe(srcRel(INIT, INITIATIVE_CONFIG_FILE));
-    expect(result.issues[0].errors).toEqual([]);
-    expect(result.issues[0].warnings).toEqual([`Unknown key "description" (known: ${KNOWN_LIST})`]);
+    expect(result.issues[0].errors).toEqual([`Unknown key "description" (known: ${KNOWN_LIST})`]);
+    expect(result.issues[0].warnings).toEqual([]);
   });
 
-  it("emits one warning per unknown key, in authored order", async () => {
-    writeManifest(INIT, JSON.stringify({ zebra: 1, adr_prefix: "ADR-PROJ", tagz: [] }));
+  it("emits one error per unknown key, in authored order", async () => {
+    writeManifest(INIT, JSON.stringify({ zebra: 1, ...BASE, tagz: [] }));
 
     const result = await validateInitiativeCore(ws.engine);
 
-    expect(result.issues[0].warnings).toEqual([
+    expect(result.issues[0].errors).toEqual([
       `Unknown key "zebra" (known: ${KNOWN_LIST})`,
       `Unknown key "tagz" — did you mean "tags"? (known: ${KNOWN_LIST})`,
     ]);
-    expect(result.totalWarnings).toBe(2);
+    expect(result.totalErrors).toBe(2);
   });
 
-  it("reports typo warnings alongside schema errors on the same invalid manifest", async () => {
-    writeManifest(INIT, JSON.stringify({ tags: "not-an-array", tagz: ["x"] }));
+  it("reports typo errors alongside schema errors on the same invalid manifest", async () => {
+    writeManifest(INIT, JSON.stringify({ ...BASE, tags: "not-an-array", tagz: ["x"] }));
 
     const result = await validateInitiativeCore(ws.engine);
 
     expect(result.issues[0].errors.some(e => e.startsWith("tags:"))).toBe(true);
-    expect(result.issues[0].warnings).toEqual([`Unknown key "tagz" — did you mean "tags"? (known: ${KNOWN_LIST})`]);
-    expect(result.totalErrors).toBe(1);
-    expect(result.totalWarnings).toBe(1);
+    expect(result.issues[0].errors).toContain(`Unknown key "tagz" — did you mean "tags"? (known: ${KNOWN_LIST})`);
+    expect(result.totalErrors).toBe(2);
   });
 
-  it("emits no typo warnings when the JSON never parses", async () => {
+  it("emits only the JSON error when the JSON never parses", async () => {
     writeManifest(INIT, "{ not json");
 
     const result = await validateInitiativeCore(ws.engine);
@@ -1163,19 +1163,19 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     expect(result.issues[0].errors[0]).toMatch(/^invalid JSON: /);
   });
 
-  it("treats an empty object manifest as clean", async () => {
+  it("treats an empty object manifest as invalid: prefix, tags, and recommends are required", async () => {
     writeManifest(INIT, "{}");
 
     const result = await validateInitiativeCore(ws.engine);
 
     expect(result.totalInitiatives).toBe(1);
-    expect(result.issues).toEqual([]);
+    expect(result.issues[0].errors.map(e => e.split(":")[0]).sort()).toEqual(["prefix", "recommends", "tags"]);
   });
 
   it("accepts an authored `slug` key without suggesting anything for it", async () => {
     // `slug` is a known key (the loader injects it), but it is excluded from the
-    // suggestion candidates — so it must neither warn nor be proposed as a fix.
-    writeManifest(INIT, JSON.stringify({ slug: "renamed", adr_prefix: "ADR-PROJ" }));
+    // suggestion candidates — so it must neither error nor be proposed as a fix.
+    writeManifest(INIT, JSON.stringify({ slug: "renamed", ...BASE }));
 
     const result = await validateInitiativeCore(ws.engine);
 
@@ -1183,16 +1183,18 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     expect(result.issues).toEqual([]);
   });
 
-  // An initiative is identified by carrying a manifest or a charter (OQ5), not by being a
-  // directory — so a scratch/output/tooling directory that happens to sit under the source
-  // root is skipped, neither counted nor reported.
-  it("does not count a bare directory (no manifest, no charter) as an initiative", async () => {
+  // An initiative is a folder holding initiative.json. A hidden folder under the source
+  // root (tooling, scratch) is skipped; any other folder without a manifest is warned
+  // about, because none of its documents is scanned.
+  it("skips a hidden folder and warns about a visible folder without a manifest", async () => {
     mkdirSync(join(ws.sourceRoot, ".scratch"), { recursive: true });
+    mkdirSync(join(ws.sourceRoot, "stray"), { recursive: true });
     ws.reset();
 
     const result = await validateInitiativeCore(ws.engine);
 
     expect(result.totalInitiatives).toBe(1);
-    expect(result.issues).toEqual([]);
+    expect(result.issues.map(i => i.slug)).toEqual(["stray"]);
+    expect(result.totalWarnings).toBe(1);
   });
 });

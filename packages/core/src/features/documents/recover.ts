@@ -7,8 +7,13 @@
 import { writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getInitiativeSlugs, walkMarkdown } from "../../kernel/fs/walk.js";
-import { initiativeDir, readCharterAdrPrefix, INITIATIVE_CONFIG_FILE } from "../../kernel/config/layout.js";
+import { walkMarkdown } from "../../kernel/fs/walk.js";
+import {
+  initiativeDir,
+  listSourceFolders,
+  readCharterAdrPrefix,
+  INITIATIVE_CONFIG_FILE,
+} from "../../kernel/config/layout.js";
 import type { InitiativeConfigState } from "../../kernel/config/manifest.js";
 import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
@@ -17,6 +22,8 @@ import { allTypeFolders } from "../../kernel/config/types.js";
 
 export interface RecoverInitiativeOptions {
   slug: string;
+  /** The initiative's ID prefix, when neither the charter nor the old manifest holds one. */
+  prefix?: string;
   execute?: boolean;
 }
 
@@ -26,7 +33,9 @@ export interface RecoverInitiativeResult {
   content: string;
   /** Prior manifest state — always "absent" or "invalid" (never "valid"). */
   priorState: InitiativeConfigState;
-  adrPrefix: string | null;
+  prefix: string;
+  /** Where the prefix came from. */
+  prefixSource: "argument" | "manifest" | "charter";
   /** Tag vocabulary inferred from tags observed across the initiative's documents. */
   inferredTags: string[];
   /** Number of documents scanned to infer the vocabulary. */
@@ -42,8 +51,9 @@ export interface RecoverInitiativeResult {
  *
  * The inferred vocabulary is a heuristic (observed tags may include historical or
  * erroneous ones), so this is a *proposal* for a human to review under the dry-run
- * default — never an auto-applied write. adr_prefix comes from the charter, the
- * loader's own fallback source.
+ * default — never an auto-applied write. The prefix comes from the `prefix` argument,
+ * else the corrupt manifest's `prefix` or `adr_prefix`, else the charter's legacy
+ * `adr_prefix`; without any of them recovery refuses.
  */
 async function recoverInitiativeManifestCore(
   engine: Engine,
@@ -51,7 +61,8 @@ async function recoverInitiativeManifestCore(
 ): Promise<RecoverInitiativeResult> {
   const { slug, execute = false } = opts;
 
-  const knownSlugs = getInitiativeSlugs(engine);
+  // A folder without a manifest is not an initiative yet, and recovering one is the point.
+  const knownSlugs = listSourceFolders(engine.sourceRoot);
   if (!knownSlugs.includes(slug)) {
     throw new Error(`Unknown initiative "${slug}". Known: ${knownSlugs.join(", ") || "(none)"}`);
   }
@@ -63,8 +74,25 @@ async function recoverInitiativeManifestCore(
     );
   }
 
-  // adr_prefix from the charter (the loader's existing fallback source).
-  const adrPrefix = readCharterAdrPrefix(engine.sourceRoot, slug);
+  const manifestPath = join(initiativeDir(engine.sourceRoot, slug), INITIATIVE_CONFIG_FILE);
+  const prior = readPriorManifest(manifestPath);
+  const priorPrefix =
+    typeof prior?.prefix === "string"
+      ? prior.prefix
+      : typeof prior?.adr_prefix === "string"
+        ? infix(prior.adr_prefix)
+        : "";
+  const charterPrefix = infix(readCharterAdrPrefix(engine.sourceRoot, slug) ?? "");
+  const [prefix, prefixSource] = opts.prefix
+    ? [opts.prefix, "argument" as const]
+    : priorPrefix
+      ? [priorPrefix, "manifest" as const]
+      : [charterPrefix, "charter" as const];
+  if (!prefix) {
+    throw new Error(
+      `No ID prefix for "${slug}": neither its manifest nor its charter holds one. Pass prefix, such as "VT" for ADR-VT-0001.`,
+    );
+  }
 
   // Infer the vocabulary from tags observed across the initiative's own documents.
   const scanDirs = allTypeFolders(engine.config).map(sub => join(initiativeDir(engine.sourceRoot, slug), sub));
@@ -80,16 +108,15 @@ async function recoverInitiativeManifestCore(
 
   // Build the manifest (slug is loader-injected from the directory name, not written).
   const manifest: Record<string, unknown> = {};
-  if (adrPrefix) manifest.adr_prefix = adrPrefix;
+  if (typeof prior?.name === "string" && prior.name) manifest.name = prior.name;
+  manifest.prefix = prefix;
   manifest.tags = inferredTags;
   manifest.recommends = [];
 
-  const manifestPath = join(initiativeDir(engine.sourceRoot, slug), INITIATIVE_CONFIG_FILE);
   // A manifest that parsed as JSON but failed the schema may still carry a hooks path
   // (RFC-KI-0038). Recovery cannot infer one from documents, so it is carried over
   // rather than silently dropped; malformed JSON has nothing to carry.
-  const priorHooks = readPriorHooks(manifestPath);
-  if (priorHooks) manifest.hooks = priorHooks;
+  if (typeof prior?.hooks === "string" && prior.hooks) manifest.hooks = prior.hooks;
   const content = JSON.stringify(manifest, null, 2) + "\n";
 
   if (execute) {
@@ -101,25 +128,28 @@ async function recoverInitiativeManifestCore(
     path: engine.relativePath(manifestPath),
     content,
     priorState: load.state,
-    adrPrefix,
+    prefix,
+    prefixSource,
     inferredTags,
     documentsScanned: docs.length,
     executed: execute,
   };
 }
 
-/** The `hooks` string of a manifest whose JSON still parses, else null. */
-function readPriorHooks(manifestPath: string): string | null {
+/** The object of a manifest whose JSON still parses, else null. */
+function readPriorManifest(manifestPath: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(readFileSync(manifestPath, "utf-8"));
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      const hooks = (parsed as Record<string, unknown>).hooks;
-      if (typeof hooks === "string" && hooks.length > 0) return hooks;
-    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
   } catch {
     /* absent or malformed: nothing to carry */
   }
   return null;
+}
+
+/** The initiative's part of a legacy adr_prefix: "VT" from "ADR-VT". */
+function infix(adrPrefix: string): string {
+  return adrPrefix.replace(/^ADR-?/, "");
 }
 
 export async function recoverInitiativeManifest(

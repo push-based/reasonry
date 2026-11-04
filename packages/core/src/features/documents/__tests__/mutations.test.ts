@@ -27,7 +27,7 @@ function readFm(absPath: string) {
 
 describe("scaffoldDocument", () => {
   it("dry-run (execute omitted) returns planned id/fileName/content WITHOUT writing", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x", "kind/decision"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -50,7 +50,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("caps a long title's slug at a word boundary so the filename fits in 255 bytes", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const title = Array.from({ length: 40 }, (_, i) => `word${i}`).join(" "); // ~270 chars
 
     const res = await scaffoldDocument(ws.engine, { type: "evid", initiative: "my-initiative", title, execute: true });
@@ -63,7 +63,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("execute:true writes the file on disk with correct frontmatter", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -83,7 +83,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("increments the next id when a doc already exists in the target tree", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0003-existing.md",
       {
@@ -102,7 +102,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("rfc scaffolds flat under proposals/ with an RFC id", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "A Proposal" });
     expect(res.id).toBe("RFC-PROJ-0001");
@@ -112,7 +112,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("evid scaffolds flat under evidence/ with doc_type evidence", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "evid",
@@ -126,7 +126,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("places an ADR under decisions/draft/ when that subdir exists", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     mkdirSync(join(ws.sourceRoot, "my-initiative", "decisions", "draft"), { recursive: true });
 
     const res = await scaffoldDocument(ws.engine, {
@@ -140,7 +140,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("accepts a tag that is in the initiative vocabulary and emits it in the content", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x", "kind/decision"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -152,7 +152,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("rejects a tag that is not in the initiative vocabulary", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x", "kind/decision"] });
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     await expect(
       scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Bad Tag", tags: ["bogus"] }),
@@ -160,7 +160,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("leaves tags unconstrained for an initiative with an empty vocabulary", async () => {
-    ws.addInitiative("free-initiative", { adr_prefix: "ADR-PROJ", tags: [] });
+    ws.addInitiative("free-initiative", { prefix: "PROJ", tags: [] });
 
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -184,7 +184,7 @@ describe("scaffoldDocument", () => {
   // What this test was actually protecting survives intact: links live in a flat
   // frontmatter array, never the old nested `related:` map.
   it("scaffolds the flat links: [] frontmatter shape, never the old nested related: map", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const adr = await scaffoldDocument(ws.engine, {
       type: "adr",
@@ -220,7 +220,7 @@ describe("scaffoldDocument", () => {
   // targetDir is placement only — the scan is always initiative-scoped.
   describe("ID minting is initiative-scoped, not targetDir-scoped", () => {
     it("continues the sequence when scaffolding into an empty sibling subdirectory", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.writeSource(
         "my-initiative/decisions/accepted/ADR-PROJ-0001-existing.md",
         {
@@ -251,7 +251,7 @@ describe("scaffoldDocument", () => {
     });
 
     it("sees the highest ID wherever it sits in the initiative, across status folders", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
       for (const [n, folder] of [
         ["0002", "draft"],
         ["0007", "accepted"],
@@ -287,7 +287,7 @@ describe("scaffoldDocument", () => {
       ["rfc", "proposals", "RFC-PROJ-0003", "RFC-PROJ-0004"],
       ["evid", "evidence", "EVID-PROJ-0003", "EVID-PROJ-0004"],
     ] as const)("%s minting ignores an empty targetDir the same way", async (type, subdir, existingId, expectedId) => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.writeSource(
         `my-initiative/${subdir}/${existingId}-existing.md`,
         {
@@ -314,8 +314,8 @@ describe("scaffoldDocument", () => {
     });
 
     it("does not let another initiative's numbering leak in", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
-      ws.addInitiative("other-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
+      ws.addInitiative("other-initiative", { prefix: "PROJ" });
       ws.writeSource(
         "other-initiative/decisions/accepted/ADR-PROJ-0042-elsewhere.md",
         {
@@ -342,7 +342,7 @@ describe("scaffoldDocument", () => {
   // now serialized in-process and written exclusively (`wx`) with a bounded retry.
   describe("concurrent execution mints distinct IDs", () => {
     it("gives every concurrent scaffold its own id and its own file", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const results = await Promise.all(
         ["First Thing", "Second Thing", "Third Thing"].map(title =>
@@ -361,7 +361,7 @@ describe("scaffoldDocument", () => {
     });
 
     it("does not clobber when concurrent scaffolds share a title (identical file name)", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const results = await Promise.all([
         scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Same Title", execute: true }),
@@ -377,7 +377,7 @@ describe("scaffoldDocument", () => {
     });
 
     it("serializes concurrent RFC scaffolds too", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const results = await Promise.all([
         scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Proposal A", execute: true }),
@@ -392,7 +392,7 @@ describe("scaffoldDocument", () => {
   // and read the repeated id as a reservation write them on top of each other.
   describe("idProvisional marks an unreserved id", () => {
     it("is true for a dry run and false once written", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const preview = await scaffoldDocument(ws.engine, {
         type: "adr",
@@ -411,7 +411,7 @@ describe("scaffoldDocument", () => {
     });
 
     it("returns the SAME id for back-to-back dry runs, and advances only on execute", async () => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const a = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "One" });
       const b = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Two" });
@@ -425,7 +425,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("rejects an unknown initiative", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(
       scaffoldDocument(ws.engine, { type: "adr", initiative: "does-not-exist", title: "T" }),
@@ -433,7 +433,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("rejects an empty title", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "" })).rejects.toThrow(
       /title is required/,
@@ -448,7 +448,7 @@ describe("scaffoldDocument", () => {
   it.each(["adr", "rfc", "evid"] as const)(
     "emits parseable frontmatter for a double-quoted title in a %s",
     async type => {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
       const title = 'Introduction to "Deep Learning"';
 
       const res = await scaffoldDocument(ws.engine, { type, initiative: "my-initiative", title, execute: true });
@@ -465,7 +465,7 @@ describe("scaffoldDocument", () => {
     ["a backslash", "Windows path C:\\Users\\x"],
     ["both a quote and a backslash", 'Both "quoted" and \\ slashed'],
   ])("emits parseable frontmatter for a title containing %s", async (_label, title) => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title, execute: true });
 
@@ -476,7 +476,7 @@ describe("scaffoldDocument", () => {
   });
 
   it("emits parseable frontmatter for a double-quoted summary", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const summary = 'Covers the "attention" mechanism.';
 
     const res = await scaffoldDocument(ws.engine, {
@@ -508,7 +508,7 @@ describe("scaffoldDocument", () => {
     ["rfc", "rfc"],
     ["evid", "evidence"],
   ] as const)("scaffolds a %s whose body passes checkTemplateConformance", async (type, docTypeValue) => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
       type,
@@ -550,7 +550,7 @@ describe("scaffoldDocument", () => {
     // emitting the union would hand every EVID three headings to delete.
     ["evid", ["What This Evidence Is", "Links"]],
   ] as const)("emits exactly the required sections for a %s, in contract order", async (type, expected) => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, { type, initiative: "my-initiative", title: "Sections" });
 
@@ -562,7 +562,7 @@ describe("scaffoldDocument", () => {
 
 describe("transitionStatus", () => {
   it("execute:true changes status and MOVES an ADR between decisions/<from> and decisions/<to>", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
       "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
       {
@@ -598,7 +598,7 @@ describe("transitionStatus", () => {
   });
 
   it("dry-run does NOT move or rewrite the file", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
       "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
       {
@@ -626,7 +626,7 @@ describe("transitionStatus", () => {
   });
 
   it("leaves non-ADR doc types in place (no folder move)", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const rfcPath = ws.writeSource(
       "my-initiative/proposals/RFC-PROJ-0001-idea.md",
       {
@@ -654,7 +654,7 @@ describe("transitionStatus", () => {
   });
 
   it("requires succeededBy when transitioning to superseded", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-old.md",
       {
@@ -679,7 +679,7 @@ describe("transitionStatus", () => {
   });
 
   it("superseded transition adds succeeded_by + deprecation notice, and moves the file", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-old.md",
       {
@@ -736,7 +736,7 @@ describe("transitionStatus", () => {
   // is behaviour the old write path could not express.
   describe("succeeded_by is append-tolerant", () => {
     function seedPair(ws: TempWorkspace, fmExtra: string): string {
-      ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      ws.addInitiative("my-initiative", { prefix: "PROJ" });
       const dir = join(ws.sourceRoot, "my-initiative", "decisions", "accepted");
       mkdirSync(dir, { recursive: true });
       const target = join(dir, "ADR-PROJ-0001-old.md");
@@ -839,7 +839,7 @@ describe("transitionStatus", () => {
   });
 
   it("appends a changelog entry unless noChangelog is set", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
       {
@@ -865,7 +865,7 @@ describe("transitionStatus", () => {
   });
 
   it("does not append a changelog when noChangelog is true", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
       {
@@ -896,7 +896,7 @@ describe("transitionStatus", () => {
   });
 
   it("rejects an invalid target status", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "totally-bogus" })).rejects.toThrow(
       /Invalid to_status/,
@@ -904,7 +904,7 @@ describe("transitionStatus", () => {
   });
 
   it("rejects when the document cannot be found", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-9999", toStatus: "accepted" })).rejects.toThrow(
       /Document not found/,
@@ -931,7 +931,7 @@ describe("transitionStatus", () => {
     ["blocked", "blocked"],
     ["archived", "archived"],
   ])("moves an ADR transitioned to %s into decisions/%s/", async (toStatus, folder) => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/draft/ADR-PROJ-0001-mover.md",
       {
@@ -958,7 +958,7 @@ describe("transitionStatus", () => {
   });
 
   it("rejects `pending`, which is no longer a status", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "pending" })).rejects.toThrow(
       /Invalid to_status/,
@@ -970,7 +970,7 @@ describe("transitionStatus", () => {
 
 describe("reportIssue", () => {
   function seedSource() {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-x.md",
       {
@@ -1117,8 +1117,8 @@ describe("reportIssue", () => {
   });
 
   it("labels the initiative cross-initiative when sources span initiatives", async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
-    ws.addInitiative("other-initiative", { adr_prefix: "ADR-OPS" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    ws.addInitiative("other-initiative", { prefix: "OPS" });
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-x.md",
       {

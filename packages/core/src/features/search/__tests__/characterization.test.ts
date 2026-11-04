@@ -33,7 +33,7 @@ let ws: TempWorkspace;
 
 beforeEach(() => {
   ws = new TempWorkspace();
-  ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/search"], recommends: [] });
+  ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/search"], recommends: [] });
 });
 
 afterEach(() => ws?.cleanup());
@@ -147,7 +147,7 @@ function seedRarity(w: TempWorkspace): void {
 
 /** Three documents spread over two initiatives, two doc types and two statuses. */
 function seedFilters(w: TempWorkspace): void {
-  w.addInitiative("other-initiative", { adr_prefix: "ADR-OPS", tags: ["topic/ops"], recommends: [] });
+  w.addInitiative("other-initiative", { prefix: "OPS", tags: ["topic/ops"], recommends: [] });
   w.writeSource(
     "my-initiative/decisions/accepted/ADR-PROJ-0001-a.md",
     {

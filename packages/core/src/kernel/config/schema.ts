@@ -199,42 +199,25 @@ export type DocsMcpConfig = z.infer<typeof DocsMcpConfigSchema>;
 export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 
 /**
- * Per-initiative manifest: source/initiatives/<slug>/initiative.json.
- * Holds everything that varies by initiative — the tag vocabulary, the ADR id
- * prefix, recommended frontmatter fields, and the agent output root.
- * `slug` is injected by the loader from the directory name (not stored in the file).
+ * Per-initiative manifest: source/initiatives/<slug>/initiative.json (decision 9). Holds
+ * what varies by initiative: its name, its ID prefix, its tag vocabulary, recommended
+ * frontmatter fields, and its hook module. A folder under the source root is an
+ * initiative exactly when it holds this file. `slug` is injected by the loader from the
+ * directory name (not stored in the file).
  */
-export const InitiativeConfigSchema = z
-  .object({
-    slug: z.string(),
-    name: z.string().optional(),
-    adr_prefix: z.string().optional(),
-    tags: z.array(z.string()).default([]),
-    recommends: z.array(z.string()).default([]),
-    // Output root for this initiative's agent artifacts
-    // (optional; defaults to output/ai/<slug>-agent/).
-    agent: z.object({ root: z.string() }).passthrough().optional(),
-    // Path of this initiative's hook module (validate / parse per doc_type), relative to
-    // the initiative directory. Loaded by the host, never by this schema (RFC-KI-0038).
-    hooks: z.string().min(1).optional(),
-  })
-  .passthrough();
+export const InitiativeConfigSchema = z.strictObject({
+  slug: z.string(),
+  name: z.string().min(1).optional(),
+  // The initiative's part of every numbered ID: "VT" in ADR-VT-0001 and RFC-VT-0003.
+  prefix: z.string().regex(/^[A-Z][A-Z0-9]*$/, "Expected upper-case letters and digits, such as VT"),
+  tags: z.array(z.string()),
+  recommends: z.array(z.string()),
+  // Path of this initiative's hook module (validate / parse per doc_type), relative to
+  // the initiative directory. Loaded by the host, never by this schema (RFC-KI-0038).
+  hooks: z.string().min(1).optional(),
+});
 
 export type InitiativeConfig = z.infer<typeof InitiativeConfigSchema>;
 
-/**
- * Top-level keys the manifest schema recognizes. `slug` is injected by the loader
- * (not authored in the file). The schema itself is `.passthrough()` so unknown keys
- * parse silently — validateInitiativeCore diffs authored keys against this set to
- * surface likely typos (e.g. "tag" for "tags") as warnings. Keep in sync with the
- * schema above.
- */
-export const INITIATIVE_CONFIG_KNOWN_KEYS = [
-  "slug",
-  "name",
-  "adr_prefix",
-  "tags",
-  "recommends",
-  "agent",
-  "hooks",
-] as const;
+/** Top-level keys a manifest may hold. `slug` is injected by the loader, never authored. */
+export const INITIATIVE_CONFIG_KNOWN_KEYS = ["slug", "name", "prefix", "tags", "recommends", "hooks"] as const;

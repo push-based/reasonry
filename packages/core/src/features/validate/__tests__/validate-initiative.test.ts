@@ -40,7 +40,7 @@ const issueFor = (result: { issues: Array<{ slug: string; errors: string[]; warn
 describe("validateInitiativeCore", () => {
   it("reports no issues for a valid manifest", async () => {
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/x"],
       recommends: ["summary"],
     });
@@ -101,64 +101,62 @@ describe("validateInitiativeCore", () => {
     expect(issue!.errors.some(e => e.includes("tags"))).toBe(true);
   });
 
-  it("warns on a typo key and suggests the intended key (tag -> tags)", async () => {
+  it("errors on a typo key and suggests the intended key (tag -> tags)", async () => {
     ws.addInitiative("my-initiative");
-    // A misspelled key parses valid under .passthrough() — no JSON/type error.
-    writeManifest("my-initiative", JSON.stringify({ tag: ["x"], adr_prefix: "ADR-PROJ" }));
+    writeManifest("my-initiative", JSON.stringify({ tag: ["x"], prefix: "PROJ", tags: [], recommends: [] }));
 
     const result = await validateInitiativeCore(ws.engine);
 
     const issue = issueFor(result, "my-initiative");
     expect(issue).toBeDefined();
-    // The point of the check: .passthrough() hides the typo, so it is NOT an error.
-    expect(issue!.errors).toEqual([]);
-    expect(issue!.warnings.length).toBeGreaterThanOrEqual(1);
-    expect(issue!.warnings.some(w => w.includes('Unknown key "tag"'))).toBe(true);
-    expect(issue!.warnings.some(w => w.includes('did you mean "tags"'))).toBe(true);
+    // The manifest is strict: an unknown key makes it invalid, so it is an error.
+    expect(issue!.errors.some(e => e.includes('Unknown key "tag"') && e.includes('did you mean "tags"'))).toBe(true);
+    expect(issue!.warnings).toEqual([]);
   });
 
-  it("warns on a typo key and suggests the intended key (recommend -> recommends)", async () => {
+  it("errors on a typo key and suggests the intended key (recommend -> recommends)", async () => {
     ws.addInitiative("my-initiative");
-    writeManifest("my-initiative", JSON.stringify({ recommend: ["summary"] }));
+    writeManifest(
+      "my-initiative",
+      JSON.stringify({ recommend: ["summary"], prefix: "PROJ", tags: [], recommends: [] }),
+    );
 
     const result = await validateInitiativeCore(ws.engine);
 
     const issue = issueFor(result, "my-initiative");
     expect(issue).toBeDefined();
-    expect(issue!.errors).toEqual([]);
-    expect(issue!.warnings.some(w => w.includes('Unknown key "recommend"'))).toBe(true);
-    expect(issue!.warnings.some(w => w.includes('did you mean "recommends"'))).toBe(true);
+    expect(
+      issue!.errors.some(e => e.includes('Unknown key "recommend"') && e.includes('did you mean "recommends"')),
+    ).toBe(true);
   });
 
-  it("reports clean when the manifest is absent but the charter has an adr_prefix", async () => {
+  it("errors on a manifest without a prefix", async () => {
+    ws.addInitiative("my-initiative");
+    writeManifest("my-initiative", JSON.stringify({ tags: [], recommends: [] }));
+
+    const issue = issueFor(await validateInitiativeCore(ws.engine), "my-initiative");
+    expect(issue!.errors.some(e => e.startsWith("prefix:"))).toBe(true);
+  });
+
+  it("warns about a folder without a manifest, whatever its charter says: it is not an initiative", async () => {
     ws.addInitiative("my-initiative");
     removeManifest("my-initiative");
-    // Charter supplies the adr_prefix → the absent manifest is a legitimate degrade.
     ws.writeRaw(charterFile(ws.sourceRoot, "my-initiative"), "---\nadr_prefix: ADR-PROJ\n---\n\n# Charter\n");
     ws.reset();
 
     const result = await validateInitiativeCore(ws.engine);
 
-    expect(result.totalErrors).toBe(0);
-    expect(result.totalWarnings).toBe(0);
-    expect(issueFor(result, "my-initiative")).toBeUndefined();
-  });
-
-  it("does not treat a directory with no manifest and no charter as an initiative", async () => {
-    ws.addInitiative("my-initiative");
-    removeManifest("my-initiative"); // no charter written → not a self-declared initiative
-
-    const result = await validateInitiativeCore(ws.engine);
-
-    // Neither a manifest nor a charter → not an initiative (OQ5); it is skipped, not warned.
-    expect(issueFor(result, "my-initiative")).toBeUndefined();
     expect(result.totalInitiatives).toBe(0);
+    expect(result.totalErrors).toBe(0);
+    expect(issueFor(result, "my-initiative")?.warnings).toEqual([
+      "No initiative.json: the folder is not an initiative, and none of its documents is scanned",
+    ]);
   });
 });
 
 describe("validate() orchestrator wiring", () => {
   it('validate("initiative") runs ONLY the initiative core', async () => {
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const result = await validate(ws.engine, "initiative");
 

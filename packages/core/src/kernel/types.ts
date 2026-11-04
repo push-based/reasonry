@@ -44,7 +44,6 @@ export interface Frontmatter {
   resolves?: string[];
   /** Documents that refine this one. Deliberately loser-side (D6), like succeeded_by. */
   refined_by?: string[];
-  adr_prefix?: string;
   aliases?: string[];
   provenance?: Provenance;
   links?: LinksField;

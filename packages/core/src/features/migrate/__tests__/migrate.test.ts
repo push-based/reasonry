@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { presetConfig } from "@docs-mcp/test-utils";
 import { MigrationFiles } from "../files.js";
 import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
@@ -180,5 +180,66 @@ describe("type-blocks", () => {
     runMigration(dir, { execute: true });
     expect(() => DocsMcpConfigSchema.parse(readJson(join(dir, "docs-mcp.config.json")))).not.toThrow();
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+});
+
+describe("initiative-prefix", () => {
+  const legacyWorkspace = (files: Record<string, string>) => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    for (const [rel, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  };
+  const SRC = "source/initiatives";
+  const charter = (extra = "") => `---\ndoc_type: charter\nid: CHARTER\n${extra}title: "C"\n---\n\n# C\n`;
+
+  it("moves adr_prefix to prefix, drops keys the engine ignored, and clears the charter line", () => {
+    const dir = legacyWorkspace({
+      [`${SRC}/a/initiative.json`]: JSON.stringify({
+        name: "A",
+        adr_prefix: "ADR-AA",
+        tags: ["t"],
+        agent: { root: "x" },
+      }),
+      [`${SRC}/a/context/charter.md`]: charter('adr_prefix: "ADR-AA"\n'),
+    });
+    const report = runMigration(dir, { execute: true });
+    expect(readJson(join(dir, SRC, "a/initiative.json"))).toEqual({
+      name: "A",
+      prefix: "AA",
+      tags: ["t"],
+      recommends: [],
+    });
+    expect(readFileSync(join(dir, SRC, "a/context/charter.md"), "utf-8")).toBe(charter());
+    expect(report.steps.find(s => s.id === "initiative-prefix")!.changes[0].summary).toMatch(/dropped keys .*: agent/);
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("creates the manifest a charter's adr_prefix stood in for", () => {
+    const dir = legacyWorkspace({ [`${SRC}/b/context/charter.md`]: charter("adr_prefix: ADR-BB\n") });
+    runMigration(dir, { execute: true });
+    expect(readJson(join(dir, SRC, "b/initiative.json"))).toEqual({ prefix: "BB", tags: [], recommends: [] });
+  });
+
+  it("asks about a folder with no prefix anywhere, and follows the answer", () => {
+    const files = { [`${SRC}/c/decisions/x.md`]: "# x\n" };
+    const open = runMigration(legacyWorkspace(files));
+    expect(open.steps.find(s => s.id === "initiative-prefix")!.questions.map(q => q.key)).toEqual(["c"]);
+
+    const none = legacyWorkspace(files);
+    runMigration(none, { execute: true, answers: { "initiative-prefix": { c: "none" } } });
+    expect(existsSync(join(none, SRC, "c/initiative.json"))).toBe(false);
+
+    const kept = legacyWorkspace(files);
+    runMigration(kept, { execute: true, answers: { "initiative-prefix": { c: "CC" } } });
+    expect(readJson(join(kept, SRC, "c/initiative.json")).prefix).toBe("CC");
+  });
+
+  it("asks about a legacy prefix that cannot be a prefix, such as a bare ADR", () => {
+    const dir = legacyWorkspace({ [`${SRC}/d/initiative.json`]: JSON.stringify({ adr_prefix: "ADR", tags: [] }) });
+    const report = runMigration(dir);
+    expect(report.steps.find(s => s.id === "initiative-prefix")!.questions[0].key).toBe("d");
   });
 });

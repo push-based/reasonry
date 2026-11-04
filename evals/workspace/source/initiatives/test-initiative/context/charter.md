@@ -4,7 +4,6 @@ id: CHARTER
 title: "Veltmark Tramways — Charter"
 status: active
 initiative: "test-initiative"
-adr_prefix: "ADR-VT"
 owners: ["Network Planning"]
 reviewers: ["Operations Board"]
 date: 2026-11-03

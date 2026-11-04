@@ -19,12 +19,12 @@ let ws: TempWorkspace;
  *  across two initiatives, two doc_types, and two statuses. */
 function seed(w: TempWorkspace): void {
   w.addInitiative("my-initiative", {
-    adr_prefix: "ADR-PROJ",
+    prefix: "PROJ",
     tags: ["topic/search", "kind/decision"],
     recommends: ["summary"],
   });
   w.addInitiative("other-initiative", {
-    adr_prefix: "ADR-OPS",
+    prefix: "OPS",
     tags: ["topic/ops", "kind/ops"],
     recommends: ["summary"],
   });

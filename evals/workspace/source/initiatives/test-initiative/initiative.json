@@ -1,6 +1,6 @@
 {
   "name": "Veltmark Tramways",
-  "adr_prefix": "ADR-VT",
+  "prefix": "VT",
   "tags": [
     "topic/network",
     "topic/fares",
@@ -13,6 +13,7 @@
     "kind/reference",
     "kind/evidence"
   ],
-  "recommends": ["summary"],
-  "agent": { "root": "output/ai/test-initiative-agent" }
+  "recommends": [
+    "summary"
+  ]
 }

@@ -35,7 +35,7 @@ describe("validateSourceCore", () => {
   beforeEach(() => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/x", "kind/decision"],
       recommends: [],
     });
@@ -237,7 +237,7 @@ describe("validateSourceCore", () => {
     });
 
     it("catches a collision across initiatives sharing an adr_prefix", async () => {
-      ws.addInitiative("other-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"], recommends: [] });
+      ws.addInitiative("other-initiative", { prefix: "PROJ", tags: ["topic/x"], recommends: [] });
       ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-here.md", validAdr());
       ws.writeSource(
         "other-initiative/decisions/accepted/ADR-PROJ-0001-there.md",
@@ -294,7 +294,7 @@ describe("validateWikiCore", () => {
   beforeEach(() => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/x", "kind/decision"],
       recommends: [],
     });
@@ -434,7 +434,7 @@ describe("validateSourceCore — provenance completeness", () => {
   beforeEach(() => {
     ws = new TempWorkspace();
     ws.addInitiative("prov-initiative", {
-      adr_prefix: "ADR-PROV",
+      prefix: "PROV",
       tags: ["topic/x", "provenance/first-party", "provenance/derived"],
       recommends: [],
     });
@@ -461,7 +461,7 @@ describe("validateSourceCore — provenance completeness", () => {
   });
 
   it("does not warn for an initiative with no provenance vocabulary", async () => {
-    ws.addInitiative("plain-initiative", { adr_prefix: "ADR-PLAIN", tags: ["topic/x"], recommends: [] });
+    ws.addInitiative("plain-initiative", { prefix: "PLAIN", tags: ["topic/x"], recommends: [] });
     ws.writeSource(
       "plain-initiative/decisions/accepted/ADR-PLAIN-0001-x.md",
       validAdr({ id: "ADR-PLAIN-0001", initiative: "plain-initiative", tags: ["topic/x"] }),
@@ -482,7 +482,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
   beforeEach(() => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/x", "kind/decision"],
       recommends: [],
     });

@@ -12,7 +12,7 @@ const text = (r: ToolResult): string => r.content.map(c => c.text).join("\n");
 
 function setup(): TempWorkspace {
   const w = new TempWorkspace();
-  w.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/performance", "kind/decision"] });
+  w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   w.writeSource(
     "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md",
     {

@@ -669,7 +669,7 @@ describe("checkStatus", () => {
 
   beforeAll(() => {
     statusWs = new TempWorkspace();
-    statusWs.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    statusWs.addInitiative("my-initiative", { prefix: "PROJ" });
     statusWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -748,7 +748,7 @@ describe("buildGraphCore scan surface", () => {
 
   beforeAll(() => {
     buildWs = new TempWorkspace();
-    buildWs.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    buildWs.addInitiative("my-initiative", { prefix: "PROJ" });
     buildWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -913,7 +913,7 @@ describe("buildGraphCore related_sources entry handling", () => {
   it("skips non-string related_sources entries, leaving them for the schema", async () => {
     const reportWs = new TempWorkspace();
     try {
-      reportWs.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+      reportWs.addInitiative("my-initiative", { prefix: "PROJ" });
       reportWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
         doc_type: "adr",
         id: "ADR-PROJ-0001",

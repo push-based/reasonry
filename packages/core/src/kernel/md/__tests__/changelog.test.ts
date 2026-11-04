@@ -24,7 +24,7 @@ function read(slug = SLUG): string {
 
 beforeEach(() => {
   ws = new TempWorkspace();
-  ws.addInitiative(SLUG, { adr_prefix: "ADR-PROJ" });
+  ws.addInitiative(SLUG, { prefix: "PROJ" });
 });
 
 afterEach(() => {

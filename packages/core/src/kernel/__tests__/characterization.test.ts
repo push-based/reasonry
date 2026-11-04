@@ -112,7 +112,7 @@ describe("walk.ts — traversal edges", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     decisionsDir = join(ws.sourceRoot, "my-initiative", "decisions");
 
     ws.writeSource(
@@ -182,7 +182,7 @@ describe("walk.ts — a source root that does not exist", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
     // Delete the configured source root out from under the loaded config.
     rmSync(ws.sourceRoot, { recursive: true, force: true });
     ws.reset();
@@ -210,7 +210,7 @@ describe("engine path helpers — every path is relative to the engine's root", 
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
   });
 
   afterAll(() => ws.cleanup());

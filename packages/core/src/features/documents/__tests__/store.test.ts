@@ -10,7 +10,7 @@ let ws: TempWorkspace;
 beforeEach(() => {
   ws = new TempWorkspace();
   ws.addInitiative("my-initiative", {
-    adr_prefix: "ADR-PROJ",
+    prefix: "PROJ",
     tags: ["topic/x", "kind/decision"],
     recommends: ["summary"],
   });

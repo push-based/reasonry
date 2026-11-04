@@ -16,7 +16,7 @@ let errs: string[];
 
 beforeEach(() => {
   ws = new TempWorkspace();
-  ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x"] });
+  ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
   ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
     doc_type: "adr",
     id: "ADR-PROJ-0001",

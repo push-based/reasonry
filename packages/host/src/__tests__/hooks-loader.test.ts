@@ -55,20 +55,29 @@ describe("loadHookRegistry", () => {
     const dir = ws.addInitiative("alpha", { hooks: "missing.mjs" });
     expect((await load()).get("alpha")!.diagnostics[0]).toMatch(/^hooks module not found: "missing.mjs"/);
 
-    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ adr_prefix: "ADR-PROJ", hooks: "../escape.mjs" }));
+    writeFileSync(
+      join(dir, "initiative.json"),
+      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: "../escape.mjs" }),
+    );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual([
       'hooks path "../escape.mjs" escapes the initiative directory',
     ]);
 
     mkdirSync(join(dir, "hooksdir"));
-    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ adr_prefix: "ADR-PROJ", hooks: "hooksdir" }));
+    writeFileSync(
+      join(dir, "initiative.json"),
+      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: "hooksdir" }),
+    );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual(['hooks path "hooksdir" must be a file, not a directory']);
 
     const broken = uniq();
     ws.writeRaw(join(dir, broken), "export default { adr: { validate: (");
-    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ adr_prefix: "ADR-PROJ", hooks: broken }));
+    writeFileSync(
+      join(dir, "initiative.json"),
+      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: broken }),
+    );
     ws.reset();
     // Under vitest the module goes through Vite's parser first, so the error text is
     // Vite's; under plain Node it is a SyntaxError. Both carry the same prefix.
@@ -78,7 +87,10 @@ describe("loadHookRegistry", () => {
 
     const shape = uniq();
     ws.writeRaw(join(dir, shape), "export default 42;");
-    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ adr_prefix: "ADR-PROJ", hooks: shape }));
+    writeFileSync(
+      join(dir, "initiative.json"),
+      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: shape }),
+    );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual([
       `hooks module "${shape}": default export must be an object keyed by doc_type, got number`,
@@ -89,7 +101,7 @@ describe("loadHookRegistry", () => {
     const dir = ws.addInitiative("alpha");
     writeFileSync(
       join(dir, "initiative.json"),
-      JSON.stringify({ adr_prefix: "ADR-PROJ", tags: "not-an-array", hooks: "h.mjs" }),
+      JSON.stringify({ prefix: "PROJ", tags: "not-an-array", hooks: "h.mjs" }),
     );
     ws.reset();
     const entry = (await load()).get("alpha")!;
@@ -98,7 +110,7 @@ describe("loadHookRegistry", () => {
       "initiative.json is invalid, so its hooks were not loaded — fix the manifest first",
     ]);
     // The same invalid manifest without a hooks key is nobody's business here.
-    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ adr_prefix: "ADR-PROJ", tags: "not-an-array" }));
+    writeFileSync(join(dir, "initiative.json"), JSON.stringify({ prefix: "PROJ", tags: "not-an-array" }));
     ws.reset();
     expect((await load()).size).toBe(0);
   });

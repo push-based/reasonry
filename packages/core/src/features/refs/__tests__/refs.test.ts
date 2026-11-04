@@ -25,7 +25,7 @@ describe("refsCore", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     // Target of all references.
     ws.writeSource(
@@ -152,7 +152,7 @@ describe("refsCore succeeded_by handling", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     ws.writeSource(
       "my-initiative/decisions/superseded/ADR-PROJ-0001-old.md",
@@ -209,7 +209,7 @@ describe("orphansCore", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     // Referenced by 0002 → not an orphan.
     ws.writeSource(
@@ -272,7 +272,7 @@ describe("refsCore flat links and promoted top-level fields", () => {
 
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ" });
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     ws.writeSource(
       "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",

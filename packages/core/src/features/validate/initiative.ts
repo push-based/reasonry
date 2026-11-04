@@ -3,11 +3,9 @@
  * core. Pure detection: it reads and reports, never mutates.
  */
 
-import { readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { distance } from "fastest-levenshtein";
-import { initiativeDir, readCharterAdrPrefix, INITIATIVE_CONFIG_FILE } from "../../kernel/config/layout.js";
+import { initiativeDir, listSourceFolders, INITIATIVE_CONFIG_FILE } from "../../kernel/config/layout.js";
 import { INITIATIVE_CONFIG_KNOWN_KEYS } from "../../kernel/config/schema.js";
 import { getInitiativeSlugs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -54,14 +52,10 @@ export interface ValidateInitiativeOptions {
 /**
  * Validate each initiative's initiative.json manifest. Mirrors the source/wiki cores.
  *
- * - Errors: malformed JSON, non-object manifest, and schema type violations — the
- *   states the loader today swallows into a silent empty-vocab degrade.
- * - Warnings: unknown / likely-typo top-level keys (which `.passthrough()` accepts
- *   silently).
- * A directory is only treated as an initiative when it declares itself one — a manifest
- * file (even a corrupt one) or a charter adr_prefix (OQ5, "either"); a stray directory
- * under the source root is skipped, not warned about. An absent manifest that a charter
- * still serves is a legitimate degrade and is reported clean.
+ * - Errors: malformed JSON, non-object manifest, schema violations, and unknown keys,
+ *   with the nearest known key suggested for a likely typo.
+ * - Warnings: a folder under the source root without initiative.json. The engine does not
+ *   treat it as an initiative, so none of its documents is scanned.
  */
 export async function validateInitiativeCore(
   engine: Engine,
@@ -69,14 +63,22 @@ export async function validateInitiativeCore(
 ): Promise<InitiativeValidationResult> {
   const hooks = opts?.hooks ?? engine.hooks;
   const sourceRoot = engine.sourceRoot;
-  const slugs = getInitiativeSlugs(engine).filter(
-    slug =>
-      existsSync(join(initiativeDir(sourceRoot, slug), INITIATIVE_CONFIG_FILE)) ||
-      readCharterAdrPrefix(sourceRoot, slug) !== null,
-  );
+  const slugs = getInitiativeSlugs(engine);
   const issues: InitiativeValidationIssue[] = [];
   let totalErrors = 0;
   let totalWarnings = 0;
+
+  for (const folder of listSourceFolders(sourceRoot)) {
+    if (slugs.includes(folder)) continue;
+    const file = engine.relativePath(join(initiativeDir(sourceRoot, folder), INITIATIVE_CONFIG_FILE));
+    issues.push({
+      slug: folder,
+      file,
+      errors: [],
+      warnings: [`No initiative.json: the folder is not an initiative, and none of its documents is scanned`],
+    });
+    totalWarnings += 1;
+  }
 
   for (const slug of slugs) {
     const manifestPath = join(initiativeDir(sourceRoot, slug), INITIATIVE_CONFIG_FILE);
@@ -84,44 +86,17 @@ export async function validateInitiativeCore(
     const errors: string[] = [];
     const warnings: string[] = [];
 
-    let rawManifest: string | null = null;
-    try {
-      rawManifest = await readFile(manifestPath, "utf-8");
-    } catch {
-      rawManifest = null;
-    }
-
-    if (rawManifest === null) {
-      // Absent → legitimate degrade, but only if the charter can supply a prefix.
-      if (!readCharterAdrPrefix(sourceRoot, slug)) {
-        warnings.push(
-          'No initiative.json and no charter adr_prefix — IDs will mint as bare "ADR-…" and the tag gate stays unconstrained',
-        );
-      }
-    } else {
-      // Authoritative valid/invalid + JSON/type diagnostics come from the loader,
-      // so the loader and validate agree on what "healthy" means.
-      const load = engine.manifest(slug);
-      if (load.state === "invalid") {
-        for (const d of load.diagnostics) errors.push(d);
-      }
-      // Typo detection: a misspelled key parses valid under .passthrough() and never
-      // reaches the loader's error path, so diff authored keys here regardless of state.
-      let authored: unknown;
-      try {
-        authored = JSON.parse(rawManifest);
-      } catch {
-        authored = null;
-      }
-      if (authored && typeof authored === "object" && !Array.isArray(authored)) {
-        const known = new Set(INITIATIVE_CONFIG_KNOWN_KEYS as readonly string[]);
-        const knownList = [...known].filter(k => k !== "slug").join(", ");
-        for (const key of Object.keys(authored)) {
-          if (!known.has(key)) {
-            const near = nearestKnownKey(key);
-            warnings.push(`Unknown key "${key}"${near ? ` — did you mean "${near}"?` : ""} (known: ${knownList})`);
-          }
+    const load = engine.manifest(slug);
+    if (load.state === "invalid") {
+      const knownList = INITIATIVE_CONFIG_KNOWN_KEYS.filter(k => k !== "slug").join(", ");
+      for (const d of load.diagnostics) {
+        const unknown = d.match(/^Unknown key "(.+)"$/);
+        if (!unknown) {
+          errors.push(d);
+          continue;
         }
+        const near = nearestKnownKey(unknown[1]);
+        errors.push(`${d}${near ? ` — did you mean "${near}"?` : ""} (known: ${knownList})`);
       }
     }
 

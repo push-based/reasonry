@@ -1,24 +1,22 @@
 /**
  * Per-initiative manifest loading (source/initiatives/<slug>/initiative.json), cached
  * per slug and revalidated by file stamp on every hit, so an edited, created, or
- * deleted manifest (or, on the degrade paths, charter) is picked up on the next load
- * with no relaunch. One cache per engine; it owns no process-global state.
+ * deleted manifest is picked up on the next load with no relaunch. One cache per engine;
+ * it owns no process-global state.
  */
 
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { InitiativeConfigSchema, type InitiativeConfig } from "./schema.js";
-import { INITIATIVE_CONFIG_FILE, charterFile, readCharterAdrPrefix } from "./layout.js";
+import { INITIATIVE_CONFIG_FILE } from "./layout.js";
 
 /**
  * How a manifest load resolved:
  * - `valid`   — initiative.json exists and parsed against the schema.
- * - `absent`  — no initiative.json; the value is charter-derived (or null). This is
- *               a legitimate, by-design degrade for a not-yet-filled-in initiative.
+ * - `absent`  — no initiative.json: the folder is not an initiative. The value is null.
  * - `invalid` — initiative.json exists but is malformed JSON or violates the schema.
- *               The value still degrades to the charter fallback (so callers keep
- *               working), but `diagnostics` records the failure so it is no longer
- *               silent: a corrupt manifest must not quietly disable the tag gate.
+ *               The value is null and `diagnostics` records the failure, so a corrupt
+ *               manifest is never silent.
  */
 export type InitiativeConfigState = "valid" | "absent" | "invalid";
 
@@ -31,16 +29,13 @@ export interface InitiativeConfigLoad {
 }
 
 /**
- * Cache entry: the load plus the freshness stamps of the files it was derived from.
- * `manifestStamp` is initiative.json; `charterStamp` is context/charter.md and is
- * tracked only on the degrade paths (absent/invalid), where the value may be
- * charter-derived. `null` means "file absent" — a plain string compare therefore
- * also detects a file appearing or disappearing.
+ * Cache entry: the load plus the freshness stamp of initiative.json. `null` means "file
+ * absent" — a plain string compare therefore also detects a file appearing or
+ * disappearing.
  */
 interface Entry {
   load: InitiativeConfigLoad;
   manifestStamp: string | null;
-  charterStamp: string | null;
 }
 
 /**
@@ -71,27 +66,16 @@ export class ManifestCache {
     private readonly onInvalidate: () => void = () => {},
   ) {}
 
-  private charterFallback(slug: string): InitiativeConfig | null {
-    const prefix = readCharterAdrPrefix(this.sourceRoot, slug);
-    return prefix ? InitiativeConfigSchema.parse({ slug, adr_prefix: prefix }) : null;
-  }
-
   /**
    * Load an initiative's manifest, distinguishing *absent* from *present-but-invalid*
-   * (RFC-KI-0009 Option B). `slug` is injected from the directory name. The returned
-   * `config` degrades to a charter-derived adr_prefix with an empty tag vocabulary on
-   * both degrade paths; `state` and `diagnostics` say why.
+   * (RFC-KI-0009 Option B). `slug` is injected from the directory name.
    */
   load(slug: string): InitiativeConfigLoad {
     const manifestPath = join(this.sourceRoot, slug, INITIATIVE_CONFIG_FILE);
-    const charterPath = charterFile(this.sourceRoot, slug);
 
     const cached = this.cache.get(slug);
     if (cached) {
-      const manifestNow = fileStamp(manifestPath);
-      // A valid load never read the charter, so its stamp is not part of freshness.
-      const charterNow = cached.load.state === "valid" ? cached.charterStamp : fileStamp(charterPath);
-      if (manifestNow === cached.manifestStamp && charterNow === cached.charterStamp) {
+      if (fileStamp(manifestPath) === cached.manifestStamp) {
         return cached.load;
       }
       // Stale: drop the entry and everything derived from manifest data, then fall
@@ -112,18 +96,13 @@ export class ManifestCache {
     }
 
     const cacheEntry = (load: InitiativeConfigLoad): InitiativeConfigLoad => {
-      this.cache.set(slug, {
-        load,
-        manifestStamp,
-        // Only the degrade paths derive from the charter; a valid load ignores it.
-        charterStamp: load.state === "valid" ? null : fileStamp(charterPath),
-      });
+      this.cache.set(slug, { load, manifestStamp });
       return load;
     };
 
     let result: InitiativeConfigLoad;
     if (raw === null) {
-      result = { slug, config: this.charterFallback(slug), state: "absent", diagnostics: [] };
+      result = { slug, config: null, state: "absent", diagnostics: [] };
     } else {
       const diagnostics: string[] = [];
       let parsed: unknown;
@@ -142,14 +121,16 @@ export class ManifestCache {
             return cacheEntry({ slug, config: res.data, state: "valid", diagnostics: [] });
           }
           for (const issue of res.error.issues) {
-            diagnostics.push(`${issue.path.join(".") || "(root)"}: ${issue.message}`);
+            if (issue.code === "unrecognized_keys") {
+              for (const key of issue.keys) diagnostics.push(`Unknown key "${key}"`);
+            } else {
+              diagnostics.push(`${issue.path.join(".") || "(root)"}: ${issue.message}`);
+            }
           }
         }
       }
 
-      // Present-but-invalid: degrade the value exactly as the absent path does, but
-      // record the diagnostics so the corruption is no longer silent.
-      result = { slug, config: this.charterFallback(slug), state: "invalid", diagnostics };
+      result = { slug, config: null, state: "invalid", diagnostics };
     }
 
     return cacheEntry(result);

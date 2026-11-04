@@ -9,8 +9,8 @@ import { TempWorkspace } from "@docs-mcp/test-utils";
 
 /** Populate a standard fixture across several scanned directories. */
 function populate(ws: TempWorkspace): void {
-  ws.addInitiative("my-initiative", { adr_prefix: "ADR-PROJ", tags: ["topic/x", "kind/decision"] });
-  ws.addInitiative("other-initiative", { adr_prefix: "ADR-OPS" });
+  ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
+  ws.addInitiative("other-initiative", { prefix: "OPS" });
 
   // Full ADR (decisions/).
   ws.writeSource(

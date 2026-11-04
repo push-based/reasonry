@@ -7,10 +7,17 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
   return defineTool({
     name: "recover_initiative",
     description:
-      "Reconstruct an initiative.json manifest for an initiative that has none, or whose manifest is corrupt. Derives adr_prefix from the charter and proposes a tag vocabulary from tags observed across the initiative's documents. Refuses to overwrite a valid manifest. Dry-run by default.",
+      "Reconstruct an initiative.json manifest for an initiative that has none, or whose manifest is corrupt. Takes the ID prefix from the prefix argument, the corrupt manifest, or the charter's legacy adr_prefix, and proposes a tag vocabulary from tags observed across the initiative's documents. Refuses to overwrite a valid manifest. Dry-run by default.",
     annotations: { idempotentHint: true },
     schema: {
       slug: z.string().describe("Initiative slug whose manifest to recover"),
+      prefix: z
+        .string()
+        .regex(/^[A-Z][A-Z0-9]*$/)
+        .optional()
+        .describe(
+          'The initiative\'s ID prefix, such as "VT" for ADR-VT-0001, when neither the manifest nor the charter holds one',
+        ),
       execute: z
         .boolean()
         .optional()
@@ -19,13 +26,15 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
     },
     handler: async args => {
       try {
-        const result = await recoverInitiativeManifest(engine, { slug: args.slug, execute: args.execute });
+        const result = await recoverInitiativeManifest(engine, {
+          slug: args.slug,
+          prefix: args.prefix,
+          execute: args.execute,
+        });
 
         const status = result.executed ? "✅ Wrote" : "🔍 Preview (dry run)";
         const prior = result.priorState === "invalid" ? "replacing a corrupt manifest" : "no manifest existed";
-        const prefixLine = result.adrPrefix
-          ? `**adr_prefix (from charter):** ${result.adrPrefix}`
-          : `**adr_prefix:** (none — charter has no adr_prefix; IDs will mint as bare "ADR-…")`;
+        const prefixLine = `**prefix (from ${result.prefixSource}):** ${result.prefix}`;
         return {
           content: [
             {

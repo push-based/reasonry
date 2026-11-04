@@ -93,10 +93,14 @@ export function createEngine(opts: EngineOptions): Engine {
         const slugs = listInitiativeSlugs(sourceRoot);
         const prefixes: string[] = [];
         for (const slug of slugs) {
-          const prefix = manifests.load(slug).config?.adr_prefix;
+          const prefix = manifests.load(slug).config?.prefix;
           if (prefix) prefixes.push(prefix);
         }
-        idPatterns = deriveIdPatterns(prefixes, slugs);
+        const roleStarts = ["adr", "rfc", "evidence"].flatMap(t => config.types[t]?.id.start ?? []);
+        const citable = Object.entries(config.types)
+          .filter(([name]) => name !== "report")
+          .map(([, b]) => b.id);
+        idPatterns = deriveIdPatterns(prefixes, slugs, roleStarts, citable);
       }
       return idPatterns;
     },

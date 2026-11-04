@@ -16,7 +16,8 @@ import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 
 export interface InitiativeSpec {
-  adr_prefix?: string;
+  /** The initiative's ID prefix: "PROJ" in ADR-PROJ-0001. Default "PROJ". */
+  prefix?: string;
   tags?: string[];
   recommends?: string[];
   name?: string;
@@ -124,7 +125,7 @@ export class TempWorkspace {
       mkdirSync(join(dir, sub), { recursive: true });
     }
     const manifest: Record<string, unknown> = {
-      adr_prefix: spec.adr_prefix ?? "ADR-PROJ",
+      prefix: spec.prefix ?? "PROJ",
       tags: spec.tags ?? [],
       recommends: spec.recommends ?? [],
     };

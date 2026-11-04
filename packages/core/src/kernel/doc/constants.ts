@@ -2,7 +2,7 @@
 import type { ReportType, ReportStatus, ResolutionAction, ReportSeverity } from "../types.js";
 
 // The ID grammar helpers live in ./id-patterns.ts (pure); re-exported here for callers.
-export { adrPrefixInfix, expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
+export { expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
 
 // Tag vocabularies are per-initiative data, declared in each initiative's manifest
 // (source/initiatives/<slug>/initiative.json → `tags`) and read through

@@ -28,7 +28,7 @@ function text(r: ToolResult): string {
 function setup(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", {
-    adr_prefix: "ADR-PROJ",
+    prefix: "PROJ",
     tags: ["topic/performance", "kind/decision"],
     recommends: ["summary"],
   });
@@ -478,7 +478,7 @@ describe("validate tool", () => {
   it("surfaces source frontmatter errors and marks the workspace invalid", async () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", {
-      adr_prefix: "ADR-PROJ",
+      prefix: "PROJ",
       tags: ["topic/performance"],
     });
     ws.writeSource(
