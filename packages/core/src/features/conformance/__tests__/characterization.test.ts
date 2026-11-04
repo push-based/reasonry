@@ -19,11 +19,12 @@ import { numericCell, plainInline, totalRowIndex, type NumericCell } from "../ma
 import { checkTableTotals, checkStatedCounts } from "../self-consistency.js";
 import { checkTemplateConformance, extractH2 } from "../template.js";
 import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { templateContracts } from "../../../kernel/config/types.js";
 
 const md = (...lines: string[]) => lines.join("\n");
 
 /** The shipped contracts, read from the preset so no test depends on the ambient cwd. */
-const CONTRACTS = presetConfig().templates;
+const CONTRACTS = templateContracts(presetConfig());
 
 describe("plainInline — markup stripped to bare text", () => {
   it("unwraps emphasis, code, strikethrough and inline links", () => {
@@ -283,27 +284,33 @@ describe("extractH2", () => {
 describe("checkTemplateConformance — contracts when the caller passes none", () => {
   let ws: TempWorkspace;
 
+  /** The preset with every template removed and a memo type that carries the only one. */
+  function memoOnlyConfig() {
+    const config = presetConfig();
+    for (const block of Object.values(config.types)) delete block.template;
+    config.types.memo = {
+      label: "Memo",
+      id: { start: "MEMO", form: "numbered" },
+      folder: "memos",
+      statuses: [{ name: "draft", live: true }],
+      template: {
+        required: ["Position"],
+        optional: [],
+        aliases: {},
+        flagUnknown: true,
+        maxLines: 5,
+        noQuestionsIn: [],
+      },
+    };
+    return config;
+  }
+
   // Written in beforeAll, not at collection time: the constructor chdir()s, and doing
   // that while other describes are still being collected would point every
   // config-reading call in the file at this fixture.
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.writeRaw(
-      join(ws.root, "docs-mcp.config.json"),
-      JSON.stringify({
-        ...presetConfig(),
-        templates: {
-          memo: {
-            required: ["Position"],
-            optional: [],
-            aliases: {},
-            flagUnknown: true,
-            maxLines: 5,
-            noQuestionsIn: [],
-          },
-        },
-      }),
-    );
+    ws.writeRaw(join(ws.root, "docs-mcp.config.json"), JSON.stringify(memoOnlyConfig()));
     ws.reloadConfig();
   });
 
@@ -311,19 +318,24 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
 
   it("reads the deployment's contract from config, ceiling and section vocabulary alike", () => {
     const body = md("## Position", "", "text", "", "## Aside", "", "text");
-    expect(checkTemplateConformance({ doc_type: "memo" }, body, 9, ws.engine.config.templates)).toEqual([
+    expect(checkTemplateConformance({ doc_type: "memo" }, body, 9, templateContracts(ws.engine.config))).toEqual([
       'Template: "## Aside" (body line 5) is not a memo section — ' +
-        "fold it into the section it qualifies, or declare it in config templates.memo.optional",
+        "fold it into the section it qualifies, or declare it in config types.memo.template.optional",
       "Template: 9 lines exceeds the 5-line ceiling for memo — " +
         "split it, or move the argument to an RFC, the measurement to an EVID, the drafting history to the changelog",
     ]);
   });
 
-  it("checks nothing for a doc type the config's templates block omits", () => {
+  it("checks nothing for a doc type whose block carries no template", () => {
     // The configuration is the whole contract: a type with no template entry is not
     // checked, whatever the preset ships for it.
     expect(
-      checkTemplateConformance({ doc_type: "adr" }, "## Nothing Required Here", 900, ws.engine.config.templates),
+      checkTemplateConformance(
+        { doc_type: "adr" },
+        "## Nothing Required Here",
+        900,
+        templateContracts(ws.engine.config),
+      ),
     ).toEqual([]);
   });
 });

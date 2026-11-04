@@ -5,93 +5,442 @@
     "source": "source/initiatives",
     "wiki": "wiki"
   },
-  "documents": {
-    "types": ["adr", "rfc", "evidence", "charter", "context", "plan", "report"],
-    "validStatuses": [
-      "draft",
-      "proposed",
-      "accepted",
-      "rejected",
-      "superseded",
-      "blocked",
-      "archived",
-      "open",
-      "resolved",
-      "documented",
-      "active"
-    ]
+  "types": {
+    "adr": {
+      "label": "ADR",
+      "id": {
+        "start": "ADR",
+        "form": "numbered"
+      },
+      "folder": "decisions",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ],
+      "template": {
+        "required": ["Context", "Decision", "Consequences", "Alternatives Considered"],
+        "optional": ["Open Questions", "Links", "Challenge"],
+        "aliases": {},
+        "flagUnknown": true,
+        "maxLines": 250,
+        "summaryMaxSentences": 6,
+        "noQuestionsIn": ["Decision"]
+      }
+    },
+    "rfc": {
+      "label": "RFC",
+      "id": {
+        "start": "RFC",
+        "form": "numbered"
+      },
+      "folder": "proposals",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ],
+      "template": {
+        "required": [
+          "Summary",
+          "Problem Statement",
+          "Goals",
+          "Non-Goals",
+          "Proposal",
+          "Tradeoffs",
+          "Rollout Plan",
+          "Risks",
+          "Open Questions"
+        ],
+        "optional": ["Alternatives Considered", "Links", "Rejection rationale"],
+        "aliases": {
+          "Problem / Current State": "Problem Statement",
+          "Rollout / Migration Plan": "Rollout Plan",
+          "Risks & Mitigations": "Risks"
+        },
+        "flagUnknown": true,
+        "maxLines": 250,
+        "summaryMaxSentences": 6,
+        "noQuestionsIn": []
+      }
+    },
+    "evidence": {
+      "label": "Evidence",
+      "id": {
+        "start": "EVID",
+        "form": "numbered"
+      },
+      "folder": "evidence",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ],
+      "template": {
+        "required": ["What This Evidence Is", "Links"],
+        "optional": [
+          "How to Reproduce",
+          "Result",
+          "Interpretation",
+          "Techniques",
+          "When it applies & caveats",
+          "Source & Provenance"
+        ],
+        "aliases": {
+          "What this is": "What This Evidence Is",
+          "What This Reference Captures": "What This Evidence Is",
+          "What": "What This Evidence Is",
+          "Cross-references": "Links",
+          "Interpretation & Caveats": "Interpretation"
+        },
+        "flagUnknown": false,
+        "maxLines": 250,
+        "summaryMaxSentences": 6,
+        "noQuestionsIn": []
+      }
+    },
+    "charter": {
+      "label": "Charter",
+      "id": {
+        "start": "CHARTER",
+        "form": "fixed"
+      },
+      "folder": "context",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ]
+    },
+    "context": {
+      "label": "Context",
+      "id": {
+        "start": "CONTEXT",
+        "form": "named"
+      },
+      "folder": "context",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ]
+    },
+    "plan": {
+      "label": "Plan",
+      "id": {
+        "start": "PLAN",
+        "form": "named"
+      },
+      "folder": "plan",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "proposed",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        },
+        {
+          "name": "blocked",
+          "live": true
+        },
+        {
+          "name": "archived",
+          "live": false
+        },
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "documented",
+          "live": true
+        },
+        {
+          "name": "active",
+          "live": true
+        }
+      ]
+    },
+    "report": {
+      "label": "Report",
+      "id": {
+        "start": "RPT",
+        "form": "numbered"
+      },
+      "statuses": [
+        {
+          "name": "open",
+          "live": true
+        },
+        {
+          "name": "resolved",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        }
+      ]
+    }
   },
   "search": {
     "fields": [
-      { "field": "title", "tokenize": "forward", "resolution": 9 },
-      { "field": "id", "tokenize": "strict", "resolution": 5 },
-      { "field": "summary", "tokenize": "forward", "resolution": 7 },
-      { "field": "body", "tokenize": "forward", "resolution": 3 }
+      {
+        "field": "title",
+        "tokenize": "forward",
+        "resolution": 9
+      },
+      {
+        "field": "id",
+        "tokenize": "strict",
+        "resolution": 5
+      },
+      {
+        "field": "summary",
+        "tokenize": "forward",
+        "resolution": 7
+      },
+      {
+        "field": "body",
+        "tokenize": "forward",
+        "resolution": 3
+      }
     ],
     "tagFields": ["initiative", "doc_type", "status", "provenance"],
     "storeFields": ["title", "status", "initiative", "tags", "summary"],
     "encoder": "LatinBalance",
-    "context": { "depth": 2, "resolution": 5, "bidirectional": true },
+    "context": {
+      "depth": 2,
+      "resolution": 5,
+      "bidirectional": true
+    },
     "cache": 100,
     "suggest": true,
-    "statusPenalties": { "archived": 0.1, "superseded": 0.1, "rejected": 0.1 },
+    "retiredPenalty": 0.1,
     "minScore": 0.15,
     "wholeQueryWeight": 0.5
-  },
-  "templates": {
-    "adr": {
-      "required": ["Context", "Decision", "Consequences", "Alternatives Considered"],
-      "optional": ["Open Questions", "Links", "Challenge"],
-      "aliases": {},
-      "flagUnknown": true,
-      "maxLines": 250,
-      "summaryMaxSentences": 6,
-      "noQuestionsIn": ["Decision"]
-    },
-    "rfc": {
-      "required": [
-        "Summary",
-        "Problem Statement",
-        "Goals",
-        "Non-Goals",
-        "Proposal",
-        "Tradeoffs",
-        "Rollout Plan",
-        "Risks",
-        "Open Questions"
-      ],
-      "optional": ["Alternatives Considered", "Links", "Rejection rationale"],
-      "aliases": {
-        "Problem / Current State": "Problem Statement",
-        "Rollout / Migration Plan": "Rollout Plan",
-        "Risks & Mitigations": "Risks"
-      },
-      "flagUnknown": true,
-      "maxLines": 250,
-      "summaryMaxSentences": 6,
-      "noQuestionsIn": []
-    },
-    "evidence": {
-      "required": ["What This Evidence Is", "Links"],
-      "optional": [
-        "How to Reproduce",
-        "Result",
-        "Interpretation",
-        "Techniques",
-        "When it applies & caveats",
-        "Source & Provenance"
-      ],
-      "aliases": {
-        "What this is": "What This Evidence Is",
-        "What This Reference Captures": "What This Evidence Is",
-        "What": "What This Evidence Is",
-        "Cross-references": "Links",
-        "Interpretation & Caveats": "Interpretation"
-      },
-      "flagUnknown": false,
-      "maxLines": 250,
-      "summaryMaxSentences": 6,
-      "noQuestionsIn": []
-    }
   }
 }

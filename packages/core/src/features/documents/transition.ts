@@ -12,6 +12,7 @@ import { appendChangelog } from "../../kernel/md/changelog.js";
 import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
+import { allStatusNames, statusNames } from "../../kernel/config/types.js";
 
 export interface TransitionOptions {
   id: string;
@@ -178,14 +179,19 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
     throw new Error("succeeded_by is required when transitioning to superseded");
   }
 
-  const validStatuses = engine.config.documents.validStatuses;
-  if (!validStatuses.includes(toStatus)) {
-    throw new Error(`Invalid to_status "${toStatus}". Must be one of: ${validStatuses.join(", ")}`);
+  const known = allStatusNames(engine.config);
+  if (!known.includes(toStatus)) {
+    throw new Error(`Invalid to_status "${toStatus}". Must be one of: ${known.join(", ")}`);
   }
 
   const doc = await findFileById(engine, id);
   if (!doc) {
     throw new Error(`Document not found: ${id}. Searched: ${getDefaultScanDirs(engine).join(", ")}`);
+  }
+  const docType = String(doc.frontmatter.doc_type ?? "");
+  const allowed = statusNames(engine.config, docType);
+  if (!allowed.includes(toStatus)) {
+    throw new Error(`Invalid to_status "${toStatus}" for a ${docType} document. Must be one of: ${allowed.join(", ")}`);
   }
 
   const fromStatus = (doc.frontmatter.status as string) || "unknown";

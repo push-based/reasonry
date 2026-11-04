@@ -19,13 +19,6 @@ export const ContextConfigSchema = z.strictObject({
 });
 
 /**
- * Status-based score penalty configuration.
- * Multiplier applied to the raw score for documents with these statuses.
- * 1.0 = no penalty, 0.1 = heavy penalty (score × 0.1).
- */
-export const StatusPenaltiesSchema = z.record(z.string(), z.number().min(0).max(1));
-
-/**
  * FlexSearch search configuration.
  */
 export const SearchConfigSchema = z.strictObject({
@@ -46,8 +39,9 @@ export const SearchConfigSchema = z.strictObject({
   cache: z.union([z.boolean(), z.number()]),
   // Return suggestions when no exact match found
   suggest: z.boolean(),
-  // Status-based score penalties (multipliers for archived/superseded/rejected docs)
-  statusPenalties: StatusPenaltiesSchema,
+  // Score multiplier for a document whose status is not live (see the type blocks):
+  // 1 = no penalty, 0.1 = heavy penalty (score × 0.1).
+  retiredPenalty: z.number().min(0).max(1),
   // Minimum score threshold — results below this score are dropped from output
   minScore: z.number().min(0),
   // Share of the final relevance score contributed by the whole-query cross-field pass;
@@ -65,13 +59,6 @@ export const SearchConfigSchema = z.strictObject({
 export const RootsSchema = z.strictObject({
   source: z.string(),
   wiki: z.string(),
-});
-
-export const DocumentsSchema = z.strictObject({
-  types: z.array(z.string()),
-  validStatuses: z.array(z.string()),
-  // Tag vocabularies are per-initiative, not global: see InitiativeConfigSchema. There is
-  // no `links` vocabulary: `links` is a flat, untyped list of IDs.
 });
 
 /**
@@ -137,12 +124,60 @@ export const TemplateContractSchema = z.strictObject({
 
 export type TemplateContract = z.infer<typeof TemplateContractSchema>;
 
+/** A status a type's documents can hold. A live status is one a reader can act on. */
+export const StatusSchema = z.strictObject({
+  name: z.string().min(1),
+  live: z.boolean(),
+});
+
 /**
- * Body-template contracts by doc_type. A type absent from this map is not checked,
- * which is why charter/context/plan/report carry no entry — their bodies are free-form
- * or (for report) already pinned by a dedicated Zod schema.
+ * How a type's IDs are formed. `numbered`: START-PREFIX-NNNN, PREFIX being the
+ * initiative's. `named`: START-NAME. `fixed`: START alone, one per initiative.
  */
-export const TemplatesSchema = z.record(z.string(), TemplateContractSchema);
+export const IdRuleSchema = z.strictObject({
+  start: z.string().regex(/^[A-Z][A-Z0-9]*$/, "Expected upper-case letters and digits"),
+  form: z.enum(["numbered", "named", "fixed"]),
+});
+
+/**
+ * One document type (decision 82). The roles in ROLES carry engine behaviour and must be
+ * present; any other type is the workspace's own. `folder` is the type's folder inside an
+ * initiative; a type without one lives outside initiatives (reports, in the reports root).
+ * The first status is the one a new document starts in.
+ */
+export const TypeBlockSchema = z.strictObject({
+  label: z.string().min(1),
+  id: IdRuleSchema,
+  folder: z.string().min(1).optional(),
+  statuses: z.array(StatusSchema).min(1),
+  template: TemplateContractSchema.optional(),
+});
+
+export type TypeBlock = z.infer<typeof TypeBlockSchema>;
+
+/** The types whose meaning the engine knows: decision, question, evidence, and signal. */
+export const ROLES = ["adr", "rfc", "evidence", "report"] as const;
+
+export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((types, ctx) => {
+  for (const role of ROLES) {
+    if (!types[role]) ctx.addIssue({ code: "custom", path: [role], message: `The ${role} type is required` });
+  }
+  for (const [name, block] of Object.entries(types)) {
+    if (name === "report" && block.folder !== undefined) {
+      ctx.addIssue({ code: "custom", path: [name, "folder"], message: "Reports live outside initiatives" });
+    }
+    if (name !== "report" && block.folder === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: [name, "folder"],
+        message: "Expected the type's folder inside an initiative",
+      });
+    }
+    const names = block.statuses.map(st => st.name);
+    const dup = names.find((n, i) => names.indexOf(n) !== i);
+    if (dup) ctx.addIssue({ code: "custom", path: [name, "statuses"], message: `Status "${dup}" appears twice` });
+  }
+});
 
 /** The contract version this engine reads. `docs-mcp migrate` brings older workspaces up to it. */
 export const CONFIG_VERSION = 1;
@@ -156,9 +191,8 @@ export const DocsMcpConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
-  documents: DocumentsSchema,
+  types: TypesSchema,
   search: SearchConfigSchema,
-  templates: TemplatesSchema,
 });
 
 export type DocsMcpConfig = z.infer<typeof DocsMcpConfigSchema>;

@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
-import { getDefaultScanDirs, getInitiativeSlugs } from "../../kernel/fs/walk.js";
+import { getSourceDirs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import type { Frontmatter } from "../../kernel/types.js";
 import {
@@ -85,9 +85,7 @@ function checkableMdPath(target: string): string | null {
 // builder indexes those dirs for exactly that reason. Without them every such citation
 // resolves to nothing and reads as a broken reference.
 function xrefScanDirs(engine: Engine): string[] {
-  const sourceRoot = engine.sourceRoot;
-  const extra = getInitiativeSlugs(engine).flatMap(s => [join(sourceRoot, s, "context"), join(sourceRoot, s, "plan")]);
-  return [...getDefaultScanDirs(engine), ...extra];
+  return getSourceDirs(engine);
 }
 
 export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): XrefValidationResult {

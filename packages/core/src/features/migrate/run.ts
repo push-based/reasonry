@@ -9,6 +9,7 @@
  */
 import { MigrationFiles, type FileChange } from "./files.js";
 import { explicitConfig } from "./steps/explicit-config.js";
+import { typeBlocks } from "./steps/type-blocks.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -34,7 +35,7 @@ export interface MigrationStep {
 }
 
 /** Every step, oldest contract change first. */
-export const MIGRATION_STEPS: readonly MigrationStep[] = [explicitConfig];
+export const MIGRATION_STEPS: readonly MigrationStep[] = [explicitConfig, typeBlocks];
 
 export interface MigrationReport {
   root: string;

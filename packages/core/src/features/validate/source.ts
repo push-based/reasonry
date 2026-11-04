@@ -15,6 +15,7 @@ import { checkIntraDocument } from "../conformance/self-consistency.js";
 import { checkTemplateConformance } from "../conformance/template.js";
 import { runDocumentHooks } from "../hooks/document.js";
 import type { HookRegistry } from "../hooks/contract.js";
+import { templateContracts } from "../../kernel/config/types.js";
 
 export interface SourceValidationIssue {
   file: string;
@@ -107,7 +108,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   // Body-template conformance. Same tier and same reasoning as the intra-document
   // checks above: a section set and a size ceiling are mechanically decidable, so
   // they run here; the register half of the writing standard is not, so it does not.
-  warnings.push(...checkTemplateConformance(fm, body, content.split("\n").length, engine.config.templates));
+  warnings.push(...checkTemplateConformance(fm, body, content.split("\n").length, templateContracts(engine.config)));
 
   return { frontmatter: fm, errors, warnings };
 }

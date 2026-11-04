@@ -13,6 +13,7 @@ import { buildIndex, makeEncoder, type FlexSearchDocument } from "./builder.js";
 import { buildTermStats, documentReach, normalize, type TermStats } from "./rank.js";
 import { resolveCurrentId } from "./currency.js";
 import type { SearchResult, SearchOptions, FieldResultList } from "./types.js";
+import { isLive } from "../../kernel/config/types.js";
 
 export type { SearchResult, SearchOptions } from "./types.js";
 
@@ -175,15 +176,13 @@ export async function search(
     }
   }
 
-  // Apply status penalties (archived/superseded/rejected get demoted)
-  const statusPenalties = searchConfig.statusPenalties ?? {};
+  // Demote documents whose status their type marks as not live
   const docsById = new Map(docs.map(d => [d.id, d]));
   for (const [docId, rawScore] of scoreMap) {
     const doc = docsById.get(docId);
     if (!doc) continue;
-    const penalty = statusPenalties[doc.status];
-    if (penalty !== undefined) {
-      scoreMap.set(docId, rawScore * penalty);
+    if (!isLive(engine.config, doc.doc_type ?? "", doc.status)) {
+      scoreMap.set(docId, rawScore * searchConfig.retiredPenalty);
     }
   }
 

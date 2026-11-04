@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { checkTemplateConformance, countSentences, extractH2 } from "../template.js";
 import { presetConfig } from "@docs-mcp/test-utils";
+import { templateContracts } from "../../../kernel/config/types.js";
 
-const CONTRACTS = presetConfig().templates;
+const CONTRACTS = templateContracts(presetConfig());
 
 /** Build an ADR body carrying exactly the sections named. */
 function adrBody(sections: string[], filler = "Prose."): string {

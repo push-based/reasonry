@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { DOC_TYPES } from "../../doc/constants.js";
 import { DocsMcpConfigSchema } from "../schema.js";
 import { presetDir } from "../preset.js";
 
@@ -15,7 +14,6 @@ const presetConfigPath = resolve(presetDir(), "docs-mcp.config.json");
 const evalConfigPath = resolve(import.meta.dirname, "../../../../../..", "evals/workspace/docs-mcp.config.json");
 
 const preset = DocsMcpConfigSchema.parse(readConfig(presetConfigPath));
-const sorted = (a: readonly string[]) => [...a].sort();
 
 describe("config ↔ code drift guard", () => {
   it("the preset's configuration satisfies the schema", () => {
@@ -26,19 +24,17 @@ describe("config ↔ code drift guard", () => {
     expect(readConfig(evalConfigPath)).toEqual(readConfig(presetConfigPath));
   });
 
-  it("the preset declares exactly the doc types the code knows", () => {
-    expect(sorted(preset.documents.types)).toEqual(sorted(DOC_TYPES));
+  it("the preset declares every role and the per-initiative types the scans cover", () => {
+    expect(Object.keys(preset.types)).toEqual(["adr", "rfc", "evidence", "charter", "context", "plan", "report"]);
   });
 
   it("no link-type vocabulary is declared: links is a flat, untyped list of IDs", () => {
-    expect((readConfig(presetConfigPath).documents as Record<string, unknown>).links).toBeUndefined();
+    for (const block of Object.values(readConfig(presetConfigPath).types as Record<string, object>)) {
+      expect(block).not.toHaveProperty("links");
+    }
   });
 
-  it("every contracted doc type is a declared doc type", () => {
-    for (const t of Object.keys(preset.templates)) expect(preset.documents.types).toContain(t);
-  });
-
-  it("every status with a search penalty is a declared status", () => {
-    for (const s of Object.keys(preset.search.statusPenalties)) expect(preset.documents.validStatuses).toContain(s);
+  it("the role types carry the template contracts the validator checks", () => {
+    for (const t of ["adr", "rfc", "evidence"]) expect(preset.types[t].template?.required.length).toBeGreaterThan(0);
   });
 });

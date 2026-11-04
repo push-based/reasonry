@@ -8,24 +8,17 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { join, relative, dirname, basename } from "node:path";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
-import { initiativeDir } from "../../kernel/config/layout.js";
-import { getInitiativeSlugs, getDefaultScanDirs, collectFiles } from "../../kernel/fs/walk.js";
+import { getInitiativeSlugs, getSourceDirs, collectFiles } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { validateWikiFrontmatter } from "./wiki-schema.js";
-
-/** Doc types whose ids the document store namespaces as `<initiative>/<id>`. */
-const PER_INITIATIVE_TYPES = new Set(["charter", "context", "plan"]);
+import { namespacedTypes } from "../../kernel/config/types.js";
 
 // Per-run state: validateWikiCore builds the source-id index and loads index.md once per
 // call and threads them down. Module-level caches froze validation results for the life of
 // a long-running server process — a page added or an id changed mid-session was never seen.
 async function buildSourceIdIndex(engine: Engine): Promise<Set<string>> {
   const sourceIds = new Set<string>();
-  const sourceDirs = getDefaultScanDirs(engine);
-  for (const slug of getInitiativeSlugs(engine)) {
-    const base = initiativeDir(engine.sourceRoot, slug);
-    sourceDirs.push(join(base, "context"), join(base, "plan"));
-  }
+  const sourceDirs = getSourceDirs(engine);
   for (const dir of sourceDirs) {
     const files = await collectFiles(dir);
     for (const f of files) {
@@ -37,7 +30,11 @@ async function buildSourceIdIndex(engine: Engine): Promise<Set<string>> {
       // Per-initiative documents (charter, context, plan) carry a bare id on disk and
       // are exposed as `<initiative>/<id>` by the document store, which is the form a
       // wiki page cites. Register both so the validator agrees with `read_document`.
-      if (PER_INITIATIVE_TYPES.has(fm.doc_type as string) && typeof fm.initiative === "string" && fm.initiative) {
+      if (
+        namespacedTypes(engine.config).has(fm.doc_type as string) &&
+        typeof fm.initiative === "string" &&
+        fm.initiative
+      ) {
         sourceIds.add(`${fm.initiative}/${id}`);
       }
     }

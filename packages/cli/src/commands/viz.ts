@@ -22,10 +22,9 @@
  *      dropped from it with every edge that touches it, so its title and summary
  *      cannot reach the browser by a route its file cannot.
  *
- * The board's type tabs and status columns follow `documents.types` and
- * `documents.validStatuses` in config order, and "retired" means a status that
- * `search.statusPenalties` demotes. The pages name neither vocabulary, so a workspace
- * that changes its statuses needs no change here.
+ * The board's type tabs and status columns follow the configuration's type blocks in
+ * config order, and "retired" means a status its type marks as not live. The pages name
+ * neither vocabulary, so a workspace that changes its statuses needs no change here.
  *
  * The data is built once; a corpus edit shows after a restart.
  */
@@ -44,6 +43,7 @@ import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { gitVisibleFiles } from "@docs-mcp/host/git.js";
 import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
 import type { CliIo } from "../main.js";
+import { allStatusNames, isLive, statusNames, typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
 /** A graph node plus what the board shows that graph.json does not hold. */
 export interface VizNode extends GraphNode {
@@ -61,8 +61,11 @@ export interface VizNode extends GraphNode {
 export interface VizData {
   built_at: string;
   types: string[];
+  /** Every status some type declares, in first-seen config order. */
   statuses: string[];
-  retired: string[];
+  statusesByType: Record<string, string[]>;
+  /** Statuses each type marks as not live. */
+  retiredByType: Record<string, string[]>;
   nodes: VizNode[];
   edges: GraphEdge[];
 }
@@ -159,14 +162,15 @@ export async function buildVizData(engine: Engine, opts: BuildVizDataOptions = {
       commits: dates.commits ?? 0,
     });
   }
-  const { types, validStatuses } = engine.config.documents;
+  const types = typeNames(engine.config);
   return {
     built_at: graph.meta.built_at,
     types,
-    statuses: validStatuses,
-    retired: Object.entries(engine.config.search.statusPenalties)
-      .filter(([, p]) => p < 1)
-      .map(([s]) => s),
+    statuses: allStatusNames(engine.config),
+    statusesByType: Object.fromEntries(types.map(t => [t, statusNames(engine.config, t)])),
+    retiredByType: Object.fromEntries(
+      types.map(t => [t, statusNames(engine.config, t).filter(s => !isLive(engine.config, t, s))]),
+    ),
     nodes,
     edges: graph.edges.filter(e => !dropped.has(e.source) && !dropped.has(e.target)),
   };

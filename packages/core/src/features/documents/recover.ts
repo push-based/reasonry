@@ -8,16 +8,12 @@ import { writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getInitiativeSlugs, walkMarkdown } from "../../kernel/fs/walk.js";
-import {
-  initiativeDir,
-  readCharterAdrPrefix,
-  SCAN_SUBDIRS,
-  INITIATIVE_CONFIG_FILE,
-} from "../../kernel/config/layout.js";
+import { initiativeDir, readCharterAdrPrefix, INITIATIVE_CONFIG_FILE } from "../../kernel/config/layout.js";
 import type { InitiativeConfigState } from "../../kernel/config/manifest.js";
 import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
+import { allTypeFolders } from "../../kernel/config/types.js";
 
 export interface RecoverInitiativeOptions {
   slug: string;
@@ -71,7 +67,7 @@ async function recoverInitiativeManifestCore(
   const adrPrefix = readCharterAdrPrefix(engine.sourceRoot, slug);
 
   // Infer the vocabulary from tags observed across the initiative's own documents.
-  const scanDirs = [...SCAN_SUBDIRS, "context", "plan"].map(sub => join(initiativeDir(engine.sourceRoot, slug), sub));
+  const scanDirs = allTypeFolders(engine.config).map(sub => join(initiativeDir(engine.sourceRoot, slug), sub));
   const docs = await walkMarkdown(scanDirs);
   const observed = new Set<string>();
   for (const d of docs) {

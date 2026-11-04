@@ -12,15 +12,32 @@ let ws: TempWorkspace;
 afterEach(() => ws?.cleanup());
 
 describe("buildVizData", () => {
-  it("takes types, statuses, and retired statuses from the workspace config, not from the pages", async () => {
+  it("takes types, per-type statuses, and retired statuses from the type blocks, not from the pages", async () => {
     ws = new TempWorkspace();
     const preset = presetConfig();
     writeFileSync(
       join(ws.root, "docs-mcp.config.json"),
       JSON.stringify({
         ...preset,
-        documents: { types: ["adr", "rfc"], validStatuses: ["open", "draft", "accepted", "superseded"] },
-        search: { ...preset.search, statusPenalties: { superseded: 0.1, accepted: 1 } },
+        types: {
+          adr: {
+            ...preset.types.adr,
+            statuses: [
+              { name: "draft", live: true },
+              { name: "accepted", live: true },
+              { name: "superseded", live: false },
+            ],
+          },
+          rfc: {
+            ...preset.types.rfc,
+            statuses: [
+              { name: "open", live: true },
+              { name: "superseded", live: false },
+            ],
+          },
+          evidence: preset.types.evidence,
+          report: preset.types.report,
+        },
       }),
     );
     ws.reloadConfig();
@@ -35,9 +52,12 @@ describe("buildVizData", () => {
     });
 
     const data = await buildVizData(ws.engine);
-    expect(data.types).toEqual(["adr", "rfc"]);
-    expect(data.statuses).toEqual(["open", "draft", "accepted", "superseded"]);
-    expect(data.retired).toEqual(["superseded"]);
+    expect(data.types).toEqual(["adr", "rfc", "evidence", "report"]);
+    expect(data.statusesByType.adr).toEqual(["draft", "accepted", "superseded"]);
+    expect(data.statusesByType.rfc).toEqual(["open", "superseded"]);
+    expect(data.statuses.slice(0, 4)).toEqual(["draft", "accepted", "superseded", "open"]);
+    expect(data.retiredByType.adr).toEqual(["superseded"]);
+    expect(data.retiredByType.report).toEqual(["rejected"]);
     const node = data.nodes.find(n => n.id === "ADR-PROJ-0001");
     expect(node?.owners).toEqual(["platform-team"]);
     expect(node?.modified).toBeTruthy();

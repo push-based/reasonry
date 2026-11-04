@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { SCAN_SUBDIRS, initiativeDir } from "../../config/layout.js";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { initiativeDir } from "../../config/layout.js";
+import { roleFolders } from "../../config/types.js";
 import {
   getInitiativeSlugs,
   getInitiativeDirs,
@@ -164,11 +165,13 @@ describe("getInitiativeDirs", () => {
 });
 
 describe("getDefaultScanDirs", () => {
-  it("yields SCAN_SUBDIRS for every initiative plus the shared reports dir", () => {
+  it("yields the role folders of the type blocks for every initiative plus the shared reports dir", () => {
     const dirs = getDefaultScanDirs(ws.engine);
-    // 2 initiatives * 3 scan subdirs + 1 reports dir
-    expect(dirs.length).toBe(2 * SCAN_SUBDIRS.length + 1);
-    for (const sub of SCAN_SUBDIRS) {
+    const folders = roleFolders(ws.engine.config);
+    expect(folders).toEqual(["decisions", "proposals", "evidence"]);
+    // 2 initiatives * 3 role folders + 1 reports dir
+    expect(dirs.length).toBe(2 * folders.length + 1);
+    for (const sub of folders) {
       expect(dirs).toContain(join(initiativeDir(ws.sourceRoot, "my-initiative"), sub));
       expect(dirs).toContain(join(initiativeDir(ws.sourceRoot, "other-initiative"), sub));
     }
@@ -304,5 +307,23 @@ describe("findFileById", () => {
   it("finds a context doc when its dir is passed explicitly", async () => {
     const found = await findFileById(ws.engine, "CONTEXT-GLOSSARY", [contextDir]);
     expect(found?.frontmatter.id).toBe("CONTEXT-GLOSSARY");
+  });
+});
+
+describe("type folders come from the configuration", () => {
+  it("scans the folder a type block names, not a built-in one", () => {
+    const local = new TempWorkspace();
+    try {
+      const config = presetConfig();
+      config.types.adr.folder = "adrs";
+      local.writeRaw(join(local.root, "docs-mcp.config.json"), JSON.stringify(config));
+      local.reloadConfig();
+      local.addInitiative("my-initiative");
+      const dirs = getDefaultScanDirs(local.engine);
+      expect(dirs).toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "adrs"));
+      expect(dirs).not.toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "decisions"));
+    } finally {
+      local.cleanup();
+    }
   });
 });

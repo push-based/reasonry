@@ -7,6 +7,7 @@ import { reportIssue } from "../report.js";
 import { checkTemplateConformance, extractH2 } from "../../conformance/template.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { TempWorkspace } from "@docs-mcp/test-utils";
+import { templateContracts } from "../../../kernel/config/types.js";
 
 let ws: TempWorkspace;
 
@@ -523,7 +524,9 @@ describe("scaffoldDocument", () => {
     expect(fm!.doc_type).toBe(docTypeValue);
 
     const body = raw.replace(/^---\n[\s\S]*?\n---\n/, "");
-    expect(checkTemplateConformance(fm!, body, raw.split("\n").length, ws.engine.config.templates)).toEqual([]);
+    expect(checkTemplateConformance(fm!, body, raw.split("\n").length, templateContracts(ws.engine.config))).toEqual(
+      [],
+    );
   });
 
   it.each([

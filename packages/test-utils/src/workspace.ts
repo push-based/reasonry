@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { presetDir } from "@docs-mcp/core/kernel/config/preset.js";
 import type { DocsMcpConfig } from "@docs-mcp/core/kernel/config/schema.js";
+import { templateContracts } from "@docs-mcp/core/kernel/config/types.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 
@@ -55,7 +56,7 @@ export function presetConfig(): DocsMcpConfig {
 
 /** Body-template contracts, read from the preset — a TempWorkspace writes the preset's
  *  configuration, so these are the templates its engine enforces. */
-const TEMPLATE_CONTRACTS = presetConfig().templates;
+const TEMPLATE_CONTRACTS = templateContracts(presetConfig());
 
 /**
  * Append any required H2 section the body does not already carry.

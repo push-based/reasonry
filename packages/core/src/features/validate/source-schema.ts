@@ -1,14 +1,9 @@
 // ── Zod schema and rules for source (ADR / RFC / EVID / context) frontmatter ──
 import { z } from "zod";
-import {
-  DOC_TYPES,
-  REQUIRED_FIELDS,
-  TAGS_REQUIRED_TYPES,
-  expectedIdPrefix,
-  escapeForRegex,
-} from "../../kernel/doc/constants.js";
+import { REQUIRED_FIELDS, TAGS_REQUIRED_TYPES, expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
-import { toEnumTuple, collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
+import { statusNames, typeBlock, typeNames } from "../../kernel/config/types.js";
+import { collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
 import { validateReportFrontmatter } from "./report-schema.js";
 
 // ── Tag schema ──────────────────────────────────────────────────────────────
@@ -39,7 +34,7 @@ const ProvenanceSchema = z
 
 export const BaseFrontmatterSchema = z
   .object({
-    doc_type: z.enum(toEnumTuple(DOC_TYPES)),
+    doc_type: z.string().min(1),
     id: z.string().min(1),
     title: z.string().min(1),
     summary: z.string().optional(),
@@ -157,16 +152,23 @@ export function validateSourceFrontmatter(
   const initLoad = initiative ? engine.manifest(initiative) : null;
   const initCfg = initLoad?.config ?? null;
 
-  // 2. doc_type validity (already handled by Zod enum)
+  // 2. doc_type validity: a type the configuration declares
+  if (!typeBlock(engine.config, docType)) {
+    errors.push(
+      `doc_type: Invalid option: expected one of ${typeNames(engine.config)
+        .map(t => `"${t}"`)
+        .join("|")}`,
+    );
+  }
 
   // 3. initiative validity
   if (initiative && opts?.validInitiatives && !opts.validInitiatives.includes(initiative)) {
     warnings.push(`Non-standard initiative: "${initiative}" (expected: ${opts.validInitiatives.join(", ")})`);
   }
 
-  // 4. status validity (flat list from config)
-  if (status) {
-    const validStatuses = engine.config.documents.validStatuses;
+  // 4. status validity (the type's own statuses, from its configuration block)
+  if (status && typeBlock(engine.config, docType)) {
+    const validStatuses = statusNames(engine.config, docType);
     if (!validStatuses.includes(status)) {
       errors.push(`Invalid status "${status}" (expected: ${validStatuses.join(", ")})`);
     }

@@ -8,6 +8,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createInternalServer } from "./server/internal.js";
+import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
 export interface ServeOptions {
   cwd: string;
@@ -24,7 +25,7 @@ export async function serveInternal({ cwd, argv }: ServeOptions): Promise<void> 
   console.error(`[docs-mcp] ${pkg.name} v${pkg.version}`);
   console.error(`[docs-mcp] Source root: ${config.roots.source}`);
   console.error(`[docs-mcp] Wiki root: ${config.roots.wiki}`);
-  console.error(`[docs-mcp] Document types: ${config.documents.types.join(", ")}`);
+  console.error(`[docs-mcp] Document types: ${typeNames(config).join(", ")}`);
 
   const server = createInternalServer({ engine, pkg });
   await server.connect(new StdioServerTransport());

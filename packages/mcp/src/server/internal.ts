@@ -10,6 +10,7 @@ import { getInitiativeSlugs } from "@docs-mcp/core/kernel/fs/walk.js";
 import { createTools } from "../tools/index.js";
 import { registerResources } from "./resources.js";
 import { registerPrompts } from "./prompts.js";
+import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
 export interface ServerOptions {
   engine: Engine;
@@ -36,7 +37,7 @@ export function createInternalServer({ engine, pkg }: ServerOptions): McpServer 
       instructions: `You are an assistant for managing a documentation workspace.
 This workspace uses YAML-frontmatter-driven markdown documents organized into initiatives.
 
-Available document types: ${config.documents.types.join(", ")}
+Available document types: ${typeNames(config).join(", ")}
 
 Tag vocabularies are per-initiative (declared in source/initiatives/<slug>/initiative.json):
 ${tagVocabLines}

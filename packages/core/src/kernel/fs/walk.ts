@@ -3,7 +3,8 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { parseFrontmatter, extractBody } from "../md/frontmatter.js";
 import { SKIP_FILES } from "../doc/constants.js";
-import { SCAN_SUBDIRS, initiativeDir, listInitiativeSlugs } from "../config/layout.js";
+import { initiativeDir, listInitiativeSlugs } from "../config/layout.js";
+import { otherTypeFolders, roleFolders } from "../config/types.js";
 import type { Engine } from "../engine.js";
 import type { ParsedDocument } from "../types.js";
 
@@ -18,16 +19,26 @@ export function getInitiativeDirs(engine: Engine): string[] {
 }
 
 /**
- * Get default scan directories: decisions/proposals/evidence for each initiative,
- * plus the shared reports directory.
+ * Get default scan directories: each initiative's decision, question, and evidence
+ * folders (from the type blocks), plus the shared reports directory.
  */
 export function getDefaultScanDirs(engine: Engine): string[] {
-  const dirs = getInitiativeSlugs(engine).flatMap(s =>
-    SCAN_SUBDIRS.map(sub => join(initiativeDir(engine.sourceRoot, s), sub)),
-  );
+  const folders = roleFolders(engine.config);
+  const dirs = getInitiativeSlugs(engine).flatMap(s => folders.map(f => join(initiativeDir(engine.sourceRoot, s), f)));
   // Include the shared reports directory (source/reports/)
   dirs.push(engine.reportsRoot);
   return dirs;
+}
+
+/**
+ * Every source directory: the default scan directories, then each initiative's folders
+ * for the workspace's other types (charter, context, plan). The document store, the
+ * graph, lookup, and validation all read this one list.
+ */
+export function getSourceDirs(engine: Engine): string[] {
+  const folders = otherTypeFolders(engine.config);
+  const extra = getInitiativeSlugs(engine).flatMap(s => folders.map(f => join(initiativeDir(engine.sourceRoot, s), f)));
+  return [...getDefaultScanDirs(engine), ...extra];
 }
 
 /** Code-unit order by name, so a walk is the same on every filesystem. */

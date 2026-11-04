@@ -42,6 +42,7 @@ import { validateSourceDocument } from "../validate/source.js";
 import { invalidateIndex } from "../search/search.js";
 import { getDocumentById, invalidateCache } from "./store.js";
 import { scaffoldDocument } from "./scaffold.js";
+import { typeBlock } from "../../kernel/config/types.js";
 
 export interface UpsertOptions {
   /** The document to update. Absent means create. */
@@ -370,7 +371,7 @@ function buildCandidate(
   if (changes.includes("set frontmatter.title")) content = retitle(content, String(fm.id), String(fm.title));
 
   if (opts.sections) {
-    const contract = engine.config.templates?.[String(fm.doc_type)];
+    const contract = typeBlock(engine.config, String(fm.doc_type))?.template;
     content = patchSections(content, opts.sections, contract, changes);
   } else if (opts.data) {
     content = formatBody(engine, content, filePath, opts.data, hooks, committable, changes, errors);

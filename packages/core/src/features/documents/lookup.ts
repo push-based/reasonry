@@ -2,8 +2,7 @@
  * Lookup engine — resolves document IDs to file paths, status, and frontmatter summary.
  */
 
-import { join } from "node:path";
-import { getDefaultScanDirs, getInitiativeSlugs, dirExists, walkMarkdown } from "../../kernel/fs/walk.js";
+import { getSourceDirs, dirExists, walkMarkdown } from "../../kernel/fs/walk.js";
 import { SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
 
@@ -29,10 +28,7 @@ export interface LookupResult {
 
 export async function lookupCore(engine: Engine, ids: string[], opts?: LookupOptions): Promise<LookupResult> {
   const extraDirs = opts?.dirs ?? [];
-  const slugs = getInitiativeSlugs(engine);
-  const sourceRoot = engine.sourceRoot;
-  const contextPlanDirs = slugs.flatMap(s => [join(sourceRoot, s, "context"), join(sourceRoot, s, "plan")]);
-  const allDirs = [...getDefaultScanDirs(engine), ...contextPlanDirs, ...extraDirs];
+  const allDirs = [...getSourceDirs(engine), ...extraDirs];
   const activeDirs: string[] = [];
   for (const d of allDirs) {
     if (await dirExists(d)) activeDirs.push(d);

@@ -6,6 +6,7 @@ import { presetConfig } from "@docs-mcp/test-utils";
 import { MigrationFiles } from "../files.js";
 import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
 import { explicitLegacyConfig } from "../steps/explicit-config.js";
+import { typeBlocksFrom } from "../steps/type-blocks.js";
 import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -21,7 +22,11 @@ afterEach(() => {
 });
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
-const { version: _version, ...legacyPreset } = presetConfig();
+const LEGACY_CONFIG = join(
+  import.meta.dirname,
+  "../../../../../..",
+  "evals/fixtures/legacy-workspace/docs-mcp.config.json",
+);
 
 describe("runMigration", () => {
   it("plans without writing, then applies with execute, then has nothing left to do", () => {
@@ -97,9 +102,11 @@ describe("MigrationFiles", () => {
 
 describe("explicit-config", () => {
   it("reproduces what the unversioned engine ran on when the file is missing or empty", () => {
-    expect(explicitLegacyConfig(undefined)).toEqual(presetConfig());
-    expect(explicitLegacyConfig({})).toEqual(presetConfig());
-    expect(explicitLegacyConfig(legacyPreset)).toEqual(presetConfig());
+    const legacy = readJson(LEGACY_CONFIG);
+    expect(explicitLegacyConfig(undefined)).toEqual(explicitLegacyConfig(legacy));
+    expect(explicitLegacyConfig({})).toEqual(explicitLegacyConfig(legacy));
+    // Followed by every later step, the legacy workspace's configuration is the preset's.
+    expect(typeBlocksFrom(explicitLegacyConfig(legacy))).toEqual(presetConfig());
   });
 
   it("merges blocks per field, replaces templates and penalties whole, and fills field defaults", () => {
@@ -113,7 +120,10 @@ describe("explicit-config", () => {
       },
       dropped,
     );
-    expect(config.documents).toEqual({ types: ["adr"], validStatuses: presetConfig().documents.validStatuses });
+    expect(config.documents).toEqual({
+      types: ["adr"],
+      validStatuses: readJson(LEGACY_CONFIG).documents.validStatuses,
+    });
     const search = config.search as Record<string, unknown>;
     expect(search.minScore).toBe(0.3);
     expect(search.statusPenalties).toEqual({ gone: 0.5 });
@@ -122,11 +132,53 @@ describe("explicit-config", () => {
       memo: { required: ["Position"], optional: [], aliases: {}, flagUnknown: false, noQuestionsIn: [] },
     });
     expect(dropped).toEqual(["extra", "search.typo"]);
-    expect(() => DocsMcpConfigSchema.parse(config)).not.toThrow();
   });
 
   it("leaves a versioned configuration alone", () => {
     const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ version: 1 }) });
     expect(runMigration(dir).steps[0].changes).toEqual([]);
+  });
+});
+
+describe("type-blocks", () => {
+  it("gives each type the statuses it was checked against and turns penalties into liveness", () => {
+    const notes: string[] = [];
+    const config = typeBlocksFrom(
+      explicitLegacyConfig({
+        documents: { types: ["adr", "memo"], validStatuses: ["draft", "accepted", "archived"] },
+        search: { statusPenalties: { archived: 0.2, accepted: 1 } },
+        templates: { adr: { required: ["Context"] } },
+      }),
+      notes,
+    );
+    const types = config.types as Record<string, Record<string, unknown>>;
+    expect(Object.keys(types)).toEqual(["adr", "memo", "rfc", "evidence", "report"]);
+    expect(types.adr.statuses).toEqual([
+      { name: "draft", live: true },
+      { name: "accepted", live: true },
+      { name: "archived", live: false },
+    ]);
+    expect((types.adr.template as Record<string, unknown>).required).toEqual(["Context"]);
+    expect(types.report.statuses).toEqual([
+      { name: "open", live: true },
+      { name: "resolved", live: true },
+      { name: "rejected", live: true },
+    ]);
+    expect(types.memo).toMatchObject({ label: "memo", id: { start: "MEMO", form: "numbered" }, folder: "memo" });
+    expect((config.search as Record<string, unknown>).retiredPenalty).toBe(0.2);
+    expect(notes).toEqual([
+      "added the rfc type, which the engine requires",
+      "added the evidence type, which the engine requires",
+      "added the report type, which the engine requires",
+      'gave the custom type memo the folder "memo"; check its label and ID rule',
+    ]);
+    expect(() => DocsMcpConfigSchema.parse(config)).not.toThrow();
+  });
+
+  it("runs after explicit-config in one pass and leaves type blocks alone", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    runMigration(dir, { execute: true });
+    expect(() => DocsMcpConfigSchema.parse(readJson(join(dir, "docs-mcp.config.json")))).not.toThrow();
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 });

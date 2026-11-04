@@ -4,8 +4,8 @@
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { walkMarkdown, getDefaultScanDirs, getInitiativeSlugs } from "../../kernel/fs/walk.js";
+import { relative } from "node:path";
+import { walkMarkdown, getSourceDirs, getInitiativeSlugs } from "../../kernel/fs/walk.js";
 import { initiativeDir } from "../../kernel/config/layout.js";
 import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { Frontmatter, GraphNode, GraphEdge, GraphMeta, GraphFile, ParsedDocument } from "../../kernel/types.js";
@@ -15,6 +15,7 @@ import { fingerprintFiles, fingerprintPaths, hashFingerprint } from "./store.js"
 import { deriveBlockedEdges } from "./derive.js";
 import { runDocumentHooks } from "../hooks/document.js";
 import { brokenHooksMessage, type HookRegistry } from "../hooks/contract.js";
+import { namespacedTypes } from "../../kernel/config/types.js";
 
 export interface BuildGraphOptions {
   dirs?: string[];
@@ -36,23 +37,17 @@ interface NodeHookOptions {
 }
 
 function getSourceScanDirs(engine: Engine): string[] {
-  const slugs = getInitiativeSlugs(engine);
-  const base = getDefaultScanDirs(engine);
-  const sourceRoot = engine.sourceRoot;
-  const extra = slugs.flatMap(s => [join(sourceRoot, s, "context"), join(sourceRoot, s, "plan")]);
-  return [...base, ...extra];
+  return getSourceDirs(engine);
 }
 
 // Charter/context/plan ids (e.g. "CHARTER", "PLAN-ROADMAP") repeat across
 // initiatives, so their node ids are namespaced with the initiative slug.
 // Edge sources must resolve through the same canonicalization or they end up
 // attached to phantom nodes shared between initiatives.
-const PER_INITIATIVE_TYPES = new Set(["charter", "context", "plan"]);
-
-function canonicalNodeId(fm: Frontmatter): string | null {
+function canonicalNodeId(engine: Engine, fm: Frontmatter): string | null {
   if (!fm.id) return null;
   const id = fm.id;
-  if (PER_INITIATIVE_TYPES.has(fm.doc_type as string) && fm.initiative) {
+  if (namespacedTypes(engine.config).has(fm.doc_type as string) && fm.initiative) {
     return `${fm.initiative}/${id}`;
   }
   return id;
@@ -64,7 +59,7 @@ function buildSourceNodes(engine: Engine, docs: ParsedDocument[], hookOpts: Node
 
   for (const doc of docs) {
     const fm = doc.frontmatter;
-    const id = canonicalNodeId(fm);
+    const id = canonicalNodeId(engine, fm);
     if (!id) continue;
 
     // Instance data (RFC-KI-0038): attachments and the registered parse hook. An
@@ -148,7 +143,7 @@ function extractEdges(
 
   for (const doc of sourceDocs) {
     const fm = doc.frontmatter;
-    const sourceId = canonicalNodeId(fm);
+    const sourceId = canonicalNodeId(engine, fm);
     if (!sourceId) continue;
 
     const resolveTarget = (rawTarget: string): string => {

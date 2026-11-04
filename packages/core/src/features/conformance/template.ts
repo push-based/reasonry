@@ -221,7 +221,7 @@ export function checkTemplateConformance(
   for (const h of unknown) {
     warnings.push(
       `Template: "## ${h.text}" (body line ${h.line}) is not a ${docType} section — ` +
-        `fold it into the section it qualifies, or declare it in config templates.${docType}.optional`,
+        `fold it into the section it qualifies, or declare it in config types.${docType}.template.optional`,
     );
   }
 

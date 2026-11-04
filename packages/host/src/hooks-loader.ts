@@ -27,6 +27,7 @@ import { INITIATIVE_CONFIG_FILE } from "@docs-mcp/core/kernel/config/layout.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { getInitiativeSlugs } from "@docs-mcp/core/kernel/fs/walk.js";
 import { committableFor } from "./git.js";
+import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
 export interface LoadHookRegistryOptions {
   /** When supplied, a module git would not commit is a broken entry. */
@@ -60,7 +61,7 @@ async function importFresh(absPath: string): Promise<unknown> {
 
 export async function loadHookRegistry(engine: Engine, opts: LoadHookRegistryOptions = {}): Promise<HookRegistry> {
   const registry: HookRegistry = new Map();
-  const docTypes = engine.config.documents.types;
+  const docTypes = typeNames(engine.config);
 
   for (const slug of getInitiativeSlugs(engine)) {
     const initiativeDir = join(engine.sourceRoot, slug);

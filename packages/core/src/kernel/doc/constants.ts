@@ -1,18 +1,8 @@
 // ── Single source of truth for all schema constants ─────────────────────────
-import type { DocType, ReportType, ReportStatus, ResolutionAction, ReportSeverity } from "../types.js";
+import type { ReportType, ReportStatus, ResolutionAction, ReportSeverity } from "../types.js";
 
 // The ID grammar helpers live in ./id-patterns.ts (pure); re-exported here for callers.
 export { adrPrefixInfix, expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
-
-export const DOC_TYPES: readonly DocType[] = [
-  "adr",
-  "rfc",
-  "evidence",
-  "charter",
-  "context",
-  "plan",
-  "report",
-] as const;
 
 // Tag vocabularies are per-initiative data, declared in each initiative's manifest
 // (source/initiatives/<slug>/initiative.json → `tags`) and read through

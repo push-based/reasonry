@@ -7,9 +7,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-/** Subdirectories scanned by default for each initiative */
-export const SCAN_SUBDIRS = ["decisions", "proposals", "evidence"] as const;
-
 /** Subdirectory containing context documents (charter, glossary, etc.) */
 export const CONTEXT_DIR = "context";
 

@@ -1,11 +1,12 @@
 /**
  * Document store — loads, caches, and resolves documents from the workspace.
  */
-import { join, relative } from "node:path";
-import { walkMarkdown, getDefaultScanDirs, getInitiativeSlugs, findFileById } from "../../kernel/fs/walk.js";
+import { relative } from "node:path";
+import { walkMarkdown, getSourceDirs, findFileById } from "../../kernel/fs/walk.js";
 import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
+import { namespacedTypes } from "../../kernel/config/types.js";
 
 export interface DocumentEntry {
   id: string;
@@ -36,15 +37,13 @@ interface DocCache {
 }
 const docCache = (engine: Engine): DocCache => engine.slot<DocCache>(DOC_CACHE, () => ({ entries: null, builtAt: 0 }));
 
-const PER_INITIATIVE_TYPES = new Set(["charter", "context", "plan"]);
-
 function toEntry(engine: Engine, doc: ParsedDocument): DocumentEntry | null {
   const fm = doc.frontmatter;
   if (!fm.id && !fm.title) return null;
 
   // Namespace per-initiative IDs to avoid collisions (e.g. CHARTER in two initiatives)
   let id = (fm.id as string) ?? "";
-  if (PER_INITIATIVE_TYPES.has(fm.doc_type as string) && fm.initiative && id) {
+  if (namespacedTypes(engine.config).has(fm.doc_type as string) && fm.initiative && id) {
     id = `${fm.initiative}/${id}`;
   }
 
@@ -71,14 +70,8 @@ export async function getAllDocuments(engine: Engine, forceRefresh = false): Pro
   const c = docCache(engine);
   if (c.entries && !forceRefresh && Date.now() - c.builtAt < 30_000) return [...c.entries];
 
-  const sourceRoot = engine.sourceRoot;
   const wikiRoot = engine.wikiRoot();
-  const sourceDirs = getDefaultScanDirs(engine);
-  const slugs = getInitiativeSlugs(engine);
-  for (const s of slugs) {
-    sourceDirs.push(join(sourceRoot, s, "context"));
-    sourceDirs.push(join(sourceRoot, s, "plan"));
-  }
+  const sourceDirs = getSourceDirs(engine);
 
   const sourceDocs = await walkMarkdown(sourceDirs);
   const wikiDocs = wikiRoot ? await walkMarkdown([wikiRoot], undefined, WIKI_SKIP_FILES) : [];
@@ -113,12 +106,7 @@ export async function getDocumentById(engine: Engine, id: string): Promise<Docum
   // Fallback: scan for the file if not in cache, over the SAME directories the cache builds
   // (getDefaultScanDirs plus each initiative's context/ and plan/) — otherwise a fresh
   // context or plan doc is invisible to the fallback though the cache would have held it.
-  const fbRoot = engine.sourceRoot;
-  const fbDirs = getDefaultScanDirs(engine);
-  for (const s of getInitiativeSlugs(engine)) {
-    fbDirs.push(join(fbRoot, s, "context"), join(fbRoot, s, "plan"));
-  }
-  const doc = await findFileById(engine, id, fbDirs);
+  const doc = await findFileById(engine, id, getSourceDirs(engine));
   if (!doc) return null;
   return toEntry(engine, doc);
 }

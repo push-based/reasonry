@@ -3,9 +3,9 @@
  * documents, and the drawer fetches the document's markdown from the server's /files/ route
  * so a card can be read in place.
  *
- * The page names no document type or status. Type tabs follow the workspace config's
- * `documents.types`, columns its `documents.validStatuses`, both in config order, and
- * "retired" is whatever status the config's search penalties demote. */
+ * The page names no document type or status. Type tabs follow the workspace config's type
+ * blocks, a type tab's columns follow that type's statuses, both in config order, and
+ * "retired" is a status its type marks as not live. */
 (async function () {
   "use strict";
 
@@ -124,7 +124,7 @@
   );
   TYPE_GROUPS.wiki = { label: "WIKI", color: WIKI_COLOR };
   const STATUS_ORDER = data.statuses;
-  const RETIRED = new Set(data.retired);
+  const isRetired = d => (data.retiredByType[d.doc_type] || []).includes(d.status);
   const statusColor = s =>
     FRESHNESS_COLORS[s] || (STATUS_ORDER.includes(s) ? PALETTE[STATUS_ORDER.indexOf(s) % PALETTE.length] : "#8a8172");
   const statusRank = s => {
@@ -263,7 +263,7 @@
         if (d.hasInbound || d.wikiCitations > 0) return false;
         break;
     }
-    if (state.hideRetired && RETIRED.has(d.status)) return false;
+    if (state.hideRetired && isRetired(d)) return false;
     if (state.linkedTo && d.id !== state.linkedTo && !neighboursOf(state.linkedTo).has(d.id)) return false;
     return true;
   }
@@ -277,20 +277,21 @@
     links: (a, b) => (b.linkCount || 0) - (a.linkCount || 0) || collator.compare(a.id, b.id),
   };
 
-  /** Column set for the current tab: the configured statuses some document in scope holds, in
-   * config order, then any status the data holds that the config does not name, so an invalid
-   * status stays visible. The config's status list is flat, not per type, so empty columns are
-   * left out. The Wiki tab uses freshness columns instead. */
+  /** Column set for the current tab: the statuses some document in scope holds, in the tab
+   * type's config order (every type's, on the All tab), then any status the data holds that the
+   * config does not name, so an invalid status stays visible. Empty columns are left out, and
+   * with retired documents hidden their columns empty out with them. The Wiki tab uses
+   * freshness columns instead. */
   function columnsFor(scope) {
     if (state.tab === "wiki") return FRESHNESS_ORDER.slice();
     const present = new Set(scope.map(d => d.status));
-    let cols = STATUS_ORDER.filter(s => present.has(s));
+    const order = data.statusesByType[state.tab] || STATUS_ORDER;
+    const cols = order.filter(s => present.has(s));
     [...present]
       .sort((a, b) => statusRank(a) - statusRank(b) || a.localeCompare(b))
       .forEach(s => {
         if (!cols.includes(s)) cols.push(s);
       });
-    if (state.hideRetired) cols = cols.filter(s => !RETIRED.has(s));
     return cols;
   }
 

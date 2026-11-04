@@ -268,7 +268,7 @@ describe("search — status penalties", () => {
 
     // Baseline: no penalties. Build index once (this call), reuse for the penalized
     // call — penalties/minScore are applied post-search so the shared index is fine.
-    const unpenalized = await search(ws.engine, "quokka", { ...cfg(), statusPenalties: {} });
+    const unpenalized = await search(ws.engine, "quokka", { ...cfg(), retiredPenalty: 1 });
     const base = byId(unpenalized, "ADR-PROJ-0009");
     expect(base).toBeDefined();
 
@@ -299,7 +299,7 @@ describe("search — status penalties", () => {
     );
     ws.reset();
 
-    const unpenalized = await search(ws.engine, "wombat", { ...cfg(), statusPenalties: {} });
+    const unpenalized = await search(ws.engine, "wombat", { ...cfg(), retiredPenalty: 1 });
     expect(byId(unpenalized, "ADR-PROJ-0010")).toBeDefined();
 
     const penalized = await search(ws.engine, "wombat", cfg());
@@ -762,12 +762,7 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
     expect(hit).toBeDefined(); // demote, do not hide
 
     invalidateIndex(ws.engine);
-    const unpenalised = await search(
-      ws.engine,
-      "zebrafish",
-      { ...cfg(), statusPenalties: { archived: 1, superseded: 1, rejected: 1 } },
-      { limit: 10 },
-    );
+    const unpenalised = await search(ws.engine, "zebrafish", { ...cfg(), retiredPenalty: 1 }, { limit: 10 });
     expect(byId(unpenalised, "ADR-PROJ-0301")!.score).toBeGreaterThan(hit!.score);
   });
 

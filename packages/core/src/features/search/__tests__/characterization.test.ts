@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { Charset } from "flexsearch";
 import { search, invalidateIndex, type SearchResult } from "../search.js";
 import { encodeTerms, buildTermStats, documentReach, normalize } from "../rank.js";
@@ -8,7 +9,7 @@ import { resolveCurrentId } from "../currency.js";
 import type { FieldResultList } from "../types.js";
 import { getAllDocuments, type DocumentEntry } from "../../documents/store.js";
 import type { ResolvedConfig } from "../../../kernel/config/resolve.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CHARACTERIZATION — features/search
@@ -571,16 +572,20 @@ describe("search — the limit boundary", () => {
   });
 });
 
-describe("search — statusPenalties apply to any status, not only the stale ones", () => {
-  it("multiplies the blended score by the penalty configured for the hit's status", async () => {
+/** Mark the ADR status `accepted` as not live, so its documents take the retired penalty. */
+function retireAccepted(ws: TempWorkspace): void {
+  const config = presetConfig();
+  for (const s of config.types.adr.statuses) if (s.name === "accepted") s.live = false;
+  ws.writeRaw(join(ws.root, "docs-mcp.config.json"), JSON.stringify(config));
+  ws.reloadConfig();
+}
+
+describe("search — the retired penalty follows the live flag, whatever the status", () => {
+  it("multiplies the blended score by the retired penalty when the hit's status is not live", async () => {
     seedFieldWeights(ws);
-    // Both fixtures are `accepted`, a status the shipped config never penalizes.
-    const penalised = await search(
-      ws.engine,
-      "wolverine",
-      { ...cfg(), statusPenalties: { accepted: 0.5 } },
-      { limit: 10 },
-    );
+    // Both fixtures are `accepted`, live in the shipped config; retire it for this test.
+    retireAccepted(ws);
+    const penalised = await search(ws.engine, "wolverine", { ...cfg(), retiredPenalty: 0.5 }, { limit: 10 });
     expect(ids(penalised)).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
     expect(penalised[0].score).toBe(0.5);
     expect(penalised[1].score).toBeCloseTo(1 / 6, 12);
@@ -589,9 +594,8 @@ describe("search — statusPenalties apply to any status, not only the stale one
   it("removes a document entirely at a penalty of 0, because 0 is below minScore", async () => {
     seedFieldWeights(ws);
     expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 10 }))).toHaveLength(2);
-    expect(await search(ws.engine, "wolverine", { ...cfg(), statusPenalties: { accepted: 0 } }, { limit: 10 })).toEqual(
-      [],
-    );
+    retireAccepted(ws);
+    expect(await search(ws.engine, "wolverine", { ...cfg(), retiredPenalty: 0 }, { limit: 10 })).toEqual([]);
   });
 });
 

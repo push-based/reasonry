@@ -15,6 +15,7 @@ import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
 import { MAX_MINT_ATTEMPTS, withMintLock, isEexist, scanForHighestId } from "./mint.js";
 import { expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
+import { typeBlock, typeFolder } from "../../kernel/config/types.js";
 
 export interface ScaffoldOptions {
   type: "adr" | "rfc" | "evid";
@@ -125,9 +126,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const initDir = initiativeDir(engine.sourceRoot, initiative);
 
   function getDefaultTargetDir(): string {
-    if (docType === "adr") return join(initDir, "decisions");
-    if (docType === "rfc") return join(initDir, "proposals");
-    return join(initDir, "evidence");
+    return join(initDir, typeFolder(engine.config, docType === "evid" ? "evidence" : docType) ?? docType);
   }
 
   // Shared derivation (kernel/doc/constants.js) — the same helper the id↔initiative
@@ -205,7 +204,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     const docTypeValue = DOC_TYPE[docType];
     const tags = tagsBlock();
     const tagsSection = tags ? `\n${tags}` : "";
-    const required = engine.config.templates?.[docTypeValue]?.required ?? [];
+    const required = typeBlock(engine.config, docTypeValue)?.template?.required ?? [];
     const sections = required.map(s => `## ${s}\n`).join("\n");
     return `---\ndoc_type: ${docTypeValue}\nid: ${id}\ntitle: ${yamlString(title)}\nsummary: ${summaryLine()}\nstatus: draft\ninitiative: ${yamlString(initiative)}${tagsSection}\nowners: ${ownersLine()}\nreviewers: ${reviewersLine()}\ndate: ${dateStr}\nlinks: []\n---\n\n# ${id}: ${title}\n\n${sections}`;
   }
@@ -214,7 +213,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   // Scoping this scan to targetDir mints a colliding ID whenever the caller aims at a
   // subtree that does not already hold the highest-numbered doc — scaffolding into an
   // empty `decisions/proposed/` restarted the sequence at 0001 and silently collided
-  // with the accepted 0001. initDir is the strict superset of SCAN_SUBDIRS
+  // with the accepted 0001. initDir is the strict superset of the type folders
   // (decisions/{draft,proposed,accepted,archived}, proposals/, evidence/), so a doc
   // misfiled outside the conventional subdirs still holds its number.
   //
