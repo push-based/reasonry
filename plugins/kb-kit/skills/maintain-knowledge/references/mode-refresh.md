@@ -45,7 +45,9 @@ split, or removal. Wait for the answer.
 ## 5. Apply
 
 1. Rewrite the page from its current sources.
-2. Update `sources` and set `generated.at` to now. Reconcile `sources` with the body.
+2. Update `sources`, and set `generated` to
+   `{ at: <now, with offset>, by: "process:maintain-knowledge" }`, also on a page another process
+   generated. Reconcile `sources` with the body.
 3. Rebuild `## Related Sources`, and fix links to other pages.
 4. Run `rebuild_graph`, then `validate`. Done is as "Finish with" in [SKILL.md](../SKILL.md)
    defines it.

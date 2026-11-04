@@ -1,6 +1,6 @@
 ---
 name: maintain-knowledge
-description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative, or one page), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the docs-mcp server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); a health pass over the whole corpus (use sweep-corpus)."
+description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative, or one page), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the docs-mcp server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); importing an external OKF bundle (route it through maintain-source intake); a health pass over the whole corpus (use sweep-corpus)."
 argument-hint: "Mode (generate / refresh / remove / export), an initiative slug, and a target: a page path, a source ID, or an export topic and consumer"
 ---
 
@@ -36,6 +36,8 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
   `initiative`, `intent` (optional), `sources` as `{ id, resource }` entries, and
   `generated: { at, by }` with `at` as a date-time with an offset, such as `2026-11-04T10:00:00Z`.
   `validate` checks the fields, that each source ID exists, and that each `resource` names a file.
+  `title` is the page's name for a person to read. `summary` is 1-2 sentences on what the page
+  covers: `list_documents` and `search` show it, so agents choose pages by it.
 - **Scope to one initiative.** Pass `initiative` to `list_documents`, `search`, and `query_graph`.
   A page cites documents of its own initiative. If a cross-reference to another initiative is
   necessary, the plan says why.

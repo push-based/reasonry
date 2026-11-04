@@ -33,7 +33,7 @@ spec's.
 
 ## 2. Write
 
-Write one file per concept.
+Read every feeding page and document in full, then write one file per concept.
 
 **Identity (§2).** A concept's ID is its path in the bundle without `.md`. Never write an `id` key on
 a concept. A multi-initiative bundle uses one folder per initiative. `index.md` and `log.md` are
@@ -60,7 +60,7 @@ reserved and never hold a concept (§3.1).
    recommends. Every link resolves inside the bundle. No `[[wikilinks]]`, and no path that leaves the
    bundle.
 3. End with a `Sources:` line naming the governing documents by title, or by ID if the person opted
-   in.
+   in. Name material the bundle cites but doesn't synthesize as outside material, without a link.
 
 **Reserved files:**
 
@@ -69,7 +69,8 @@ reserved and never hold a concept (§3.1).
   note below. An `index.md` in a subfolder has no frontmatter.
 - **`log.md` (§9):** date-grouped entries, newest first, under `YYYY-MM-DD` headings. The build entry
   names the consumer, the approved concept list, each concept's source IDs, the exclusions with
-  reasons, and the validation result.
+  reasons, the OKF version and the date this contract was checked against the spec, and the
+  validation result.
 
 The note in `index.md`, with its slots filled:
 
@@ -88,7 +89,8 @@ The note in `index.md`, with its slots filled:
 | Genre | No ADR headings, banners, or challenge text; no engine IDs in bodies unless opted in |
 | Current state | No concept states a retired rule as live; every exclusion is in `log.md` with its reason |
 
-Write the result into the `log.md` entry.
+Write the result into the `log.md` entry. Hand over only when every check passes. If a check
+fails, fix the step the failure belongs to and rebuild.
 
 ## 4. Hand over
 

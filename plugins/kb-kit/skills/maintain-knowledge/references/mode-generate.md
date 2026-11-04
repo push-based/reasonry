@@ -1,10 +1,10 @@
-# Mode: Generate
+# Mode: generate
 
 Full wiki bootstrap or regeneration from all eligible source materials. Use for initial creation, post-restructuring rebuilds, or periodic full refresh.
 
 Before starting, read [editorial-framework.md](./editorial-framework.md) — it defines source authority, page candidacy, quality bar, and anti-patterns that govern planning and writing.
 
-## Step 1: Scope & Discover Sources
+## Step 1: Scope and discover sources
 
 Scope the run to one initiative, or to each initiative in turn.
 
@@ -14,7 +14,7 @@ so.
 
 **Source triage:** Call `search` with topic keywords to discover relevant sources, then call `read_document` with the ID to read summaries before reading full documents. Select which sources to read in full based on summary relevance.
 
-## Step 2: Analyze Source Landscape
+## Step 2: Analyze the source landscape
 
 Before planning pages, build a conceptual understanding of the source material. This prevents mechanical source-to-page mapping.
 
@@ -76,7 +76,7 @@ Apply the source authority tiers from [editorial-framework.md](./editorial-frame
 
 This artifact is a working document for planning — not a wiki page.
 
-## Step 3: Plan Pages with Candidacy Evaluation
+## Step 3: Plan pages and test candidacy
 
 Using the source landscape, plan candidate pages. Do NOT map one page per source cluster by default.
 
@@ -110,7 +110,7 @@ Consult [planning-examples.md](./planning-examples.md) for concrete examples of 
 
 The initiative overview lives at `wiki/<initiative>/overview.md`, not in a type folder.
 
-## Step 4: Present Editorial Plan & Approve
+## Step 4: Agree the editorial plan
 
 Present the plan in this format:
 
@@ -144,7 +144,7 @@ If any high-frequency task is left as `none-yet`, explain whether that is due to
 Present it as one batch ([conversation.md](../../maintain-source/references/conversation.md)) and
 wait for the answer.
 
-## Step 5: Generate Pages
+## Step 5: Generate the pages
 
 Create in order: rules → guides → context → initiatives.
 
@@ -165,7 +165,7 @@ Per page:
 7. Check the page against editorial-framework.md § Quality Bar. For a guide, check that each step
    traces to a cited source.
 
-## Step 6: Post-Generation Audit
+## Step 6: Audit the pages
 
 After all pages are written, review the set:
 
@@ -177,7 +177,7 @@ After all pages are written, review the set:
 - **Source/frontmatter reconciliation** — does each page's `sources` array exactly match the source IDs materially used in the body and related sources section?
 - **Task coverage** — can an external MCP agent complete the high-frequency tasks from Step 2 without reconstructing procedures from multiple rule pages? If not, add or strengthen guides before finalizing.
 
-## Step 7: Finalize
+## Step 7: Finish
 
 Run `rebuild_graph`, then `validate`. Fix every error and every wiki warning for the pages you
 wrote, as "Finish with" in [SKILL.md](../SKILL.md) defines.
