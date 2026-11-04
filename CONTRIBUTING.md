@@ -54,6 +54,59 @@ the server registration:
 node plugins/kb-kit/bin/kb-kit.mjs --self-test
 ```
 
+## Check a harness
+
+Claude Code is checked on every change: see [Try a change](#try-a-change). The `kb-kit install`
+targets for other harnesses need a manual check in the harness itself, after a change to the
+installer, to the server registration, or to how skills load. The self-test proves the files are
+written; this check proves the harness reads them.
+
+### Prepare a workspace
+
+To prepare a workspace for the check, follow these steps:
+
+1. Create an empty folder outside this repository and initialize git in it.
+2. Optional: Before the first release of `@docs-mcp/cli`, `npx` can't fetch the engine. To give
+   the folder this repository's engine, run these commands in it. Replace `KB_KIT_DIR` with the
+   path to this repository:
+
+   ```bash
+   mkdir -p node_modules/@docs-mcp node_modules/.bin
+   ln -s KB_KIT_DIR/packages/cli node_modules/@docs-mcp/cli
+   ln -s ../@docs-mcp/cli/bin/docs-mcp.js node_modules/.bin/docs-mcp
+   echo '{ "private": true, "dependencies": { "@docs-mcp/cli": "3" } }' > package.json
+   ```
+
+3. Install kb-kit for the harness. Replace `TARGET` with `codex`, `copilot`, `cursor`, `gemini`,
+   `opencode`, or `kiro`, and `PROJECT_DIR` with the folder:
+
+   ```bash
+   node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs install --target TARGET --dir PROJECT_DIR
+   ```
+
+   The command starts a workspace with `docs-mcp init`, copies the skills, and registers the
+   `docs-mcp` server.
+4. Create an initiative so the corpus isn't empty: copy
+   `KB_KIT_DIR/evals/workspace/source/initiatives/test-initiative/` into
+   `PROJECT_DIR/source/initiatives/`.
+
+### Run the check
+
+Open the harness in `PROJECT_DIR` and check each item. Ask the agent in the harness for each one
+rather than reading files yourself:
+
+| Item | Pass when |
+| --- | --- |
+| Skills | The agent lists the 6 kb-kit skills: `bootstrap-initiative`, `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and `migrate-initiative`. |
+| Server | The `docs-mcp` server is connected and exposes 16 tools, including `get_config`, `get_skill`, and `validate`. |
+| Server instructions | Asked what the `docs-mcp` server's instructions say, the agent quotes them. If it can't, the harness drops server instructions: record that. |
+| Corpus rules | Asked how to change a document, the agent calls `get_skill` with `corpus-maintenance`, prompted by the server instructions or by the descriptions of tools such as `upsert_document`. |
+| Workspace rules | Asked for the workspace's writing rules, the agent quotes the "When you write" section of `AGENTS.md`. Gemini CLI reads `AGENTS.md` only when `context.fileName` lists it, and VS Code Copilot only with `chat.useAgentsMdFile` turned on. |
+| A skill run | `sweep-corpus` with only step 1, open decisions, reports the open RFCs of `test-initiative`. |
+
+Record the result with the harness version and the date in the pull request that changed the
+installer. A failed item is a bug in the installer or a gap in the harness: name which.
+
 ## Work with the engine
 
 This repository is the source of the docs-mcp engine. The engine validates the eval corpus and
