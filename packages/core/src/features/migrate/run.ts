@@ -16,6 +16,7 @@ import { statusSets } from "./steps/status-sets.js";
 import { workspaceFiles } from "./steps/workspace-files.js";
 import { okfPages } from "./steps/okf-pages.js";
 import { okfReservedFiles } from "./steps/okf-reserved-files.js";
+import { changelogs } from "./steps/changelogs.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -50,6 +51,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   workspaceFiles,
   okfPages,
   okfReservedFiles,
+  changelogs,
 ];
 
 export interface MigrationReport {

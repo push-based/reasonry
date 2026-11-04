@@ -7,6 +7,7 @@ import { MigrationFiles } from "../files.js";
 import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
 import { explicitLegacyConfig } from "../steps/explicit-config.js";
 import { typeBlocksFrom } from "../steps/type-blocks.js";
+import { changelogs } from "../steps/changelogs.js";
 import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -475,5 +476,24 @@ describe("okf-reserved-files", () => {
     writeFileSync(join(dir, "wiki/log.md"), "# 2026-01-01\n- did a thing\n");
     const step = runMigration(dir).steps.find(s => s.id === "okf-reserved-files")!;
     expect(step.questions.map(q => q.key)).toEqual(["wiki/index.md", "wiki/log.md"]);
+  });
+});
+
+describe("changelogs", () => {
+  it("asks about each changelog, then deletes or keeps it as answered", () => {
+    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    for (const slug of ["a", "b"]) {
+      mkdirSync(join(dir, "src", slug), { recursive: true });
+      writeFileSync(join(dir, "src", slug, "initiative.json"), "{}");
+      writeFileSync(join(dir, "src", slug, "changelog.md"), "# Changelog\n");
+    }
+    const asked = runMigration(dir, { steps: [changelogs] }).steps[0];
+    expect(asked.questions.map(q => q.key)).toEqual(["src/a/changelog.md", "src/b/changelog.md"]);
+
+    const answers = { changelogs: { "src/a/changelog.md": "delete", "src/b/changelog.md": "keep" } };
+    runMigration(dir, { steps: [changelogs], execute: true, answers });
+    expect(existsSync(join(dir, "src/a/changelog.md"))).toBe(false);
+    expect(existsSync(join(dir, "src/b/changelog.md"))).toBe(true);
+    expect(runMigration(dir, { steps: [changelogs], answers }).steps[0]).toMatchObject({ changes: [], questions: [] });
   });
 });

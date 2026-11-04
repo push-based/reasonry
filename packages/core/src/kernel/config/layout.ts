@@ -16,9 +16,6 @@ export const CHARTER_FILE = "charter.md";
 /** Filename for the per-initiative machine-config manifest */
 export const INITIATIVE_CONFIG_FILE = "initiative.json";
 
-/** Filename for initiative changelogs */
-export const CHANGELOG_FILE = "changelog.md";
-
 /** Subdirectory for raw evidence (typically excluded from scans) */
 export const RAW_EVIDENCE_DIR = "evidence/raw";
 
@@ -61,10 +58,6 @@ export function initiativeDir(sourceRoot: string, slug: string): string {
 
 export function charterFile(sourceRoot: string, slug: string): string {
   return join(sourceRoot, slug, CONTEXT_DIR, CHARTER_FILE);
-}
-
-export function changelogFile(sourceRoot: string, slug: string): string {
-  return join(sourceRoot, slug, CHANGELOG_FILE);
 }
 
 /**

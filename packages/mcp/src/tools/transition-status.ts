@@ -7,7 +7,7 @@ export function transitionStatusTool(engine: Engine): ToolDef {
   return defineTool({
     name: "transition_status",
     description:
-      "Transition a document's status: update the frontmatter and append the changelog. The file stays in its folder. Dry-run by default.",
+      "Transition a document's status: update the frontmatter and, when superseding, add the banner. The file stays in its folder. Dry-run by default.",
     annotations: { destructiveHint: true },
     schema: {
       id: z.string().describe("Document ID to transition"),
@@ -24,7 +24,6 @@ export function transitionStatusTool(engine: Engine): ToolDef {
         .string()
         .optional()
         .describe("Why the document is superseded when no document replaces it. Written into a banner in the body."),
-      no_changelog: z.boolean().optional().default(false).describe("Skip changelog entry"),
       execute: z.boolean().optional().default(false).describe("Apply changes (default: dry run / preview)"),
     },
     handler: async args => {
@@ -34,7 +33,6 @@ export function transitionStatusTool(engine: Engine): ToolDef {
           toStatus: args.to_status,
           succeededBy: typeof args.succeeded_by === "string" ? [args.succeeded_by] : args.succeeded_by,
           reason: args.reason,
-          noChangelog: args.no_changelog,
           execute: args.execute,
         });
 

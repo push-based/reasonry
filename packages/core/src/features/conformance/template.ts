@@ -229,7 +229,7 @@ export function checkTemplateConformance(
   if (contract.maxLines && totalLines > contract.maxLines) {
     warnings.push(
       `Template: ${totalLines} lines exceeds the ${contract.maxLines}-line ceiling for ${docType} — ` +
-        `split it, or move the argument to an RFC, the measurement to an EVID, the drafting history to the changelog`,
+        `split it, or move the argument to an RFC and the measurement to an EVID`,
     );
   }
 

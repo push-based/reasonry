@@ -1,12 +1,11 @@
 /**
  * Status transitions and their side effects: frontmatter rewrite, `succeeded_by`
- * append, deprecation banner, status-folder move, and changelog entry.
+ * append, and deprecation banner. The file stays where it is.
  */
 
 import { writeFile } from "node:fs/promises";
 import { today } from "../../kernel/utils.js";
 import { getDefaultScanDirs, findFileById } from "../../kernel/fs/walk.js";
-import { appendChangelog } from "../../kernel/md/changelog.js";
 import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
@@ -26,7 +25,6 @@ export interface TransitionOptions {
    * banner; required when `toStatus` is "superseded" and `succeededBy` is empty.
    */
   reason?: string;
-  noChangelog?: boolean;
   execute?: boolean;
 }
 
@@ -170,7 +168,7 @@ function addBanner(content: string, line: string): string {
 }
 
 async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<TransitionResult> {
-  const { id, toStatus, succeededBy, noChangelog = false, execute = false } = opts;
+  const { id, toStatus, succeededBy, execute = false } = opts;
 
   const successors = (succeededBy ?? []).filter(s => typeof s === "string" && s.length > 0);
   const reason = opts.reason?.trim() ?? "";
@@ -228,41 +226,8 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
   // The status lives in the frontmatter only (decision 27): the file stays where it is.
   const newPath = doc.path;
 
-  if (!noChangelog) {
-    const pathParts = doc.path.split("/");
-    const initIdx = pathParts.indexOf("initiatives");
-    const initiative = initIdx !== -1 ? pathParts[initIdx + 1] : null;
-    if (initiative) {
-      let changelogMsg = `${id} status → ${toStatus}`;
-      if (toStatus === "superseded" && successors.length > 0) changelogMsg += ` (by ${successors.join(", ")})`;
-      actions.push({ description: `Append changelog: ${initiative} — "${changelogMsg}"` });
-    }
-  }
-
   if (execute) {
     await writeFile(doc.path, newContent, "utf-8");
-
-    if (!noChangelog) {
-      const pathParts = doc.path.split("/");
-      const initIdx = pathParts.indexOf("initiatives");
-      const initiative = initIdx !== -1 ? pathParts[initIdx + 1] : null;
-      if (initiative) {
-        let changelogMsg = `${id} status → ${toStatus}`;
-        if (toStatus === "superseded" && successors.length > 0) changelogMsg += ` (by ${successors.join(", ")})`;
-        try {
-          await appendChangelog(engine, initiative, changelogMsg, { date: dateStr });
-        } catch (err) {
-          // The append failed (e.g. no changelog.md). Replace the planned success action
-          // with the failure, so the record an agent reads back does not claim an entry
-          // was written when none was.
-          const planned = `Append changelog: ${initiative} — "${changelogMsg}"`;
-          const idx = actions.findIndex(a => a.description === planned);
-          const failure = { description: `Changelog append failed: ${initiative} — ${(err as Error).message}` };
-          if (idx !== -1) actions[idx] = failure;
-          else actions.push(failure);
-        }
-      }
-    }
   }
 
   return {

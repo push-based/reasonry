@@ -813,7 +813,6 @@ describe("addSucceededBy — shape D and splice positions", () => {
       toStatus: "superseded",
       succeededBy,
       execute: true,
-      noChangelog: true,
     });
   }
 
@@ -946,7 +945,6 @@ describe("addSucceededBy — shape D and splice positions", () => {
       toStatus: "rejected",
       succeededBy: ["ADR-PROJ-0002"],
       execute: true,
-      noChangelog: true,
     });
 
     const moved = readFileSync(join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md"), "utf-8");
@@ -957,11 +955,11 @@ describe("addSucceededBy — shape D and splice positions", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// transition.ts — status rewrite reach, folder root, changelog scope
+// transition.ts — status rewrite reach and placement
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("transitionStatus rewrite reach and placement", () => {
-  it("rewrites the date to today and reports the exact action strings for a no-move transition", async () => {
+  it("rewrites the date to today, reports the exact action strings, and writes no changelog", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const path = ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
@@ -972,15 +970,12 @@ describe("transitionStatus rewrite reach and placement", () => {
       date: "2026-01-01",
       links: [],
     });
-    ws.writeRaw(join(ws.sourceRoot, "my-initiative", "changelog.md"), "# Changelog\n\n## Unreleased\n");
+    const changelog = ws.writeRaw(join(ws.sourceRoot, "my-initiative", "changelog.md"), "# Changelog\n");
 
-    // accepted → accepted: the destination folder equals the source folder, so no Move.
     const res = await transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "accepted", execute: true });
 
-    expect(res.actions.map(a => a.description)).toEqual([
-      `Update frontmatter: status → accepted, date → ${today()}`,
-      'Append changelog: my-initiative — "ADR-PROJ-0001 status → accepted"',
-    ]);
+    expect(res.actions.map(a => a.description)).toEqual([`Update frontmatter: status → accepted, date → ${today()}`]);
+    expect(readFileSync(changelog, "utf-8")).toBe("# Changelog\n");
     expect(res.filePath).toBe(res.newFilePath);
     expect(readFm(path)!.date).toBe(today());
   });
@@ -1000,7 +995,6 @@ describe("transitionStatus rewrite reach and placement", () => {
       id: "ADR-PROJ-0001",
       toStatus: "rejected",
       execute: true,
-      noChangelog: true,
     });
 
     expect(res.fromStatus).toBe("unknown");
@@ -1025,7 +1019,6 @@ describe("transitionStatus rewrite reach and placement", () => {
       id: "ADR-PROJ-0001",
       toStatus: "accepted",
       execute: true,
-      noChangelog: true,
     });
 
     expect(res.newFilePath).toBe(
@@ -1034,10 +1027,8 @@ describe("transitionStatus rewrite reach and placement", () => {
     expect(existsSync(join(ws.sourceRoot, "my-initiative", "proposals", "accepted"))).toBe(false);
   });
 
-  it("neither moves nor changelogs a document that lives outside any initiative tree", async () => {
+  it("leaves a document that lives outside any initiative tree where it is", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    // source/reports/ has no decisions|proposals|evidence ancestor and no "initiatives"
-    // path segment, so both the move and the changelog are skipped — even for an ADR.
     const path = ws.writeReport(
       "ADR-PROJ-0001-stray.md",
       {
@@ -1056,31 +1047,6 @@ describe("transitionStatus rewrite reach and placement", () => {
     expect(res.actions.map(a => a.description)).toEqual([`Update frontmatter: status → accepted, date → ${today()}`]);
     expect(existsSync(path)).toBe(true);
     expect(readFm(path)!.status).toBe("accepted");
-  });
-
-  // The changelog append no longer hides its failure in a bare `catch {}`: a missing
-  // changelog.md replaces the planned success action with a failure, so the action list —
-  // what an agent reads back as the record of what happened — does not lie.
-  it("reports the changelog append as failed when there is no changelog.md", async () => {
-    ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
-      title: "A",
-      status: "draft",
-      initiative: "my-initiative",
-      date: "2026-01-01",
-      links: [],
-    });
-
-    const res = await transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "accepted", execute: true });
-
-    expect(res.executed).toBe(true);
-    expect(res.actions.map(a => a.description)).not.toContain(
-      'Append changelog: my-initiative — "ADR-PROJ-0001 status → accepted"',
-    );
-    expect(res.actions.some(a => a.description.startsWith("Changelog append failed: my-initiative"))).toBe(true);
-    expect(existsSync(join(ws.sourceRoot, "my-initiative", "changelog.md"))).toBe(false);
   });
 });
 

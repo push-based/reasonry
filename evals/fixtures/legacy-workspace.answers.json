@@ -5,5 +5,8 @@
   "workspace-files": {
     "source/README.md": "delete",
     "source/initiatives/test-initiative/README.md": "delete"
+  },
+  "changelogs": {
+    "source/initiatives/test-initiative/changelog.md": "delete"
   }
 }

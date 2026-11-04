@@ -583,7 +583,6 @@ describe("transitionStatus", () => {
       id: "ADR-PROJ-0001",
       toStatus: "accepted",
       execute: true,
-      noChangelog: true,
     });
 
     expect(res.executed).toBe(true);
@@ -636,7 +635,6 @@ describe("transitionStatus", () => {
       id: "RFC-PROJ-0001",
       toStatus: "resolved",
       execute: true,
-      noChangelog: true,
     });
 
     expect(res.filePath).toBe(res.newFilePath);
@@ -703,7 +701,6 @@ describe("transitionStatus", () => {
       toStatus: "superseded",
       succeededBy: ["ADR-PROJ-0002"],
       execute: true,
-      noChangelog: true,
     });
 
     const descs = res.actions.map(a => a.description).join("\n");
@@ -745,7 +742,6 @@ describe("transitionStatus", () => {
         toStatus: "superseded",
         succeededBy,
         execute: true,
-        noChangelog: true,
       });
     }
 
@@ -827,63 +823,6 @@ describe("transitionStatus", () => {
 
       expect(readFileSync(movedPath, "utf-8")).toContain('succeeded_by: ["ADR-PROJ-0002"]');
     });
-  });
-
-  it("appends a changelog entry unless noChangelog is set", async () => {
-    ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
-      {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
-        title: "Thing",
-        status: "draft",
-        initiative: "my-initiative",
-        date: "2026-01-01",
-        links: [],
-      },
-      "# body",
-    );
-    const changelogPath = ws.writeRaw(
-      join(ws.sourceRoot, "my-initiative", "changelog.md"),
-      "# Changelog\n\n## Unreleased\n",
-    );
-
-    const res = await transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "accepted", execute: true });
-
-    expect(res.actions.some(a => a.description.startsWith("Append changelog"))).toBe(true);
-    expect(readFileSync(changelogPath, "utf-8")).toContain("ADR-PROJ-0001 status → accepted");
-  });
-
-  it("does not append a changelog when noChangelog is true", async () => {
-    ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
-      {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
-        title: "Thing",
-        status: "draft",
-        initiative: "my-initiative",
-        date: "2026-01-01",
-        links: [],
-      },
-      "# body",
-    );
-    const changelogPath = ws.writeRaw(
-      join(ws.sourceRoot, "my-initiative", "changelog.md"),
-      "# Changelog\n\n## Unreleased\n",
-    );
-
-    const res = await transitionStatus(ws.engine, {
-      id: "ADR-PROJ-0001",
-      toStatus: "accepted",
-      execute: true,
-      noChangelog: true,
-    });
-
-    expect(res.actions.some(a => a.description.startsWith("Append changelog"))).toBe(false);
-    expect(readFileSync(changelogPath, "utf-8")).not.toContain("status → accepted");
   });
 
   it("rejects an invalid target status", async () => {
@@ -1206,7 +1145,7 @@ describe("transitionStatus — superseded with no successor", () => {
       links: [],
     });
     await expect(
-      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true, noChangelog: true }),
+      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true }),
     ).rejects.toThrow(/or a reason/);
 
     await transitionStatus(ws.engine, {
@@ -1214,7 +1153,6 @@ describe("transitionStatus — superseded with no successor", () => {
       toStatus: "superseded",
       reason: "The service it governed was shut down.",
       execute: true,
-      noChangelog: true,
     });
     expect(readFileSync(path, "utf-8")).toMatch(
       /^> ⚠️ \*\*Superseded\*\* on \d{4}-\d{2}-\d{2}: The service it governed was shut down\.$/m,

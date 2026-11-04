@@ -95,8 +95,7 @@ export const TemplateContractSchema = z.strictObject({
   flagUnknown: z.boolean(),
   /**
    * Hard ceiling on total file lines. Above it, split the document or move the
-   * argument out (to an RFC), the measurement out (to an EVID), or the drafting
-   * history out (to the changelog). This is the ceiling, not the budget — the
+   * argument out (to an RFC) or the measurement out (to an EVID). This is the ceiling, not the budget — the
    * per-decision-kind budgets stay a review-time judgement in the body guides.
    */
   maxLines: z.number().int().positive().optional(),

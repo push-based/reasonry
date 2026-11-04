@@ -322,7 +322,7 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
       'Template: "## Aside" (body line 5) is not a memo section — ' +
         "fold it into the section it qualifies, or declare it in config types.memo.template.optional",
       "Template: 9 lines exceeds the 5-line ceiling for memo — " +
-        "split it, or move the argument to an RFC, the measurement to an EVID, the drafting history to the changelog",
+        "split it, or move the argument to an RFC and the measurement to an EVID",
     ]);
   });
 
