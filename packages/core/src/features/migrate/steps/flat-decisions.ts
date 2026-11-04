@@ -3,18 +3,16 @@
  * such as `decisions/accepted/`, into the type's folder itself (decision 27). The status
  * already lives in the frontmatter; the folder only repeated it.
  *
- * Relative Markdown links follow the move, in every Markdown file of the workspace. A
- * link whose text is the ID of the moved document becomes that bare ID, which the engine
- * resolves without a path (the rule of scripts/depath-body-links.mjs). Any other link is
- * re-pointed at the file's new place. A link inside a moved file is re-based on the
- * file's new folder. A name collision asks a question keyed by the old path.
+ * Relative Markdown links follow the move, in every Markdown file of the workspace: a link
+ * is re-pointed at the file's new place, and a link inside a moved file is re-based on the
+ * file's new folder. The later step `bare-id-links` turns links to documents into bare IDs.
+ * A name collision asks a question keyed by the old path.
  */
 import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
 const CONFIG = "docs-mcp.config.json";
 const LINK = /\[([^[\]\n]*)\]\(([^()\s]+)\)/g;
-const BARE_ID = /^[A-Z][A-Z0-9]*-[A-Z][A-Z0-9]*-\d{3,5}$/;
 
 type TypeBlock = { folder?: string };
 
@@ -48,9 +46,6 @@ export const flatDecisions: MigrationStep = {
     }
     if (!moves.size) return;
 
-    const idOf = (path: string) => /^id:\s*["']?([^"'\n]+?)["']?\s*$/m.exec(files.read(path) ?? "")?.[1];
-    const movedIds = new Map([...moves.keys()].map(p => [p, idOf(p)]));
-
     // Rewrite links in every Markdown file, judging each link from the file's old place.
     for (const path of files.list()) {
       if (!path.endsWith(".md")) continue;
@@ -65,7 +60,6 @@ export const flatDecisions: MigrationStep = {
         const dest = moves.get(resolved) ?? resolved;
         if (dest === resolved && newPath === path) return whole;
         changed += 1;
-        if (moves.has(resolved) && !anchor && BARE_ID.test(label) && movedIds.get(resolved) === label) return label;
         const rel = posix.relative(posix.dirname(newPath), dest);
         return `[${label}](${rel}${anchor !== undefined ? `#${anchor}` : ""})`;
       });

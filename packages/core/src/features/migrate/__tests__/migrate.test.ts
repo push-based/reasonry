@@ -9,6 +9,7 @@ import { explicitLegacyConfig } from "../steps/explicit-config.js";
 import { typeBlocksFrom } from "../steps/type-blocks.js";
 import { changelogs } from "../steps/changelogs.js";
 import { untypedFiles } from "../steps/untyped-files.js";
+import { bareIdLinks } from "../steps/bare-id-links.js";
 import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -536,5 +537,38 @@ describe("untyped-files", () => {
       changes: [],
       questions: [],
     });
+  });
+});
+
+describe("bare-id-links", () => {
+  it("writes a body link to a document as its bare ID and leaves every other link alone", () => {
+    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    mkdirSync(join(dir, "src/a/decisions"), { recursive: true });
+    const doc = [
+      "---",
+      "id: ADR-A-0002",
+      "note: see [ADR-A-0001](./ADR-A-0001-x.md)",
+      "---",
+      "",
+      "Follows [ADR-A-0001](./ADR-A-0001-x.md) and [EVID-A-0003](../evidence/EVID-A-0003-y.md).",
+      "Keeps [the decision](./ADR-A-0001-x.md), [ADR-A-0001](./ADR-A-0001-x.md#context),",
+      "[ADR-A-0001](./other.md), [ADR-A-0001](https://example.com/ADR-A-0001.md),",
+      "and `[ADR-A-0001](./ADR-A-0001-x.md)`.",
+      "",
+      "```",
+      "[ADR-A-0001](./ADR-A-0001-x.md)",
+      "```",
+      "",
+    ].join("\n");
+    writeFileSync(join(dir, "src/a/decisions/ADR-A-0002-z.md"), doc);
+
+    runMigration(dir, { steps: [bareIdLinks], execute: true });
+    expect(readFileSync(join(dir, "src/a/decisions/ADR-A-0002-z.md"), "utf-8")).toBe(
+      doc.replace(
+        "Follows [ADR-A-0001](./ADR-A-0001-x.md) and [EVID-A-0003](../evidence/EVID-A-0003-y.md).",
+        "Follows ADR-A-0001 and EVID-A-0003.",
+      ),
+    );
+    expect(runMigration(dir, { steps: [bareIdLinks] }).steps[0].changes).toEqual([]);
   });
 });

@@ -18,6 +18,7 @@ import { okfPages } from "./steps/okf-pages.js";
 import { okfReservedFiles } from "./steps/okf-reserved-files.js";
 import { changelogs } from "./steps/changelogs.js";
 import { untypedFiles } from "./steps/untyped-files.js";
+import { bareIdLinks } from "./steps/bare-id-links.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -54,6 +55,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   okfReservedFiles,
   changelogs,
   untypedFiles,
+  bareIdLinks,
 ];
 
 export interface MigrationReport {

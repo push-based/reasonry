@@ -26,7 +26,3 @@ graph.json
 .vscode/
 .idea/
 
-# Migration script byproducts
-depath-report.json
-migrate-link-schema-report.json
-migrate-link-schema-report.md
