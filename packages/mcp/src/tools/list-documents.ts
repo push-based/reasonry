@@ -30,6 +30,10 @@ export function listDocumentsTool(engine: Engine): ToolDef {
         .describe(
           "Keep documents whose frontmatter `date` is on or after this day (YYYY-MM-DD). The date records creation or the last status change, not edits.",
         ),
+      waiting: z
+        .boolean()
+        .optional()
+        .describe("true: only documents with a `waits_on` condition; false: only documents without one"),
       changed_since: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD")
@@ -52,6 +56,7 @@ export function listDocumentsTool(engine: Engine): ToolDef {
       if (args.exclude_status?.length) docs = docs.filter(d => !args.exclude_status!.includes(d.status));
       if (args.initiative) docs = docs.filter(d => d.initiative === args.initiative);
       if (args.tags?.length) docs = docs.filter(d => d.tags.some(t => args.tags!.includes(t)));
+      if (args.waiting !== undefined) docs = docs.filter(d => (d.waits_on !== "") === args.waiting);
       if (args.date_since) docs = docs.filter(d => d.date !== "" && d.date >= args.date_since!);
       if (args.changed_since) {
         const since = Date.parse(`${args.changed_since}T00:00:00Z`);
@@ -85,7 +90,8 @@ export function listDocumentsTool(engine: Engine): ToolDef {
 
       const lines = docs.map(d => {
         const line = `- **${d.id}** (${d.doc_type}, ${d.status}) — ${d.title}`;
-        return d.summary ? `${line}\n  ${d.summary}` : line;
+        const waits = d.waits_on ? `\n  Waits on: ${d.waits_on}` : "";
+        return d.summary ? `${line}\n  ${d.summary}${waits}` : `${line}${waits}`;
       });
       return { content: [{ type: "text", text: `Found ${docs.length} documents.\n\n${lines.join("\n")}` }] };
     },

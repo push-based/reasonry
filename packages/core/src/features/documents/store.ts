@@ -25,6 +25,8 @@ export interface DocumentEntry {
   /** Native provenance/* trust tags (RFC-KI-0008), extracted from `tags` for before-limit filtering. */
   provenance: string[];
   date: string;
+  /** The condition an ADR waits on (`waits_on`), or "" when it waits on nothing. */
+  waits_on: string;
   body: string;
   raw: string;
 }
@@ -61,6 +63,7 @@ function toEntry(engine: Engine, doc: ParsedDocument): DocumentEntry | null {
     aliases: Array.isArray(fm.aliases) ? fm.aliases : [],
     provenance: Array.isArray(fm.tags) ? fm.tags.filter(t => typeof t === "string" && t.startsWith("provenance/")) : [],
     date: (fm.date as string) ?? "",
+    waits_on: typeof fm.waits_on === "string" ? fm.waits_on : "",
     body: doc.body,
     raw: doc.raw,
   };

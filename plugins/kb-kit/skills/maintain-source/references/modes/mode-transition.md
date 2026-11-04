@@ -59,7 +59,7 @@ one at a time:
 | Type | Outcome | Apply it as |
 | --- | --- | --- |
 | ADR | `accept` | Step 3: the full gate, whatever the row's pre-verdict ([challenge-gate.md](../lifecycle/challenge-gate.md) § A pre-verdict from a triage pass), then the move |
-| ADR | `accept after` | No status change. Add the condition and its owner to the ADR body; the next pass checks it |
+| ADR | `accept after` | No status change. Write the condition, with its owner as a role, into the ADR's `waits_on` field through `upsert_document`; the next pass checks it |
 | ADR | `reject` | Move to `rejected`, reason in Context |
 | ADR | `keep` | No change. Report the reason and the next step, one line each |
 | RFC | `resolve` | RFC resolution with the ADR the outcome names |

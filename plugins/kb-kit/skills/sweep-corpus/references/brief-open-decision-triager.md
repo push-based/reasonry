@@ -27,7 +27,7 @@ When in doubt, surface it and leave the call to the person.
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `batch` | yes | The IDs to triage: RFCs in `open`, ADRs in `draft`, and `accepted` ADRs whose body states a waiting condition. Return one block for each |
+| `batch` | yes | The IDs to triage: RFCs in `open`, ADRs in `draft`, and `accepted` ADRs with a `waits_on` condition or one their body states. Return one block for each |
 | `context` | no | IDs to read as evidence, with no block of their own |
 | `initiatives` | yes | The slug or slugs in scope |
 | `today` | yes | The date of the pass |
@@ -55,7 +55,7 @@ don't exist:
 - Superseding a `draft` ADR. A dead draft leaves as `rejected`, naming the decision that overtook it.
 - Resolving an RFC with a `draft` ADR. The RFC stays `open` until that ADR is `accepted`.
 - Moving an ADR to a waiting status. A draft that waits gets `accept after`. An ADR in force that
-  waits on an outside condition stays `accepted`, with the condition in its body.
+  waits on an outside condition stays `accepted`, with the condition in its `waits_on` field.
 
 ## Outcomes
 
@@ -187,7 +187,7 @@ rows:
         why: <one line>
     resolved_by: <ADR ID>                     # RFC resolve only
     survivor: <RFC ID>                        # RFC reject of a duplicate only
-    condition: { what: <one line>, owner: <role>, recorded_at: <ID § section> }   # accept after only
+    condition: { what: <one line>, owner: <role>, recorded_at: <ID waits_on, or ID § section> }   # accept after only
     pre_verdict: <proceed | proceed with edits | hold>, <one line>   # accept and accept after only
     checks_run: [<the exact calls>]                                 # accept and accept after only
     amendments: [<edit>]
@@ -200,7 +200,7 @@ rows:
 conditions:
   - id: <accepted ADR ID>
     condition: "<verbatim>"
-    section: <heading>
+    section: <waits_on, or the heading that states it>
     met: yes | no | unclear
     evidence: { source: <ID>, section: <heading>, quote: "<verbatim>" } | null
 

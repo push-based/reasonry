@@ -638,3 +638,29 @@ describe("list_documents date filters", () => {
     expect(t).toContain("RFC-PROJ-0001");
   });
 });
+
+describe("list_documents waiting filter", () => {
+  it("lists only the documents with waits_on, and shows the condition", async () => {
+    ws = setup();
+    ws.writeSource(
+      "my-initiative/decisions/ADR-PROJ-0002-depot.md",
+      {
+        doc_type: "adr",
+        id: "ADR-PROJ-0002",
+        title: "Build the depot",
+        status: "accepted",
+        initiative: "my-initiative",
+        date: "2026-01-04",
+        waits_on: "The council approves the land purchase",
+      },
+      "# Build the depot",
+    );
+    ws.reset();
+    const t = text(await listDocumentsTool(ws.engine).handler({ waiting: true }));
+    expect(t).toContain("Found 1 documents.");
+    expect(t).toContain(
+      "**ADR-PROJ-0002** (adr, accepted) — Build the depot\n  Waits on: The council approves the land purchase",
+    );
+    expect(text(await listDocumentsTool(ws.engine).handler({ waiting: false }))).not.toContain("ADR-PROJ-0002");
+  });
+});

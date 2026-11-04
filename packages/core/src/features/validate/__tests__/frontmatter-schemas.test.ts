@@ -92,6 +92,20 @@ describe("validateSourceFrontmatter", () => {
     expect(r.warnings).toEqual([]);
   });
 
+  it("takes waits_on on a live ADR, and warns on an ADR that isn't live", () => {
+    const live = validateSourceFrontmatter(
+      ws.engine,
+      adr({ waits_on: "The council approves the land purchase" }),
+      "f.md",
+    );
+    expect(live.errors).toEqual([]);
+    expect(live.warnings).toEqual([]);
+    const retired = validateSourceFrontmatter(ws.engine, adr({ status: "rejected", waits_on: "x" }), "f.md");
+    expect(retired.warnings).toEqual(['waits_on is read only on a live ADR (this adr is "rejected")']);
+    const empty = validateSourceFrontmatter(ws.engine, adr({ waits_on: "" }), "f.md");
+    expect(empty.errors.length).toBeGreaterThan(0);
+  });
+
   // The schema is `.passthrough()`, so an undeclared key parses silently. That silence
   // is how the retired `superseded_by` scalar survived an entire migration as dead
   // metadata. Retired keys error; anything else merely unrecognised warns.

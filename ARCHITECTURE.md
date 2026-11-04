@@ -102,7 +102,12 @@ Numbered IDs are global, such as `ADR-VT-0001`. Named and fixed IDs, such as `CH
 Dates come from two places. The frontmatter `date` records the last status change, an event git
 can't tell apart from an edit. `read_document` reports `last_changed` from git. The engine skips
 commits listed in `.git-blame-ignore-revs` at the top of the work tree, and still follows the
-renames they make, so a migration commit doesn't make every document look new.
+renames they make, so a migration commit doesn't make every document look new. `list_documents`
+filters on both: `date_since` on the `date` field, `changed_since` on the last commit, counting
+uncommitted changes too.
+
+An ADR in force that waits on an outside condition, such as a ruling or a purchase, names it in
+`waits_on`, so `list_documents` with `waiting: true` lists what a sweep has to check.
 
 Git is the history. There is no changelog per initiative, no call log, and no README per folder:
 one README at the workspace root explains the layers, and `get_config` lists the initiatives.

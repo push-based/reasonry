@@ -23,8 +23,8 @@ changes.
 | Report | `open` | `resolved` | The maintainers acted on it, or declined it | A `resolution` block |
 | Charter, context, plan | `active` | `superseded` | The file no longer describes the initiative | `succeeded_by` or a `reason` |
 
-An ADR that waits on an outside condition stays `accepted`. Its body states the condition, and
-`sweep-corpus` checks it on each pass. An ADR that isn't ready stays `draft`.
+An ADR that waits on an outside condition stays `accepted`. Its `waits_on` field states the
+condition, and `sweep-corpus` checks it on each pass. An ADR that isn't ready stays `draft`.
 
 ## Retiring a document
 

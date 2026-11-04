@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { REQUIRED_FIELDS, TAGS_REQUIRED_TYPES, expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
-import { initialStatus, statusNames, typeBlock, typeNames } from "../../kernel/config/types.js";
+import { initialStatus, isLive, statusNames, typeBlock, typeNames } from "../../kernel/config/types.js";
 import { collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
 import { validateReportFrontmatter } from "./report-schema.js";
 
@@ -55,6 +55,9 @@ export const BaseFrontmatterSchema = z
     // Alternate search terms / keywords (RFC-KI-0007) — cross-vocabulary recall aids,
     // folded into the indexed body at index time (not a native search field).
     aliases: z.array(z.string()).optional(),
+    // The outside condition an accepted ADR waits on, so a sweep can list the ADRs to
+    // check without reading every body.
+    waits_on: z.string().min(1).optional(),
     provenance: ProvenanceSchema.optional(),
     links: LinksSchema,
   })
@@ -81,6 +84,7 @@ const KNOWN_SOURCE_FIELDS: ReadonlySet<string> = new Set([
   "resolves",
   "refined_by",
   "aliases",
+  "waits_on",
   "provenance",
   "links",
   // Attached JSON files (RFC-KI-0038); shape and resolution are checked by the
@@ -276,6 +280,12 @@ export function validateSourceFrontmatter(
     } else {
       warnings.push(`Non-conventional field "${key}" (not in the document schema)`);
     }
+  }
+
+  // 11b. `waits_on` belongs on an ADR in force: on any other document nothing checks it.
+  const waitStatus = typeof fm.status === "string" ? fm.status : "";
+  if (fm.waits_on !== undefined && (docType !== "adr" || !isLive(engine.config, docType, waitStatus))) {
+    warnings.push(`waits_on is read only on a live ADR (this ${docType} is "${waitStatus}")`);
   }
 
   // 12. ID prefix must match the initiative's prefix and the type's ID start — the shape

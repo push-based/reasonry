@@ -66,6 +66,7 @@ function entry(fields: Partial<DocumentEntry>): DocumentEntry {
     aliases: [],
     provenance: [],
     date: "",
+    waits_on: "",
     body: "",
     raw: "",
     ...fields,

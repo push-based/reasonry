@@ -43,9 +43,12 @@ says.
 
 1. **Take the inventory.** For each initiative, call `list_documents` once per type: `doc_type: rfc`
    with the RFC type's first status, and `doc_type: adr` with the ADR type's first status. Query each
-   type on its own, because one status name can belong to several types. Then find the binding ADRs
-   that wait on a condition: `search` the initiative for the wording a condition takes, such as
-   "waits on", "until", or "blocked by", and read each hit's body.
+   type on its own, because one status name can belong to several types. Then list the ADRs that
+   wait on a condition: `list_documents` with `doc_type: adr` and `waiting: true`, which shows each
+   `waits_on`. An ADR written before the field existed may state its condition only in its body:
+   `search` the initiative for the wording a condition takes, such as "waits on", "until", or
+   "blocked by", and read each hit's body. Moving a condition you confirm into `waits_on` is a batch
+   line.
 2. **Batch by subject.** Put documents that cite each other, or share a cited ID, in one batch:
    start from each document's `links` and its `find_references` result, and merge batches that share
    members. Split a batch above 6 documents along its weakest link. A document that touches two
