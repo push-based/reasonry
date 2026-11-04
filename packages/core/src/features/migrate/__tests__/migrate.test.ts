@@ -243,3 +243,58 @@ describe("initiative-prefix", () => {
     expect(report.steps.find(s => s.id === "initiative-prefix")!.questions[0].key).toBe("d");
   });
 });
+
+describe("flat-decisions", () => {
+  const SRC = "source/initiatives/a";
+  const adr = (id: string, body = "") => `---\ndoc_type: adr\nid: ${id}\n---\n\n${body}\n`;
+  function legacy(files: Record<string, string>): string {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  }
+
+  it("moves documents out of status folders and leaves the raw folder alone", () => {
+    const dir = legacy({
+      [`${SRC}/decisions/accepted/ADR-AA-0001-a.md`]: adr("ADR-AA-0001"),
+      [`${SRC}/evidence/raw/capture.md`]: "raw\n",
+    });
+    runMigration(dir, { execute: true });
+    expect(existsSync(join(dir, SRC, "decisions/ADR-AA-0001-a.md"))).toBe(true);
+    expect(existsSync(join(dir, SRC, "decisions/accepted"))).toBe(false);
+    expect(existsSync(join(dir, SRC, "evidence/raw/capture.md"))).toBe(true);
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("turns a link labelled with the moved ID into the bare ID and re-points every other link", () => {
+    const dir = legacy({
+      [`${SRC}/decisions/accepted/ADR-AA-0001-a.md`]: adr(
+        "ADR-AA-0001",
+        "See [EVID](../../evidence/EVID-AA-0001-e.md) and [b](../draft/ADR-AA-0002-b.md#why).",
+      ),
+      [`${SRC}/decisions/draft/ADR-AA-0002-b.md`]: adr("ADR-AA-0002"),
+      [`${SRC}/evidence/EVID-AA-0001-e.md`]: adr(
+        "EVID-AA-0001",
+        "Cited by [ADR-AA-0001](../decisions/accepted/ADR-AA-0001-a.md) and [the old plan](../decisions/draft/ADR-AA-0002-b.md).",
+      ),
+    });
+    runMigration(dir, { execute: true });
+    expect(readFileSync(join(dir, SRC, "decisions/ADR-AA-0001-a.md"), "utf-8")).toContain(
+      "See [EVID](../evidence/EVID-AA-0001-e.md) and [b](ADR-AA-0002-b.md#why).",
+    );
+    expect(readFileSync(join(dir, SRC, "evidence/EVID-AA-0001-e.md"), "utf-8")).toContain(
+      "Cited by ADR-AA-0001 and [the old plan](../decisions/ADR-AA-0002-b.md).",
+    );
+  });
+
+  it("asks instead of overwriting when two status folders hold the same file name", () => {
+    const dir = legacy({
+      [`${SRC}/decisions/accepted/ADR-AA-0001-a.md`]: adr("ADR-AA-0001"),
+      [`${SRC}/decisions/draft/ADR-AA-0001-a.md`]: adr("ADR-AA-0001"),
+    });
+    const step = runMigration(dir).steps.find(s => s.id === "flat-decisions")!;
+    expect(step.questions.map(q => q.key)).toEqual([`${SRC}/decisions/draft/ADR-AA-0001-a.md`]);
+  });
+});

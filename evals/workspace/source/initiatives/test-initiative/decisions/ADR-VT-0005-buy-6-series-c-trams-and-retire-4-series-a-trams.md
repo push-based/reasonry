@@ -64,5 +64,5 @@ Rejected: Series A trams reach the end of their design life in 2029.
 
 ## Links
 
-- **Replaces:** [ADR-VT-0004: Buy 10 Series C trams in 2027](../superseded/ADR-VT-0004-buy-10-series-c-trams-in-2027.md)
-- **Evidence:** [EVID-VT-0001: Fleet census, September 2026](../../evidence/EVID-VT-0001-fleet-census-september-2026.md) · [EVID-VT-0003: Calder Street depot capacity survey](../../evidence/EVID-VT-0003-calder-street-depot-capacity-survey.md)
+- **Replaces:** [ADR-VT-0004: Buy 10 Series C trams in 2027](ADR-VT-0004-buy-10-series-c-trams-in-2027.md)
+- **Evidence:** [EVID-VT-0001: Fleet census, September 2026](../evidence/EVID-VT-0001-fleet-census-september-2026.md) · [EVID-VT-0003: Calder Street depot capacity survey](../evidence/EVID-VT-0003-calder-street-depot-capacity-survey.md)

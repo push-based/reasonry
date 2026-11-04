@@ -44,7 +44,7 @@ describe("validateSourceCore", () => {
   afterEach(() => ws.cleanup());
 
   it("reports no issues for a fully-valid document", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-clean.md", validAdr());
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-clean.md", validAdr());
     const result = await validateSourceCore(ws.engine);
     expect(result.totalFiles).toBe(1);
     expect(result.totalErrors).toBe(0);
@@ -58,7 +58,7 @@ describe("validateSourceCore", () => {
   });
 
   it("flags a missing required field as an error", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-notitle.md", validAdr({ title: undefined }));
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-notitle.md", validAdr({ title: undefined }));
     const result = await validateSourceCore(ws.engine);
     expect(result.totalErrors).toBe(1);
     expect(result.issues).toHaveLength(1);
@@ -67,14 +67,14 @@ describe("validateSourceCore", () => {
   });
 
   it("flags an invalid status against the config vocabulary", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-badstatus.md", validAdr({ status: "bogus" }));
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-badstatus.md", validAdr({ status: "bogus" }));
     const result = await validateSourceCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
     expect(errs.some(e => e.startsWith('Invalid status "bogus"'))).toBe(true);
   });
 
   it("flags a tag outside the initiative's declared vocabulary", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-badtag.md", validAdr({ tags: ["not/allowed"] }));
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-badtag.md", validAdr({ tags: ["not/allowed"] }));
     const result = await validateSourceCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
     expect(errs).toContain(
@@ -83,7 +83,7 @@ describe("validateSourceCore", () => {
   });
 
   it("flags a superseded document missing succeeded_by", async () => {
-    ws.writeSource("my-initiative/decisions/superseded/ADR-PROJ-0001-super.md", validAdr({ status: "superseded" }));
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-super.md", validAdr({ status: "superseded" }));
     const result = await validateSourceCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
     expect(errs).toContain('Status is "superseded" but succeeded_by field is missing');
@@ -91,7 +91,7 @@ describe("validateSourceCore", () => {
 
   it("does not flag a superseded document that names its successor", async () => {
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0001-super.md",
+      "my-initiative/decisions/ADR-PROJ-0001-super.md",
       validAdr({ status: "superseded", succeeded_by: ["ADR-PROJ-0002"] }),
     );
     const result = await validateSourceCore(ws.engine);
@@ -105,7 +105,7 @@ describe("validateSourceCore", () => {
   // never become errors, because they are heuristics over prose.
   it("surfaces intra-document findings as warnings on the document", async () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-census.md",
+      "my-initiative/decisions/ADR-PROJ-0001-census.md",
       validAdr({ summary: "Extends ADR-PROJ-0099." }),
       [
         "# ADR-PROJ-0001: A clean decision",
@@ -126,7 +126,7 @@ describe("validateSourceCore", () => {
 
   it("leaves a document that agrees with itself clean", async () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-clean.md",
+      "my-initiative/decisions/ADR-PROJ-0001-clean.md",
       validAdr(),
       [
         "# ADR-PROJ-0001: A clean decision",
@@ -144,7 +144,7 @@ describe("validateSourceCore", () => {
   });
 
   it("reports a document with no frontmatter as an error", async () => {
-    ws.writeRaw(join(ws.sourceRoot, "my-initiative/decisions/accepted/nofm.md"), "# Just a heading, no frontmatter\n");
+    ws.writeRaw(join(ws.sourceRoot, "my-initiative/decisions/nofm.md"), "# Just a heading, no frontmatter\n");
     const result = await validateSourceCore(ws.engine);
     expect(result.totalErrors).toBe(1);
     expect(result.issues[0].id).toBe("?");
@@ -153,7 +153,7 @@ describe("validateSourceCore", () => {
 
   it("collects warnings (missing tags/links block) without errors on a draft", async () => {
     // Draft skips the owners/reviewers warnings; omitting tags + links yields exactly two warnings.
-    ws.writeSource("my-initiative/decisions/draft/ADR-PROJ-0002-draft.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-draft.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Draft decision",
@@ -170,10 +170,7 @@ describe("validateSourceCore", () => {
   });
 
   it("warns on a non-standard initiative value", async () => {
-    ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-otherinit.md",
-      validAdr({ initiative: "ghost-initiative" }),
-    );
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-otherinit.md", validAdr({ initiative: "ghost-initiative" }));
     const result = await validateSourceCore(ws.engine);
     const warns = result.issues.flatMap(i => i.warnings);
     expect(warns.some(w => w.startsWith('Non-standard initiative: "ghost-initiative"'))).toBe(true);
@@ -183,11 +180,8 @@ describe("validateSourceCore", () => {
   // consumer keys by id, so the second file silently shadows the first. Fail loudly.
   describe("duplicate ids", () => {
     it("errors on every file sharing an id, naming the other holders", async () => {
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-first.md", validAdr());
-      ws.writeSource(
-        "my-initiative/decisions/pending/ADR-PROJ-0001-second.md",
-        validAdr({ title: "A colliding decision" }),
-      );
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-first.md", validAdr());
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-second.md", validAdr({ title: "A colliding decision" }));
 
       const result = await validateSourceCore(ws.engine);
 
@@ -207,15 +201,15 @@ describe("validateSourceCore", () => {
 
     it("reports one error per participant when three files collide", async () => {
       for (const n of ["a", "b", "c"]) {
-        ws.writeSource(`my-initiative/decisions/accepted/ADR-PROJ-0001-${n}.md`, validAdr());
+        ws.writeSource(`my-initiative/decisions/ADR-PROJ-0001-${n}.md`, validAdr());
       }
       const result = await validateSourceCore(ws.engine);
       expect(result.totalErrors).toBe(3);
     });
 
     it("adds the duplicate error alongside a file's existing schema errors", async () => {
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-first.md", validAdr());
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-broken.md", validAdr({ title: undefined }));
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-first.md", validAdr());
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-broken.md", validAdr({ title: undefined }));
 
       const result = await validateSourceCore(ws.engine);
 
@@ -227,8 +221,8 @@ describe("validateSourceCore", () => {
     });
 
     it("stays silent on distinct ids", async () => {
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-one.md", validAdr());
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002-two.md", validAdr({ id: "ADR-PROJ-0002" }));
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-one.md", validAdr());
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-two.md", validAdr({ id: "ADR-PROJ-0002" }));
 
       const result = await validateSourceCore(ws.engine);
 
@@ -238,11 +232,8 @@ describe("validateSourceCore", () => {
 
     it("catches a collision across initiatives sharing an adr_prefix", async () => {
       ws.addInitiative("other-initiative", { prefix: "PROJ", tags: ["topic/x"], recommends: [] });
-      ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-here.md", validAdr());
-      ws.writeSource(
-        "other-initiative/decisions/accepted/ADR-PROJ-0001-there.md",
-        validAdr({ initiative: "other-initiative" }),
-      );
+      ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-here.md", validAdr());
+      ws.writeSource("other-initiative/decisions/ADR-PROJ-0001-there.md", validAdr({ initiative: "other-initiative" }));
 
       const result = await validateSourceCore(ws.engine);
 
@@ -251,7 +242,7 @@ describe("validateSourceCore", () => {
   });
 
   it("strict mode fails the orchestrated run on warnings-only source", async () => {
-    ws.writeSource("my-initiative/decisions/draft/ADR-PROJ-0002-draft.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-draft.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Draft decision",
@@ -376,7 +367,7 @@ describe("validateWikiCore", () => {
 
   it("with checkSources, warns only for source ids absent from source/ docs", async () => {
     // On-disk source doc supplies ADR-PROJ-0001; ADR-PROJ-0009 is unresolved.
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-real.md", validAdr());
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-real.md", validAdr());
     ws.writeWiki("rules/mixed-sources.md", validWiki({ sources: ["ADR-PROJ-0001", "ADR-PROJ-0009"] }));
     const result = await validateWikiCore(ws.engine, { checkSources: true });
     const warns = result.issues.flatMap(i => i.warnings);
@@ -444,7 +435,7 @@ describe("validateSourceCore — provenance completeness", () => {
 
   it("warns when a doc in a provenance-enabled initiative omits a provenance/* tag", async () => {
     ws.writeSource(
-      "prov-initiative/decisions/accepted/ADR-PROV-0001-x.md",
+      "prov-initiative/decisions/ADR-PROV-0001-x.md",
       validAdr({ id: "ADR-PROV-0001", initiative: "prov-initiative", tags: ["topic/x"] }),
     );
     const warns = (await validateSourceCore(ws.engine)).issues.flatMap(i => i.warnings);
@@ -453,7 +444,7 @@ describe("validateSourceCore — provenance completeness", () => {
 
   it("stays silent when the doc carries a provenance/* tag", async () => {
     ws.writeSource(
-      "prov-initiative/decisions/accepted/ADR-PROV-0002-x.md",
+      "prov-initiative/decisions/ADR-PROV-0002-x.md",
       validAdr({ id: "ADR-PROV-0002", initiative: "prov-initiative", tags: ["topic/x", "provenance/first-party"] }),
     );
     const warns = (await validateSourceCore(ws.engine)).issues.flatMap(i => i.warnings);
@@ -463,7 +454,7 @@ describe("validateSourceCore — provenance completeness", () => {
   it("does not warn for an initiative with no provenance vocabulary", async () => {
     ws.addInitiative("plain-initiative", { prefix: "PLAIN", tags: ["topic/x"], recommends: [] });
     ws.writeSource(
-      "plain-initiative/decisions/accepted/ADR-PLAIN-0001-x.md",
+      "plain-initiative/decisions/ADR-PLAIN-0001-x.md",
       validAdr({ id: "ADR-PLAIN-0001", initiative: "plain-initiative", tags: ["topic/x"] }),
     );
     const warns = (await validateSourceCore(ws.engine)).issues.flatMap(i => i.warnings);
@@ -492,11 +483,11 @@ describe("validateXrefsCore — wiki-source-drift", () => {
 
   it("warns when a wiki page cites a superseded source (naming its replacement)", () => {
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/ADR-PROJ-0001-old.md",
       validAdr({ id: "ADR-PROJ-0001", status: "superseded", succeeded_by: ["ADR-PROJ-0002"] }),
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-new.md",
+      "my-initiative/decisions/ADR-PROJ-0002-new.md",
       validAdr({ id: "ADR-PROJ-0002", status: "accepted" }),
     );
     ws.writeWiki("rules/page.md", validWiki({ sources: ["ADR-PROJ-0001"] }));
@@ -511,7 +502,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
 
   it("warns when a wiki page cites an archived source", () => {
     ws.writeSource(
-      "my-initiative/decisions/archived/ADR-PROJ-0003-arch.md",
+      "my-initiative/decisions/ADR-PROJ-0003-arch.md",
       validAdr({ id: "ADR-PROJ-0003", status: "archived" }),
     );
     ws.writeWiki("rules/page.md", validWiki({ sources: ["ADR-PROJ-0003"] }));
@@ -524,7 +515,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
 
   it("stays silent when the cited source is current", () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-clean.md",
+      "my-initiative/decisions/ADR-PROJ-0001-clean.md",
       validAdr({ id: "ADR-PROJ-0001", status: "accepted" }),
     );
     ws.writeWiki("rules/page.md", validWiki({ sources: ["ADR-PROJ-0001"] }));

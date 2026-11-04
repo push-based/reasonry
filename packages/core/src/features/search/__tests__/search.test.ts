@@ -31,7 +31,7 @@ function seed(w: TempWorkspace): void {
 
   // 1) my-initiative / adr / accepted
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-platform-search.md",
+    "my-initiative/decisions/ADR-PROJ-0001-platform-search.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -63,7 +63,7 @@ function seed(w: TempWorkspace): void {
 
   // 3) other-initiative / adr / accepted
   w.writeSource(
-    "other-initiative/decisions/accepted/ADR-OPS-0001-platform-ops.md",
+    "other-initiative/decisions/ADR-OPS-0001-platform-ops.md",
     {
       doc_type: "adr",
       id: "ADR-OPS-0001",
@@ -251,7 +251,7 @@ describe("search — status penalties", () => {
     // Unique term "quokka" appears only in this superseded doc's title + summary,
     // so it is the sole match and its raw score is high enough that score*0.1 > minScore.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0009-quokka.md",
+      "my-initiative/decisions/ADR-PROJ-0009-quokka.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0009",
@@ -285,7 +285,7 @@ describe("search — status penalties", () => {
     // Unique term "wombat" only in the body → low raw score (body weight). After the
     // ×0.1 superseded penalty it falls under minScore (0.15) and is dropped.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0010-wombat.md",
+      "my-initiative/decisions/ADR-PROJ-0010-wombat.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0010",
@@ -348,7 +348,7 @@ describe("search — bodyExcerpt fallback", () => {
 describe("search — currency annotation (currentId)", () => {
   it("annotates a superseded hit with its current replacement id", async () => {
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0020-platypus.md",
+      "my-initiative/decisions/ADR-PROJ-0020-platypus.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0020",
@@ -363,7 +363,7 @@ describe("search — currency annotation (currentId)", () => {
       "# Platypus legacy design\n\nOld.",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0021-platypus-current.md",
+      "my-initiative/decisions/ADR-PROJ-0021-platypus-current.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0021",
@@ -392,7 +392,7 @@ describe("search — currency annotation (currentId)", () => {
 
   it("follows a multi-hop succeeded_by chain to the latest replacement", async () => {
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0030-axolotl.md",
+      "my-initiative/decisions/ADR-PROJ-0030-axolotl.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0030",
@@ -409,7 +409,7 @@ describe("search — currency annotation (currentId)", () => {
     // Mid/end of the chain deliberately do NOT contain the query term — resolveCurrentId
     // walks the doc store, not query matches, so only the head doc needs to match.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0031-interim.md",
+      "my-initiative/decisions/ADR-PROJ-0031-interim.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0031",
@@ -423,7 +423,7 @@ describe("search — currency annotation (currentId)", () => {
       "# Interim design revision\n\nAlso old.",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0032-final.md",
+      "my-initiative/decisions/ADR-PROJ-0032-final.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0032",
@@ -444,7 +444,7 @@ describe("search — currency annotation (currentId)", () => {
 
   it("terminates without annotating on a supersession cycle", async () => {
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0040-tarsier.md",
+      "my-initiative/decisions/ADR-PROJ-0040-tarsier.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0040",
@@ -459,7 +459,7 @@ describe("search — currency annotation (currentId)", () => {
       "# Tarsier A\n\nCycle.",
     );
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0041-tarsier-b.md",
+      "my-initiative/decisions/ADR-PROJ-0041-tarsier-b.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0041",
@@ -485,7 +485,7 @@ describe("search — currency annotation (currentId)", () => {
 describe("search — aliases (RFC-KI-0007)", () => {
   it("finds a document by an alias term absent from its title/summary/body", async () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0050-auth.md",
+      "my-initiative/decisions/ADR-PROJ-0050-auth.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0050",
@@ -536,7 +536,7 @@ describe("search — aliases (RFC-KI-0007)", () => {
 describe("search — provenance native filter (RFC-KI-0008)", () => {
   it("restricts results to docs carrying the requested provenance tag", async () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0060-fp.md",
+      "my-initiative/decisions/ADR-PROJ-0060-fp.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0060",
@@ -550,7 +550,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
       "# Platform ledger\n\nDesign.",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0061-derived.md",
+      "my-initiative/decisions/ADR-PROJ-0061-derived.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0061",
@@ -576,7 +576,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // Four strong (title) matches with NO provenance tag.
     for (const n of [70, 71, 72, 73]) {
       ws.writeSource(
-        `my-initiative/decisions/accepted/ADR-PROJ-00${n}-strong.md`,
+        `my-initiative/decisions/ADR-PROJ-00${n}-strong.md`,
         {
           doc_type: "adr",
           id: `ADR-PROJ-00${n}`,
@@ -592,7 +592,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     }
     // One WEAK match (query term only in the body) that IS owner-validated.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0074-weak-fp.md",
+      "my-initiative/decisions/ADR-PROJ-0074-weak-fp.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0074",
@@ -627,7 +627,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // Four strong (title) matches, all accepted.
     for (const n of [80, 81, 82, 83]) {
       ws.writeSource(
-        `my-initiative/decisions/accepted/ADR-PROJ-00${n}-strong.md`,
+        `my-initiative/decisions/ADR-PROJ-00${n}-strong.md`,
         {
           doc_type: "adr",
           id: `ADR-PROJ-00${n}`,
@@ -680,7 +680,7 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
   function seedRarity(w: TempWorkspace): void {
     for (let i = 1; i <= 6; i++) {
       w.writeSource(
-        `my-initiative/decisions/accepted/ADR-PROJ-020${i}-platform-note-${i}.md`,
+        `my-initiative/decisions/ADR-PROJ-020${i}-platform-note-${i}.md`,
         {
           doc_type: "adr",
           id: `ADR-PROJ-020${i}`,
@@ -695,7 +695,7 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
       );
     }
     w.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0101-narwhal.md",
+      "my-initiative/decisions/ADR-PROJ-0101-narwhal.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0101",
@@ -742,7 +742,7 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
   it("keeps the status penalty applied after the blend", async () => {
     // ADR-OPS-0001 is accepted; make a rejected twin with the same distinctive term.
     ws.writeSource(
-      "my-initiative/decisions/rejected/ADR-PROJ-0301-zebrafish.md",
+      "my-initiative/decisions/ADR-PROJ-0301-zebrafish.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0301",
@@ -789,7 +789,7 @@ describe("invalidateIndex", () => {
 
     // Write a new doc with a unique term WITHOUT resetting caches.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0007-narwhal.md",
+      "my-initiative/decisions/ADR-PROJ-0007-narwhal.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0007",

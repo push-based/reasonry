@@ -23,7 +23,7 @@ afterEach(() => {
 /** Write one source doc of each scanned kind into my-initiative. */
 function seedAllTypes(): void {
   ws.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-alpha.md",
+    "my-initiative/decisions/ADR-PROJ-0001-alpha.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -114,7 +114,7 @@ describe("getAllDocuments", () => {
     expect(adr!.date).toBe("2026-01-01");
     expect(adr!.body).toContain("adr body");
     expect(adr!.raw).toContain("ADR-PROJ-0001");
-    expect(adr!.relativePath).toContain("decisions/accepted");
+    expect(adr!.relativePath).toContain("decisions/ADR-PROJ-0001");
     // path is absolute, relativePath is cwd-relative.
     expect(adr!.path).toContain(adr!.relativePath);
   });
@@ -229,7 +229,7 @@ describe("wiki docs", () => {
 
 describe("caching", () => {
   it("30s cache: a new doc is invisible without forceRefresh, visible with it", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "First",
@@ -242,7 +242,7 @@ describe("caching", () => {
     expect(first.some(d => d.id === "ADR-PROJ-0001")).toBe(true);
 
     // Write a second doc WITHOUT resetting caches.
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002-b.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Second",
@@ -260,7 +260,7 @@ describe("caching", () => {
   });
 
   it("invalidateCache(ws.engine) forces a rebuild on the next call", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "First",
@@ -271,7 +271,7 @@ describe("caching", () => {
     });
     await getAllDocuments(ws.engine); // build cache
 
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002-b.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Second",
@@ -320,7 +320,7 @@ describe("getDocumentById", () => {
   });
 
   it("falls back to a disk scan when the id is not in the (stale) cache", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "First",
@@ -332,7 +332,7 @@ describe("getDocumentById", () => {
     await getAllDocuments(ws.engine); // build cache with only 0001
 
     // New doc written to a default-scan dir, cache NOT refreshed.
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002-b.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Second",

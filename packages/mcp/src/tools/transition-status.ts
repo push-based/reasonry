@@ -7,7 +7,7 @@ export function transitionStatusTool(engine: Engine): ToolDef {
   return defineTool({
     name: "transition_status",
     description:
-      "Transition a document's status with side effects (frontmatter update, file move, changelog). Dry-run by default.",
+      "Transition a document's status: update the frontmatter and append the changelog. The file stays in its folder. Dry-run by default.",
     annotations: { destructiveHint: true },
     schema: {
       id: z.string().describe("Document ID to transition"),

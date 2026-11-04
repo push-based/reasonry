@@ -125,7 +125,7 @@ describe("validate hooks in validateSourceCore", () => {
       `export default { evidence: { parse: () => ({ r: Math.random() }) }, adr: { parse: () => { throw new Error("no body"); } } };`,
     );
     ws.writeSource(`${INIT}/evidence/EVID-PROJ-0001.md`, evid());
-    ws.writeSource(`${INIT}/decisions/proposed/ADR-PROJ-0001.md`, {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001.md`, {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "A",

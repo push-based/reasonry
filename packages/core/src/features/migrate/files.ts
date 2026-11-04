@@ -6,7 +6,7 @@
  * The view reads files directly, never through an engine: an engine refuses to load a
  * workspace whose contract a migration still has to bring up to date.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 export interface FileChange {
@@ -87,16 +87,25 @@ export class MigrationFiles {
     this.changes.push({ step: this.step, action: "move", path: src, to: dst, summary });
   }
 
-  /** Apply every planned change to disk. */
+  /** Apply every planned change to disk. A folder a delete or move empties goes too. */
   flush(): void {
     for (const [rel, content] of this.overlay) {
       const abs = join(this.root, rel);
-      if (content === null) rmSync(abs, { force: true });
-      else {
+      if (content === null) {
+        rmSync(abs, { force: true });
+        this.removeEmptyParents(dirname(abs));
+      } else {
         mkdirSync(dirname(abs), { recursive: true });
         writeFileSync(abs, content);
       }
     }
     this.overlay.clear();
+  }
+
+  private removeEmptyParents(dir: string): void {
+    while (dir.startsWith(this.root) && dir !== this.root && existsSync(dir) && readdirSync(dir).length === 0) {
+      rmdirSync(dir);
+      dir = dirname(dir);
+    }
   }
 }

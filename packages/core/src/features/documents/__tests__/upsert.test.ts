@@ -39,7 +39,7 @@ const ADR_BODY = [
 function seed(extra: Record<string, unknown> = {}): string {
   ws.addInitiative(INIT, { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   return ws.writeSource(
-    `${INIT}/decisions/accepted/ADR-PROJ-0001-caching.md`,
+    `${INIT}/decisions/ADR-PROJ-0001-caching.md`,
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",

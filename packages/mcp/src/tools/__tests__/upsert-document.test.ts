@@ -14,7 +14,7 @@ function setup(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -93,9 +93,9 @@ describe("upsert_document tool", () => {
     const t = text(r);
     expect(t).toContain("❌ Refused: 1 error(s); nothing was written");
     expect(t).toMatch(/- ❌ .*topic\/nope/);
-    expect(
-      readFileSync(join(ws.sourceRoot, "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md"), "utf-8"),
-    ).toContain('tags: ["topic/performance"]');
+    expect(readFileSync(join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md"), "utf-8")).toContain(
+      'tags: ["topic/performance"]',
+    );
   });
 
   it("reports a request error without a candidate", async () => {

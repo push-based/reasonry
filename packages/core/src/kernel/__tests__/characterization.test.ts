@@ -11,7 +11,7 @@ import {
   walkMarkdown,
   findFileById,
 } from "../fs/walk.js";
-import { SKIP_FILES, WIKI_SKIP_FILES, STATUS_FOLDERS, REPORT_STATUSES, REPORT_SEVERITIES } from "../doc/constants.js";
+import { SKIP_FILES, WIKI_SKIP_FILES, REPORT_STATUSES, REPORT_SEVERITIES } from "../doc/constants.js";
 import { initiativeDir } from "../config/layout.js";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 
@@ -271,24 +271,6 @@ describe("constants.ts — skip patterns", () => {
 });
 
 describe("constants.ts — status and severity enums", () => {
-  it("maps every ADR status to a folder of the same name, with no `pending`", () => {
-    // The folder name IS the status; `pending` was a second spelling of `proposed`
-    // and was removed. A reintroduced alias must fail here rather than quietly
-    // creating a folder that matches no status.
-    for (const [status, folder] of Object.entries(STATUS_FOLDERS)) {
-      expect(folder, `status ${status} must map to a folder of the same name`).toBe(status);
-    }
-    expect(Object.keys(STATUS_FOLDERS).sort()).toEqual([
-      "accepted",
-      "archived",
-      "blocked",
-      "draft",
-      "proposed",
-      "rejected",
-      "superseded",
-    ]);
-  });
-
   it("keeps the report lifecycle at three states, with no `acknowledged`", () => {
     // `acknowledged` carried no field of its own and was always skippable, so it was
     // a second name for `open`.

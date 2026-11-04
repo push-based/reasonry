@@ -40,7 +40,7 @@ beforeAll(() => {
 
   // Accepted ADR (nested subdir → exercises recursion).
   adr0001Path = ws.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-alpha.md",
+    "my-initiative/decisions/ADR-PROJ-0001-alpha.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -54,7 +54,7 @@ beforeAll(() => {
   );
   // Draft ADR in a sibling subdir.
   ws.writeSource(
-    "my-initiative/decisions/draft/ADR-PROJ-0002-beta.md",
+    "my-initiative/decisions/ADR-PROJ-0002-beta.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0002",

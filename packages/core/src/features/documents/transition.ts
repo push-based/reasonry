@@ -3,9 +3,7 @@
  * append, deprecation banner, status-folder move, and changelog entry.
  */
 
-import { writeFile, mkdir, rename } from "node:fs/promises";
-import { dirname, basename, join } from "node:path";
-import { STATUS_FOLDERS } from "../../kernel/doc/constants.js";
+import { writeFile } from "node:fs/promises";
 import { today } from "../../kernel/utils.js";
 import { getDefaultScanDirs, findFileById } from "../../kernel/fs/walk.js";
 import { appendChangelog } from "../../kernel/md/changelog.js";
@@ -162,15 +160,6 @@ function addDeprecationNotice(content: string, succeededByIds: string[], dateStr
   return content.slice(0, insertPos) + notice + content.slice(insertPos);
 }
 
-function findDecisionsRoot(filePath: string): string | null {
-  let dir = dirname(filePath);
-  while (dir && dir !== "/") {
-    if (basename(dir) === "decisions" || basename(dir) === "proposals" || basename(dir) === "evidence") return dir;
-    dir = dirname(dir);
-  }
-  return null;
-}
-
 async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<TransitionResult> {
   const { id, toStatus, succeededBy, noChangelog = false, execute = false } = opts;
 
@@ -222,19 +211,11 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
     }
   }
 
-  const docsRoot = findDecisionsRoot(doc.path);
-  let newPath = doc.path;
-  // Only move ADRs to status subfolders — reports and other doc types stay in place
-  if (docsRoot && doc.frontmatter.doc_type === "adr" && STATUS_FOLDERS[toStatus]) {
-    const targetDir = join(docsRoot, STATUS_FOLDERS[toStatus]);
-    newPath = join(targetDir, basename(doc.path));
-    if (newPath !== doc.path) {
-      actions.push({ description: `Move: ${engine.relativePath(doc.path)} → ${engine.relativePath(newPath)}` });
-    }
-  }
+  // The status lives in the frontmatter only (decision 27): the file stays where it is.
+  const newPath = doc.path;
 
   if (!noChangelog) {
-    const pathParts = (newPath !== doc.path ? newPath : doc.path).split("/");
+    const pathParts = doc.path.split("/");
     const initIdx = pathParts.indexOf("initiatives");
     const initiative = initIdx !== -1 ? pathParts[initIdx + 1] : null;
     if (initiative) {
@@ -247,13 +228,8 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
   if (execute) {
     await writeFile(doc.path, newContent, "utf-8");
 
-    if (newPath !== doc.path) {
-      await mkdir(dirname(newPath), { recursive: true });
-      await rename(doc.path, newPath);
-    }
-
     if (!noChangelog) {
-      const pathParts = (newPath !== doc.path ? newPath : doc.path).split("/");
+      const pathParts = doc.path.split("/");
       const initIdx = pathParts.indexOf("initiatives");
       const initiative = initIdx !== -1 ? pathParts[initIdx + 1] : null;
       if (initiative) {

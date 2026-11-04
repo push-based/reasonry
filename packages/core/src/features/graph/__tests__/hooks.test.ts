@@ -27,7 +27,7 @@ function seed(withHooks: boolean): string {
   ws.writeRaw(join(dir, "attachments", "a.json"), '{"kind":"parcel","n":1}');
   ws.writeRaw(join(dir, "attachments", "scan.pdf"), "%PDF-1.4 stub");
   ws.writeRaw(join(dir, "attachments", "lazy.json"), '{"big":"export"}');
-  ws.writeSource(`${INIT}/decisions/accepted/ADR-PROJ-0001.md`, {
+  ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001.md`, {
     doc_type: "adr",
     id: "ADR-PROJ-0001",
     title: "A",

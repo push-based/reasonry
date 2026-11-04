@@ -46,7 +46,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
 
     // ── ADR-PROJ-0001: referenced only from the wiki ──────────────────────────
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base\nNo outgoing references.",
     );
@@ -90,14 +90,14 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
 
     // ── ADR-PROJ-0010: referenced only by itself ─────────────────────────────
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0010-self.md",
+      "my-initiative/decisions/ADR-PROJ-0010-self.md",
       { doc_type: "adr", id: "ADR-PROJ-0010", title: "Self", status: "accepted", initiative: "my-initiative" },
       "# Self\nThis revisits ADR-PROJ-0010 itself.",
     );
 
     // ── ADR-PROJ-0020: referenced in lowercase, both in frontmatter and inline ─
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0021-lower.md",
+      "my-initiative/decisions/ADR-PROJ-0021-lower.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0021",
@@ -112,7 +112,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
     // ── ADR-PROJ-0030: inline geometry. conform:false keeps the body byte-exact
     //    so the expected line numbers below are computable by hand. ────────────
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0031-inline.md",
+      "my-initiative/decisions/ADR-PROJ-0031-inline.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0031",
@@ -133,7 +133,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
 
     // ── ADR-PROJ-0032: named only inside another doc's frontmatter TEXT ───────
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0035-summary.md",
+      "my-initiative/decisions/ADR-PROJ-0035-summary.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0035",
@@ -147,7 +147,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
 
     // ── ADR-PROJ-0040: one reachable referrer plus two unreachable ones ───────
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0041-ok.md",
+      "my-initiative/decisions/ADR-PROJ-0041-ok.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0041",
@@ -341,18 +341,18 @@ describe("orphansCore — wiki pages count as documents", () => {
 
     // Referenced only from a wiki page.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base\nNo outgoing references.",
     );
     // Referenced only from a document that carries no id of its own.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-second.md",
+      "my-initiative/decisions/ADR-PROJ-0002-second.md",
       { doc_type: "adr", id: "ADR-PROJ-0002", title: "Second", status: "draft", initiative: "my-initiative" },
       "# Second\nNo outgoing references.",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/no-id.md",
+      "my-initiative/decisions/no-id.md",
       {
         doc_type: "adr",
         title: "No id at all",
@@ -417,7 +417,7 @@ describe("refsCore — inline id regex is rebuilt per call", () => {
 
     // Body mention of an id belonging to a prefix that does not exist yet.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-inline.md",
+      "my-initiative/decisions/ADR-PROJ-0001-inline.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -430,7 +430,7 @@ describe("refsCore — inline id regex is rebuilt per call", () => {
     // Frontmatter reference to the same id — matched by set membership, never by the
     // regex, so it acts as the control arm across both phases.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-fm.md",
+      "my-initiative/decisions/ADR-PROJ-0002-fm.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -528,14 +528,14 @@ describe("refsCore — a non-string entry inside `links`", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base\nNo outgoing references.",
     );
     // The parser deliberately leaves a non-scalar link entry intact for the schema
     // layer, so extractRefs has to cope with a map sitting in the array.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-malformed.md",
+      "my-initiative/decisions/ADR-PROJ-0002-malformed.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -570,7 +570,7 @@ describe("refsCore — a non-string entry inside a wiki `sources`", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base\nNo outgoing references.",
     );

@@ -85,7 +85,7 @@ describe("scaffoldDocument", () => {
   it("increments the next id when a doc already exists in the target tree", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0003-existing.md",
+      "my-initiative/decisions/ADR-PROJ-0003-existing.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0003",
@@ -125,7 +125,7 @@ describe("scaffoldDocument", () => {
     expect(res.content).toContain("doc_type: evidence");
   });
 
-  it("places an ADR under decisions/draft/ when that subdir exists", async () => {
+  it("places an ADR directly in decisions/, even when a draft/ subfolder exists", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     mkdirSync(join(ws.sourceRoot, "my-initiative", "decisions", "draft"), { recursive: true });
 
@@ -135,7 +135,8 @@ describe("scaffoldDocument", () => {
       title: "Draft Decision",
       execute: true,
     });
-    expect(res.filePath).toContain(join("decisions", "draft"));
+    expect(res.filePath).toContain(join("decisions", "ADR-PROJ-0001-draft-decision.md"));
+    expect(res.filePath).not.toContain(join("decisions", "draft"));
     expect(existsSync(res.filePath)).toBe(true);
   });
 
@@ -222,7 +223,7 @@ describe("scaffoldDocument", () => {
     it("continues the sequence when scaffolding into an empty sibling subdirectory", async () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.writeSource(
-        "my-initiative/decisions/accepted/ADR-PROJ-0001-existing.md",
+        "my-initiative/decisions/ADR-PROJ-0001-existing.md",
         {
           doc_type: "adr",
           id: "ADR-PROJ-0001",
@@ -317,7 +318,7 @@ describe("scaffoldDocument", () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.addInitiative("other-initiative", { prefix: "PROJ" });
       ws.writeSource(
-        "other-initiative/decisions/accepted/ADR-PROJ-0042-elsewhere.md",
+        "other-initiative/decisions/ADR-PROJ-0042-elsewhere.md",
         {
           doc_type: "adr",
           id: "ADR-PROJ-0042",
@@ -561,10 +562,10 @@ describe("scaffoldDocument", () => {
 // ── transitionStatus ───────────────────────────────────────────────────────────
 
 describe("transitionStatus", () => {
-  it("execute:true changes status and MOVES an ADR between decisions/<from> and decisions/<to>", async () => {
+  it("execute:true changes the status and leaves the ADR where it is", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
-      "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -587,20 +588,14 @@ describe("transitionStatus", () => {
     expect(res.executed).toBe(true);
     expect(res.fromStatus).toBe("draft");
     expect(res.toStatus).toBe("accepted");
-    expect(res.filePath).toContain(join("decisions", "draft"));
-    expect(res.newFilePath).toContain(join("decisions", "accepted"));
-
-    // Old draft file gone; new accepted file present with updated status.
-    const newPath = join(ws.sourceRoot, "my-initiative", "decisions", "accepted", "ADR-PROJ-0001-thing.md");
-    expect(existsSync(oldPath)).toBe(false);
-    expect(existsSync(newPath)).toBe(true);
-    expect(readFileSync(newPath, "utf-8")).toContain("status: accepted");
+    expect(res.newFilePath).toBe(res.filePath);
+    expect(readFileSync(oldPath, "utf-8")).toContain("status: accepted");
   });
 
-  it("dry-run does NOT move or rewrite the file", async () => {
+  it("dry-run does NOT rewrite the file", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
-      "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -616,12 +611,7 @@ describe("transitionStatus", () => {
     const res = await transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "accepted" });
 
     expect(res.executed).toBe(false);
-    // The planned destination is still reported, but nothing moved.
-    expect(res.newFilePath).toContain(join("decisions", "accepted"));
-    expect(existsSync(oldPath)).toBe(true);
-    expect(existsSync(join(ws.sourceRoot, "my-initiative", "decisions", "accepted", "ADR-PROJ-0001-thing.md"))).toBe(
-      false,
-    );
+    expect(res.newFilePath).toBe(res.filePath);
     expect(readFileSync(oldPath, "utf-8")).toContain('status: "draft"');
   });
 
@@ -656,7 +646,7 @@ describe("transitionStatus", () => {
   it("requires succeededBy when transitioning to superseded", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/ADR-PROJ-0001-old.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -681,7 +671,7 @@ describe("transitionStatus", () => {
   it("superseded transition adds succeeded_by + deprecation notice, and moves the file", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/ADR-PROJ-0001-old.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -694,7 +684,7 @@ describe("transitionStatus", () => {
       "# body",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-new.md",
+      "my-initiative/decisions/ADR-PROJ-0002-new.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -721,7 +711,7 @@ describe("transitionStatus", () => {
     // The retired scalar must not appear in the action list an agent reads.
     expect(descs).not.toContain("superseded_by");
 
-    const movedPath = join(ws.sourceRoot, "my-initiative", "decisions", "superseded", "ADR-PROJ-0001-old.md");
+    const movedPath = join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md");
     expect(existsSync(movedPath)).toBe(true);
     const moved = readFileSync(movedPath, "utf-8");
     expect(moved).toContain("status: superseded");
@@ -737,7 +727,7 @@ describe("transitionStatus", () => {
   describe("succeeded_by is append-tolerant", () => {
     function seedPair(ws: TempWorkspace, fmExtra: string): string {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
-      const dir = join(ws.sourceRoot, "my-initiative", "decisions", "accepted");
+      const dir = join(ws.sourceRoot, "my-initiative", "decisions");
       mkdirSync(dir, { recursive: true });
       const target = join(dir, "ADR-PROJ-0001-old.md");
       writeFileSync(
@@ -745,7 +735,7 @@ describe("transitionStatus", () => {
         `---\ndoc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n${fmExtra}---\n\n# body\n`,
         "utf-8",
       );
-      return join(ws.sourceRoot, "my-initiative", "decisions", "superseded", "ADR-PROJ-0001-old.md");
+      return join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md");
     }
 
     async function supersede(succeededBy: string[]): Promise<TransitionResult> {
@@ -841,7 +831,7 @@ describe("transitionStatus", () => {
   it("appends a changelog entry unless noChangelog is set", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -867,7 +857,7 @@ describe("transitionStatus", () => {
   it("does not append a changelog when noChangelog is true", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/draft/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -930,10 +920,10 @@ describe("transitionStatus", () => {
     ["superseded", "superseded"],
     ["blocked", "blocked"],
     ["archived", "archived"],
-  ])("moves an ADR transitioned to %s into decisions/%s/", async (toStatus, folder) => {
+  ])("keeps an ADR transitioned to %s in decisions/ (not decisions/%s/)", async (toStatus, folder) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/draft/ADR-PROJ-0001-mover.md",
+      "my-initiative/decisions/ADR-PROJ-0001-mover.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -953,7 +943,8 @@ describe("transitionStatus", () => {
       execute: true,
     });
 
-    expect(res.newFilePath).toContain(join("decisions", folder));
+    expect(res.newFilePath).toBe(res.filePath);
+    expect(res.newFilePath).not.toContain(join("decisions", folder));
     expect(existsSync(join(ws.root, res.newFilePath))).toBe(true);
   });
 
@@ -972,7 +963,7 @@ describe("reportIssue", () => {
   function seedSource() {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-x.md",
+      "my-initiative/decisions/ADR-PROJ-0001-x.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -1120,7 +1111,7 @@ describe("reportIssue", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.addInitiative("other-initiative", { prefix: "OPS" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-x.md",
+      "my-initiative/decisions/ADR-PROJ-0001-x.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -1133,7 +1124,7 @@ describe("reportIssue", () => {
       "# body",
     );
     ws.writeSource(
-      "other-initiative/decisions/accepted/ADR-OPS-0001-y.md",
+      "other-initiative/decisions/ADR-OPS-0001-y.md",
       {
         doc_type: "adr",
         id: "ADR-OPS-0001",

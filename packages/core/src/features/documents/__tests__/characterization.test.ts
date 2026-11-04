@@ -282,7 +282,7 @@ describe("minting through scaffoldDocument", () => {
   it("overflows the 4-digit pad rather than wrapping when the sequence passes 9999", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-9999-last.md",
+      "my-initiative/decisions/ADR-PROJ-9999-last.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-9999",
@@ -336,7 +336,7 @@ describe("scaffoldDocument placement", () => {
     ).rejects.toThrow(`Target directory does not exist: ${missing}`);
   });
 
-  it("descends into a draft/ subdir of an EXPLICIT targetDir, for ADRs only", async () => {
+  it("never descends into a draft/ subdir: a document goes exactly where it is told", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const pending = join(ws.sourceRoot, "my-initiative", "decisions", "pending");
     mkdirSync(join(pending, "draft"), { recursive: true });
@@ -348,9 +348,8 @@ describe("scaffoldDocument placement", () => {
       title: "Adr",
       targetDir: pending,
     });
-    expect(adr.filePath).toBe(join(pending, "draft", "ADR-PROJ-0001-adr.md"));
+    expect(adr.filePath).toBe(join(pending, "ADR-PROJ-0001-adr.md"));
 
-    // RFCs never consult draft/ — the check is gated on docType === "adr".
     const rfc = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Rfc" });
     expect(rfc.filePath).toBe(join(ws.sourceRoot, "my-initiative", "proposals", "RFC-PROJ-0001-rfc.md"));
   });
@@ -492,7 +491,7 @@ describe("scaffoldDocument emitted content", () => {
 describe("DocumentEntry fields not covered by store.test.ts", () => {
   it("maps succeeded_by / aliases arrays through, and coerces a non-array to []", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/superseded/ADR-PROJ-0001-old.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-old.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "Old",
@@ -504,7 +503,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
     });
     // A hand-authored bare scalar rather than a list.
     writeRawDoc(
-      "decisions/superseded",
+      "decisions",
       "ADR-PROJ-0004-scalar.md",
       "doc_type: adr\nid: ADR-PROJ-0004\ntitle: Scalar\nstatus: superseded\ninitiative: my-initiative\ndate: 2026-01-01\nsucceeded_by: ADR-PROJ-0005\n",
     );
@@ -693,7 +692,7 @@ describe("getDocumentById resolution order and fallback scope", () => {
 describe("getAllDocuments cache isolation", () => {
   it("hands out a copy, so a caller's in-place mutation does not leak to the next caller", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "A",
@@ -723,7 +722,7 @@ describe("getAllDocuments cache isolation", () => {
 describe("lookupCore scan surface", () => {
   beforeEach(() => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-x.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-x.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "First",
@@ -754,9 +753,7 @@ describe("lookupCore scan surface", () => {
 
     const res = await lookupCore(ws.engine, ["ADR-PROJ-0001"], { dirs: [decisions, decisions] });
     expect(res.found).toHaveLength(1);
-    expect(res.found[0].file).toBe(
-      join("source", "initiatives", "my-initiative", "decisions", "accepted", "ADR-PROJ-0001-x.md"),
-    );
+    expect(res.found[0].file).toBe(join("source", "initiatives", "my-initiative", "decisions", "ADR-PROJ-0001-x.md"));
   });
 
   it("never resolves an id that lives in a SKIP_FILES-matching file", async () => {
@@ -808,7 +805,7 @@ describe("lookupCore scan surface", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("addSucceededBy — shape D and splice positions", () => {
-  const SUPERSEDED = () => join(ws.sourceRoot, "my-initiative", "decisions", "superseded", "ADR-PROJ-0001-old.md");
+  const SUPERSEDED = () => join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md");
 
   async function supersede(succeededBy: string[]) {
     return transitionStatus(ws.engine, {
@@ -826,7 +823,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape D: normalizes an UNQUOTED bare scalar into a two-element flow array", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\nsucceeded_by: ADR-PROJ-0009\n",
     );
@@ -838,7 +835,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape D: strips the quotes off a QUOTED scalar rather than nesting them", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       'doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\nsucceeded_by: "ADR-PROJ-0009"\n',
     );
@@ -852,7 +849,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape D: reports no change when the scalar already names the successor", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\nsucceeded_by: ADR-PROJ-0002\n",
     );
@@ -868,7 +865,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape C: reports no change when the block list already names the successor", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       'doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nsucceeded_by:\n  - "ADR-PROJ-0002"\nlinks: []\n',
     );
@@ -882,7 +879,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape C: reuses the existing indentation and stops at the next frontmatter key", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       'doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nsucceeded_by:\n    - "ADR-PROJ-0009"\nlinks: []\n',
     );
@@ -895,7 +892,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape A: splices the new key immediately after the status line", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n",
     );
@@ -909,7 +906,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("shape A: falls back to the LAST frontmatter line when there is no status key", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n",
     );
@@ -922,7 +919,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
   it("drops empty-string successors before deciding anything", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n",
     );
@@ -934,14 +931,12 @@ describe("addSucceededBy — shape D and splice positions", () => {
       `Update frontmatter: status → superseded, date → ${today()}`,
       'Add succeeded_by: "ADR-PROJ-0002"',
       "Add deprecation notice after frontmatter",
-      `Move: ${join("source", "initiatives", "my-initiative", "decisions", "accepted", "ADR-PROJ-0001-old.md")} → ` +
-        join("source", "initiatives", "my-initiative", "decisions", "superseded", "ADR-PROJ-0001-old.md"),
     ]);
   });
 
   it("ignores succeededBy entirely for a non-superseded target status", async () => {
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-old.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n",
     );
@@ -954,10 +949,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
       noChangelog: true,
     });
 
-    const moved = readFileSync(
-      join(ws.sourceRoot, "my-initiative", "decisions", "archived", "ADR-PROJ-0001-old.md"),
-      "utf-8",
-    );
+    const moved = readFileSync(join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md"), "utf-8");
     expect(moved).not.toContain("succeeded_by");
     expect(moved).not.toContain("⚠️");
     expect(res.actions.map(a => a.description).filter(d => d.includes("succeeded_by"))).toEqual([]);
@@ -971,7 +963,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 describe("transitionStatus rewrite reach and placement", () => {
   it("rewrites the date to today and reports the exact action strings for a no-move transition", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    const path = ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001-a.md", {
+    const path = ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "A",
@@ -998,7 +990,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   it("leaves a body line alone when the frontmatter carries no status key", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     writeRawDoc(
-      "decisions/accepted",
+      "decisions",
       "ADR-PROJ-0001-a.md",
       "doc_type: adr\nid: ADR-PROJ-0001\ntitle: A\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n",
       "# body\n\nstatus: legacy\n",
@@ -1012,17 +1004,12 @@ describe("transitionStatus rewrite reach and placement", () => {
     });
 
     expect(res.fromStatus).toBe("unknown");
-    const moved = readFileSync(
-      join(ws.sourceRoot, "my-initiative", "decisions", "archived", "ADR-PROJ-0001-a.md"),
-      "utf-8",
-    );
-    expect(
-      readFm(join(ws.sourceRoot, "my-initiative", "decisions", "archived", "ADR-PROJ-0001-a.md"))!.status,
-    ).toBeUndefined();
+    const moved = readFileSync(join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-a.md"), "utf-8");
+    expect(readFm(join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-a.md"))!.status).toBeUndefined();
     expect(moved).toContain("# body\n\nstatus: legacy\n");
   });
 
-  it("creates the status subfolder under proposals/ when an ADR happens to live there", async () => {
+  it("leaves an ADR that lives under proposals/ where it is", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource("my-initiative/proposals/ADR-PROJ-0001-misfiled.md", {
       doc_type: "adr",
@@ -1042,11 +1029,9 @@ describe("transitionStatus rewrite reach and placement", () => {
     });
 
     expect(res.newFilePath).toBe(
-      join("source", "initiatives", "my-initiative", "proposals", "accepted", "ADR-PROJ-0001-misfiled.md"),
+      join("source", "initiatives", "my-initiative", "proposals", "ADR-PROJ-0001-misfiled.md"),
     );
-    expect(existsSync(join(ws.sourceRoot, "my-initiative", "proposals", "accepted", "ADR-PROJ-0001-misfiled.md"))).toBe(
-      true,
-    );
+    expect(existsSync(join(ws.sourceRoot, "my-initiative", "proposals", "accepted"))).toBe(false);
   });
 
   it("neither moves nor changelogs a document that lives outside any initiative tree", async () => {
@@ -1078,7 +1063,7 @@ describe("transitionStatus rewrite reach and placement", () => {
   // what an agent reads back as the record of what happened — does not lie.
   it("reports the changelog append as failed when there is no changelog.md", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/draft/ADR-PROJ-0001-a.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "A",
@@ -1113,7 +1098,7 @@ describe("reportIssue", () => {
       date: "2026-01-01",
     };
     if (initiative) fm.initiative = initiative;
-    ws.writeSource(`my-initiative/decisions/accepted/${id}-${title.toLowerCase()}.md`, fm, "# body");
+    ws.writeSource(`my-initiative/decisions/${id}-${title.toLowerCase()}.md`, fm, "# body");
   }
 
   it("emits exactly this file for a minimal drift report", async () => {

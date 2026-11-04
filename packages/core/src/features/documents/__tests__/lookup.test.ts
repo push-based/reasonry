@@ -14,7 +14,7 @@ function populate(ws: TempWorkspace): void {
 
   // Full ADR (decisions/).
   ws.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-x.md",
+    "my-initiative/decisions/ADR-PROJ-0001-x.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -67,15 +67,15 @@ function populate(ws: TempWorkspace): void {
     "# Glossary\nbody",
   );
   // Minimal doc: only doc_type + id, to exercise the default fallbacks.
-  ws.writeSource("my-initiative/decisions/draft/MIN-0001.md", { doc_type: "adr", id: "MIN-0001" }, "# Minimal");
+  ws.writeSource("my-initiative/decisions/MIN-0001.md", { doc_type: "adr", id: "MIN-0001" }, "# Minimal");
   // Same id in two initiatives → duplicate index entries.
   ws.writeSource(
-    "my-initiative/decisions/accepted/DUP-0001-a.md",
+    "my-initiative/decisions/DUP-0001-a.md",
     { doc_type: "adr", id: "DUP-0001", title: "Dup A", status: "accepted", initiative: "my-initiative" },
     "# A",
   );
   ws.writeSource(
-    "other-initiative/decisions/accepted/DUP-0001-b.md",
+    "other-initiative/decisions/DUP-0001-b.md",
     { doc_type: "adr", id: "DUP-0001", title: "Dup B", status: "accepted", initiative: "other-initiative" },
     "# B",
   );

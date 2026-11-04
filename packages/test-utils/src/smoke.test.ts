@@ -25,7 +25,7 @@ describe("TempWorkspace helper (smoke)", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-first.md",
+      "my-initiative/decisions/ADR-PROJ-0001-first.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",

@@ -43,4 +43,4 @@ Site visits to every stop, with platform height measured against the Series B fl
 
 ## Links
 
-- **Related:** [ADR-VT-0006: Make every Line 2 stop level-boarding by 2028](../decisions/draft/ADR-VT-0006-make-every-line-2-stop-level-boarding-by-2028.md)
+- **Related:** [ADR-VT-0006: Make every Line 2 stop level-boarding by 2028](../decisions/ADR-VT-0006-make-every-line-2-stop-level-boarding-by-2028.md)

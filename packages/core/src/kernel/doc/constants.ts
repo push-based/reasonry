@@ -12,26 +12,6 @@ export { expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
 export const REQUIRED_FIELDS = ["doc_type", "id", "title", "status", "initiative", "date"] as const;
 export const TAGS_REQUIRED_TYPES = ["adr", "rfc", "evidence"] as const;
 
-/**
- * Status → subfolder name for ADRs in decisions/.
- *
- * One folder per status, same name. `pending` used to exist as a second spelling of
- * `proposed`, both mapping to a folder called `pending/` — two names for one state, and
- * a folder whose name matched neither statuses nor the other spelling. A reader could
- * not tell whether the two differed. Only the folder is a placement decision; reads go
- * through frontmatter, so a deployment still holding a `decisions/pending/` directory
- * keeps working, and its documents move on their next transition.
- */
-export const STATUS_FOLDERS: Record<string, string> = {
-  draft: "draft",
-  proposed: "proposed",
-  accepted: "accepted",
-  rejected: "rejected",
-  superseded: "superseded",
-  blocked: "blocked",
-  archived: "archived",
-};
-
 /** Static ID patterns for the un-prefixed forms. The prefix-derived patterns
  *  (any ADR/RFC/EVID id the workspace admits, wiki source ids) live on the engine:
  *  `engine.idPatterns()`. */

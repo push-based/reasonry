@@ -29,13 +29,13 @@ describe("refsCore", () => {
 
     // Target of all references.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base decision", status: "accepted", initiative: "my-initiative" },
       "# Base\nNo outgoing references here.",
     );
     // Frontmatter-only reference via the flat `links` array.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-fm.md",
+      "my-initiative/decisions/ADR-PROJ-0002-fm.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -48,13 +48,13 @@ describe("refsCore", () => {
     );
     // Inline-only reference in the body text.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0003-inline.md",
+      "my-initiative/decisions/ADR-PROJ-0003-inline.md",
       { doc_type: "adr", id: "ADR-PROJ-0003", title: "Inline ref", status: "accepted", initiative: "my-initiative" },
       "# Discussion\nThis builds on ADR-PROJ-0001 as prior art.",
     );
     // Both a frontmatter link AND an inline mention of the same target.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0004-both.md",
+      "my-initiative/decisions/ADR-PROJ-0004-both.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0004",
@@ -155,13 +155,13 @@ describe("refsCore succeeded_by handling", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/ADR-PROJ-0001-old.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Old", status: "accepted", initiative: "my-initiative" },
       "# Old base",
     );
     // succeeded_by pointing at 0001 but WITHOUT any `links` block.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0002-nolinks.md",
+      "my-initiative/decisions/ADR-PROJ-0002-nolinks.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -174,7 +174,7 @@ describe("refsCore succeeded_by handling", () => {
     );
     // succeeded_by pointing at 0001, WITH an (unrelated) links block present.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0003-links.md",
+      "my-initiative/decisions/ADR-PROJ-0003-links.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0003",
@@ -213,13 +213,13 @@ describe("orphansCore", () => {
 
     // Referenced by 0002 → not an orphan.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base",
     );
     // References 0001 but nothing references it → orphan.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-ref.md",
+      "my-initiative/decisions/ADR-PROJ-0002-ref.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -232,7 +232,7 @@ describe("orphansCore", () => {
     );
     // Only references ITSELF → still an orphan (self-refs are skipped).
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0003-self.md",
+      "my-initiative/decisions/ADR-PROJ-0003-self.md",
       { doc_type: "adr", id: "ADR-PROJ-0003", title: "Self", status: "draft", initiative: "my-initiative" },
       "# Self\nSee ADR-PROJ-0003 above.",
     );
@@ -275,13 +275,13 @@ describe("refsCore flat links and promoted top-level fields", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-base.md",
+      "my-initiative/decisions/ADR-PROJ-0001-base.md",
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Base", status: "accepted", initiative: "my-initiative" },
       "# Base\nNothing outgoing.",
     );
     // Flat, untyped links array (the target shape).
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-flat.md",
+      "my-initiative/decisions/ADR-PROJ-0002-flat.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -295,7 +295,7 @@ describe("refsCore flat links and promoted top-level fields", () => {
     // A second flat-linked doc, so the multi-source assertions below still cover
     // more than one `links`-bearing document.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0003-flat2.md",
+      "my-initiative/decisions/ADR-PROJ-0003-flat2.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0003",
@@ -308,7 +308,7 @@ describe("refsCore flat links and promoted top-level fields", () => {
     );
     // succeeded_by: the sole supersession field.
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0004-succ.md",
+      "my-initiative/decisions/ADR-PROJ-0004-succ.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0004",
@@ -321,7 +321,7 @@ describe("refsCore flat links and promoted top-level fields", () => {
     );
     // resolves + refined_by, both top-level, no links block at all.
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0005-top.md",
+      "my-initiative/decisions/ADR-PROJ-0005-top.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0005",

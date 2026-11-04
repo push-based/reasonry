@@ -43,5 +43,5 @@ Rejected: the site has no room to grow.
 
 ## Links
 
-- **Evidence:** [EVID-VT-0003: Calder Street depot capacity survey](../../evidence/EVID-VT-0003-calder-street-depot-capacity-survey.md)
-- **Related:** [ADR-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](../accepted/ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)
+- **Evidence:** [EVID-VT-0003: Calder Street depot capacity survey](../evidence/EVID-VT-0003-calder-street-depot-capacity-survey.md)
+- **Related:** [ADR-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)

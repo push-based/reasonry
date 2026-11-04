@@ -15,7 +15,7 @@ links: [EVID-VT-0002]
 
 # ADR-VT-0004: Buy 10 Series C trams in 2027
 
-> **Superseded** by [ADR-VT-0005](../accepted/ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md).
+> **Superseded** by ADR-VT-0005.
 > The 10-tram order didn't fit the depot.
 
 ## Context
@@ -46,5 +46,5 @@ Rejected at the time: it adds no capacity.
 
 ## Links
 
-- **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)
-- **Successor:** [ADR-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](../accepted/ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)
+- **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)
+- **Successor:** [ADR-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)

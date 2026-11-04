@@ -47,5 +47,5 @@ trams.
 
 ## Links
 
-- **Open question:** [RFC-VT-0002: How should night service on Line 1 be staffed?](../../proposals/RFC-VT-0002-how-should-night-service-on-line-1-be-staffed.md)
-- **Evidence:** [EVID-VT-0004: Line 1 night demand survey](../../evidence/EVID-VT-0004-line-1-night-demand-survey.md)
+- **Open question:** [RFC-VT-0002: How should night service on Line 1 be staffed?](../proposals/RFC-VT-0002-how-should-night-service-on-line-1-be-staffed.md)
+- **Evidence:** [EVID-VT-0004: Line 1 night demand survey](../evidence/EVID-VT-0004-line-1-night-demand-survey.md)

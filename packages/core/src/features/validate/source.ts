@@ -5,6 +5,7 @@
  */
 
 import { readFile } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
 import { parseFrontmatter, extractBody } from "../../kernel/md/frontmatter.js";
 import { SKIP_FILES } from "../../kernel/doc/constants.js";
 import { RAW_EVIDENCE_DIR, initiativeDir } from "../../kernel/config/layout.js";
@@ -113,6 +114,19 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   return { frontmatter: fm, errors, warnings };
 }
 
+/**
+ * A document of an initiative sits directly in its type's folder (decision 27): the
+ * status lives in the frontmatter, never in a subfolder. The raw-material folder is the
+ * one exception, and the scan never reaches it.
+ */
+function nestedFolderError(engine: Engine, filePath: string): string | null {
+  const rel = relative(engine.sourceRoot, filePath).split(sep);
+  // initiative / folder / file — anything deeper is a nested folder.
+  if (rel.length <= 3 || rel[0] === "..") return null;
+  const [slug, folder] = rel;
+  return `Nested folder: documents live directly in ${folder}/, with the status in the frontmatter. Move the file to ${join(slug, folder, rel[rel.length - 1])}.`;
+}
+
 export async function validateSourceCore(
   engine: Engine,
   opts?: ValidateSourceOptions,
@@ -154,6 +168,11 @@ export async function validateSourceCore(
   for (const filePath of allFiles) {
     const content = await readFile(filePath, "utf-8");
     const relPath = engine.relativePath(filePath);
+    const nested = nestedFolderError(engine, filePath);
+    if (nested) {
+      issueFor(relPath, "?").errors.push(nested);
+      totalErrors += 1;
+    }
     const {
       frontmatter: fm,
       errors,

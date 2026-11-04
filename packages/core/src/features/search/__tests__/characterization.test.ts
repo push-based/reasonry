@@ -79,7 +79,7 @@ function entry(fields: Partial<DocumentEntry>): DocumentEntry {
  */
 function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string } {
   const titleDoc = w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-title-hit.md",
+    "my-initiative/decisions/ADR-PROJ-0001-title-hit.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -93,7 +93,7 @@ function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string
     "# Capacity\n\nNothing else here.",
   );
   const bodyDoc = w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0002-body-hit.md",
+    "my-initiative/decisions/ADR-PROJ-0002-body-hit.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
@@ -114,7 +114,7 @@ function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string
 function seedRarity(w: TempWorkspace): void {
   for (let i = 1; i <= 6; i++) {
     w.writeSource(
-      `my-initiative/decisions/accepted/ADR-PROJ-010${i}-common.md`,
+      `my-initiative/decisions/ADR-PROJ-010${i}-common.md`,
       {
         doc_type: "adr",
         id: `ADR-PROJ-010${i}`,
@@ -129,7 +129,7 @@ function seedRarity(w: TempWorkspace): void {
     );
   }
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0200-rare.md",
+    "my-initiative/decisions/ADR-PROJ-0200-rare.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0200",
@@ -149,7 +149,7 @@ function seedRarity(w: TempWorkspace): void {
 function seedFilters(w: TempWorkspace): void {
   w.addInitiative("other-initiative", { prefix: "OPS", tags: ["topic/ops"], recommends: [] });
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-a.md",
+    "my-initiative/decisions/ADR-PROJ-0001-a.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -177,7 +177,7 @@ function seedFilters(w: TempWorkspace): void {
     "# Wolverine proposal\n\nBody text.",
   );
   w.writeSource(
-    "other-initiative/decisions/accepted/ADR-OPS-0001-c.md",
+    "other-initiative/decisions/ADR-OPS-0001-c.md",
     {
       doc_type: "adr",
       id: "ADR-OPS-0001",
@@ -387,7 +387,7 @@ describe("search — the score is derived from the field `resolution`", () => {
 describe("search — alias hits enter at body weight and stay out of the snippet", () => {
   it("scores an alias-only hit like a body hit and returns a clean summary and stored body", async () => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0003-relay.md",
+      "my-initiative/decisions/ADR-PROJ-0003-relay.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0003",
@@ -472,7 +472,7 @@ describe("search — the `suggest` flag", () => {
 describe("search — the `match` map", () => {
   beforeEach(() => {
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-narwhal.md",
+      "my-initiative/decisions/ADR-PROJ-0001-narwhal.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
@@ -486,7 +486,7 @@ describe("search — the `match` map", () => {
       "# Narwhal review\n\nBody.",
     );
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-platform.md",
+      "my-initiative/decisions/ADR-PROJ-0002-platform.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",
@@ -655,7 +655,7 @@ describe("search — native tag filters", () => {
   it("returns nothing for a provenance restrict no document satisfies", async () => {
     seedFilters(ws);
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0002-derived.md",
+      "my-initiative/decisions/ADR-PROJ-0002-derived.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0002",

@@ -54,5 +54,5 @@ Rejected: the city funds one extension at a time.
 
 ## Links
 
-- **Question:** [RFC-VT-0001: Which line should extend first?](../../proposals/RFC-VT-0001-which-line-should-extend-first.md)
-- **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)
+- **Question:** [RFC-VT-0001: Which line should extend first?](../proposals/RFC-VT-0001-which-line-should-extend-first.md)
+- **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)

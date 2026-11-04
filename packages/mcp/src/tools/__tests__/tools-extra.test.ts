@@ -35,7 +35,7 @@ function setup(): TempWorkspace {
 
   // ADR cites the evidence via the flat frontmatter `links` array → edge ADR → EVID.
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -320,7 +320,7 @@ function setupDraftAdr(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance"] });
   w.writeSource(
-    "my-initiative/decisions/draft/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -341,10 +341,10 @@ function setupDraftAdr(): TempWorkspace {
 }
 
 describe("transition_status tool", () => {
-  it("dry-runs by default: previews the move without touching disk", async () => {
+  it("dry-runs by default: previews the frontmatter change without touching disk", async () => {
     ws = setupDraftAdr();
-    const draftPath = join(ws.sourceRoot, "my-initiative/decisions/draft/ADR-PROJ-0001-caching.md");
-    const acceptedPath = join(ws.sourceRoot, "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md");
+    const path = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md");
+    const before = readFileSync(path, "utf-8");
 
     const r = await transitionStatusTool(ws.engine).handler({ id: "ADR-PROJ-0001", to_status: "accepted" });
 
@@ -352,19 +352,15 @@ describe("transition_status tool", () => {
     const t = text(r);
     expect(t).toContain("🔍 Preview (dry run)");
     expect(t).toContain("**ADR-PROJ-0001:** draft → accepted");
-    // ADRs move to the status subfolder; the preview lists the planned actions.
     expect(t).toContain("Update frontmatter: status → accepted");
-    expect(t).toContain("Move:");
-
-    // Nothing changed on disk.
-    expect(existsSync(draftPath)).toBe(true);
-    expect(existsSync(acceptedPath)).toBe(false);
+    // The status lives in the frontmatter only: no move is planned.
+    expect(t).not.toContain("Move:");
+    expect(readFileSync(path, "utf-8")).toBe(before);
   });
 
-  it("moves the file and rewrites status when execute=true", async () => {
+  it("rewrites the status in place when execute=true", async () => {
     ws = setupDraftAdr();
-    const draftPath = join(ws.sourceRoot, "my-initiative/decisions/draft/ADR-PROJ-0001-caching.md");
-    const acceptedPath = join(ws.sourceRoot, "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md");
+    const path = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md");
 
     const r = await transitionStatusTool(ws.engine).handler({
       id: "ADR-PROJ-0001",
@@ -374,12 +370,7 @@ describe("transition_status tool", () => {
 
     expect(r.isError).toBeFalsy();
     expect(text(r)).toContain("✅ Executed");
-
-    // File was moved from draft/ to accepted/ …
-    expect(existsSync(draftPath)).toBe(false);
-    expect(existsSync(acceptedPath)).toBe(true);
-    // … and its frontmatter status was rewritten.
-    expect(readFileSync(acceptedPath, "utf-8")).toContain("status: accepted");
+    expect(readFileSync(path, "utf-8")).toContain("status: accepted");
   });
 
   it("errors on an unknown document id", async () => {

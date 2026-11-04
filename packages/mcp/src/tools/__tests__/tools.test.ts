@@ -34,7 +34,7 @@ function setup(): TempWorkspace {
   });
 
   w.writeSource(
-    "my-initiative/decisions/accepted/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
     {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
@@ -150,7 +150,7 @@ describe("read_document tool", () => {
   it("surfaces a Succeeded by field when the document records one", async () => {
     ws = setup();
     ws.writeSource(
-      "my-initiative/decisions/superseded/ADR-PROJ-0009-old-caching.md",
+      "my-initiative/decisions/ADR-PROJ-0009-old-caching.md",
       {
         doc_type: "adr",
         id: "ADR-PROJ-0009",

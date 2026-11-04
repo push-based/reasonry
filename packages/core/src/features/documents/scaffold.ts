@@ -153,11 +153,8 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const kebab = toKebab(title);
   const dateStr = today();
 
-  let placementDir = targetDir;
-  if (docType === "adr") {
-    const draftDir = join(targetDir, "draft");
-    if (await dirExistsAsync(draftDir)) placementDir = draftDir;
-  }
+  // Every document sits directly in its type's folder; the status is frontmatter only.
+  const placementDir = targetDir;
 
   function tagsBlock(): string | null {
     return finalTags.length ? `tags: ${JSON.stringify(finalTags)}` : null;

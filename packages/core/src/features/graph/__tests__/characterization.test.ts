@@ -670,7 +670,7 @@ describe("checkStatus", () => {
   beforeAll(() => {
     statusWs = new TempWorkspace();
     statusWs.addInitiative("my-initiative", { prefix: "PROJ" });
-    statusWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
+    statusWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "Alpha",
@@ -749,7 +749,7 @@ describe("buildGraphCore scan surface", () => {
   beforeAll(() => {
     buildWs = new TempWorkspace();
     buildWs.addInitiative("my-initiative", { prefix: "PROJ" });
-    buildWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
+    buildWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0001",
       title: "Alpha",
@@ -874,7 +874,7 @@ describe("buildGraphCore scan surface", () => {
   it("counts derived edges in meta.edge_count and writes graph.json at the cwd", async () => {
     // A draft RFC linked from a doc that links a draft ADR: one authored edge plus one
     // synthesized blocked_by, and edge_count is stamped after the derivation.
-    buildWs.writeSource("my-initiative/decisions/draft/ADR-PROJ-0002.md", {
+    buildWs.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Gate",
@@ -914,7 +914,7 @@ describe("buildGraphCore related_sources entry handling", () => {
     const reportWs = new TempWorkspace();
     try {
       reportWs.addInitiative("my-initiative", { prefix: "PROJ" });
-      reportWs.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
+      reportWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
         doc_type: "adr",
         id: "ADR-PROJ-0001",
         title: "Alpha",
