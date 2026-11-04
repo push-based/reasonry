@@ -4,7 +4,8 @@
  * to code that executes modules from the workspace it reads (scripts/__tests__/boundary.test.ts).
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { createExternalTools } from "../tools/external.js";
 
@@ -46,7 +47,7 @@ Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documen
       tool.name,
       {
         description: tool.description,
-        inputSchema: tool.schema,
+        inputSchema: z.object(tool.schema),
         annotations: tool.annotations,
       },
       tool.handler,

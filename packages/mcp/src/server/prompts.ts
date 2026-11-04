@@ -2,7 +2,7 @@
  * MCP prompts exposed by the internal server.
  */
 
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { z } from "zod";
 import { getDocumentById } from "@docs-mcp/core/features/documents/store.js";
@@ -11,10 +11,12 @@ import { validate } from "@docs-mcp/core/features/validate/run.js";
 import { refsCore } from "@docs-mcp/core/features/refs/refs.js";
 
 export function registerPrompts(server: McpServer, engine: Engine): void {
-  server.prompt(
+  server.registerPrompt(
     "review-document",
-    "Load a document with its references and validation status for review.",
-    { id: z.string().describe("Document ID to review") },
+    {
+      description: "Load a document with its references and validation status for review.",
+      argsSchema: z.object({ id: z.string().describe("Document ID to review") }),
+    },
     async args => {
       const doc = await getDocumentById(engine, args.id);
       if (!doc) {
@@ -46,10 +48,12 @@ export function registerPrompts(server: McpServer, engine: Engine): void {
     },
   );
 
-  server.prompt(
+  server.registerPrompt(
     "impact-analysis",
-    "Analyze the impact of changing a document — loads graph ancestors and descendants.",
-    { id: z.string().describe("Document ID to analyze") },
+    {
+      description: "Analyze the impact of changing a document — loads graph ancestors and descendants.",
+      argsSchema: z.object({ id: z.string().describe("Document ID to analyze") }),
+    },
     async args => {
       let ancestors: unknown, descendants: unknown;
       try {

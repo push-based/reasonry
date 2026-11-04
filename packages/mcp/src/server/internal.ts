@@ -4,7 +4,8 @@
  * between "load config" and "connect" lives here so a CLI can serve the same thing.
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
@@ -50,7 +51,7 @@ Workflow tips:
       tool.name,
       {
         description: tool.description,
-        inputSchema: tool.schema,
+        inputSchema: z.object(tool.schema),
         annotations: tool.annotations,
       },
       tool.handler,

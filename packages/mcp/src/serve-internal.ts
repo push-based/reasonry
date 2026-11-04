@@ -4,7 +4,7 @@
  * (server-internal.ts) and the CLI's `serve` command.
  */
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createInternalServer } from "./server/internal.js";

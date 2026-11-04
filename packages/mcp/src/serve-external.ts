@@ -3,7 +3,7 @@
  * serves foreign repositories (scripts/__tests__/boundary.test.ts asserts the closure).
  */
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createExternalServer } from "./server/external.js";
