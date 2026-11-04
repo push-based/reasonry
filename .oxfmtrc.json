@@ -6,12 +6,10 @@
   "ignorePatterns": [
     "**/*.md",
     "**/*.html",
-    "scripts/eval/*.json",
     "evals/**",
     "authoring/**",
     "plugins/**",
     "**/__fixtures__/**",
-    "scripts/eval/fixtures/**",
     "pnpm-lock.yaml"
   ]
 }

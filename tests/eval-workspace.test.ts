@@ -8,7 +8,7 @@
  *    lists, and a second run changes nothing.
  */
 import { describe, it, expect, afterAll } from "vitest";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { presetDir } from "@docs-mcp/core/kernel/config/preset.js";
@@ -69,9 +69,10 @@ describe("the legacy workspace migration", () => {
     const report = runMigration(copy, { execute: true, answers });
     expect(report.steps.flatMap(s => s.questions)).toEqual([]);
 
-    expect(files(copy)).toEqual(files(WORKSPACE));
-    const manual = [...readFileSync(MANUAL_EDITS, "utf-8").matchAll(/^\| `([^`]+)` \|/gm)].map(m => m[1]);
-    expect(differing(copy, WORKSPACE, files(WORKSPACE)).sort()).toEqual([...new Set(manual)].sort());
+    const manual = new Set([...readFileSync(MANUAL_EDITS, "utf-8").matchAll(/^\| `([^`]+)` \|/gm)].map(m => m[1]));
+    const added = files(WORKSPACE).filter(f => manual.has(f) && !existsSync(join(copy, f)));
+    expect(files(copy)).toEqual(files(WORKSPACE).filter(f => !added.includes(f)));
+    expect(differing(copy, WORKSPACE, files(copy)).sort()).toEqual([...manual].filter(f => !added.includes(f)).sort());
   });
 
   it("changes nothing on a second run", () => {

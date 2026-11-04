@@ -22,7 +22,6 @@
     "docs-mcp": "tsx -C @docs-mcp/source packages/cli/src/bin.ts",
     "gen-schema": "tsx -C @docs-mcp/source scripts/gen-schema.ts",
     "eval": "cd evals/workspace && tsx -C @docs-mcp/source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
-    "eval:consistency": "tsx -C @docs-mcp/source scripts/eval/run-consistency.ts",
     "prepare": "pnpm run build"
   },
   "dependencies": {
