@@ -292,6 +292,13 @@ These items are known and not done:
   (`readPackageInfo` in `packages/host/src/config.ts`), not from the engine.
 - **`find_references`** uppercases frontmatter values but compares them with the target ID as
   given, so a namespaced ID such as `test-initiative/CHARTER` never matches (`refs.ts`).
+- **`--help` on a command.** Only `docs-mcp --help` and `docs-mcp init --help` print usage.
+  `check`, `graph`, `compile`, and `viz` exit with an uncaught `ERR_PARSE_ARGS_UNKNOWN_OPTION`
+  stack trace; `validate`, `migrate`, and `upsert` report an unknown option; `serve` ignores the
+  flag and starts.
+- **MCP TypeScript SDK v2 enhancements.** The engine moved to `@modelcontextprotocol/server` 2.4
+  and serves both protocol revisions through `serveStdio`, but adopts none of the optional
+  features in the "Enhancements" section of the SDK's upgrade guide.
 - **Reading briefs outside the project.** The skills read their briefs from the plugin's folder,
   outside the workspace. A headless `claude -p` run can't read them without `--add-dir`; an
   interactive session asks for permission.
