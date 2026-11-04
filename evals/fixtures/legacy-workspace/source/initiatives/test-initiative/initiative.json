@@ -1,0 +1,18 @@
+{
+  "name": "Veltmark Tramways",
+  "adr_prefix": "ADR-VT",
+  "tags": [
+    "topic/network",
+    "topic/fares",
+    "topic/rolling-stock",
+    "topic/timetable",
+    "topic/depots",
+    "topic/accessibility",
+    "kind/decision",
+    "kind/process",
+    "kind/reference",
+    "kind/evidence"
+  ],
+  "recommends": ["summary"],
+  "agent": { "root": "output/ai/test-initiative-agent" }
+}
