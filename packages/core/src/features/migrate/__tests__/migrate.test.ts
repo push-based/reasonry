@@ -180,8 +180,7 @@ describe("type-blocks", () => {
       "added the report type, which the engine requires",
       'gave the custom type memo the folder "memo"; check its label and ID rule',
     ]);
-    // The wiki block arrives in a later step; with it, the result satisfies the schema.
-    expect(() => DocsMcpConfigSchema.parse({ ...config, wiki: presetConfig().wiki })).not.toThrow();
+    // The wiki block and the status sets arrive in later steps: the full run below satisfies the schema.
   });
 
   it("runs after explicit-config in one pass and leaves type blocks alone", () => {

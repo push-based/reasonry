@@ -157,6 +157,17 @@ export type TypeBlock = z.infer<typeof TypeBlockSchema>;
 /** The types whose meaning the engine knows: decision, question, evidence, and signal. */
 export const ROLES = ["adr", "rfc", "evidence", "report"] as const;
 
+/**
+ * Status names the engine acts on, so a workspace can't rename them. A superseded decision or
+ * evidence takes a successor or a banner and counts as stale in search and links; a resolved
+ * report takes a resolution block. Other types can use the names, and then get the behavior.
+ */
+const FIXED_STATUS: Record<string, { name: string; why: string }> = {
+  adr: { name: "superseded", why: "the engine reads it for successors, banners, and stale links" },
+  evidence: { name: "superseded", why: "the engine reads it for successors, banners, and stale links" },
+  report: { name: "resolved", why: "the engine reads it for the resolution block" },
+};
+
 export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((types, ctx) => {
   for (const role of ROLES) {
     if (!types[role]) ctx.addIssue({ code: "custom", path: [role], message: `The ${role} type is required` });
@@ -175,6 +186,14 @@ export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((ty
     const names = block.statuses.map(st => st.name);
     const dup = names.find((n, i) => names.indexOf(n) !== i);
     if (dup) ctx.addIssue({ code: "custom", path: [name, "statuses"], message: `Status "${dup}" appears twice` });
+    const fixed = FIXED_STATUS[name];
+    if (fixed && !names.includes(fixed.name)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [name, "statuses"],
+        message: `Expected a "${fixed.name}" status: ${fixed.why}`,
+      });
+    }
   }
 });
 

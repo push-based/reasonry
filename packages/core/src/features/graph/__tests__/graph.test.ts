@@ -366,6 +366,7 @@ describe("graphCore clusters without a decision, and renamed statuses", () => {
       { name: "proposal", live: true },
       { name: "adopted", live: true },
       { name: "dropped", live: false },
+      { name: "superseded", live: false },
     ];
     writeFileSync(
       graphPath,

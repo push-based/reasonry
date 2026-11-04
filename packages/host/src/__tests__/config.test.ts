@@ -66,6 +66,24 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => resolveConfig(dir, config({ search }))).toThrow(/search\.tokenise: Unrecognized key/);
   });
 
+  it("requires the status names the engine acts on: superseded for documents, resolved for reports", () => {
+    const dir = makeDir();
+    const types = presetConfig().types as Record<string, { statuses: { name: string }[] }>;
+    const without = (type: string, status: string) =>
+      config({
+        types: {
+          ...types,
+          [type]: { ...types[type], statuses: types[type].statuses.filter(s => s.name !== status) },
+        },
+      });
+    expect(() => resolveConfig(dir, without("adr", "superseded"))).toThrow(
+      /types\.adr\.statuses: Expected a "superseded" status/,
+    );
+    expect(() => resolveConfig(dir, without("report", "resolved"))).toThrow(
+      /types\.report\.statuses: Expected a "resolved" status/,
+    );
+  });
+
   it("checks the version before the schema: older means migrate, newer means upgrade", () => {
     const dir = makeDir();
     const { version: _version, ...unversioned } = config();
