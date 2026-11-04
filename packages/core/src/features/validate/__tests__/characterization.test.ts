@@ -98,7 +98,10 @@ describe("validateSourceCore — corpus walk boundaries", () => {
   it("scans decisions/proposals/evidence recursively, reports a nested folder, and skips template/audit/readme names", async () => {
     ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
     ws.writeSource(`${INIT}/decisions/nested/deeper/ADR-PROJ-0002-b.md`, adr({ id: "ADR-PROJ-0002" }));
-    ws.writeSource(`${INIT}/proposals/RFC-PROJ-0001-c.md`, adr({ doc_type: "rfc", id: "RFC-PROJ-0001" }));
+    ws.writeSource(
+      `${INIT}/proposals/RFC-PROJ-0001-c.md`,
+      adr({ doc_type: "rfc", id: "RFC-PROJ-0001", status: "open" }),
+    );
 
     // Skipped by SKIP_FILES — each would raise "No YAML frontmatter found" if read.
     for (const name of [
@@ -740,14 +743,14 @@ describe("validateXrefsCore — stale-reference gating", () => {
   });
 
   it("exempts a superseded or archived referrer from the stale check", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "archived" }), "", {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
       conform: false,
     });
     ws.writeSource(
       `${INIT}/decisions/ADR-PROJ-0004-ref.md`,
       adr({
         id: "ADR-PROJ-0004",
-        status: "archived",
+        status: "superseded",
         links: ["ADR-PROJ-0003"],
       }),
       "",
@@ -778,11 +781,11 @@ describe("validateXrefsCore — stale-reference gating", () => {
     const stale = validateXrefsCore(ws.engine).issues.filter(i => i.type === "stale_ref");
 
     expect(stale.map(i => i.id)).toEqual(["ADR-PROJ-0006"]);
-    expect(stale[0].message).toBe("links references archived ADR-PROJ-0003");
+    expect(stale[0].message).toBe("links references superseded ADR-PROJ-0003 (superseded by unknown)");
   });
 
   it("exempts the promoted top-level fields — they are expected to point at retired docs", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "archived" }), "", {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
       conform: false,
     });
     ws.writeSource(
@@ -812,13 +815,13 @@ describe("validateXrefsCore — stale-reference gating", () => {
       id: "RPT-0001",
       title: "Retired report",
       report_type: "drift",
-      status: "archived",
+      status: "superseded",
       date: "2026-01-01",
       reporter: "agent",
       initiative: INIT,
       related_sources: ["ADR-PROJ-0001"],
     });
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "archived" }), "", {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
       conform: false,
     });
     ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["RPT-0001", "ADR-PROJ-0003"] }), "", {
@@ -829,7 +832,9 @@ describe("validateXrefsCore — stale-reference gating", () => {
 
     // The archived ADR sitting next to it in the same array IS flagged, so the loop ran.
     expect(result.totalDocuments).toBe(3);
-    expect(result.issues.map(i => i.message)).toEqual(["links references archived ADR-PROJ-0003"]);
+    expect(result.issues.map(i => i.message)).toEqual([
+      "links references superseded ADR-PROJ-0003 (superseded by unknown)",
+    ]);
   });
 });
 
@@ -1074,7 +1079,7 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
       `${INIT}/proposals/ADR-PROJ-0004-arch.md`,
       adr({
         id: "ADR-PROJ-0004",
-        status: "archived",
+        status: "superseded",
       }),
       "",
       { conform: false },

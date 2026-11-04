@@ -21,6 +21,11 @@ export interface TransitionOptions {
    * supersession lets a still-live document carry one.
    */
   succeededBy?: string[];
+  /**
+   * Why a document is superseded with no successor (decision 45). Written into the body's
+   * banner; required when `toStatus` is "superseded" and `succeededBy` is empty.
+   */
+  reason?: string;
   noChangelog?: boolean;
   execute?: boolean;
 }
@@ -153,19 +158,24 @@ function addSucceededBy(content: string, succeededById: string): string | null {
 }
 
 function addDeprecationNotice(content: string, succeededByIds: string[], dateStr: string): string {
+  return addBanner(content, `> ⚠️ **Superseded by ${succeededByIds.join(", ")}** on ${dateStr}.`);
+}
+
+/** Insert a one-line banner right after the frontmatter. */
+function addBanner(content: string, line: string): string {
   const fmEnd = content.indexOf("\n---\n", 3);
   if (fmEnd === -1) return content;
   const insertPos = fmEnd + 5;
-  const notice = `\n> ⚠️ **Superseded by ${succeededByIds.join(", ")}** on ${dateStr}.\n`;
-  return content.slice(0, insertPos) + notice + content.slice(insertPos);
+  return `${content.slice(0, insertPos)}\n${line}\n${content.slice(insertPos)}`;
 }
 
 async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<TransitionResult> {
   const { id, toStatus, succeededBy, noChangelog = false, execute = false } = opts;
 
   const successors = (succeededBy ?? []).filter(s => typeof s === "string" && s.length > 0);
-  if (toStatus === "superseded" && successors.length === 0) {
-    throw new Error("succeeded_by is required when transitioning to superseded");
+  const reason = opts.reason?.trim() ?? "";
+  if (toStatus === "superseded" && successors.length === 0 && !reason) {
+    throw new Error("Superseding needs succeeded_by, or a reason when no document replaces this one");
   }
 
   const known = allStatusNames(engine.config);
@@ -209,6 +219,10 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
       newContent = addDeprecationNotice(newContent, recorded, dateStr);
       actions.push({ description: `Add deprecation notice after frontmatter` });
     }
+  }
+  if (toStatus === "superseded" && successors.length === 0) {
+    newContent = addBanner(newContent, `> ⚠️ **Superseded** on ${dateStr}: ${reason}`);
+    actions.push({ description: `Add superseded notice with the reason after frontmatter` });
   }
 
   // The status lives in the frontmatter only (decision 27): the file stays where it is.

@@ -59,7 +59,7 @@ export interface ParsedDocument {
 
 // Report-specific types
 export type ReportType = "drift" | "contradiction" | "missing-evidence";
-export type ReportStatus = "open" | "resolved" | "rejected";
+export type ReportStatus = string;
 export type ResolutionAction = "source-updated" | "wiki-refreshed" | "evidence-added" | "no-action-needed";
 export type ReportSeverity = "low" | "medium" | "high";
 
@@ -69,12 +69,6 @@ export interface ReportResolution {
   action: ResolutionAction;
   resulting_docs?: string[];
   note?: string;
-}
-
-export interface ReportRejection {
-  rejected_by: string;
-  rejected_date: string;
-  reason: string;
 }
 
 // Wiki-specific types

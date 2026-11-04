@@ -36,23 +36,19 @@ acting on any ADR/RFC.
 
 | Status | Trust |
 | --- | --- |
-| \`accepted\` | Governed and current. Act on it. |
-| \`proposed\` | Direction is forming but not yet binding. Note it; do not treat as settled. |
-| \`draft\` | Work in progress. Informational only. |
-| \`blocked\` | Decision is stalled on a dependency. Not current guidance. |
+| \`accepted\` | Governed and current. Act on it. A condition it waits on is written in its body. |
+| \`draft\` | A proposed answer, not yet binding. Note it; do not treat as settled. |
 | \`rejected\` | Explicitly decided against. Do **not** apply. |
-| \`superseded\` | Replaced. Do not apply — follow \`succeeded_by\`. |
-| \`archived\` | Retired. Do not apply. |
+| \`superseded\` | Replaced or retired. Do not apply — follow \`succeeded_by\`, or read the banner for why. |
 
-**RFCs:** \`draft\` → \`open\` (under discussion) → \`resolved\` (an ADR settled it —
-the ADR asserts \`resolves\`, so find it with \`find_references\`) or \`rejected\`.
-\`accepted\` is rare — treat it like an accepted ADR (governing).
+**RFCs:** \`open\` (an unanswered question) → \`resolved\` (an ADR settled it — the ADR
+asserts \`resolves\`, so find it with \`find_references\`) or \`rejected\`.
 
-**Evidence:** \`draft\` or \`documented\`. EVIDs back claims in ADRs/RFCs; weight a
-decision more heavily when it links \`documented\` evidence.
+**Evidence:** \`active\` or \`superseded\` (a newer evidence document, named in
+\`succeeded_by\`, replaces it). EVIDs back claims in ADRs/RFCs.
 
-> Rule of thumb: if a search returns a \`superseded\`, \`rejected\`, or \`archived\`
-> document, it is history, not guidance. Find the current one.
+> Rule of thumb: if a search returns a \`superseded\` or \`rejected\` document, it is
+> history, not guidance. Find the current one.
 
 ## Following links correctly
 
@@ -67,8 +63,8 @@ Four frontmatter fields. Only \`succeeded_by\` changes what governs.
 
 \`succeeded_by\` + \`status\` is the whole supersession rule:
 
-- live status (\`accepted\` / \`documented\`) → **partially** superseded; still authoritative, read both.
-- \`superseded\` / \`archived\` → retired; go to the successor, carry nothing forward but history.
+- live status (\`accepted\` / \`active\`) → **partially** superseded; still authoritative, read both.
+- \`superseded\` → retired; go to the successor, carry nothing forward but history.
 
 **Scope lives in the body banner** — which part went stale, and whether content
 was absorbed or the decision reversed. That is deliberate: the field is the
@@ -92,7 +88,7 @@ This surfaces the chain of decisions and the evidence behind them.
 
 When two documents seem to disagree, resolve in this order:
 
-1. **Status** — an \`accepted\` ADR outranks a \`draft\`/\`proposed\`/\`rejected\` one.
+1. **Status** — an \`accepted\` ADR outranks a \`draft\` or \`rejected\` one.
 2. **Supersession** — a retired document loses to its \`succeeded_by\` successor.
    If it is still live, it is only partially superseded: the banner, not
    recency, says which of the two owns the disputed part.

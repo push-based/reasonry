@@ -233,7 +233,7 @@ describe("viz rendering", () => {
   // `derived` contract table (GraphEdge.derived in kernel/types.ts) lists viz alongside
   // ancestors/descendants/impact as "excluded".
   it("excludes derived edges from the diagram, matching the traversal", async () => {
-    const gp = writeGraph("viz-derived.json", { A: node("A"), B: node("B"), C: node("C", { status: "proposed" }) }, [
+    const gp = writeGraph("viz-derived.json", { A: node("A"), B: node("B"), C: node("C", { status: "draft" }) }, [
       rel("A", "B"),
       rel("B", "C"),
       { source: "A", target: "C", type: "blocked_by", derived: true },
@@ -507,9 +507,9 @@ describe("contradictions selection rules", () => {
     expect(contradictions(nodes, [rel("ADR-A", "ADR-B")])).toEqual([["ADR-A", "ADR-B"]]);
   });
 
-  it("treats only superseded / rejected / blocked as conflicting statuses", async () => {
+  it("treats only superseded / rejected as conflicting statuses", async () => {
     expect(contradictions(nodes, [rel("ADR-A", "ADR-C")])).toEqual([]);
-    for (const status of ["superseded", "rejected", "blocked"]) {
+    for (const status of ["superseded", "rejected"]) {
       const conflicting = { ...nodes, "ADR-C": node("ADR-C", { status, initiative: "ini-1" }) };
       expect(contradictions(conflicting, [rel("ADR-A", "ADR-C")]), status).toEqual([["ADR-A", "ADR-C"]]);
     }
@@ -566,7 +566,7 @@ describe("deriveBlockedEdges taxonomy", () => {
     // Evidence is dropped from the dependency pool entirely, so it cannot act as a hop
     // between a blockable doc and the ADR that would gate it.
     const nodes: Record<string, GraphNode> = {
-      "ADR-GATE": node("ADR-GATE", { status: "proposed" }),
+      "ADR-GATE": node("ADR-GATE", { status: "draft" }),
       "EVID-1": node("EVID-1", { doc_type: "evidence" }),
       "RFC-1": node("RFC-1", { doc_type: "rfc", status: "draft" }),
     };

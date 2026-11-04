@@ -3,7 +3,7 @@ doc_type: adr
 id: ADR-VT-0007
 title: "Run Line 1 every 20 minutes on Friday and Saturday nights"
 summary: "Proposed: from January 2027, Line 1 runs every 20 minutes between 10 PM and 2 AM on Friday and Saturday nights. The night demand survey supports the frequency. The staffing model stays open in RFC-VT-0002, and this decision can't take effect until that RFC settles it."
-status: proposed
+status: draft
 initiative: "test-initiative"
 tags: ["topic/timetable", "kind/decision"]
 owners: ["Network Planning"]

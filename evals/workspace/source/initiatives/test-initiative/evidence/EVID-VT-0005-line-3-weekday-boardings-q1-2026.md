@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0005
 title: "Line 3 weekday boardings, Q1 2026"
 summary: "Line 3 averaged 21,400 weekday boardings from January to March 2026, from validator records. That is 11% more than in the first quarter of 2025, the fastest growth on the network."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/network", "kind/evidence"]
 owners: ["Network Planning"]

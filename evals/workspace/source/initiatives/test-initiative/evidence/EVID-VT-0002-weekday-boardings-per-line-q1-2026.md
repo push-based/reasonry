@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0002
 title: "Weekday boardings per line, Q1 2026"
 summary: "Average weekday boardings per line from January to March 2026, from validator records. Line 3 carries the most riders at 21,400, then Line 2 at 18,300, Line 1 at 15,900, and Line 4 at 9,700. The network total is 65,300."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/network", "topic/fares", "kind/evidence"]
 owners: ["Network Planning"]

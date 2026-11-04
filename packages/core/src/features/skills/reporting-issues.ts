@@ -59,15 +59,15 @@ verified the issue and want the report file created.
 Most bad reports come from misreading the corpus. Run the checks from the
 \`interpreting-decisions\` skill first:
 
-- Are you reading the **current** document, not a \`superseded\`/\`archived\` one?
+- Are you reading the **current** document, not a \`superseded\` one?
 - Did you follow \`succeeded_by\` to the end of the chain, to the doc that actually governs?
 - Is the document you are objecting to actually governed (\`accepted\`), or just a
-  \`draft\`/\`proposed\` that was never binding?
+  \`draft\` that was never binding?
 
 ## Do not report
 
 - Your own incomplete reading or a tool result you did not follow through.
-- A \`draft\`/\`proposed\`/\`rejected\` document treated as if it were binding.
+- A \`draft\` or \`rejected\` document treated as if it were binding.
 - Style, wording, or formatting preferences.
 - Things you can confirm are already correct once you read the current version.
 

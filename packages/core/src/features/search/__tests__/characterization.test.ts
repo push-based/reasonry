@@ -721,9 +721,9 @@ describe("resolveCurrentId — when no annotation is produced", () => {
     expect(resolveCurrentId("A", map([entry({ id: "A", status: "superseded" })]))).toBeNull();
   });
 
-  it("treats only `superseded` and `archived` as stale — a rejected document is never annotated", () => {
+  it("treats only `superseded` as stale — a rejected document is never annotated", () => {
     const docs = [entry({ id: "B", status: "accepted" })];
-    expect(resolveCurrentId("A", map([entry({ id: "A", status: "archived", succeeded_by: ["B"] }), ...docs]))).toBe(
+    expect(resolveCurrentId("A", map([entry({ id: "A", status: "superseded", succeeded_by: ["B"] }), ...docs]))).toBe(
       "B",
     );
     // `rejected` carries the same penalty as the stale statuses in search scoring, but

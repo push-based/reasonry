@@ -11,7 +11,7 @@ import {
   walkMarkdown,
   findFileById,
 } from "../fs/walk.js";
-import { SKIP_FILES, WIKI_SKIP_FILES, REPORT_STATUSES, REPORT_SEVERITIES } from "../doc/constants.js";
+import { SKIP_FILES, WIKI_SKIP_FILES, REPORT_SEVERITIES } from "../doc/constants.js";
 import { initiativeDir } from "../config/layout.js";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 
@@ -271,12 +271,6 @@ describe("constants.ts — skip patterns", () => {
 });
 
 describe("constants.ts — status and severity enums", () => {
-  it("keeps the report lifecycle at three states, with no `acknowledged`", () => {
-    // `acknowledged` carried no field of its own and was always skippable, so it was
-    // a second name for `open`.
-    expect(REPORT_STATUSES).toEqual(["open", "resolved", "rejected"]);
-  });
-
   it("orders report severities low → high", () => {
     // Consumers render this list in order; reversing it would silently invert every
     // severity picker without failing a type check.

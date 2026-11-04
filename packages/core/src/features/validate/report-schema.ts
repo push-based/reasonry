@@ -1,12 +1,6 @@
 // ── Zod schema and rules for report (RPT) frontmatter ───────────────────────
 import { z } from "zod";
-import {
-  REPORT_TYPES,
-  REPORT_STATUSES,
-  RESOLUTION_ACTIONS,
-  REPORT_SEVERITIES,
-  REPORT_ID_PATTERN,
-} from "../../kernel/doc/constants.js";
+import { REPORT_TYPES, RESOLUTION_ACTIONS, REPORT_SEVERITIES, REPORT_ID_PATTERN } from "../../kernel/doc/constants.js";
 import { toEnumTuple, collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
 
 const ReportResolutionSchema = z
@@ -19,28 +13,25 @@ const ReportResolutionSchema = z
   })
   .strict();
 
-const ReportRejectionSchema = z
-  .object({
-    rejected_by: z.string().min(1),
-    rejected_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD format"),
-    reason: z.string().min(1),
-  })
-  .strict();
-
 export const ReportFrontmatterSchema = z
   .object({
     doc_type: z.literal("report"),
     id: z.string().regex(REPORT_ID_PATTERN, "Expected RPT-NNNN format"),
     title: z.string().min(1),
     report_type: z.enum(toEnumTuple(REPORT_TYPES)),
-    status: z.enum(toEnumTuple(REPORT_STATUSES)),
+    // Checked against the report type's statuses in the configuration, below.
+    status: z.string().min(1),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD format"),
     reporter: z.string().min(1),
     initiative: z.string().min(1),
     related_sources: z.array(z.string()).min(1, "related_sources must contain at least one source ID"),
     severity: z.enum(toEnumTuple(REPORT_SEVERITIES)).optional(),
     resolution: ReportResolutionSchema.optional(),
-    rejection: ReportRejectionSchema.optional(),
+    // A declined report is `resolved` with action `no-action-needed` and the reason in
+    // `note` (decision 48); the old `rejection` block is an error, not ignored.
+    rejection: z.undefined({
+      error: "retired — resolve the report with action no-action-needed and the reason in note",
+    }),
     // `links` is not a report field, in any shape. A report names the documents it
     // concerns in `related_sources` (required, min 1, and every id must resolve) —
     // that is the field the graph builder reads for reports, and the only one.
@@ -73,6 +64,8 @@ export const REPORT_REQUIRED_FIELDS = [
 export interface ReportValidationOpts {
   validInitiatives?: string[];
   sourceIdIndex?: Set<string>;
+  /** The report type's statuses from the configuration. */
+  statuses?: string[];
 }
 
 export function validateReportFrontmatter(
@@ -124,19 +117,14 @@ export function validateReportFrontmatter(
     errors.push('Status is "resolved" but resolution block is missing');
   }
 
-  // 4. Rejected requires rejection block
-  if (status === "rejected" && !fm.rejection) {
-    errors.push('Status is "rejected" but rejection block is missing');
+  // 4. The status is one the report type declares
+  if (status && opts?.statuses && !opts.statuses.includes(status)) {
+    errors.push(`Invalid status "${status}" (expected: ${opts.statuses.join(", ")})`);
   }
 
   // 5. Resolution block should not exist on non-resolved reports
   if (status !== "resolved" && fm.resolution) {
     warnings.push('resolution block present but status is not "resolved"');
-  }
-
-  // 6. Rejection block should not exist on non-rejected reports
-  if (status !== "rejected" && fm.rejection) {
-    warnings.push('rejection block present but status is not "rejected"');
   }
 
   // 7. Validate related_sources resolve to existing documents

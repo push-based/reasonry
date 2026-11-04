@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { REQUIRED_FIELDS, TAGS_REQUIRED_TYPES, expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
-import { statusNames, typeBlock, typeNames } from "../../kernel/config/types.js";
+import { initialStatus, statusNames, typeBlock, typeNames } from "../../kernel/config/types.js";
 import { collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
 import { validateReportFrontmatter } from "./report-schema.js";
 
@@ -111,13 +111,19 @@ export function validateSourceFrontmatter(
   engine: Engine,
   data: Record<string, unknown>,
   _filePath: string,
-  opts?: { validInitiatives?: string[]; sourceIdIndex?: Set<string> },
+  opts?: {
+    validInitiatives?: string[];
+    sourceIdIndex?: Set<string>;
+    /** The body carries a "> ⚠️ **Superseded** on DATE: reason" banner. */
+    supersededBanner?: boolean;
+  },
 ): ValidationResult {
   // Delegate to report-specific validation for report documents
   if (data.doc_type === "report") {
     return validateReportFrontmatter(data, {
       validInitiatives: opts?.validInitiatives,
       sourceIdIndex: opts?.sourceIdIndex,
+      statuses: statusNames(engine.config, "report"),
     });
   }
 
@@ -214,16 +220,22 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 7. Superseded requires a successor — a non-empty `succeeded_by` array. An empty
-  // `succeeded_by: []` names no successor and so does not satisfy the rule.
+  // 7. Superseded names a successor in a non-empty `succeeded_by`, or explains in a body
+  // banner why nothing replaces it (decision 45). The banner half needs the body, so the
+  // source core checks it; here a missing successor is only an error without the body.
   const succeededBy = fm.succeeded_by;
   const hasSucceededBy = Array.isArray(succeededBy) && succeededBy.length > 0;
-  if (status === "superseded" && !hasSucceededBy) {
-    errors.push('Status is "superseded" but succeeded_by field is missing');
+  if (status === "superseded" && !hasSucceededBy && !opts?.supersededBanner) {
+    errors.push(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
   }
 
   // 8. owners/reviewers warnings for non-draft
-  if ((TAGS_REQUIRED_TYPES as readonly string[]).includes(docType) && status !== "draft") {
+  if (
+    (TAGS_REQUIRED_TYPES as readonly string[]).includes(docType) &&
+    status !== initialStatus(engine.config, docType)
+  ) {
     const owners = fm.owners as string[] | undefined;
     const reviewers = fm.reviewers as string[] | undefined;
     if (!owners || (Array.isArray(owners) && owners.length === 0)) {

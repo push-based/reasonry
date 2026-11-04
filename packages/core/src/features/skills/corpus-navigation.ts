@@ -97,7 +97,7 @@ Consequences:
   field). \`impact\` is the bounded counterpart — direct dependents only — reach for
   it when you want a signal-bearing shortlist rather than the full closure.
 - **\`blocked\` is derived, not authored.** The builder synthesizes \`blocked_by\`
-  edges for any in-progress doc (open/draft/proposed) linked to an ADR
+  edges for any in-progress doc (open/draft) linked to an ADR
   that is itself not yet accepted. It is a *candidate* shortlist — confirm by
   reading the pair, since a link is not always a true dependency.
 - **Synthesized edges are invisible to every other command.** Those same
@@ -116,7 +116,7 @@ Consequences:
 
 ## Currency: superseded results
 
-\`search\` does not hide superseded or archived documents — a stale decision can still
+\`search\` does not hide superseded or rejected documents — a stale decision can still
 match a query. When a hit is no longer current, its result line is annotated with the
 **set** of current successors, e.g. \`(adr, superseded → current: ADR-PROJ-0042,
 ADR-PROJ-0043)\`, and \`read_document\` shows them on the document itself. The set follows

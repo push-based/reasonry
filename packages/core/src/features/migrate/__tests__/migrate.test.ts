@@ -106,7 +106,9 @@ describe("explicit-config", () => {
     expect(explicitLegacyConfig(undefined)).toEqual(explicitLegacyConfig(legacy));
     expect(explicitLegacyConfig({})).toEqual(explicitLegacyConfig(legacy));
     // Followed by every later step, the legacy workspace's configuration is the preset's.
-    expect(typeBlocksFrom(explicitLegacyConfig(legacy))).toEqual(presetConfig());
+    const dir = workspace({ "docs-mcp.config.json": JSON.stringify(legacy) });
+    runMigration(dir, { execute: true });
+    expect(readJson(join(dir, "docs-mcp.config.json"))).toEqual(presetConfig());
   });
 
   it("merges blocks per field, replaces templates and penalties whole, and fills field defaults", () => {
@@ -296,5 +298,71 @@ describe("flat-decisions", () => {
     });
     const step = runMigration(dir).steps.find(s => s.id === "flat-decisions")!;
     expect(step.questions.map(q => q.key)).toEqual([`${SRC}/decisions/draft/ADR-AA-0001-a.md`]);
+  });
+});
+
+describe("status-sets", () => {
+  const SRC = "source/initiatives/a";
+  function legacy(files: Record<string, string>): string {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  }
+  const doc = (type: string, id: string, status: string, extra = "") =>
+    `---\ndoc_type: ${type}\nid: ${id}\nstatus: ${status}\ndate: 2026-05-01\n${extra}---\n\n# ${id}\n`;
+  const statusOf = (dir: string, rel: string) => /^status: (\S+)$/m.exec(readFileSync(join(dir, rel), "utf-8"))?.[1];
+
+  it("renames statuses per type and narrows the configuration", () => {
+    const dir = legacy({
+      [`${SRC}/decisions/ADR-AA-0001.md`]: doc("adr", "ADR-AA-0001", "proposed"),
+      [`${SRC}/proposals/RFC-AA-0001.md`]: doc("rfc", "RFC-AA-0001", "draft"),
+      [`${SRC}/evidence/EVID-AA-0001.md`]: doc("evidence", "EVID-AA-0001", "documented"),
+    });
+    runMigration(dir, { execute: true });
+    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0001.md`)).toBe("draft");
+    expect(statusOf(dir, `${SRC}/proposals/RFC-AA-0001.md`)).toBe("open");
+    expect(statusOf(dir, `${SRC}/evidence/EVID-AA-0001.md`)).toBe("active");
+    expect(readJson(join(dir, "docs-mcp.config.json")).types.adr.statuses.map((s: { name: string }) => s.name)).toEqual(
+      ["draft", "accepted", "rejected", "superseded"],
+    );
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("asks before accepting a blocked ADR and asks for the reason behind a successorless archive", () => {
+    const files = {
+      [`${SRC}/decisions/ADR-AA-0001.md`]: doc("adr", "ADR-AA-0001", "blocked"),
+      [`${SRC}/decisions/ADR-AA-0002.md`]: doc("adr", "ADR-AA-0002", "archived"),
+      [`${SRC}/decisions/ADR-AA-0003.md`]: doc("adr", "ADR-AA-0003", "archived", 'succeeded_by: ["ADR-AA-0004"]\n'),
+    };
+    const open = runMigration(legacy(files)).steps.find(s => s.id === "status-sets")!;
+    expect(open.questions.map(q => q.key)).toEqual(["ADR-AA-0001", "ADR-AA-0002"]);
+
+    const dir = legacy(files);
+    runMigration(dir, {
+      execute: true,
+      answers: { "status-sets": { "ADR-AA-0001": "accept", "ADR-AA-0002": "Nothing replaced it." } },
+    });
+    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0001.md`)).toBe("accepted");
+    expect(readFileSync(join(dir, SRC, "decisions/ADR-AA-0002.md"), "utf-8")).toContain(
+      "> ⚠️ **Superseded** on 2026-05-01: Nothing replaced it.",
+    );
+    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0003.md`)).toBe("superseded");
+  });
+
+  it("turns a rejected report into a resolved one with no-action-needed", () => {
+    const dir = legacy({
+      "source/reports/RPT-0001.md":
+        "---\ndoc_type: report\nid: RPT-0001\nstatus: rejected\ndate: 2026-05-01\nrejection:\n  rejected_by: ops\n  rejected_date: 2026-05-02\n  reason: Not a defect\n---\n\nBody\n",
+    });
+    runMigration(dir, { execute: true });
+    const text = readFileSync(join(dir, "source/reports/RPT-0001.md"), "utf-8");
+    expect(text).toContain("status: resolved");
+    expect(text).toContain(
+      'resolution:\n  resolved_by: "ops"\n  resolved_date: 2026-05-02\n  action: no-action-needed\n  note: "Not a defect"',
+    );
+    expect(text).not.toContain("rejection:");
   });
 });

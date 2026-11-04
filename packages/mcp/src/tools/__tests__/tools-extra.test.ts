@@ -400,6 +400,6 @@ describe("transition_status tool", () => {
     expect(r.isError).toBe(true);
     const t = text(r);
     expect(t).toContain("Transition error:");
-    expect(t).toContain("succeeded_by is required");
+    expect(t).toContain("Superseding needs succeeded_by");
   });
 });

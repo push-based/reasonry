@@ -17,12 +17,12 @@ export function searchTool(engine: Engine): ToolDef {
       status: z
         .union([z.string(), z.array(z.string())])
         .optional()
-        .describe('Filter by status — one status or an OR-set (e.g. ["accepted", "proposed"])'),
+        .describe('Filter by status — one status or an OR-set (e.g. ["accepted", "draft"])'),
       exclude_status: z
         .array(z.string())
         .optional()
         .describe(
-          'Drop documents whose status is in this set (e.g. ["archived", "superseded", "rejected"] to keep only live documents). ANDed with `status`.',
+          'Drop documents whose status is in this set (e.g. ["superseded", "rejected"] to keep only live documents). ANDed with `status`.',
         ),
       provenance: z
         .string()

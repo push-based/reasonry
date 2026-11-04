@@ -12,6 +12,7 @@ import { explicitConfig } from "./steps/explicit-config.js";
 import { typeBlocks } from "./steps/type-blocks.js";
 import { initiativePrefix } from "./steps/initiative-prefix.js";
 import { flatDecisions } from "./steps/flat-decisions.js";
+import { statusSets } from "./steps/status-sets.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -37,7 +38,13 @@ export interface MigrationStep {
 }
 
 /** Every step, oldest contract change first. */
-export const MIGRATION_STEPS: readonly MigrationStep[] = [explicitConfig, typeBlocks, initiativePrefix, flatDecisions];
+export const MIGRATION_STEPS: readonly MigrationStep[] = [
+  explicitConfig,
+  typeBlocks,
+  initiativePrefix,
+  flatDecisions,
+  statusSets,
+];
 
 export interface MigrationReport {
   root: string;

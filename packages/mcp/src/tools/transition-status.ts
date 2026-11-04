@@ -18,8 +18,12 @@ export function transitionStatusTool(engine: Engine): ToolDef {
         .union([z.string(), z.array(z.string())])
         .optional()
         .describe(
-          "Successor document ID(s) — recorded in the top-level `succeeded_by` array. Required when transitioning to 'superseded'. Accepts a single ID or a list.",
+          "Successor document ID(s) — recorded in the top-level `succeeded_by` array. Accepts a single ID or a list. Superseding needs this or `reason`.",
         ),
+      reason: z
+        .string()
+        .optional()
+        .describe("Why the document is superseded when no document replaces it. Written into a banner in the body."),
       no_changelog: z.boolean().optional().default(false).describe("Skip changelog entry"),
       execute: z.boolean().optional().default(false).describe("Apply changes (default: dry run / preview)"),
     },
@@ -29,6 +33,7 @@ export function transitionStatusTool(engine: Engine): ToolDef {
           id: args.id,
           toStatus: args.to_status,
           succeededBy: typeof args.succeeded_by === "string" ? [args.succeeded_by] : args.succeeded_by,
+          reason: args.reason,
           noChangelog: args.no_changelog,
           execute: args.execute,
         });

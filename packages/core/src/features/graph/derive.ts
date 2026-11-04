@@ -7,8 +7,11 @@
 import type { GraphNode, GraphEdge } from "../../kernel/types.js";
 
 // Status taxonomy for derived dependency edges.
-const IN_PROGRESS_STATUSES = new Set(["open", "draft", "proposed"]);
-const GATING_STATUSES = new Set(["draft", "proposed"]); // a decision not yet ratified
+// ponytail: the role statuses by name (the preset's initial ADR and RFC statuses). A
+// workspace that renames them loses blocked-edge derivation; pass the type blocks in when
+// one does.
+const IN_PROGRESS_STATUSES = new Set(["open", "draft"]);
+const GATING_STATUSES = new Set(["draft"]); // a decision not yet ratified
 const BLOCKABLE_TYPES = new Set(["adr", "rfc", "report"]);
 // Dependency signal for auto-derivation (feeds deriveBlockedEdges). `related` is the
 // only member: `depends_on` was a link-map sub-key, and with the flat `links` list

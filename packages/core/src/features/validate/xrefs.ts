@@ -164,13 +164,13 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       }
     }
 
-    // Stale reference check: active documents should not reference superseded/archived documents
+    // Stale reference check: active documents should not reference superseded documents
     // in general "see also" links. Only the flat `links` list is checked — it is the sole
     // untyped "see also" container. The directional top-level fields (`succeeded_by`,
-    // `resolves`, `refined_by`) are expected to point at superseded/archived documents and
+    // `resolves`, `refined_by`) are expected to point at superseded documents and
     // stay exempt, which is why they are keyed with "@" and skipped here.
     const docStatus = (doc.fm.status as string) || "";
-    const isActiveDoc = !["superseded", "archived"].includes(docStatus);
+    const isActiveDoc = docStatus !== "superseded";
     if (isActiveDoc) {
       const fieldLabel = xrefFieldLabel(FLAT_LINKS_KEY);
       for (const ref of doc.links[FLAT_LINKS_KEY] || []) {
@@ -197,21 +197,13 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
               message: `${fieldLabel} references superseded ${ref} (superseded by ${successors.join(", ") || "unknown"})`,
             });
           }
-        } else if (targetStatus === "archived") {
-          issues.push({
-            file: relPath,
-            id: docId,
-            severity: "warning",
-            type: "stale_ref",
-            message: `${fieldLabel} references archived ${ref}`,
-          });
         }
       }
     }
   }
 
   // Wiki-source-drift check (RFC-KI-0005): a wiki page whose `sources` cite a source
-  // document that has since been superseded or archived is stale — it was synthesized
+  // document that has since been superseded is stale — it was synthesized
   // from a decision that has since been replaced. Mirrors the source-side stale_ref
   // check above. Detection only: regeneration stays a human/skill concern, and this runs
   // under the internal-only `validate` tool. Source existence is validated separately
@@ -244,14 +236,6 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
             severity: "warning",
             type: "wiki_source_drift",
             message: `sources cites superseded ${src} (superseded by ${successorList}) — refresh or re-source this wiki page`,
-          });
-        } else if (targetStatus === "archived") {
-          issues.push({
-            file: relPath,
-            id: pageId,
-            severity: "warning",
-            type: "wiki_source_drift",
-            message: `sources cites archived ${src} — refresh or re-source this wiki page`,
           });
         }
       }

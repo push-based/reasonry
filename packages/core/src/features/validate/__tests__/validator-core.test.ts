@@ -86,7 +86,9 @@ describe("validateSourceCore", () => {
     ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-super.md", validAdr({ status: "superseded" }));
     const result = await validateSourceCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
-    expect(errs).toContain('Status is "superseded" but succeeded_by field is missing');
+    expect(errs).toContain(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
   });
 
   it("does not flag a superseded document that names its successor", async () => {
@@ -96,7 +98,9 @@ describe("validateSourceCore", () => {
     );
     const result = await validateSourceCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
-    expect(errs).not.toContain('Status is "superseded" but succeeded_by field is missing');
+    expect(errs).not.toContain(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
   });
 
   // RFC-KI-0022 Option D — the mechanical half of intra-document consistency. Unit
@@ -500,17 +504,17 @@ describe("validateXrefsCore — wiki-source-drift", () => {
     expect(drift[0].message).toContain("ADR-PROJ-0002");
   });
 
-  it("warns when a wiki page cites an archived source", () => {
+  it("warns when a wiki page cites a source superseded with no successor", () => {
     ws.writeSource(
       "my-initiative/decisions/ADR-PROJ-0003-arch.md",
-      validAdr({ id: "ADR-PROJ-0003", status: "archived" }),
+      validAdr({ id: "ADR-PROJ-0003", status: "superseded" }),
     );
     ws.writeWiki("rules/page.md", validWiki({ sources: ["ADR-PROJ-0003"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
     expect(drift).toHaveLength(1);
-    expect(drift[0].message).toContain("archived ADR-PROJ-0003");
+    expect(drift[0].message).toContain("superseded ADR-PROJ-0003 (superseded by unknown)");
   });
 
   it("stays silent when the cited source is current", () => {

@@ -90,7 +90,7 @@ describe("validateXrefsCore body links and stale refs", () => {
         "id: ADR-T-0003",
         "doc_type: adr",
         "title: Test doc three",
-        "status: archived",
+        "status: superseded",
         "---",
         "",
         "## Decision",
@@ -131,11 +131,11 @@ describe("validateXrefsCore body links and stale refs", () => {
     expect(self[0].message).toContain("ADR-T-0002");
   });
 
-  it("flags a related link to an archived doc as stale_ref", () => {
+  it("flags a related link to a doc superseded with no successor as stale_ref", () => {
     const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const stale = result.issues.filter(i => i.type === "stale_ref");
     expect(stale).toHaveLength(1);
-    expect(stale[0].message).toContain("archived ADR-T-0003");
+    expect(stale[0].message).toContain("superseded ADR-T-0003 (superseded by unknown)");
   });
 
   it("counts all issues as warnings, not errors", () => {
@@ -320,7 +320,7 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
         "id: ADR-S-0003",
         "doc_type: adr",
         "title: Archived",
-        "status: archived",
+        "status: superseded",
         "initiative: ini-1",
         "---",
         "Body",
@@ -404,8 +404,8 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
 
   it("flags a superseded target reached through a flat links array", () => {
     expect(issuesFor("ADR-S-0010", "stale_ref")).toEqual([
-      "links references archived ADR-S-0003",
       "links references superseded ADR-S-0001 (superseded by ADR-S-0100)",
+      "links references superseded ADR-S-0003 (superseded by unknown)",
     ]);
   });
 

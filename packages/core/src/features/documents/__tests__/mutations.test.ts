@@ -7,6 +7,7 @@ import { reportIssue } from "../report.js";
 import { checkTemplateConformance, extractH2 } from "../../conformance/template.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { TempWorkspace } from "@docs-mcp/test-utils";
+import { validateSourceCore } from "../../validate/source.js";
 import { templateContracts } from "../../../kernel/config/types.js";
 
 let ws: TempWorkspace;
@@ -623,7 +624,7 @@ describe("transitionStatus", () => {
         doc_type: "rfc",
         id: "RFC-PROJ-0001",
         title: "Idea",
-        status: "draft",
+        status: "open",
         initiative: "my-initiative",
         date: "2026-01-01",
         links: [],
@@ -633,14 +634,14 @@ describe("transitionStatus", () => {
 
     const res = await transitionStatus(ws.engine, {
       id: "RFC-PROJ-0001",
-      toStatus: "accepted",
+      toStatus: "resolved",
       execute: true,
       noChangelog: true,
     });
 
     expect(res.filePath).toBe(res.newFilePath);
     expect(existsSync(rfcPath)).toBe(true);
-    expect(readFileSync(rfcPath, "utf-8")).toContain("status: accepted");
+    expect(readFileSync(rfcPath, "utf-8")).toContain("status: resolved");
   });
 
   it("requires succeededBy when transitioning to superseded", async () => {
@@ -661,11 +662,11 @@ describe("transitionStatus", () => {
 
     await expect(
       transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true }),
-    ).rejects.toThrow(/succeeded_by is required/);
+    ).rejects.toThrow(/Superseding needs succeeded_by/);
     // An empty list names no successor and must be rejected the same way.
     await expect(
       transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", succeededBy: [], execute: true }),
-    ).rejects.toThrow(/succeeded_by is required/);
+    ).rejects.toThrow(/Superseding needs succeeded_by/);
   });
 
   it("superseded transition adds succeeded_by + deprecation notice, and moves the file", async () => {
@@ -914,12 +915,9 @@ describe("transitionStatus", () => {
 
   it.each([
     ["draft", "draft"],
-    ["proposed", "proposed"],
     ["accepted", "accepted"],
     ["rejected", "rejected"],
     ["superseded", "superseded"],
-    ["blocked", "blocked"],
-    ["archived", "archived"],
   ])("keeps an ADR transitioned to %s in decisions/ (not decisions/%s/)", async (toStatus, folder) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
@@ -1189,5 +1187,40 @@ describe("reportIssue", () => {
     expect(fm).not.toBeNull();
     expect(fm!.id).toBe("RPT-0001");
     expect(fm!.reporter).toBe(reporter);
+  });
+});
+
+describe("transitionStatus — superseded with no successor", () => {
+  it("writes the reason into a banner, and validate accepts the document", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
+    const path = ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-gone.md", {
+      doc_type: "adr",
+      id: "ADR-PROJ-0001",
+      title: "Gone",
+      status: "accepted",
+      initiative: "my-initiative",
+      date: "2026-01-01",
+      tags: ["topic/x"],
+      owners: ["team"],
+      reviewers: ["rev"],
+      links: [],
+    });
+    await expect(
+      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true, noChangelog: true }),
+    ).rejects.toThrow(/or a reason/);
+
+    await transitionStatus(ws.engine, {
+      id: "ADR-PROJ-0001",
+      toStatus: "superseded",
+      reason: "The service it governed was shut down.",
+      execute: true,
+      noChangelog: true,
+    });
+    expect(readFileSync(path, "utf-8")).toMatch(
+      /^> ⚠️ \*\*Superseded\*\* on \d{4}-\d{2}-\d{2}: The service it governed was shut down\.$/m,
+    );
+    ws.reset();
+    const result = await validateSourceCore(ws.engine);
+    expect(result.issues.flatMap(i => i.errors)).toEqual([]);
   });
 });

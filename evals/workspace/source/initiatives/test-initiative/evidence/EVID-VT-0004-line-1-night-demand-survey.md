@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0004
 title: "Line 1 night demand survey"
 summary: "A survey in August 2026 estimates about 2,150 trips along Line 1's corridor between 10 PM and 2 AM on an average Friday or Saturday night. Demand peaks between midnight and 1 AM. Most of those trips use taxis or go on foot."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/timetable", "kind/evidence"]
 owners: ["Network Planning"]

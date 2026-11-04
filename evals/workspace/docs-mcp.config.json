@@ -19,10 +19,6 @@
           "live": true
         },
         {
-          "name": "proposed",
-          "live": true
-        },
-        {
           "name": "accepted",
           "live": true
         },
@@ -33,30 +29,6 @@
         {
           "name": "superseded",
           "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
-          "name": "open",
-          "live": true
-        },
-        {
-          "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
         }
       ],
       "template": {
@@ -89,48 +61,16 @@
       "folder": "proposals",
       "statuses": [
         {
-          "name": "draft",
-          "live": true
-        },
-        {
-          "name": "proposed",
-          "live": true
-        },
-        {
-          "name": "accepted",
-          "live": true
-        },
-        {
-          "name": "rejected",
-          "live": false
-        },
-        {
-          "name": "superseded",
-          "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
           "name": "open",
           "live": true
         },
         {
           "name": "resolved",
-          "live": true
+          "live": false
         },
         {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
+          "name": "rejected",
+          "live": false
         }
       ],
       "template": {
@@ -170,48 +110,12 @@
       "folder": "evidence",
       "statuses": [
         {
-          "name": "draft",
+          "name": "active",
           "live": true
-        },
-        {
-          "name": "proposed",
-          "live": true
-        },
-        {
-          "name": "accepted",
-          "live": true
-        },
-        {
-          "name": "rejected",
-          "live": false
         },
         {
           "name": "superseded",
           "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
-          "name": "open",
-          "live": true
-        },
-        {
-          "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
         }
       ],
       "template": {
@@ -249,48 +153,12 @@
       "folder": "context",
       "statuses": [
         {
-          "name": "draft",
+          "name": "active",
           "live": true
-        },
-        {
-          "name": "proposed",
-          "live": true
-        },
-        {
-          "name": "accepted",
-          "live": true
-        },
-        {
-          "name": "rejected",
-          "live": false
         },
         {
           "name": "superseded",
           "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
-          "name": "open",
-          "live": true
-        },
-        {
-          "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
         }
       ]
     },
@@ -303,48 +171,12 @@
       "folder": "context",
       "statuses": [
         {
-          "name": "draft",
+          "name": "active",
           "live": true
-        },
-        {
-          "name": "proposed",
-          "live": true
-        },
-        {
-          "name": "accepted",
-          "live": true
-        },
-        {
-          "name": "rejected",
-          "live": false
         },
         {
           "name": "superseded",
           "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
-          "name": "open",
-          "live": true
-        },
-        {
-          "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
         }
       ]
     },
@@ -357,48 +189,12 @@
       "folder": "plan",
       "statuses": [
         {
-          "name": "draft",
+          "name": "active",
           "live": true
-        },
-        {
-          "name": "proposed",
-          "live": true
-        },
-        {
-          "name": "accepted",
-          "live": true
-        },
-        {
-          "name": "rejected",
-          "live": false
         },
         {
           "name": "superseded",
           "live": false
-        },
-        {
-          "name": "blocked",
-          "live": true
-        },
-        {
-          "name": "archived",
-          "live": false
-        },
-        {
-          "name": "open",
-          "live": true
-        },
-        {
-          "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "documented",
-          "live": true
-        },
-        {
-          "name": "active",
-          "live": true
         }
       ]
     },
@@ -415,10 +211,6 @@
         },
         {
           "name": "resolved",
-          "live": true
-        },
-        {
-          "name": "rejected",
           "live": false
         }
       ]

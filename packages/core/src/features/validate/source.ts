@@ -71,6 +71,9 @@ export interface DocumentValidation {
  * stay in `validateSourceCore`; `upsert_document` runs this over a candidate before
  * it writes, so the same rules gate a save that gate a commit.
  */
+/** The banner transition_status writes when a document is superseded with no successor. */
+const SUPERSEDED_BANNER = /^> ⚠️ \*\*Superseded\*\* on \d{4}-\d{2}-\d{2}: \S/m;
+
 export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocumentOptions): DocumentValidation {
   const { filePath, content } = opts;
   const fm = parseFrontmatter(content);
@@ -78,11 +81,13 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
 
   const errors: string[] = [];
   const warnings: string[] = [];
-  const schema = validateSourceFrontmatter(engine, fm, filePath, { validInitiatives: opts.validInitiatives });
+  const body = extractBody(content);
+  const schema = validateSourceFrontmatter(engine, fm, filePath, {
+    validInitiatives: opts.validInitiatives,
+    supersededBanner: SUPERSEDED_BANNER.test(body),
+  });
   errors.push(...schema.errors);
   warnings.push(...schema.warnings);
-
-  const body = extractBody(content);
 
   // Instance hooks and attachments (RFC-KI-0038). Runs whenever the source core
   // runs, so a domain rule fails a save, a check, and the validate tool alike. A

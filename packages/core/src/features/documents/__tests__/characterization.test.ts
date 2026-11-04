@@ -943,7 +943,7 @@ describe("addSucceededBy — shape D and splice positions", () => {
 
     const res = await transitionStatus(ws.engine, {
       id: "ADR-PROJ-0001",
-      toStatus: "archived",
+      toStatus: "rejected",
       succeededBy: ["ADR-PROJ-0002"],
       execute: true,
       noChangelog: true,
@@ -998,7 +998,7 @@ describe("transitionStatus rewrite reach and placement", () => {
 
     const res = await transitionStatus(ws.engine, {
       id: "ADR-PROJ-0001",
-      toStatus: "archived",
+      toStatus: "rejected",
       execute: true,
       noChangelog: true,
     });

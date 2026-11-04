@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0003
 title: "Calder Street depot capacity survey"
 summary: "The Calder Street depot has 48 tram bays. Two bays are out of service for track repairs until March 2027, so 46 bays are usable until then. The site has no room to add bays."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/depots", "kind/evidence"]
 owners: ["Network Planning"]

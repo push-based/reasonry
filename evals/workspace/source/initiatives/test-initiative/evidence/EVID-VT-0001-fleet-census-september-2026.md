@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0001
 title: "Fleet census, September 2026"
 summary: "The depot's census on September 8, 2026, counts 44 trams in the fleet: 30 Series A trams built in 2004 and 14 Series B trams built in 2019. Every tram is in service or in scheduled maintenance."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/rolling-stock", "kind/evidence"]
 owners: ["Network Planning"]

@@ -1,5 +1,5 @@
 // ── Single source of truth for all schema constants ─────────────────────────
-import type { ReportType, ReportStatus, ResolutionAction, ReportSeverity } from "../types.js";
+import type { ReportType, ResolutionAction, ReportSeverity } from "../types.js";
 
 // The ID grammar helpers live in ./id-patterns.ts (pure); re-exported here for callers.
 export { expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
@@ -38,7 +38,6 @@ export const REPORT_TYPES: readonly ReportType[] = ["drift", "contradiction", "m
  * skippable by design. A status that changes nothing and can always be skipped is a
  * second name for `open`.
  */
-export const REPORT_STATUSES: readonly ReportStatus[] = ["open", "resolved", "rejected"] as const;
 
 export const RESOLUTION_ACTIONS: readonly ResolutionAction[] = [
   "source-updated",

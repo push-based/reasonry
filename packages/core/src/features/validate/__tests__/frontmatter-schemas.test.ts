@@ -160,14 +160,18 @@ describe("validateSourceFrontmatter", () => {
 
   it("requires succeeded_by when status is superseded", () => {
     const missing = validateSourceFrontmatter(ws.engine, adr({ status: "superseded" }), "f.md");
-    expect(missing.errors).toContain('Status is "superseded" but succeeded_by field is missing');
+    expect(missing.errors).toContain(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
 
     const present = validateSourceFrontmatter(
       ws.engine,
       adr({ status: "superseded", succeeded_by: ["ADR-PROJ-0002"] }),
       "f.md",
     );
-    expect(present.errors).not.toContain('Status is "superseded" but succeeded_by field is missing');
+    expect(present.errors).not.toContain(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
   });
 
   // succeeded_by is the sole supersession field; a non-empty one satisfies the rule.
@@ -193,7 +197,9 @@ describe("validateSourceFrontmatter", () => {
     // An empty array names no successor; treating it as satisfaction would make
     // the rule trivially bypassable by the scaffold's own default.
     const r = validateSourceFrontmatter(ws.engine, adr({ status: "superseded", succeeded_by: [] }), "f.md");
-    expect(r.errors).toContain('Status is "superseded" but succeeded_by field is missing');
+    expect(r.errors).toContain(
+      'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
+    );
   });
 
   it("allows an accepted doc to carry succeeded_by (the partial-supersession encoding)", () => {
@@ -444,9 +450,9 @@ describe("validateReportFrontmatter", () => {
     expect(r.errors).toContain('Status is "resolved" but resolution block is missing');
   });
 
-  it("requires a rejection block when status is rejected", () => {
-    const r = validateReportFrontmatter(rpt({ status: "rejected" }));
-    expect(r.errors).toContain('Status is "rejected" but rejection block is missing');
+  it("rejects a status the report type does not declare, such as the retired rejected", () => {
+    const r = validateReportFrontmatter(rpt({ status: "rejected" }), { statuses: ["open", "resolved"] });
+    expect(r.errors).toContain('Invalid status "rejected" (expected: open, resolved)');
   });
 
   it("warns when a resolution block is present on a non-resolved report", () => {
@@ -460,15 +466,14 @@ describe("validateReportFrontmatter", () => {
     expect(r.errors).toEqual([]);
   });
 
-  it("warns when a rejection block is present on a non-rejected report", () => {
+  it("rejects the retired rejection block: a declined report is resolved with no-action-needed", () => {
     const r = validateReportFrontmatter(
       rpt({
         status: "open",
         rejection: { rejected_by: "me", rejected_date: "2026-01-01", reason: "no" },
       }),
     );
-    expect(r.warnings).toContain('rejection block present but status is not "rejected"');
-    expect(r.errors).toEqual([]);
+    expect(r.errors.some(e => e.startsWith("rejection:"))).toBe(true);
   });
 
   it("allows the cross-initiative sentinel without a non-standard warning", () => {

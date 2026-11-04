@@ -58,7 +58,7 @@ function setup(): TempWorkspace {
       id: "RFC-PROJ-0001",
       title: "Propose async pipeline",
       summary: "Proposal for an async processing pipeline.",
-      status: "draft",
+      status: "open",
       initiative: "my-initiative",
       tags: ["kind/decision"],
       date: "2026-01-02",
@@ -74,7 +74,7 @@ function setup(): TempWorkspace {
       id: "EVID-PROJ-0001",
       title: "Performance benchmark results",
       summary: "Benchmarks show 2x throughput improvement.",
-      status: "accepted",
+      status: "active",
       initiative: "my-initiative",
       tags: ["topic/performance"],
       owners: ["Team Alpha"],
@@ -212,7 +212,7 @@ describe("list_documents tool", () => {
 
   it("filters by status", async () => {
     ws = setup();
-    const r = await listDocumentsTool(ws.engine).handler({ status: "draft" });
+    const r = await listDocumentsTool(ws.engine).handler({ status: "open" });
 
     const t = text(r);
     expect(t).toContain("Found 1 documents.");
@@ -222,21 +222,22 @@ describe("list_documents tool", () => {
 
   it("filters by a status array (match any)", async () => {
     ws = setup();
-    const r = await listDocumentsTool(ws.engine).handler({ status: ["draft", "active"] });
+    const r = await listDocumentsTool(ws.engine).handler({ status: ["open", "active"] });
 
     const t = text(r);
-    expect(t).toContain("Found 2 documents.");
-    expect(t).toContain("RFC-PROJ-0001"); // draft
+    expect(t).toContain("Found 3 documents.");
+    expect(t).toContain("RFC-PROJ-0001"); // open
+    expect(t).toContain("EVID-PROJ-0001"); // active
     expect(t).toContain("CHARTER"); // active
     expect(t).not.toContain("ADR-PROJ-0001");
   });
 
   it("excludes statuses via exclude_status", async () => {
     ws = setup();
-    const r = await listDocumentsTool(ws.engine).handler({ exclude_status: ["accepted"] });
+    const r = await listDocumentsTool(ws.engine).handler({ exclude_status: ["accepted", "active"] });
 
     const t = text(r);
-    expect(t).toContain("Found 2 documents.");
+    expect(t).toContain("Found 1 documents.");
     expect(t).toContain("RFC-PROJ-0001");
     expect(t).not.toContain("ADR-PROJ-0001");
     expect(t).not.toContain("EVID-PROJ-0001");
@@ -305,13 +306,13 @@ describe("search tool", () => {
     ws = setup();
     const tool = searchTool(ws.engine);
 
-    // "performance" matches the ADR and the EVID, both accepted.
-    const set = await tool.handler({ query: "performance", status: ["draft", "accepted"] });
+    // "performance" matches the ADR (accepted) and the EVID (active).
+    const set = await tool.handler({ query: "performance", status: ["accepted", "active"] });
     const t = text(set);
     expect(t).toContain("ADR-PROJ-0001");
     expect(t).toContain("EVID-PROJ-0001");
 
-    const excluded = await tool.handler({ query: "performance", exclude_status: ["accepted"] });
+    const excluded = await tool.handler({ query: "performance", exclude_status: ["accepted", "active"] });
     expect(text(excluded)).toBe('No results found for "performance".');
   });
 

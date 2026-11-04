@@ -13,6 +13,7 @@ import { yamlString } from "../../kernel/md/yaml.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
 import { MAX_MINT_ATTEMPTS, withMintLock, isEexist, scanForHighestId } from "./mint.js";
+import { initialStatus } from "../../kernel/config/types.js";
 
 export type ReportIssueType = "drift" | "contradiction" | "missing-evidence";
 
@@ -99,7 +100,7 @@ doc_type: report
 id: ${reportId}
 title: ${yamlString(title)}
 report_type: ${reportType}
-status: open
+status: ${initialStatus(engine.config, "report") ?? "open"}
 date: ${dateStr}
 reporter: ${yamlString(reporter)}
 initiative: ${yamlString(initiative)}

@@ -5,7 +5,7 @@
 import type { DocumentEntry } from "../documents/store.js";
 
 /**
- * Follow a superseded/archived document's `succeeded_by` chain to its current
+ * Follow a superseded document's `succeeded_by` chain to its current
  * replacement id. Returns null when the doc is current, unknown, or records no
  * replacement. Cycle-guarded so a mutual supersession can't loop forever.
  *
@@ -15,7 +15,7 @@ import type { DocumentEntry } from "../documents/store.js";
 export function resolveCurrentId(startId: string, docsById: Map<string, DocumentEntry>): string | null {
   const start = docsById.get(startId);
   if (!start) return null;
-  const isStale = (s: string): boolean => s === "superseded" || s === "archived";
+  const isStale = (s: string): boolean => s === "superseded";
   const firstSuccessor = (d: DocumentEntry): string | undefined => d.succeeded_by[0];
   if (!isStale(start.status) || !firstSuccessor(start)) return null;
 

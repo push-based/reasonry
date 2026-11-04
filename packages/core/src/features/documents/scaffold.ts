@@ -15,7 +15,7 @@ import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
 import { MAX_MINT_ATTEMPTS, withMintLock, isEexist, scanForHighestId } from "./mint.js";
 import { expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
-import { typeBlock, typeFolder } from "../../kernel/config/types.js";
+import { initialStatus, typeBlock, typeFolder } from "../../kernel/config/types.js";
 
 export interface ScaffoldOptions {
   type: "adr" | "rfc" | "evid";
@@ -204,7 +204,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     const tagsSection = tags ? `\n${tags}` : "";
     const required = typeBlock(engine.config, docTypeValue)?.template?.required ?? [];
     const sections = required.map(s => `## ${s}\n`).join("\n");
-    return `---\ndoc_type: ${docTypeValue}\nid: ${id}\ntitle: ${yamlString(title)}\nsummary: ${summaryLine()}\nstatus: draft\ninitiative: ${yamlString(initiative)}${tagsSection}\nowners: ${ownersLine()}\nreviewers: ${reviewersLine()}\ndate: ${dateStr}\nlinks: []\n---\n\n# ${id}: ${title}\n\n${sections}`;
+    return `---\ndoc_type: ${docTypeValue}\nid: ${id}\ntitle: ${yamlString(title)}\nsummary: ${summaryLine()}\nstatus: ${initialStatus(engine.config, docTypeValue) ?? "draft"}\ninitiative: ${yamlString(initiative)}${tagsSection}\nowners: ${ownersLine()}\nreviewers: ${reviewersLine()}\ndate: ${dateStr}\nlinks: []\n---\n\n# ${id}: ${title}\n\n${sections}`;
   }
 
   // Mint from the highest ID across the WHOLE initiative, never the placement dir.

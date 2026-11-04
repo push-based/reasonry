@@ -3,7 +3,7 @@ doc_type: evidence
 id: EVID-VT-0006
 title: "Stop accessibility audit"
 summary: "An audit in September 2026 checked all 61 stops for level boarding. 38 stops offer it and 23 don't. Line 2 has the most stops without it: 9 of its 16."
-status: documented
+status: active
 initiative: "test-initiative"
 tags: ["topic/accessibility", "kind/evidence"]
 owners: ["Network Planning"]

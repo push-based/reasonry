@@ -800,7 +800,7 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
       "id: ADR-B-0003",
       "doc_type: adr",
       "title: Proposed",
-      "status: proposed",
+      "status: draft",
       "initiative: ini-1",
       'links: ["RFC-B-0003"]',
     ]);

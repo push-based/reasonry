@@ -2,8 +2,8 @@
 doc_type: adr
 id: ADR-VT-0008
 title: "Build a second depot at Westbrook"
-summary: "The network builds a second depot with 24 bays next to the Westbrook terminus of Line 4. The decision is blocked: the city council hasn't approved buying the land. Without a second depot, the fleet can't grow past the 48 bays at Calder Street."
-status: blocked
+summary: "The network builds a second depot with 24 bays next to the Westbrook terminus of Line 4. Construction waits on the city council's approval of the land purchase. Without a second depot, the fleet can't grow past the 48 bays at Calder Street."
+status: accepted
 initiative: "test-initiative"
 tags: ["topic/depots", "kind/decision"]
 owners: ["Network Planning"]

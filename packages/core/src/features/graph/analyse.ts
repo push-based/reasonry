@@ -232,7 +232,9 @@ export function contradictions(
   edges: GraphEdge[],
   initiative?: string,
 ): [string, string][] {
-  const conflictStatuses = new Set(["superseded", "rejected", "blocked"]);
+  // ponytail: the preset's non-live ADR statuses by name; pass the type blocks in when a
+  // workspace renames them.
+  const conflictStatuses = new Set(["superseded", "rejected"]);
   const pairs: [string, string][] = [];
   const seen = new Set<string>();
 

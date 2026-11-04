@@ -3,7 +3,7 @@ doc_type: rfc
 id: RFC-VT-0003
 title: "Should ticket validators move from the stops onto the trams?"
 summary: "Draft: the network's 61 stop validators need replacing by 2028. This RFC asks whether to replace them in place or to fit validators inside the trams instead, and notes that zone fares require validation at the stop."
-status: draft
+status: open
 initiative: "test-initiative"
 tags: ["topic/fares", "topic/rolling-stock", "kind/decision"]
 owners: ["Network Planning"]

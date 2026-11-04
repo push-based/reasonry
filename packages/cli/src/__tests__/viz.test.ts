@@ -57,7 +57,7 @@ describe("buildVizData", () => {
     expect(data.statusesByType.rfc).toEqual(["open", "superseded"]);
     expect(data.statuses.slice(0, 4)).toEqual(["draft", "accepted", "superseded", "open"]);
     expect(data.retiredByType.adr).toEqual(["superseded"]);
-    expect(data.retiredByType.report).toEqual(["rejected"]);
+    expect(data.retiredByType.report).toEqual(["resolved"]);
     const node = data.nodes.find(n => n.id === "ADR-PROJ-0001");
     expect(node?.owners).toEqual(["platform-team"]);
     expect(node?.modified).toBeTruthy();
