@@ -26,11 +26,16 @@ Hand-write frontmatter only when a tool cannot do the job, and run `validate` af
 When two sources disagree, the higher one wins:
 
 1. A human decision made for the change in hand.
-2. The rules in this file.
-3. The code and config — schemas, validators, `docs-mcp.config.json`.
-4. Patterns in documents already in the corpus.
+2. The rules in the initiative's own `AGENTS.md`, in `source/initiatives/<slug>/`.
+3. The rules in this file.
+4. The defaults of the procedures that run the knowledge base.
+5. The code and config — schemas, validators, `docs-mcp.config.json`.
+6. Patterns in documents already in the corpus.
 
-Rank 4 is last because the corpus contains its own history: superseded decisions, drafts, and documents
+The closer rule wins, not the stricter one: an initiative's rule overrides this file's for that
+initiative, whichever of the two asks for more.
+
+Rank 6 is last because the corpus contains its own history: superseded decisions, drafts, and documents
 written before a standard existed. Matching what is already there reproduces it.
 
 ## Before you say something is not there
@@ -105,6 +110,6 @@ session's related changes into one entry.
 
 ## When a rule here does not fit
 
-These rules are general. A workspace may hold a stricter one for its own scope, and the stricter rule
-wins. Where a rule and the situation genuinely conflict, say so and ask rather than picking silently —
+These rules are general. An initiative may hold its own rule for its own scope, and the
+initiative's rule wins (see [Precedence](#precedence)). Where a rule and the situation genuinely conflict, say so and ask rather than picking silently —
 a rule that turns out to be wrong is worth fixing at the source.

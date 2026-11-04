@@ -366,3 +366,47 @@ describe("status-sets", () => {
     expect(text).not.toContain("rejection:");
   });
 });
+
+describe("workspace-files", () => {
+  const SHIPPED_WIKI_README = join(
+    import.meta.dirname,
+    "../../../../../..",
+    "evals/fixtures/legacy-workspace/wiki/README.md",
+  );
+  function legacy(files: Record<string, string>): string {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const all = { "source/initiatives/a/initiative.json": '{"prefix":"AA"}', ...files };
+    for (const [rel, content] of Object.entries(all)) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  }
+
+  it("deletes a shipped README, adds the preset's files, and gives each initiative an AGENTS.md", () => {
+    const dir = legacy({ "wiki/README.md": readFileSync(SHIPPED_WIKI_README, "utf-8") });
+    runMigration(dir, { execute: true });
+    expect(existsSync(join(dir, "wiki/README.md"))).toBe(false);
+    expect(existsSync(join(dir, "README.md"))).toBe(true);
+    expect(readJson(join(dir, "templates/initiative/initiative.json")).prefix).toBe("{{prefix}}");
+    expect(readFileSync(join(dir, "source/initiatives/a/AGENTS.md"), "utf-8")).toBe("");
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("asks about a README nobody shipped, and keeps or deletes it as answered", () => {
+    const files = { "source/initiatives/a/README.md": "# A, written by hand\n" };
+    const open = runMigration(legacy(files)).steps.find(s => s.id === "workspace-files")!;
+    expect(open.questions.map(q => q.key)).toEqual(["source/initiatives/a/README.md"]);
+
+    const kept = legacy(files);
+    runMigration(kept, { execute: true, answers: { "workspace-files": { "source/initiatives/a/README.md": "keep" } } });
+    expect(existsSync(join(kept, "source/initiatives/a/README.md"))).toBe(true);
+
+    const deleted = legacy(files);
+    runMigration(deleted, {
+      execute: true,
+      answers: { "workspace-files": { "source/initiatives/a/README.md": "delete" } },
+    });
+    expect(existsSync(join(deleted, "source/initiatives/a/README.md"))).toBe(false);
+  });
+});

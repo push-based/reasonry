@@ -1,5 +1,9 @@
 {
   "status-sets": {
     "ADR-VT-0008": "accept"
+  },
+  "workspace-files": {
+    "source/README.md": "delete",
+    "source/initiatives/test-initiative/README.md": "delete"
   }
 }

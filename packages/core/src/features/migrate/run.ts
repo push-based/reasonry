@@ -13,6 +13,7 @@ import { typeBlocks } from "./steps/type-blocks.js";
 import { initiativePrefix } from "./steps/initiative-prefix.js";
 import { flatDecisions } from "./steps/flat-decisions.js";
 import { statusSets } from "./steps/status-sets.js";
+import { workspaceFiles } from "./steps/workspace-files.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -44,6 +45,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   initiativePrefix,
   flatDecisions,
   statusSets,
+  workspaceFiles,
 ];
 
 export interface MigrationReport {

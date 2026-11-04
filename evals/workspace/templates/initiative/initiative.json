@@ -1,0 +1,6 @@
+{
+  "name": "{{name}}",
+  "prefix": "{{prefix}}",
+  "tags": [],
+  "recommends": []
+}

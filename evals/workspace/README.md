@@ -1,0 +1,31 @@
+# Knowledge base
+
+This folder is a docs-mcp workspace: a knowledge base of decisions, open questions, and evidence,
+grouped into initiatives. The docs-mcp engine validates it, indexes it, and serves it to agents
+over MCP. `docs-mcp.config.json` holds the workspace's contract: document types, statuses, ID
+rules, templates, and search settings.
+
+## Layers
+
+The workspace has three layers:
+
+- `source/`: the documents people decide on. Each folder in `source/initiatives/` that holds an
+  `initiative.json` is an initiative. Inside it, each document type has its own folder:
+  `decisions/` for ADRs, `proposals/` for RFCs, `evidence/` for evidence, and `context/` and
+  `plan/` for the charter and other background. A document's status lives in its frontmatter.
+  `source/reports/` holds reports about defects in the corpus.
+- `wiki/`: pages synthesized from the source documents, in Open Knowledge Format. Each page names
+  the documents it rests on.
+- `output/`: documents produced from the knowledge base for a specific audience.
+
+`templates/initiative/` is the skeleton the engine copies for a new initiative.
+
+## Rules for agents
+
+`AGENTS.md` holds the rules for agents that work in this workspace. An initiative can add its
+own rules in its own `AGENTS.md`.
+
+## Checks
+
+To check the workspace, run `docs-mcp check`. To upgrade a workspace written for an older
+version of the engine, run `docs-mcp migrate`.
