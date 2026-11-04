@@ -71,15 +71,15 @@ function violations(): string[] {
   const registry = new Set([...createTools(ws.engine), ...createExternalTools(ws.engine)].map(t => t.name));
   const verbs = new Set([...registry].map(name => name.split("_")[0]));
   const internals = /(?<![\w.-])(?:packages|src|scripts)\/|(?<![\w.-])tsx\b/g;
-  // ponytail: a tool reference is an mcp__<server>__<name> string or a backticked
-  // verb_noun name whose verb starts some registry tool. Bare one-word names such as
-  // `search` go unchecked; match prose sentences if a renamed one-word tool slips through.
-  const toolRef = /mcp__[\w-]+?__(\w+)|`([a-z]+(?:_[a-z]+)+)(?:\(|`)/g;
+  // A tool reference is an mcp__<server>__<name> string, a backticked verb_noun name whose
+  // verb starts some registry tool, or a backticked one-word name after "run", "call", or
+  // "then" (as in "run `search`"), the way the skills name a one-word tool.
+  const toolRef = /mcp__[\w-]+?__(\w+)|`([a-z]+(?:_[a-z]+)+)(?:\(|`)|\b(?:[Rr]un|[Cc]all|then) `([a-z]+)`/g;
   for (const file of files(PLUGIN)) {
     const text = readFileSync(file, "utf-8");
     for (const m of text.matchAll(internals)) found.add(`plugin-knows-engine-internals: ${rel(file)}: ${m[0]}`);
     for (const m of text.matchAll(toolRef)) {
-      const name = m[1] ?? m[2];
+      const name = m[1] ?? m[2] ?? m[3];
       if (m[2] && !verbs.has(name.split("_")[0])) continue;
       if (!registry.has(name)) found.add(`unknown-tool: ${rel(file)}: ${name}`);
     }
