@@ -7,7 +7,7 @@ export default defineConfig({
   // in Vite's ssr environment, which has its own condition list.
   ssr: { resolve: { conditions: ["@docs-mcp/source", ...defaultServerConditions] } },
   test: {
-    include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts"],
     // Worker threads, not forked processes. Nothing under test reads or mutates
     // process-global state any more: every core takes an explicit engine, and
     // TempWorkspace builds one over its temp dir without chdir. process.chdir() throws
