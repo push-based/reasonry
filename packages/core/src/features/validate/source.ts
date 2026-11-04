@@ -15,7 +15,7 @@ import { checkIntraDocument } from "../conformance/self-consistency.js";
 import { checkTemplateConformance } from "../conformance/template.js";
 import { runDocumentHooks } from "../hooks/document.js";
 import type { HookRegistry } from "../hooks/contract.js";
-import { templateContracts } from "../../kernel/config/types.js";
+import { namespacedTypes, templateContracts } from "../../kernel/config/types.js";
 
 export interface SourceValidationIssue {
   file: string;
@@ -155,6 +155,7 @@ export async function validateSourceCore(
   let totalWarnings = 0;
   // id → the files declaring it, for the cross-file collision check below.
   const idOwners = new Map<string, string[]>();
+  const perInitiative = namespacedTypes(engine.config);
   const issueByFile = new Map<string, SourceValidationIssue>();
 
   function issueFor(file: string, id: string): SourceValidationIssue {
@@ -188,7 +189,9 @@ export async function validateSourceCore(
     });
 
     if (fm?.id) {
-      const id = fm.id;
+      // A charter, context, or plan ID repeats across initiatives: the store and the graph
+      // key it as `<initiative>/<id>`, so only a repeat inside one initiative collides.
+      const id = perInitiative.has(fm.doc_type as string) && fm.initiative ? `${fm.initiative}/${fm.id}` : fm.id;
       idOwners.set(id, [...(idOwners.get(id) ?? []), relPath]);
     }
     if (errors.length || warnings.length) {
@@ -208,7 +211,8 @@ export async function validateSourceCore(
     if (owners.length < 2) continue;
     for (const file of owners) {
       const others = owners.filter(o => o !== file);
-      issueFor(file, id).errors.push(`Duplicate id "${id}" — also declared by: ${others.join(", ")}`);
+      const bare = id.slice(id.indexOf("/") + 1);
+      issueFor(file, bare).errors.push(`Duplicate id "${bare}" — also declared by: ${others.join(", ")}`);
       totalErrors++;
     }
   }

@@ -219,6 +219,34 @@ describe("validateSourceCore — issue grouping and id handling", () => {
     ]);
   });
 
+  // CHARTER and PLAN-<NAME> repeat in every initiative by design: the store and the graph
+  // key them as `<initiative>/<id>`, so only a repeat inside one initiative collides.
+  it("reports a repeated charter ID inside one initiative, not across initiatives", async () => {
+    const charter = (initiative: string) => ({
+      doc_type: "charter",
+      id: "CHARTER",
+      title: "Charter",
+      status: "active",
+      initiative,
+      owners: ["Team"],
+      reviewers: ["Board"],
+      date: "2026-01-01",
+      links: [],
+    });
+    ws.addInitiative("other", { prefix: "OTH", tags: [], recommends: [] });
+    ws.writeSource(`${INIT}/context/charter.md`, charter(INIT));
+    ws.writeSource("other/context/charter.md", charter("other"));
+    const across = await validateSourceCore(ws.engine);
+    expect(across.issues.flatMap(i => i.errors).filter(e => e.startsWith("Duplicate id"))).toEqual([]);
+
+    ws.writeSource(`${INIT}/context/charter-copy.md`, charter(INIT));
+    const inside = await validateSourceCore(ws.engine);
+    expect(inside.issues.flatMap(i => i.errors).filter(e => e.startsWith("Duplicate id"))).toEqual([
+      `Duplicate id "CHARTER" — also declared by: ${srcRel(INIT, "context", "charter.md")}`,
+      `Duplicate id "CHARTER" — also declared by: ${srcRel(INIT, "context", "charter-copy.md")}`,
+    ]);
+  });
+
   // The collision map is keyed on a TRUTHY `fm.id`, so two documents that both declare
   // `id: ""` collide on disk but not in the check. They are still rejected — by the
   // schema's min-length rule — so nothing escapes; the point is that the message a
