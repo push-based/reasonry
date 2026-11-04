@@ -306,6 +306,88 @@ describe("graphCore contradictions and clusters", () => {
   });
 });
 
+describe("graphCore clusters without a decision, and renamed statuses", () => {
+  let dir: string;
+  let graphPath: string;
+  const evid = (id: string, status = "active") => node(id, { doc_type: "evidence", status });
+  const tri = (a: string, b: string, c: string) => [
+    { source: a, target: b, type: "related" },
+    { source: b, target: c, type: "related" },
+    { source: c, target: a, type: "related" },
+  ];
+
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), "graph-test-"));
+    graphPath = join(dir, "graph.json");
+    // Two separate triangles: evidence alone, and evidence with an accepted ADR.
+    const graph: GraphFile = {
+      meta: {
+        schema_version: GRAPH_SCHEMA_VERSION,
+        built_at: "2026-01-01T00:00:00.000Z",
+        node_count: 6,
+        edge_count: 6,
+        scanned_dirs: [],
+        source_hash: "x",
+      },
+      nodes: {
+        E1: evid("E1"),
+        E2: evid("E2"),
+        E3: evid("E3"),
+        E4: evid("E4"),
+        E5: evid("E5"),
+        X: node("X"),
+      },
+      edges: [...tri("E1", "E2", "E3"), ...tri("E4", "E5", "X")],
+    };
+    writeFileSync(graphPath, JSON.stringify(graph));
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const clusterIds = async (opts: Record<string, unknown>) => {
+    const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath, ...opts });
+    if (!("clusters" in r)) throw new Error("expected clusters result");
+    return r.clusters.map(c => c.nodes.map(n => n.id));
+  };
+
+  it("keeps the clusters of live evidence that hold no live ADR", async () => {
+    expect(await clusterIds({ type: "evidence", withoutType: "adr" })).toEqual([["E1", "E2", "E3"]]);
+    expect(await clusterIds({ type: "evidence", withoutType: "adr", withoutStatus: ["rejected"] })).toHaveLength(2);
+    expect(await clusterIds({ type: "evidence" })).toHaveLength(2);
+  });
+
+  it("refuses without_type without type, and an unknown type", async () => {
+    await expect(clusterIds({ withoutType: "adr" })).rejects.toThrow('"type" is required');
+    await expect(clusterIds({ type: "nope" })).rejects.toThrow('Unknown type "nope"');
+  });
+
+  it("finds contradictions under the workspace's own ADR status names", async () => {
+    const config = presetConfig();
+    config.types.adr.statuses = [
+      { name: "proposal", live: true },
+      { name: "adopted", live: true },
+      { name: "dropped", live: false },
+    ];
+    writeFileSync(
+      graphPath,
+      JSON.stringify({
+        meta: {
+          schema_version: GRAPH_SCHEMA_VERSION,
+          built_at: "x",
+          node_count: 2,
+          edge_count: 1,
+          scanned_dirs: [],
+          source_hash: "x",
+        },
+        nodes: { A: node("A", { status: "adopted" }), B: node("B", { status: "dropped" }) },
+        edges: [{ source: "A", target: "B", type: "related" }],
+      }),
+    );
+    const r = await graphCore(createEngine({ root: dir, config }), "contradictions", { graphPath });
+    if (!("pairs" in r)) throw new Error("expected pairs result");
+    expect(r.pairs.map(p => [p.accepted.id, p.conflicting.id])).toEqual([["A", "B"]]);
+  });
+});
+
 describe("buildGraphCore edge source namespacing", () => {
   let dir: string;
 

@@ -5,13 +5,8 @@
  */
 
 import type { GraphNode, GraphEdge } from "../../kernel/types.js";
+import type { GraphStatuses } from "../../kernel/config/types.js";
 
-// Status taxonomy for derived dependency edges.
-// ponytail: the role statuses by name (the preset's initial ADR and RFC statuses). A
-// workspace that renames them loses blocked-edge derivation; pass the type blocks in when
-// one does.
-const IN_PROGRESS_STATUSES = new Set(["open", "draft"]);
-const GATING_STATUSES = new Set(["draft"]); // a decision not yet ratified
 const BLOCKABLE_TYPES = new Set(["adr", "rfc", "report"]);
 // Dependency signal for auto-derivation (feeds deriveBlockedEdges). `related` is the
 // only member: `depends_on` was a link-map sub-key, and with the flat `links` list
@@ -23,9 +18,14 @@ const DEP_EDGE_TYPES = new Set(["related"]);
 /**
  * Derived "blocked_by": an in-progress decision-track doc whose progression is
  * gated on a not-yet-accepted ADR it links to (via a `related` edge — see
- * DEP_EDGE_TYPES). Computed from status + dependency edges; not authored.
+ * DEP_EDGE_TYPES). Computed from status + dependency edges; not authored. The status
+ * groups come from the configuration (`graphStatuses`).
  */
-export function deriveBlockedEdges(nodes: Record<string, GraphNode>, edges: GraphEdge[]): GraphEdge[] {
+export function deriveBlockedEdges(
+  nodes: Record<string, GraphNode>,
+  edges: GraphEdge[],
+  statuses: Pick<GraphStatuses, "inProgress" | "gating">,
+): GraphEdge[] {
   const neighbors = new Map<string, Set<string>>();
   const link = (a: string, b: string) => {
     if (!neighbors.has(a)) neighbors.set(a, new Set());
@@ -44,12 +44,12 @@ export function deriveBlockedEdges(nodes: Record<string, GraphNode>, edges: Grap
   const derived: GraphEdge[] = [];
   const seen = new Set<string>();
   for (const [id, node] of Object.entries(nodes)) {
-    if (!node.status || !IN_PROGRESS_STATUSES.has(node.status)) continue;
+    if (!node.status || !statuses.inProgress.has(node.status)) continue;
     if (!BLOCKABLE_TYPES.has(node.doc_type)) continue;
     for (const other of neighbors.get(id) ?? []) {
       const t = nodes[other];
       if (!t || other === id) continue;
-      if (t.doc_type === "adr" && t.status && GATING_STATUSES.has(t.status)) {
+      if (t.doc_type === "adr" && t.status && statuses.gating.has(t.status)) {
         const key = `${id}::${other}`;
         if (seen.has(key)) continue;
         seen.add(key);

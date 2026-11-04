@@ -15,7 +15,7 @@ import { fingerprintFiles, fingerprintPaths, hashFingerprint } from "./store.js"
 import { deriveBlockedEdges } from "./derive.js";
 import { runDocumentHooks } from "../hooks/document.js";
 import { brokenHooksMessage, type HookRegistry } from "../hooks/contract.js";
-import { namespacedTypes } from "../../kernel/config/types.js";
+import { graphStatuses, namespacedTypes } from "../../kernel/config/types.js";
 import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
 
 export interface BuildGraphOptions {
@@ -274,7 +274,7 @@ export async function buildGraphCore(engine: Engine, opts: BuildGraphOptions = {
 
   // Synthesize typed dependency edges the authors did not write explicitly.
   const nodeRecord = Object.fromEntries(allNodes);
-  edges.push(...deriveBlockedEdges(nodeRecord, edges));
+  edges.push(...deriveBlockedEdges(nodeRecord, edges, graphStatuses(engine.config)));
 
   const fingerprint = fingerprintFiles(engine, fingerprintPaths(engine, sourceDocs, wikiDocs));
 

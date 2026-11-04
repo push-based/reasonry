@@ -29,6 +29,35 @@ export function isLive(config: WithTypes, type: string, status: string): boolean
   return typeBlock(config, type)?.statuses.find(s => s.name === status)?.live ?? true;
 }
 
+/**
+ * The status groups the graph reads (decision 60), from the ADR and RFC blocks: work in
+ * progress is a decision or question in its initial status, a gate is an ADR in its initial
+ * status, a settled decision is an ADR in a live later status, and a retired decision is an
+ * ADR in a status that isn't live.
+ */
+export interface GraphStatuses {
+  inProgress: Set<string>;
+  gating: Set<string>;
+  settled: Set<string>;
+  retired: Set<string>;
+}
+
+export function graphStatuses(config: WithTypes): GraphStatuses {
+  const adr = typeBlock(config, "adr")?.statuses ?? [];
+  const starts = [adr[0]?.name, initialStatus(config, "rfc")].filter((s): s is string => Boolean(s));
+  return {
+    inProgress: new Set(starts),
+    gating: new Set(adr.slice(0, 1).map(s => s.name)),
+    settled: new Set(
+      adr
+        .slice(1)
+        .filter(s => s.live)
+        .map(s => s.name),
+    ),
+    retired: new Set(adr.filter(s => !s.live).map(s => s.name)),
+  };
+}
+
 /** Every status some type declares, in first-seen order. */
 export function allStatusNames(config: WithTypes): string[] {
   return [...new Set(Object.values(config.types).flatMap(b => b.statuses.map(s => s.name)))];

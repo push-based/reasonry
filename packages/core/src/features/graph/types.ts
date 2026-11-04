@@ -17,6 +17,12 @@ export interface GraphQueryOptions {
   initiative?: string;
   vizFormat?: "mermaid" | "dot";
   graphPath?: string;
+  /** `clusters`: keep the clusters with at least 2 documents of this type in a live status. */
+  type?: string;
+  /** `clusters`: drop the clusters that hold a document of this type in `withoutStatus`. */
+  withoutType?: string;
+  /** Statuses of `withoutType` that disqualify a cluster. Default: its live statuses. */
+  withoutStatus?: string[];
 }
 
 export type GraphQueryResult =

@@ -4,6 +4,7 @@
  * components) over an undirected view of the source layer.
  */
 
+import type { GraphStatuses } from "../../kernel/config/types.js";
 import { UndirectedGraph } from "graphology";
 import louvainImport from "graphology-communities-louvain";
 import pagerankImport from "graphology-metrics/centrality/pagerank.js";
@@ -48,7 +49,8 @@ export function orphans(
     .map(n => ({ ...n, isolated: (adj.forward.get(n.id)?.length ?? 0) === 0 }));
 }
 
-export function coverage(nodes: Record<string, GraphNode>, edges: GraphEdge[]): GraphNode[] {
+/** Settled decisions (`settled`, from `graphStatuses`) that no wiki page cites. */
+export function coverage(nodes: Record<string, GraphNode>, edges: GraphEdge[], settled: Set<string>): GraphNode[] {
   const wikiTargets = new Set<string>();
   for (const edge of edges) {
     const sourceNode = nodes[edge.source];
@@ -56,7 +58,9 @@ export function coverage(nodes: Record<string, GraphNode>, edges: GraphEdge[]): 
       wikiTargets.add(edge.target);
     }
   }
-  return Object.values(nodes).filter(n => n.doc_type !== "wiki" && n.status === "accepted" && !wikiTargets.has(n.id));
+  return Object.values(nodes).filter(
+    n => n.doc_type !== "wiki" && settled.has(n.status ?? "") && !wikiTargets.has(n.id),
+  );
 }
 
 // ── Graphology commodity layer (clusters / centrality / path / components) ───
@@ -230,11 +234,9 @@ export function shortestPath(
 export function contradictions(
   nodes: Record<string, GraphNode>,
   edges: GraphEdge[],
+  statuses: Pick<GraphStatuses, "settled" | "retired">,
   initiative?: string,
 ): [string, string][] {
-  // ponytail: the preset's non-live ADR statuses by name; pass the type blocks in when a
-  // workspace renames them.
-  const conflictStatuses = new Set(["superseded", "rejected"]);
   const pairs: [string, string][] = [];
   const seen = new Set<string>();
 
@@ -261,9 +263,9 @@ export function contradictions(
     if (a.doc_type === "evidence" || b.doc_type === "evidence") continue;
     if (initiative && a.initiative !== initiative && b.initiative !== initiative) continue;
 
-    if (a.status === "accepted" && b.status && conflictStatuses.has(b.status)) {
+    if (statuses.settled.has(a.status ?? "") && statuses.retired.has(b.status ?? "")) {
       push(a.id, b.id);
-    } else if (b.status === "accepted" && a.status && conflictStatuses.has(a.status)) {
+    } else if (statuses.settled.has(b.status ?? "") && statuses.retired.has(a.status ?? "")) {
       push(b.id, a.id);
     }
   }

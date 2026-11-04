@@ -21,6 +21,7 @@ import {
   contradictions,
 } from "./analyse.js";
 import { blockedDocs, gatingDocs } from "./derive.js";
+import { graphStatuses, isLive, statusNames, typeBlock } from "../../kernel/config/types.js";
 import { viz } from "./viz.js";
 
 function nodeToResult(n: GraphNode) {
@@ -90,9 +91,33 @@ export async function graphCore(engine: Engine, command: string, opts?: GraphQue
         nodes: filterByInitiative(orphans(graph.nodes, adj)).map(n => ({ ...nodeToResult(n), isolated: n.isolated })),
       };
     case "coverage":
-      return { command, nodes: filterByInitiative(coverage(graph.nodes, graph.edges).map(nodeToResult)) };
+      return {
+        command,
+        nodes: filterByInitiative(
+          coverage(graph.nodes, graph.edges, graphStatuses(engine.config).settled).map(nodeToResult),
+        ),
+      };
     case "clusters": {
       const result = louvainClusters(graph.nodes, graph.edges, initiativeFilter);
+      // Clusters without a decision (decision 44): documents of one type, in live statuses,
+      // that no document of another type in the given statuses joins.
+      const { type, withoutType } = opts ?? {};
+      if (withoutType && !type) throw new Error('"type" is required with "without_type"');
+      for (const t of [type, withoutType]) {
+        if (t && !typeBlock(engine.config, t)) throw new Error(`Unknown type "${t}"`);
+      }
+      const blocking = new Set(
+        opts?.withoutStatus ??
+          (withoutType
+            ? statusNames(engine.config, withoutType).filter(s => isLive(engine.config, withoutType, s))
+            : []),
+      );
+      const qualifies = (group: string[]) => {
+        const docs = group.map(id => graph.nodes[id]).filter(Boolean);
+        const members = docs.filter(n => n.doc_type === type && isLive(engine.config, n.doc_type, n.status ?? ""));
+        return members.length >= 2 && !docs.some(n => n.doc_type === withoutType && blocking.has(n.status ?? ""));
+      };
+      if (type) result.communities = result.communities.filter(qualifies);
       return {
         command: "clusters",
         algorithm: "louvain",
@@ -132,7 +157,7 @@ export async function graphCore(engine: Engine, command: string, opts?: GraphQue
       return { command: "path", from, to, length: p ? p.length - 1 : null, path: p };
     }
     case "contradictions": {
-      const pairs = contradictions(graph.nodes, graph.edges, initiativeFilter);
+      const pairs = contradictions(graph.nodes, graph.edges, graphStatuses(engine.config), initiativeFilter);
       return {
         command: "contradictions",
         pairs: pairs.map(([a, b]) => ({
@@ -166,14 +191,7 @@ export async function graphCore(engine: Engine, command: string, opts?: GraphQue
 export async function queryGraph(
   engine: Engine,
   command: string,
-  opts: { id?: string; target?: string; depth?: number; initiative?: string; edgeType?: string; graphPath?: string },
+  opts: Omit<GraphQueryOptions, "vizFormat">,
 ): Promise<GraphQueryResult> {
-  return graphCore(engine, command, {
-    graphPath: opts.graphPath ?? engine.graphPath,
-    id: opts.id,
-    target: opts.target,
-    depth: opts.depth,
-    initiative: opts.initiative,
-    edgeType: opts.edgeType,
-  });
+  return graphCore(engine, command, { ...opts, graphPath: opts.graphPath ?? engine.graphPath });
 }

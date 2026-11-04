@@ -38,7 +38,10 @@ import { contradictions } from "../analyse.js";
 import { deriveBlockedEdges, gatingDocs } from "../derive.js";
 import { computeSourceHash, checkStatus, loadGraph } from "../store.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
+import { graphStatuses } from "../../../kernel/config/types.js";
 import type { GraphFile, GraphNode, GraphEdge } from "../../../kernel/types.js";
+
+const STATUSES = graphStatuses(presetConfig());
 
 // One workspace for the whole file: it chdirs into an empty temp tree, so even a
 // cwd-relative read cannot reach the repository's own (untracked) corpus.
@@ -502,33 +505,33 @@ describe("contradictions selection rules", () => {
   it("only considers `related` edges — a supersedes edge produces no pair", async () => {
     // The structural edge types (supersedes / resolves / refined_by) record an ordered
     // succession, which is agreement about history, not a contradiction.
-    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "supersedes" }])).toEqual([]);
-    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "refined_by" }])).toEqual([]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")])).toEqual([["ADR-A", "ADR-B"]]);
+    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "supersedes" }], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "refined_by" }], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES)).toEqual([["ADR-A", "ADR-B"]]);
   });
 
   it("treats only superseded / rejected as conflicting statuses", async () => {
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-C")])).toEqual([]);
+    expect(contradictions(nodes, [rel("ADR-A", "ADR-C")], STATUSES)).toEqual([]);
     for (const status of ["superseded", "rejected"]) {
       const conflicting = { ...nodes, "ADR-C": node("ADR-C", { status, initiative: "ini-1" }) };
-      expect(contradictions(conflicting, [rel("ADR-A", "ADR-C")]), status).toEqual([["ADR-A", "ADR-C"]]);
+      expect(contradictions(conflicting, [rel("ADR-A", "ADR-C")], STATUSES), status).toEqual([["ADR-A", "ADR-C"]]);
     }
   });
 
   it("keeps a pair when EITHER endpoint matches the initiative filter", async () => {
     // Unlike the traversal commands, which drop nodes outside the initiative, the filter
     // here is a disjunction: an ini-1 query returns a pair whose conflicting doc is ini-2.
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], "ini-1")).toEqual([["ADR-A", "ADR-B"]]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], "ini-2")).toEqual([["ADR-A", "ADR-B"]]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], "ini-3")).toEqual([]);
+    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-1")).toEqual([["ADR-A", "ADR-B"]]);
+    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-2")).toEqual([["ADR-A", "ADR-B"]]);
+    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-3")).toEqual([]);
   });
 
   // The evidence guard tests EITHER endpoint's doc_type, so a reciprocal ADR/EVID link is
   // filtered in both directions — the case the guard exists to prevent no longer comes
   // back through the reverse edge.
   it("excludes an evidence pair in either direction", async () => {
-    expect(contradictions(nodes, [rel("ADR-A", "EVID-1")])).toEqual([]);
-    expect(contradictions(nodes, [rel("ADR-A", "EVID-1"), rel("EVID-1", "ADR-A")])).toEqual([]);
+    expect(contradictions(nodes, [rel("ADR-A", "EVID-1")], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("ADR-A", "EVID-1"), rel("EVID-1", "ADR-A")], STATUSES)).toEqual([]);
   });
 });
 
@@ -550,15 +553,19 @@ describe("deriveBlockedEdges taxonomy", () => {
       "RFC-VIA-ARCHIVED": node("RFC-VIA-ARCHIVED", { doc_type: "rfc", status: "draft" }),
       "RFC-SELF": node("RFC-SELF", { doc_type: "rfc", status: "draft" }),
     };
-    const derived = deriveBlockedEdges(nodes, [
-      rel("RFC-STATUS-BLOCKED", "ADR-GATE"),
-      rel("PLAN-DRAFT", "ADR-GATE"),
-      rel("EVID-DRAFT", "ADR-GATE"),
-      rel("RFC-OK", "ADR-GATE"),
-      rel("RFC-VIA-RFC", "RFC-GATE"),
-      rel("RFC-VIA-ARCHIVED", "ADR-ARCHIVED"),
-      rel("RFC-SELF", "RFC-SELF"),
-    ]);
+    const derived = deriveBlockedEdges(
+      nodes,
+      [
+        rel("RFC-STATUS-BLOCKED", "ADR-GATE"),
+        rel("PLAN-DRAFT", "ADR-GATE"),
+        rel("EVID-DRAFT", "ADR-GATE"),
+        rel("RFC-OK", "ADR-GATE"),
+        rel("RFC-VIA-RFC", "RFC-GATE"),
+        rel("RFC-VIA-ARCHIVED", "ADR-ARCHIVED"),
+        rel("RFC-SELF", "RFC-SELF"),
+      ],
+      STATUSES,
+    );
     expect(derived).toEqual([{ source: "RFC-OK", target: "ADR-GATE", type: "blocked_by", derived: true }]);
   });
 
@@ -570,10 +577,10 @@ describe("deriveBlockedEdges taxonomy", () => {
       "EVID-1": node("EVID-1", { doc_type: "evidence" }),
       "RFC-1": node("RFC-1", { doc_type: "rfc", status: "draft" }),
     };
-    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "EVID-1"), rel("EVID-1", "ADR-GATE")])).toEqual([]);
+    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "EVID-1"), rel("EVID-1", "ADR-GATE")], STATUSES)).toEqual([]);
     // Linked directly, the same RFC is gated — so the empty result above is the evidence
     // exclusion, not a missing status/type condition.
-    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "ADR-GATE")])).toEqual([
+    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "ADR-GATE")], STATUSES)).toEqual([
       { source: "RFC-1", target: "ADR-GATE", type: "blocked_by", derived: true },
     ]);
   });
