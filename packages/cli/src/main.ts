@@ -1,6 +1,7 @@
 /**
  * The `docs-mcp` command line: one dispatcher, one module per command.
  *
+ *   docs-mcp init [PATH]
  *   docs-mcp serve [--external] [--config=<path>]
  *   docs-mcp check [--strict]
  *   docs-mcp validate [--target=<t>] [--strict] [--dirs=<d>]... [--files [paths...]]
@@ -26,6 +27,7 @@ export interface CliIo {
 export const USAGE = [
   "usage: docs-mcp <command> [options]",
   "",
+  "  init [PATH]                               start a workspace as a copy of the engine's preset",
   "  serve [--external] [--config=<path>]     start the MCP server over stdio (maintainer surface, or the read-only external one)",
   "  check [--strict]                          the one command to run before committing; --strict fails on warnings too",
   "  validate [--target=<t>] [--strict] [--dirs=<d>]...",
@@ -58,6 +60,8 @@ export async function main(argv: string[], io: CliIo = { cwd: process.cwd() }): 
 async function dispatch(argv: string[], io: CliIo): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
+    case "init":
+      return (await import("./commands/init.js")).run(rest, io);
     case "serve":
       return (await import("./commands/serve.js")).run(rest, io);
     case "check":

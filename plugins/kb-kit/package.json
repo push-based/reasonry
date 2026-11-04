@@ -1,16 +1,16 @@
 {
   "name": "@push-based/kb-kit",
   "version": "0.1.0",
-  "description": "Knowledge-base skills, read-only corpus audit agents, and the write-time validation hook for docs-mcp workspaces, for Claude Code and other agent harnesses.",
+  "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces, for Claude Code and other agent harnesses.",
   "type": "module",
   "bin": {
     "kb-kit": "bin/kb-kit.mjs"
   },
   "files": [
     ".claude-plugin",
+    ".mcp.json",
     "agents",
     "bin",
-    "hooks",
     "skills",
     "README.md"
   ],

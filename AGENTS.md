@@ -47,6 +47,10 @@ per release, not once per change: while the version already sits above the last 
 it. The engine packages share one version. A change to the workspace configuration also needs a
 `docs-mcp migrate` step that brings an older workspace up to date.
 
+kb-kit starts the engine by major version. When the engine's major version changes, update
+`ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs` and the command in `plugins/kb-kit/.mcp.json`;
+the plugin's self-test fails while the two disagree.
+
 ## Before you commit
 
 Run the full check suite from the repository root:

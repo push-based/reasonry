@@ -1,12 +1,6 @@
 [
   "engine-knows-plugin: packages/core/src/features/conformance/self-consistency.ts: document-self-consistency-reader",
   "engine-knows-plugin: packages/core/src/features/conformance/template.ts: document-self-consistency-reader",
-  "plugin-knows-engine-internals: plugins/kb-kit/bin/kb-kit.mjs: scripts/",
-  "plugin-knows-engine-internals: plugins/kb-kit/bin/kb-kit.mjs: tsx",
-  "plugin-knows-engine-internals: plugins/kb-kit/hooks/validate-edited-file.mjs: packages/",
-  "plugin-knows-engine-internals: plugins/kb-kit/hooks/validate-edited-file.mjs: scripts/",
-  "plugin-knows-engine-internals: plugins/kb-kit/hooks/validate-edited-file.mjs: src/",
-  "plugin-knows-engine-internals: plugins/kb-kit/hooks/validate-edited-file.mjs: tsx",
   "plugin-knows-engine-internals: plugins/kb-kit/skills/author-agent-artifact/SKILL.md: scripts/",
   "plugin-knows-engine-internals: plugins/kb-kit/skills/author-agent-artifact/references/knowledge-sourcing.md: packages/",
   "plugin-knows-engine-internals: plugins/kb-kit/skills/author-agent-artifact/references/verify.md: scripts/",
