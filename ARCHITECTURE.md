@@ -174,6 +174,11 @@ A change to an MCP tool's contract, to the `docs-mcp` command, or to the workspa
 needs an engine major version above the last release, raised once per release. A configuration
 change also needs a `docs-mcp migrate` step.
 
+The contract is what the engine's own tools take and return, not how the MCP protocol answers
+around them. Moving to MCP TypeScript SDK 2, a call to a tool that doesn't exist started failing
+with protocol error `-32602` instead of returning a result with `isError: true`. That behavior
+belongs to the SDK, no skill depends on it, and it didn't raise the major version.
+
 `docs-mcp migrate` reads the workspace's files directly, so it works on a workspace the engine
 refuses. It's a dry run by default; `--execute` writes. Each step decides whether it applies, and a
 second run changes nothing. A step that needs a person asks a question; the answers come from
