@@ -1,7 +1,7 @@
 /**
  * The public surface of the core — what `@docs-mcp/core` exports.
  *
- * One of the sanctioned barrels (with host, mcp, cli, and the eval adapter); the house
+ * One of the sanctioned barrels (with host, mcp, and cli); the house
  * rule everywhere else is to import the module you mean by its explicit path, and no
  * file inside this repository may import from here (asserted by
  * scripts/__tests__/boundary.test.ts). Adding an export is a minor version; removing

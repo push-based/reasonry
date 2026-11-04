@@ -17,13 +17,18 @@ hand-curated gold set of `query → expected-doc` pairs.
 
 ## Run it
 
+The following command runs the gold set `evals/fixtures/recall-gold-set.json` against
+`evals/workspace/`, with k = 10 unless you pass another value:
+
 ```bash
-pnpm run eval path/to/gold-set.json [k]
-# e.g.
-pnpm run eval scripts/eval/example-gold-set.json 10
+pnpm eval [k]
 ```
 
-It reads the live workspace's `search()` output and prints a per-query breakdown plus
+The gold set lives outside the workspace, beside the answer key, so that no agent in an eval
+run reads it. To measure another workspace, run `scripts/eval/run-recall.ts` from that
+workspace with your own gold set as the first argument.
+
+It reads the workspace's `search()` output and prints a per-query breakdown plus
 aggregate recall@k and MRR. It **mutates nothing**.
 
 ## Gold-set format
@@ -43,8 +48,7 @@ A JSON array of cases:
 - `k` (optional) — per-case cutoff override; otherwise the CLI's `k` (default 10).
 
 Deployments supply **their own** gold set drawn from their corpus and, where available,
-from real logged zero-hit queries (the external server logs each query's `input` and
-`resultSummary`). `example-gold-set.json` is a template, not a real suite.
+from real zero-hit queries.
 
 ## Why it stays private and advisory
 

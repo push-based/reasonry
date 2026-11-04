@@ -21,9 +21,8 @@
     "mcp:external": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve --external",
     "docs-mcp": "tsx -C @docs-mcp/source packages/cli/src/bin.ts",
     "gen-schema": "tsx -C @docs-mcp/source scripts/gen-schema.ts",
-    "eval": "tsx -C @docs-mcp/source scripts/eval/run-recall.ts",
+    "eval": "cd evals/workspace && tsx -C @docs-mcp/source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
     "eval:consistency": "tsx -C @docs-mcp/source scripts/eval/run-consistency.ts",
-    "snapshot": "tsx -C @docs-mcp/source scripts/eval/run-snapshot.ts",
     "prepare": "pnpm run build"
   },
   "dependencies": {
