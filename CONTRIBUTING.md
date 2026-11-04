@@ -47,14 +47,8 @@ The second validates the marketplace file:
 claude plugin validate .
 ```
 
-The third checks that every file reference inside the skills and agents resolves:
-
-```bash
-node plugins/kb-kit/skills/author-agent-artifact/scripts/verify-artifact.mjs plugins/kb-kit --quiet
-```
-
-The last installs every harness target twice into a temporary workspace and runs each wired hook
-command:
+The last installs every harness target twice into a temporary workspace and checks the skills and
+the server registration:
 
 ```bash
 node plugins/kb-kit/bin/kb-kit.mjs --self-test
@@ -62,8 +56,8 @@ node plugins/kb-kit/bin/kb-kit.mjs --self-test
 
 ## Work with the engine
 
-This repository is the source of the docs-mcp engine. The engine validates the eval corpus, runs
-the MCP server that the agents call, and runs the plugin's hook. It needs Node.js 22.18 or later
+This repository is the source of the docs-mcp engine. The engine validates the eval corpus and
+runs the MCP server that the skills call. It needs Node.js 22.18 or later
 and pnpm 11.
 
 To install the dependencies and build the packages, run this command from the repository root:
@@ -95,8 +89,7 @@ pnpm mcp:internal
 ```
 
 `pnpm check` and the `pnpm mcp` scripts run in `evals/workspace/`. `pnpm check` validates the
-workspace's `source/` and `wiki/`. It also runs the agent artifact verifier from
-`plugins/kb-kit/skills/author-agent-artifact/` when `output/ai/` exists. `graph.json` is generated
+workspace's `source/` and `wiki/`. `graph.json` is generated
 and git ignores it. To build it, run this command in `evals/workspace/`:
 
 ```bash
@@ -110,12 +103,12 @@ there. These files in `evals/workspace/` wire it together:
 
 | File | Role | First-use step |
 | --- | --- | --- |
-| `AGENTS.md` | The workspace rules: tooling, precedence, writing, and boundaries. The skills cite it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
+| `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.mcp.json` | Registers the `docs-mcp-internal` server from `../../packages/mcp/dist/`, which the agents and skills call. | Run `pnpm install` in the repository root to build `dist/`, then approve the server when Claude Code asks. |
+| `.mcp.json` | Registers the `docs-mcp-internal` server from `../../packages/mcp/dist/`, which the skills call. The plugin's own server needs `@docs-mcp/cli` on npm and doesn't start before the first release. | Run `pnpm install` in the repository root to build `dist/`, then approve the server when Claude Code asks. |
 | `.claude/settings.json` | Declares the repository root as the `kb-kit` marketplace and enables `kb-kit@kb-kit`. | Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/kb-kit`. |
-| `wiki/` | The wiki layer: `SCHEMA.md`, an empty `index.md`, and an empty `log.md`. `maintain-wiki` reads `SCHEMA.md` before any write. | None |
-| `output/` | Where `author-output-document` and the triage skills write deliverables. | None |
+| `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
+| `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
 An installed plugin is a cached copy. While you edit `plugins/kb-kit/`, start Claude Code with
 `--plugin-dir ../../plugins/kb-kit` to load the working copy instead.

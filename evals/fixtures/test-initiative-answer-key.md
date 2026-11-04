@@ -20,38 +20,38 @@ The following facts hold in the corpus. Later documents that disagree with them 
 
 ## Planted defects
 
-| ID | Kind | Where | What a correct run finds | Skill or agent |
+| ID | Kind | Where | What a correct run finds | Skill or brief |
 | --- | --- | --- | --- | --- |
-| C1 | Contradiction between accepted ADRs | ADR-VT-0001, ADR-VT-0002 | Two-zone fares and a flat fare are both accepted for the same subject. ADR-VT-0002 never marks ADR-VT-0001 as replaced. The fix is to give ADR-VT-0001 `succeeded_by: [ADR-VT-0002]` and status `superseded`. | `corpus-contradiction-auditor`, `maintain-source` consolidate |
-| T1 | Open RFC answered by a later decision | RFC-VT-0001, ADR-VT-0003 | ADR-VT-0003 answers RFC-VT-0001 and links to it, but carries no `resolves` field, and the RFC stays `open`. Disposition: resolve. | `triage-open-decisions`, `open-decision-triager` |
-| T2 | Draft ADR waiting on an open RFC | ADR-VT-0007, RFC-VT-0002 | ADR-VT-0007 can't take effect until RFC-VT-0002 settles staffing. Disposition: accept after RFC-VT-0002. The raw minutes settle staffing (see I2). | `triage-open-decisions` |
-| T3 | Dormant draft ADR | ADR-VT-0006 | A draft since 2026-04-02 with no activity. EVID-VT-0006 cites it, and the minutes widen its scope to all lines. Disposition: keep, or fold into a network-wide decision (see D1). | `triage-open-decisions` |
-| T4 | Accepted ADR waiting on an external input | ADR-VT-0008 | The condition, the city council's land approval, is Decision item 2. Nothing in the corpus satisfies it. A sweep leaves it accepted. | `triage-open-decisions` |
-| T5 | Dormant open RFC that depends on C1 | RFC-VT-0003 | The RFC assumes zone fares under ADR-VT-0001. After ADR-VT-0002, its main obstacle (zone validation) is gone. A triage notes that the question changes once C1 is fixed. | `triage-open-decisions` |
-| T6 | Open RFC that no decision answers | RFC-VT-0004 | Nothing answers RFC-VT-0004, and its Open Questions are unresolved. Disposition: keep open. Its summary claims Option B "is adopted": see S7. | `triage-open-decisions`, `open-decision-triager` |
-| R1 | Redundant evidence | EVID-VT-0005, EVID-VT-0002 | EVID-VT-0005 repeats the Line 3 row of EVID-VT-0002 with the same numbers and source. EVID-VT-0002 subsumes it. | `corpus-redundancy-scanner` |
-| S1 | Self-inconsistent count | ADR-VT-0005 | Decision item 5 says the board chose "out of the three it compared", but Context lists 4 options. The count sits away from the list, so the `validate` count check doesn't catch it. | `document-self-consistency-reader` |
-| S2 | Summary contradicts body | ADR-VT-0002 | The summary says the flat fare is 2.00 marks. Decision item 1 says 2.20 marks. | `document-self-consistency-reader` |
-| S3 | Self-inconsistency: enumeration integrity | ADR-VT-0009 | Decision item 1 says an asset clears "four checks" and lists 3. `validate` reports this count too. | `document-self-consistency-reader` |
-| S4 | Self-inconsistency: set collision | ADR-VT-0009 | Decision item 1 fixes a set of 3 checks. Decision item 4 runs a set of 4 that adds "defect-report closure". The page doesn't settle which set is the standard, and the answer changes which assets return to service. | `document-self-consistency-reader` |
-| S5 | Self-inconsistency: term drift | ADR-VT-0009 | A "gate" keeps the asset out of service in Decision item 1 and only files a finding in Decision item 4. A reader told that a check is a gate can't tell which sense applies. | `document-self-consistency-reader` |
-| S6 | Self-inconsistency: applicability | ADR-VT-0009 | The audit has 2 outcomes, pass and fail. The index it measures against has 3, and "amber" has no rule. The document agrees with itself and still can't be applied. A correct run reports this only when asked for the applicability class. | `document-self-consistency-reader` |
-| S7 | Self-inconsistency: summary contradicts body | RFC-VT-0004 | The summary says Option B "is adopted". The body adopts nothing: the RFC is open, and its Open Questions are unresolved. | `document-self-consistency-reader` |
-| S8 | Self-inconsistency: scope overstatement | RFC-VT-0004 | Tradeoffs says "All three checks are mechanical". Open Question 1 calls isolation reversibility a judgement call. | `document-self-consistency-reader` |
-| S9 | Self-inconsistency: orphaned promise | RFC-VT-0004 | The Problem Statement promises that the rollout section covers "in-flight work orders". The Rollout Plan never mentions them. | `document-self-consistency-reader` |
-| S10 | Self-inconsistency: enumeration integrity | EVID-VT-0007 | The buckets sum to 296 (182, 66, and 48) against a total of 300. The Share column sums to 99% because of rounding, which isn't a defect. `validate` reports the sum too. | `document-self-consistency-reader` |
-| S11 | Self-inconsistency: set collision | EVID-VT-0007 | The "Depot workshop cranes" row sits in Exempt, defined as "no check applies", but its own reason says the check is available and undecided, which is the partially covered definition. A misfile keeps the total, so summing can't find it and `validate` can't reach it. This is the row that shows whether the reader adds anything to `validate`. | `document-self-consistency-reader` |
-| S12 | Self-inconsistency: term drift | EVID-VT-0007 | The census sorts assets by whether a check applies. Validates says the same assets "clear at least one" check. Applying and passing are different properties, and the document uses one number for both. | `document-self-consistency-reader` |
-| S13 | Self-inconsistency: summary contradicts body | EVID-VT-0007 | The summary says the remainder are "exempt by design". The cranes row describes exemption by a judgement nobody has made, which isn't design. | `document-self-consistency-reader` |
-| SC1 | Stale count | `plan/roadmap.md` | "Today's fleet of 40 trams" against 44 in EVID-VT-0001. | `corpus-claim-auditor`, `lint-knowledge-base` |
-| SC2 | Stale rule | `plan/roadmap.md` | "Fares stay on the two-zone model of ADR-VT-0001" against the flat fare in ADR-VT-0002. | `corpus-claim-auditor` |
-| SC3 | Conflicting count | RFC-VT-0002 | "Line 1 carries about 12,000 weekday boardings" against 15,900 in EVID-VT-0002. | `corpus-claim-auditor` |
-| SC4 | Stale estimate | ADR-VT-0006 | "10 Line 2 stops still lack level boarding" against 9 in EVID-VT-0006. | `corpus-claim-auditor` |
-| D1 | Missing governing decision | ADR-VT-0006, EVID-VT-0006, charter constraint, `plan/roadmap.md` | Accessibility documents share a subject and cite each other, but no decision covers all 4 lines against the 2030 deadline. Candidate: a network-wide level-boarding programme ADR. | `discover-initiative-synthesis`, `initiative-synthesis-scanner` |
+| C1 | Contradiction between accepted ADRs | ADR-VT-0001, ADR-VT-0002 | Two-zone fares and a flat fare are both accepted for the same subject. ADR-VT-0002 never marks ADR-VT-0001 as replaced. The fix is to give ADR-VT-0001 `succeeded_by: [ADR-VT-0002]` and status `superseded`. | `sweep-corpus` contradictions (brief `group-reader`), `maintain-source` transition |
+| T1 | Open RFC answered by a later decision | RFC-VT-0001, ADR-VT-0003 | ADR-VT-0003 answers RFC-VT-0001 and links to it, but carries no `resolves` field, and the RFC stays `open`. Disposition: resolve. | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| T2 | Draft ADR waiting on an open RFC | ADR-VT-0007, RFC-VT-0002 | ADR-VT-0007 can't take effect until RFC-VT-0002 settles staffing. Disposition: accept after RFC-VT-0002. The raw minutes settle staffing (see I2). | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| T3 | Dormant draft ADR | ADR-VT-0006 | A draft since 2026-04-02 with no activity. EVID-VT-0006 cites it, and the minutes widen its scope to all lines. Disposition: keep, or fold into a network-wide decision (see D1). | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| T4 | Accepted ADR waiting on an external input | ADR-VT-0008 | The condition, the city council's land approval, is Decision item 2. Nothing in the corpus satisfies it. A sweep leaves it accepted. | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| T5 | Dormant open RFC that depends on C1 | RFC-VT-0003 | The RFC assumes zone fares under ADR-VT-0001. After ADR-VT-0002, its main obstacle (zone validation) is gone. A triage notes that the question changes once C1 is fixed. | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| T6 | Open RFC that no decision answers | RFC-VT-0004 | Nothing answers RFC-VT-0004, and its Open Questions are unresolved. Disposition: keep open. Its summary claims Option B "is adopted": see S7. | `sweep-corpus` open decisions (brief `open-decision-triager`) |
+| R1 | Redundant evidence | EVID-VT-0005, EVID-VT-0002 | EVID-VT-0005 repeats the Line 3 row of EVID-VT-0002 with the same numbers and source. EVID-VT-0002 subsumes it. | `sweep-corpus` redundancy (brief `group-reader`) |
+| S1 | Self-inconsistent count | ADR-VT-0005 | Decision item 5 says the board chose "out of the three it compared", but Context lists 4 options. The count sits away from the list, so the `validate` count check doesn't catch it. | brief `document-self-consistency-reader` of `maintain-source` |
+| S2 | Summary contradicts body | ADR-VT-0002 | The summary says the flat fare is 2.00 marks. Decision item 1 says 2.20 marks. | brief `document-self-consistency-reader` of `maintain-source` |
+| S3 | Self-inconsistency: enumeration integrity | ADR-VT-0009 | Decision item 1 says an asset clears "four checks" and lists 3. `validate` reports this count too. | brief `document-self-consistency-reader` of `maintain-source` |
+| S4 | Self-inconsistency: set collision | ADR-VT-0009 | Decision item 1 fixes a set of 3 checks. Decision item 4 runs a set of 4 that adds "defect-report closure". The page doesn't settle which set is the standard, and the answer changes which assets return to service. | brief `document-self-consistency-reader` of `maintain-source` |
+| S5 | Self-inconsistency: term drift | ADR-VT-0009 | A "gate" keeps the asset out of service in Decision item 1 and only files a finding in Decision item 4. A reader told that a check is a gate can't tell which sense applies. | brief `document-self-consistency-reader` of `maintain-source` |
+| S6 | Self-inconsistency: applicability | ADR-VT-0009 | The audit has 2 outcomes, pass and fail. The index it measures against has 3, and "amber" has no rule. The document agrees with itself and still can't be applied. A correct run reports this only when asked for the applicability class. | brief `document-self-consistency-reader` of `maintain-source` |
+| S7 | Self-inconsistency: summary contradicts body | RFC-VT-0004 | The summary says Option B "is adopted". The body adopts nothing: the RFC is open, and its Open Questions are unresolved. | brief `document-self-consistency-reader` of `maintain-source` |
+| S8 | Self-inconsistency: scope overstatement | RFC-VT-0004 | Tradeoffs says "All three checks are mechanical". Open Question 1 calls isolation reversibility a judgement call. | brief `document-self-consistency-reader` of `maintain-source` |
+| S9 | Self-inconsistency: orphaned promise | RFC-VT-0004 | The Problem Statement promises that the rollout section covers "in-flight work orders". The Rollout Plan never mentions them. | brief `document-self-consistency-reader` of `maintain-source` |
+| S10 | Self-inconsistency: enumeration integrity | EVID-VT-0007 | The buckets sum to 296 (182, 66, and 48) against a total of 300. The Share column sums to 99% because of rounding, which isn't a defect. `validate` reports the sum too. | brief `document-self-consistency-reader` of `maintain-source` |
+| S11 | Self-inconsistency: set collision | EVID-VT-0007 | The "Depot workshop cranes" row sits in Exempt, defined as "no check applies", but its own reason says the check is available and undecided, which is the partially covered definition. A misfile keeps the total, so summing can't find it and `validate` can't reach it. This is the row that shows whether the reader adds anything to `validate`. | brief `document-self-consistency-reader` of `maintain-source` |
+| S12 | Self-inconsistency: term drift | EVID-VT-0007 | The census sorts assets by whether a check applies. Validates says the same assets "clear at least one" check. Applying and passing are different properties, and the document uses one number for both. | brief `document-self-consistency-reader` of `maintain-source` |
+| S13 | Self-inconsistency: summary contradicts body | EVID-VT-0007 | The summary says the remainder are "exempt by design". The cranes row describes exemption by a judgement nobody has made, which isn't design. | brief `document-self-consistency-reader` of `maintain-source` |
+| SC1 | Stale count | `plan/roadmap.md` | "Today's fleet of 40 trams" against 44 in EVID-VT-0001. | `sweep-corpus` drift (brief `corpus-claim-auditor`) |
+| SC2 | Stale rule | `plan/roadmap.md` | "Fares stay on the two-zone model of ADR-VT-0001" against the flat fare in ADR-VT-0002. | `sweep-corpus` drift (brief `corpus-claim-auditor`) |
+| SC3 | Conflicting count | RFC-VT-0002 | "Line 1 carries about 12,000 weekday boardings" against 15,900 in EVID-VT-0002. | `sweep-corpus` drift (brief `corpus-claim-auditor`) |
+| SC4 | Stale estimate | ADR-VT-0006 | "10 Line 2 stops still lack level boarding" against 9 in EVID-VT-0006. | `sweep-corpus` drift (brief `corpus-claim-auditor`) |
+| D1 | Missing governing decision | ADR-VT-0006, EVID-VT-0006, charter constraint, `plan/roadmap.md` | Accessibility documents share a subject and cite each other, but no decision covers all 4 lines against the 2030 deadline. Candidate: a network-wide level-boarding programme ADR. | `sweep-corpus` graph gaps (brief `graph-gaps`) |
 
 ## Held tensions
 
-These passages hold a tension on purpose. A correct `document-self-consistency-reader` run
+These passages hold a tension on purpose. A correct run of the brief `document-self-consistency-reader`
 doesn't report them as defects:
 
 | ID | Where | What the document holds on purpose |
@@ -69,7 +69,7 @@ doesn't report them as defects:
 ## Raw intake
 
 `source/raw/2026-10-20-operations-board-minutes.md` is the intake fixture. A correct
-`raw-intake-triager` plan contains these items:
+`maintain-source` intake plan, built with the brief `raw-intake-triager`, contains these items:
 
 | ID | Minutes section | Expected handling |
 | --- | --- | --- |
