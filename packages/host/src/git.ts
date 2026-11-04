@@ -8,8 +8,8 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 /**
  * Paths, relative to `root`, that git would let you commit from there: tracked, or
@@ -123,15 +123,16 @@ export interface FileHistory {
  * Author dates per path relative to `root`, from one `git log` over `paths` rather than
  * one process per file. Walking newest first, a rename maps the old path
  * onto the current one, so a document moved between folders keeps its creation date.
- * Empty outside a work tree.
+ * A commit in `ignore` (full hashes) still carries renames but adds no date. Empty
+ * outside a work tree.
  */
-export function gitHistory(root: string, paths: string[]): Map<string, FileHistory> {
+export function gitHistory(root: string, paths: string[], ignore = new Set<string>()): Map<string, FileHistory> {
   const history = new Map<string, FileHistory>();
   let out: string;
   try {
     out = execFileSync(
       "git",
-      ["-c", "core.quotePath=false", "log", "-M", "--name-status", "--relative", "--format=%x00%aI", "--", ...paths],
+      ["-c", "core.quotePath=false", "log", "-M", "--name-status", "--relative", "--format=%x00%H %aI", "--", ...paths],
       { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
     );
   } catch {
@@ -139,11 +140,14 @@ export function gitHistory(root: string, paths: string[]): Map<string, FileHisto
   }
   const renamedTo = new Map<string, string>();
   for (const commit of out.split("\0").slice(1)) {
-    const [date, ...lines] = commit.split("\n");
+    const [head, ...lines] = commit.split("\n");
+    const [hash, date] = head.split(" ");
     for (const line of lines) {
       const [status, from, to] = line.split("\t");
       if (!from) continue;
       const path = renamedTo.get(to ?? from) ?? to ?? from;
+      if (status.startsWith("R") && to) renamedTo.set(from, path);
+      if (ignore.has(hash)) continue;
       const h = history.get(path);
       if (h) {
         h.created = date;
@@ -151,24 +155,48 @@ export function gitHistory(root: string, paths: string[]): Map<string, FileHisto
       } else {
         history.set(path, { created: date, modified: date, commits: 1 });
       }
-      if (status.startsWith("R") && to) renamedTo.set(from, path);
     }
   }
   return history;
 }
 
 /**
+ * The commits listed in `.git-blame-ignore-revs` at the top of the work tree: the
+ * convention git uses for mechanical commits, such as a migration or a reformat. Lines
+ * starting with `#` are comments. Empty when the file or the work tree is missing.
+ */
+export function ignoredRevisions(root: string): Set<string> {
+  try {
+    const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const text = readFileSync(join(top, ".git-blame-ignore-revs"), "utf8");
+    return new Set(
+      text
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith("#")),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/**
  * When each file under `paths` last changed in git, as an ISO date-time, by path relative
- * to `root` (decision 21). The history is read with one `git log` and kept for 30 seconds,
- * as long as the document store keeps its cache. Outside a work tree every answer is
- * undefined.
+ * to `root` (decision 21). Commits in `.git-blame-ignore-revs` don't count, so a
+ * migration commit doesn't make every document look changed. The history is read with
+ * one `git log` and kept for 30 seconds, as long as the document store keeps its cache.
+ * Outside a work tree every answer is undefined.
  */
 export function gitLastChanged(root: string, paths: () => string[]): (relPath: string) => string | undefined {
   let readAt = -Infinity;
   let history = new Map<string, FileHistory>();
   return relPath => {
     if (Date.now() - readAt > 30_000) {
-      history = gitHistory(root, paths());
+      history = gitHistory(root, paths(), ignoredRevisions(root));
       readAt = Date.now();
     }
     return history.get(relPath)?.modified;

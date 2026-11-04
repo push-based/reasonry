@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gitLastChanged } from "../git.js";
@@ -34,6 +34,34 @@ describe("gitLastChanged", () => {
     const lastChanged = gitLastChanged(root, () => ["source"]);
     expect(Date.parse(lastChanged(join("source", "a.md"))!)).toBe(Date.parse("2026-05-06T07:08:09Z"));
     expect(lastChanged(join("source", "missing.md"))).toBeUndefined();
+  });
+
+  it("skips the commits in .git-blame-ignore-revs, following the renames they make", () => {
+    const root = tmp();
+    mkdirSync(join(root, "source", "old"), { recursive: true });
+    const body = Array.from({ length: 20 }, (_, i) => `line ${i}`).join("\n");
+    writeFileSync(join(root, "source", "old", "a.md"), `${body}\n`);
+    const git = (date: string, ...args: string[]) =>
+      execFileSync("git", ["-c", "user.name=Example", "-c", "user.email=example@example.com", ...args], {
+        cwd: root,
+        env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+        encoding: "utf8",
+      });
+    git("2026-05-06T07:08:09+00:00", "init", "-q");
+    git("2026-05-06T07:08:09+00:00", "add", ".");
+    git("2026-05-06T07:08:09+00:00", "commit", "-qm", "write");
+    renameSync(join(root, "source", "old", "a.md"), join(root, "source", "a.md"));
+    writeFileSync(join(root, "source", "a.md"), `${body}\nmigrated\n`);
+    git("2026-11-04T10:00:00+00:00", "add", "-A");
+    git("2026-11-04T10:00:00+00:00", "commit", "-qm", "migrate");
+    const path = join("source", "a.md");
+    expect(Date.parse(gitLastChanged(root, () => ["source"])(path)!)).toBe(Date.parse("2026-11-04T10:00:00Z"));
+
+    writeFileSync(
+      join(root, ".git-blame-ignore-revs"),
+      `# docs-mcp migrate\n${git("2026-11-04T10:00:00+00:00", "rev-parse", "HEAD")}`,
+    );
+    expect(Date.parse(gitLastChanged(root, () => ["source"])(path)!)).toBe(Date.parse("2026-05-06T07:08:09Z"));
   });
 
   it("knows nothing outside a work tree", () => {

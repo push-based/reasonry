@@ -104,6 +104,13 @@ export function formatMigrationReport(report: MigrationReport): string {
     for (const q of step.questions) lines.push(`  ask    ${q.key}: ${q.question}`);
     lines.push("");
   }
+  if (report.executed && pending.some(s => s.changes.length)) {
+    lines.push(
+      "Commit the migration, then add the commit's full hash to .git-blame-ignore-revs, so that " +
+        "last-changed dates and stale wiki page warnings skip it: git rev-parse HEAD >> .git-blame-ignore-revs",
+      "",
+    );
+  }
   const questions = pending.flatMap(s => s.questions);
   if (questions.length) {
     lines.push(

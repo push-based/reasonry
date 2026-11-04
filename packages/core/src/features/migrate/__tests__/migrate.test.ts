@@ -40,7 +40,8 @@ describe("runMigration", () => {
     expect(dry.steps[0].changes.map(c => c.path)).toEqual(["docs-mcp.config.json"]);
     expect(readJson(join(dir, "docs-mcp.config.json")).version).toBeUndefined();
 
-    runMigration(dir, { execute: true });
+    expect(formatMigrationReport(dry)).not.toMatch(/git-blame-ignore-revs/);
+    expect(formatMigrationReport(runMigration(dir, { execute: true }))).toMatch(/git-blame-ignore-revs/);
     const migrated = readJson(join(dir, "docs-mcp.config.json"));
     expect(migrated.version).toBe(1);
     expect(migrated.roots).toEqual({ source: "src", wiki: "w" });
