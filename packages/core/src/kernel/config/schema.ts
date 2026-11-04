@@ -179,6 +179,22 @@ export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((ty
   }
 });
 
+/**
+ * One type of wiki page (decision 54). A page of the type lives in `folder` under the
+ * wiki root, or is named `file` inside an initiative's folder, and its `intent` is the
+ * default the page's own `intent` is checked against.
+ */
+export const WikiTypeSchema = z.strictObject({
+  folder: z.string().min(1).optional(),
+  file: z.string().min(1).optional(),
+  intent: z.string().min(1),
+});
+
+/** The wiki: an Open Knowledge Format v0.2 bundle whose concept `type`s are listed here. */
+export const WikiConfigSchema = z.strictObject({
+  types: z.record(z.string(), WikiTypeSchema),
+});
+
 /** The contract version this engine reads. `docs-mcp migrate` brings older workspaces up to it. */
 export const CONFIG_VERSION = 1;
 
@@ -192,6 +208,7 @@ export const DocsMcpConfigSchema = z.strictObject({
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
   types: TypesSchema,
+  wiki: WikiConfigSchema,
   search: SearchConfigSchema,
 });
 

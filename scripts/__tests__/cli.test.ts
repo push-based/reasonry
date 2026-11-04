@@ -17,7 +17,7 @@ let errs: string[];
 beforeEach(() => {
   ws = new TempWorkspace();
   ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
-  ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0001.md", {
+  ws.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
     doc_type: "adr",
     id: "ADR-PROJ-0001",
     title: "Alpha",
@@ -64,7 +64,7 @@ describe("docs-mcp check", () => {
   });
 
   it("fails on a schema error and lists it", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Bad",
@@ -85,7 +85,7 @@ describe("docs-mcp check", () => {
   });
 
   it("--strict fails on warnings and says so", async () => {
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0003.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0003.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0003",
       title: "Warn",
@@ -107,7 +107,7 @@ describe("docs-mcp check", () => {
 describe("docs-mcp check and graph.json", () => {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: ws.root, stdio: "ignore" });
   const addDoc = () =>
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0002.md", {
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0002",
       title: "Beta",
@@ -143,7 +143,7 @@ describe("docs-mcp check and graph.json", () => {
     expect(text).toContain("  [FAIL] graph       tracked, stale: 1 file(s) changed since it was built");
     expect(text).toContain("graph errors:");
     expect(text).toContain("run `docs-mcp graph build` and commit the result");
-    expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0002.md");
+    expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/ADR-PROJ-0002.md");
     expect(text).toContain("FAILED — 0 error(s), 0 warning(s)");
 
     expect(await main(["graph", "build"], io())).toBe(0);
@@ -170,8 +170,8 @@ describe("docs-mcp validate", () => {
   });
 
   it("--files reports findings for the named file and stays exit 0", async () => {
-    const rel = "source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0009.md";
-    ws.writeSource("my-initiative/decisions/accepted/ADR-PROJ-0009.md", {
+    const rel = "source/initiatives/my-initiative/decisions/ADR-PROJ-0009.md";
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0009.md", {
       doc_type: "adr",
       id: "ADR-PROJ-0009",
       title: "Bad",
@@ -197,7 +197,7 @@ describe("docs-mcp validate", () => {
 
   it("--files is silent for a clean file and for a path outside the corpus", async () => {
     expect(
-      await main(["validate", "--files", "source/initiatives/my-initiative/decisions/accepted/ADR-PROJ-0001.md"], io()),
+      await main(["validate", "--files", "source/initiatives/my-initiative/decisions/ADR-PROJ-0001.md"], io()),
     ).toBe(0);
     expect(await main(["validate", "--files", "README.md"], io())).toBe(0);
     expect(logs).toEqual([]);

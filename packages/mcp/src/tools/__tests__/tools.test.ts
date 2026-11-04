@@ -578,7 +578,10 @@ describe("validate tool", () => {
       initiative: "my-initiative",
       category: "rule",
       intent: "enforce",
-      sources: ["ADR-PROJ-0001", "ADR-PROJ-0099"],
+      sources: [
+        { id: "ADR-PROJ-0001", resource: "x" },
+        { id: "ADR-PROJ-0099", resource: "x" },
+      ],
       last_updated: "2026-01-01",
       last_operation: "generate",
     });
@@ -604,7 +607,7 @@ describe("validate tool", () => {
       initiative: "my-initiative",
       category: "rule",
       intent: "enforce",
-      sources: ["ADR-PROJ-0001"],
+      sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
       last_updated: "2026-01-01",
       last_operation: "generate",
     });

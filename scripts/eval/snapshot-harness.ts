@@ -207,7 +207,7 @@ function normaliseGraph(graph: Graph): JsonValue {
       initiative: node.initiative ?? null,
       tags: sortStrings(node.tags ?? []),
       date: node.date ?? null,
-      category: node.category ?? null,
+      wiki_type: node.wiki_type ?? null,
       intent: node.intent ?? null,
       sources: sortStrings(node.sources ?? []),
       path: repoRelative(node.path),

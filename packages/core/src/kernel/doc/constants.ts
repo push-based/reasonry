@@ -53,53 +53,5 @@ export const REPORT_ID_PATTERN = /^RPT-(\d{4})$/;
 
 // ── Wiki-specific constants ─────────────────────────────────────────────────
 
-export const WIKI_CATEGORIES = ["rule", "guide", "context", "initiative"] as const;
-export const WIKI_INTENTS = ["enforce", "execute", "understand", "orient"] as const;
-export const WIKI_OPERATIONS = ["generate", "ingest", "refresh", "lint"] as const;
-
-export const WIKI_CATEGORY_TO_DIR: Record<string, string> = {
-  rule: "rules",
-  guide: "guides",
-  context: "context",
-};
-
-export const WIKI_CATEGORY_TO_INTENT: Record<string, string> = {
-  rule: "enforce",
-  guide: "execute",
-  context: "understand",
-  initiative: "orient",
-};
-
-/** Agent-ref rule id (e.g. R-01, T-02) — a single rule inside a rules file. */
-export const AGENT_REF_PATTERN = /^[A-Z]-\d{2,3}$/;
-
-/**
- * Agent-ref artifact path — a workspace-relative path to a whole authored artifact, for the
- * artifact types that carry no per-rule ids (a skill, sub-agent, hook, or tool integration).
- * Deliberately not anchored to `output/ai/`: the agent root is per-initiative configuration
- * (`initiative.json` → `agent.root`), so anchoring here would break any initiative that moves it.
- * Rejects absolute paths and `..` traversal; requires a directory segment and a file extension,
- * which keeps a bare word like "bad" a warning rather than a silently accepted ref.
- */
-export const AGENT_REF_PATH_PATTERN = /^(?!\/)(?!.*\.\.)[\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+$/;
-
-/**
- * A wiki page's `agent_refs` entry is valid as either a rule id or an artifact path. Both forms
- * are documented in `wiki/SCHEMA.md`; a page pointing at a skill or hook has no
- * rule id to cite, so the path form is the only way it can close the source→artifact back-link.
- */
-export function isValidAgentRef(ref: string): boolean {
-  return AGENT_REF_PATTERN.test(ref) || AGENT_REF_PATH_PATTERN.test(ref);
-}
-
 export const WIKI_SKIP_FILES = /^(SCHEMA|index|log|README)\./;
-export const WIKI_REQUIRED_FIELDS = [
-  "title",
-  "summary",
-  "category",
-  "intent",
-  "sources",
-  "last_updated",
-  "last_operation",
-  "initiative",
-] as const;
+export const WIKI_REQUIRED_FIELDS = ["type", "title", "summary", "initiative", "sources", "generated"] as const;

@@ -32,7 +32,7 @@ import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { INITIATIVE_CONFIG_FILE } from "../../../kernel/config/layout.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage } from "@docs-mcp/test-utils";
 
 // ── Fixture builders ─────────────────────────────────────────────────────────
 
@@ -58,7 +58,7 @@ function adr(over: Record<string, unknown> = {}): Record<string, unknown> {
 
 /** A wiki rule page that is clean under the fixture initiative unless overridden. */
 function wikiPage(over: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
+  return okfPage({
     title: "A Rule Page",
     summary: "Summary of the rule",
     initiative: INIT,
@@ -68,7 +68,7 @@ function wikiPage(over: Record<string, unknown> = {}): Record<string, unknown> {
     last_updated: "2026-01-01",
     last_operation: "generate",
     ...over,
-  };
+  });
 }
 
 function freshWorkspace(): TempWorkspace {
@@ -394,7 +394,7 @@ describe("validateWikiCore — page selection", () => {
     expect(result.totalFiles).toBe(2);
     expect(result.issues).toHaveLength(1);
     expect(result.issues[0].file).toBe(join("wiki", "guides", "deeper", "nested.md"));
-    expect(result.issues[0].errors).toEqual(['Category "guide" expects directory "guides/" but file is in "deeper/"']);
+    expect(result.issues[0].errors).toEqual(['Type "guide" expects directory "guides/" but file is in "deeper/"']);
   });
 
   it("reports totalFiles 0 and valid true for an existing but empty wiki tree", async () => {
@@ -1060,9 +1060,15 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
   });
 
   it("does not drift-check skipped wiki files such as index.md", () => {
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\ntitle: Index\nsources: ["ADR-PROJ-0002"]\n---\n\n# Index\n');
+    ws.writeRaw(
+      join(ws.wikiRoot, "index.md"),
+      '---\ntitle: Index\nsources: [{ id: "ADR-PROJ-0002", resource: "x" }]\n---\n\n# Index\n',
+    );
     // Control: the same frontmatter under a non-skipped name IS drift-checked.
-    ws.writeRaw(join(ws.wikiRoot, "indexes.md"), '---\ntitle: Indexes\nsources: ["ADR-PROJ-0002"]\n---\n\n# Indexes\n');
+    ws.writeRaw(
+      join(ws.wikiRoot, "indexes.md"),
+      '---\ntitle: Indexes\nsources: [{ id: "ADR-PROJ-0002", resource: "x" }]\n---\n\n# Indexes\n',
+    );
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");

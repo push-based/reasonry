@@ -63,7 +63,7 @@ function seed(withHooks: boolean): string {
   });
   ws.writeWiki(
     "guides/one.md",
-    { title: "One", category: "guides", intent: "explain", sources: ["ADR-PROJ-0001"] },
+    { title: "One", category: "guides", intent: "explain", sources: [{ id: "ADR-PROJ-0001", resource: "x" }] },
     "# One",
   );
   return dir;

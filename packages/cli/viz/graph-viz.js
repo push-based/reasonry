@@ -219,7 +219,7 @@ const edgeColor = t => EDGE_COLORS[t] || "#6e7681";
       const parts = [d.doc_type];
       if (d.status) parts.push(d.status);
       if (d.initiative) parts.push(d.initiative);
-      if (d.category) parts.push(d.category);
+      if (d.wiki_type) parts.push(d.wiki_type);
       if (d.intent) parts.push(d.intent);
       if (d.date) parts.push(d.date);
       document.getElementById("tip-meta").textContent = parts.join(" · ");

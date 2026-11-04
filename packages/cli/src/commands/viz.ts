@@ -45,13 +45,18 @@ import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
 import type { CliIo } from "../main.js";
 import { allStatusNames, isLive, statusNames, typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
+/** A wiki page's `generated` block, or an empty one. */
+const generated = (fm: Record<string, unknown>): Record<string, unknown> =>
+  fm.generated && typeof fm.generated === "object" ? (fm.generated as Record<string, unknown>) : {};
+
 /** A graph node plus what the board shows that graph.json does not hold. */
 export interface VizNode extends GraphNode {
   owners: string[];
   reviewers: string[];
   aliases: string[];
-  last_updated?: string;
-  last_operation?: string;
+  /** When and by whom a wiki page was derived (OKF `generated`). */
+  generated_at?: string;
+  generated_by?: string;
   /** Author dates from git, or the filesystem for a file with no committed history. */
   created?: string;
   modified?: string;
@@ -155,8 +160,8 @@ export async function buildVizData(engine: Engine, opts: BuildVizDataOptions = {
       owners: strings(fm.owners),
       reviewers: strings(fm.reviewers),
       aliases: strings(fm.aliases),
-      last_updated: typeof fm.last_updated === "string" ? fm.last_updated : undefined,
-      last_operation: typeof fm.last_operation === "string" ? fm.last_operation : undefined,
+      generated_at: typeof generated(fm).at === "string" ? String(generated(fm).at) : undefined,
+      generated_by: typeof generated(fm).by === "string" ? String(generated(fm).by) : undefined,
       created: dates.created,
       modified: dates.modified,
       commits: dates.commits ?? 0,

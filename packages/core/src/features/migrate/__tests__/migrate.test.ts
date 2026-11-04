@@ -174,7 +174,8 @@ describe("type-blocks", () => {
       "added the report type, which the engine requires",
       'gave the custom type memo the folder "memo"; check its label and ID rule',
     ]);
-    expect(() => DocsMcpConfigSchema.parse(config)).not.toThrow();
+    // The wiki block arrives in a later step; with it, the result satisfies the schema.
+    expect(() => DocsMcpConfigSchema.parse({ ...config, wiki: presetConfig().wiki })).not.toThrow();
   });
 
   it("runs after explicit-config in one pass and leaves type blocks alone", () => {
@@ -408,5 +409,45 @@ describe("workspace-files", () => {
       answers: { "workspace-files": { "source/initiatives/a/README.md": "delete" } },
     });
     expect(existsSync(join(deleted, "source/initiatives/a/README.md"))).toBe(false);
+  });
+});
+
+describe("okf-pages", () => {
+  it("adds the wiki types and moves a page to OKF fields, resolving each source to its file", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const put = (rel: string, text: string) => {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), text);
+    };
+    put("source/initiatives/a/initiative.json", '{"prefix":"AA"}');
+    put("source/initiatives/a/decisions/ADR-AA-0001-x.md", "---\ndoc_type: adr\nid: ADR-AA-0001\n---\n");
+    put("source/initiatives/a/context/charter.md", "---\ndoc_type: charter\nid: CHARTER\n---\n");
+    put(
+      "wiki/rules/naming.md",
+      "---\ntitle: Naming\ncategory: rule\nsources: [ADR-AA-0001, a/CHARTER]\nlast_updated: 2026-02-03\nlast_operation: refresh\nagent_refs: [R-01]\n---\n\nBody\n",
+    );
+    runMigration(dir, { execute: true });
+
+    expect(readJson(join(dir, "docs-mcp.config.json")).wiki.types.rule).toEqual({ folder: "rules", intent: "enforce" });
+    const page = readFileSync(join(dir, "wiki/rules/naming.md"), "utf-8");
+    expect(page).toContain("type: rule");
+    expect(page).toContain("id: ADR-AA-0001");
+    expect(page).toContain("resource: ../source/initiatives/a/decisions/ADR-AA-0001-x.md");
+    expect(page).toContain("resource: ../source/initiatives/a/context/charter.md");
+    expect(page).toMatch(/at: '?2026-02-03T00:00:00Z'?/);
+    expect(page).not.toMatch(/category|last_updated|last_operation|agent_refs/);
+    expect(page.endsWith("Body\n")).toBe(true);
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("asks about a page that cites an ID no source document has", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    mkdirSync(join(dir, "wiki/rules"), { recursive: true });
+    writeFileSync(
+      join(dir, "wiki/rules/x.md"),
+      "---\ntitle: X\ncategory: rule\nsources: [ADR-ZZ-0009]\nlast_updated: 2026-02-03\n---\n",
+    );
+    const step = runMigration(dir).steps.find(s => s.id === "okf-pages")!;
+    expect(step.questions.map(q => q.key)).toEqual(["wiki/rules/x.md"]);
   });
 });

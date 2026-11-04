@@ -216,6 +216,26 @@
       ]
     }
   },
+  "wiki": {
+    "types": {
+      "rule": {
+        "folder": "rules",
+        "intent": "enforce"
+      },
+      "guide": {
+        "folder": "guides",
+        "intent": "execute"
+      },
+      "context": {
+        "folder": "context",
+        "intent": "understand"
+      },
+      "initiative": {
+        "file": "overview.md",
+        "intent": "orient"
+      }
+    }
+  },
   "search": {
     "fields": [
       {

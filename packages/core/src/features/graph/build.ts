@@ -16,6 +16,7 @@ import { deriveBlockedEdges } from "./derive.js";
 import { runDocumentHooks } from "../hooks/document.js";
 import { brokenHooksMessage, type HookRegistry } from "../hooks/contract.js";
 import { namespacedTypes } from "../../kernel/config/types.js";
+import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
 
 export interface BuildGraphOptions {
   dirs?: string[];
@@ -91,7 +92,7 @@ function buildSourceNodes(engine: Engine, docs: ParsedDocument[], hookOpts: Node
       initiative: fm.initiative,
       tags: fm.tags,
       date: fm.date,
-      category: undefined,
+      wiki_type: undefined,
       intent: undefined,
       sources: undefined,
       path: engine.relativePath(doc.path),
@@ -108,7 +109,8 @@ function buildWikiNodes(engine: Engine, docs: ParsedDocument[], wikiRoot: string
   for (const doc of docs) {
     const fm = doc.frontmatter;
     if (!fm.title) continue;
-    if (!fm.sources || !Array.isArray(fm.sources) || fm.sources.length === 0) continue;
+    const sources = wikiSourceIds(fm.sources);
+    if (sources.length === 0) continue;
 
     const relPath = relative(wikiRoot, doc.path);
     const id = `wiki/${relPath.replace(/\.md$/, "")}`;
@@ -122,9 +124,9 @@ function buildWikiNodes(engine: Engine, docs: ParsedDocument[], wikiRoot: string
       initiative: fm.initiative,
       tags: undefined,
       date: undefined,
-      category: fm.category as string | undefined,
+      wiki_type: fm.type as string | undefined,
       intent: fm.intent as string | undefined,
-      sources: fm.sources as string[],
+      sources,
       path: engine.relativePath(doc.path),
     });
   }
@@ -221,12 +223,12 @@ function extractEdges(
 
   for (const doc of wikiDocs) {
     const fm = doc.frontmatter;
-    if (!fm.title || !fm.sources || !Array.isArray(fm.sources) || !wikiRoot) continue;
+    if (!fm.title || !wikiRoot) continue;
 
     const relPath = relative(wikiRoot, doc.path);
     const wikiId = `wiki/${relPath.replace(/\.md$/, "")}`;
 
-    for (const rawSource of fm.sources as string[]) {
+    for (const rawSource of wikiSourceIds(fm.sources)) {
       let target = rawSource;
       if (!allNodes.has(target)) {
         const namespaced = initiativeSlugs.map(s => `${s}/${rawSource}`).find(candidate => allNodes.has(candidate));

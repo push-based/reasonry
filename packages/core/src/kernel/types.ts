@@ -112,8 +112,10 @@ export interface GraphNode {
   initiative?: string;
   tags?: string[];
   date?: string;
-  category?: string;
+  /** A wiki page's OKF `type`. */
+  wiki_type?: string;
   intent?: string;
+  /** The source-document IDs a wiki page cites. */
   sources?: string[];
   path: string;
   /**

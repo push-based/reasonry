@@ -1,31 +1,31 @@
 // ── Zod schema and rules for wiki page frontmatter ──────────────────────────
+//
+// A wiki page is a concept of an Open Knowledge Format v0.2 bundle (decision 54): `type`
+// names the kind of page, `sources` lists the documents it rests on as `{ id, resource }`
+// entries, and `generated` records when and by whom it was derived. OKF lets a page carry
+// further keys, so the schema passes them through.
 import { z } from "zod";
 import type { Engine } from "../../kernel/engine.js";
-import {
-  WIKI_CATEGORIES,
-  WIKI_INTENTS,
-  WIKI_OPERATIONS,
-  WIKI_CATEGORY_TO_INTENT,
-  WIKI_CATEGORY_TO_DIR,
-  isValidAgentRef,
-  WIKI_REQUIRED_FIELDS,
-} from "../../kernel/doc/constants.js";
-import { toEnumTuple, collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
+import { WIKI_REQUIRED_FIELDS } from "../../kernel/doc/constants.js";
+import { collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
+
+/** An ISO 8601 date-time with an explicit offset, as OKF v0.2 requires for `generated.at`. */
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export const WikiFrontmatterSchema = z
   .object({
+    type: z.string().min(1),
     title: z.string().min(1),
     summary: z.string().min(1),
     initiative: z.string().min(1),
-    category: z.enum(toEnumTuple(WIKI_CATEGORIES)),
-    intent: z.enum(toEnumTuple(WIKI_INTENTS)),
-    sources: z.array(z.string()).min(1, "sources must not be empty — every wiki page needs at least one source"),
-    // Optional. References to agent instruction/rule files this page corresponds to
-    // (rule IDs or paths under output/ai/). One-directional: the wiki points to them;
-    // they are not modified here.
-    agent_refs: z.array(z.string()).optional(),
-    last_updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD format"),
-    last_operation: z.enum(toEnumTuple(WIKI_OPERATIONS)),
+    intent: z.string().min(1).optional(),
+    sources: z
+      .array(z.strictObject({ id: z.string().min(1), resource: z.string().min(1) }))
+      .min(1, "sources must not be empty — every wiki page needs at least one source"),
+    generated: z.strictObject({
+      at: z.string().regex(DATE_TIME, "Expected an ISO 8601 date-time with an offset, such as 2026-11-04T10:00:00Z"),
+      by: z.string().min(1),
+    }),
   })
   .passthrough();
 
@@ -50,20 +50,14 @@ export function validateWikiFrontmatter(
 
   // 1. Parse with wiki schema
   const result = WikiFrontmatterSchema.safeParse(data);
-
   if (!result.success) {
-    // Map Zod errors to match original messages. A wiki required key is treated as missing
-    // on any error (no present-check), matching the pre-consolidation behaviour.
     errors.push(
-      ...collectSchemaErrors(result.error.issues, data, (issue, path) => {
-        if (WIKI_REQUIRED_FIELDS.includes(path as (typeof WIKI_REQUIRED_FIELDS)[number])) {
-          if (issue.code === "too_small" && path === "sources") {
-            return "sources must not be empty — every wiki page needs at least one source";
-          }
+      ...collectSchemaErrors(result.error.issues, data, (issue, path, present) => {
+        if (WIKI_REQUIRED_FIELDS.includes(path as (typeof WIKI_REQUIRED_FIELDS)[number]) && !present) {
           return `Missing required field: ${path}`;
         }
-        if (path === "last_updated") {
-          return `Invalid last_updated format: "${String(data.last_updated)}" (expected: YYYY-MM-DD)`;
+        if (issue.code === "too_small" && path === "sources") {
+          return "sources must not be empty — every wiki page needs at least one source";
         }
         return `${path}: ${issue.message}`;
       }),
@@ -72,107 +66,56 @@ export function validateWikiFrontmatter(
 
   const fm = result.success ? result.data : data;
   const initiative = fm.initiative as string | undefined;
-  const category = fm.category as string | undefined;
+  const type = fm.type as string | undefined;
   const intent = fm.intent as string | undefined;
+  const types = engine.config.wiki.types;
+  const block = type ? types[type] : undefined;
 
   // 2. Initiative validity
   if (initiative && opts?.validInitiatives && !opts.validInitiatives.includes(initiative)) {
     warnings.push(`Non-standard initiative: "${initiative}" (expected: ${opts.validInitiatives.join(", ")})`);
   }
 
-  // 3. Category validity (covered by Zod enum, but check for custom error)
-  if (category && !(WIKI_CATEGORIES as readonly string[]).includes(category)) {
-    errors.push(`Invalid category: "${category}" (expected: ${WIKI_CATEGORIES.join(", ")})`);
+  // 3. Type validity: one of the wiki types the configuration declares
+  if (type && !block) {
+    errors.push(`Invalid type: "${type}" (expected: ${Object.keys(types).join(", ")})`);
   }
 
-  // 4. Intent validity (covered by Zod enum)
-  if (intent && !(WIKI_INTENTS as readonly string[]).includes(intent)) {
-    errors.push(`Invalid intent: "${intent}" (expected: ${WIKI_INTENTS.join(", ")})`);
+  // 4. Intent matches the type's default
+  if (block && intent && intent !== block.intent) {
+    warnings.push(`Intent "${intent}" differs from type default "${block.intent}" for type "${type}"`);
   }
 
-  // 5. Intent matches category default
-  if (category && intent && WIKI_CATEGORY_TO_INTENT[category] && intent !== WIKI_CATEGORY_TO_INTENT[category]) {
-    warnings.push(
-      `Intent "${intent}" differs from category default "${WIKI_CATEGORY_TO_INTENT[category]}" for category "${category}"`,
-    );
+  // 5. Type matches directory or file name
+  if (block?.folder && opts?.parentDir && opts.parentDir !== block.folder) {
+    errors.push(`Type "${type}" expects directory "${block.folder}/" but file is in "${opts.parentDir}/"`);
+  }
+  if (block?.file && opts?.fileName && opts.fileName !== block.file) {
+    errors.push(`A "${type}" page must be named "${block.file}" (got "${opts.fileName}")`);
   }
 
-  // 6. Category matches directory
-  if (category && WIKI_CATEGORY_TO_DIR[category] && opts?.parentDir) {
-    const expectedDir = WIKI_CATEGORY_TO_DIR[category];
-    if (opts.parentDir !== expectedDir) {
-      errors.push(`Category "${category}" expects directory "${expectedDir}/" but file is in "${opts.parentDir}/"`);
+  // 6. Sources: ID format, duplicates, resolution
+  const sources = Array.isArray(fm.sources) ? (fm.sources as Array<{ id?: unknown }>) : [];
+  const ids = sources.map(s => s?.id).filter((id): id is string => typeof id === "string");
+  for (const srcId of ids) {
+    if (!engine.idPatterns().wikiSource.some(p => p.test(srcId))) {
+      errors.push(
+        `Invalid source ID format: "${srcId}" (expected a numbered ID such as ADR-{prefix}-NNNN, or {slug}/CHARTER, {slug}/CONTEXT-NAME, {slug}/PLAN-NAME)`,
+      );
+    }
+  }
+  const seen = new Set<string>();
+  for (const srcId of ids) {
+    if (seen.has(srcId)) warnings.push(`Duplicate source ID: "${srcId}"`);
+    seen.add(srcId);
+  }
+  if (opts?.checkSources && opts.sourceIdIndex) {
+    for (const srcId of ids) {
+      if (!opts.sourceIdIndex.has(srcId)) warnings.push(`Source ID "${srcId}" not found in source/ documents`);
     }
   }
 
-  // 7. Initiative overview naming
-  if (category === "initiative" && opts?.fileName && opts.fileName !== "overview.md") {
-    errors.push(`Initiative overview page must be named "overview.md" (got "${opts.fileName}")`);
-  }
-
-  // 8. last_operation validity (covered by Zod enum)
-  const lastOp = fm.last_operation as string | undefined;
-  if (lastOp && !(WIKI_OPERATIONS as readonly string[]).includes(lastOp)) {
-    errors.push(`Invalid last_operation: "${lastOp}" (expected: ${WIKI_OPERATIONS.join(", ")})`);
-  }
-
-  // 9. Sources validation
-  const sources = fm.sources;
-  if (sources !== undefined) {
-    if (!Array.isArray(sources)) {
-      errors.push("sources must be an array");
-    } else {
-      // Validate source ID formats
-      for (const srcId of sources) {
-        const matchesPattern = engine.idPatterns().wikiSource.some(p => p.test(srcId as string));
-        if (!matchesPattern) {
-          errors.push(
-            `Invalid source ID format: "${srcId}" (expected: ADR-{prefix}-NNNN, RFC-{prefix}-NNNN, EVID-{prefix}-NNNN, {slug}/CHARTER, {slug}/CONTEXT-NAME, or {slug}/PLAN-NAME)`,
-          );
-        }
-      }
-
-      // Duplicate check
-      const seen = new Set<string>();
-      for (const srcId of sources) {
-        if (seen.has(srcId as string)) warnings.push(`Duplicate source ID: "${srcId}"`);
-        seen.add(srcId as string);
-      }
-
-      // Source resolution
-      if (opts?.checkSources && opts.sourceIdIndex) {
-        for (const srcId of sources) {
-          if (!opts.sourceIdIndex.has(srcId as string)) {
-            warnings.push(`Source ID "${srcId}" not found in source/ documents`);
-          }
-        }
-      }
-    }
-  }
-
-  // 10. Agent refs format validation
-  const agentRefs = fm.agent_refs;
-  if (agentRefs !== undefined) {
-    if (!Array.isArray(agentRefs)) {
-      errors.push("agent_refs must be an array");
-    } else {
-      for (const ref of agentRefs) {
-        if (!isValidAgentRef(ref as string)) {
-          warnings.push(
-            `agent ref "${ref}" doesn't match the expected pattern — use a rule id (e.g. R-01, T-02) or a workspace-relative artifact path (e.g. output/ai/my-initiative-agent/skills/foo/SKILL.md)`,
-          );
-        }
-      }
-    }
-  }
-
-  // 11. last_updated date format (covered by Zod regex, but extra check for custom msg)
-  const lastUpdated = fm.last_updated as string | undefined;
-  if (lastUpdated && !/^\d{4}-\d{2}-\d{2}$/.test(lastUpdated)) {
-    errors.push(`Invalid last_updated format: "${lastUpdated}" (expected: YYYY-MM-DD)`);
-  }
-
-  // 12. Index check
+  // 7. Index check
   if (opts?.checkIndex && opts.indexContent !== undefined && opts.relFromWiki) {
     if (!opts.indexContent.includes(opts.relFromWiki)) {
       warnings.push(`Page not found in index.md (looked for "${opts.relFromWiki}")`);

@@ -58,7 +58,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
         category: "rule",
         intent: "enforce",
         initiative: "my-initiative",
-        sources: ["ADR-PROJ-0001"],
+        sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
       },
       "# Naming\nThe body names no ids.",
     );
@@ -71,7 +71,13 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
     // wiki/index.md is matched by WIKI_SKIP_FILES → never scanned.
     ws.writeWiki(
       "index.md",
-      { title: "Index", category: "guide", intent: "execute", initiative: "my-initiative", sources: ["ADR-PROJ-0001"] },
+      {
+        title: "Index",
+        category: "guide",
+        intent: "execute",
+        initiative: "my-initiative",
+        sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
+      },
       "# Index",
     );
     // …but WIKI_SKIP_FILES REPLACES SKIP_FILES for the wiki walk, so a `_template-`
@@ -83,7 +89,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
         category: "guide",
         intent: "execute",
         initiative: "my-initiative",
-        sources: ["ADR-PROJ-0001"],
+        sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
       },
       "# Template",
     );
@@ -369,7 +375,7 @@ describe("orphansCore — wiki pages count as documents", () => {
         category: "rule",
         intent: "enforce",
         initiative: "my-initiative",
-        sources: ["ADR-PROJ-0001"],
+        sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
       },
       "# Naming\nThe body names no ids.",
     );
@@ -488,7 +494,7 @@ describe("refsCore/orphansCore — wiki pages when no initiative directory exist
         category: "rule",
         intent: "enforce",
         initiative: "my-initiative",
-        sources: ["ADR-PROJ-0001"],
+        sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
       },
       "# Naming\nThe body names no ids.",
     );
@@ -563,7 +569,7 @@ describe("refsCore — a non-string entry inside `links`", () => {
   });
 });
 
-describe("refsCore — a non-string entry inside a wiki `sources`", () => {
+describe("refsCore — a malformed entry inside a wiki `sources`", () => {
   let ws: TempWorkspace;
 
   beforeAll(() => {
@@ -581,7 +587,8 @@ describe("refsCore — a non-string entry inside a wiki `sources`", () => {
         category: "rule",
         intent: "enforce",
         initiative: "my-initiative",
-        sources: [{ id: "ADR-PROJ-0001" }],
+        // Neither entry is an { id, resource } map: a number, and a bare id string.
+        sources: [12345, "ADR-PROJ-0001"],
       },
       "# Naming\nThe body names no ids.",
     );

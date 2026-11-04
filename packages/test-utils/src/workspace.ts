@@ -171,3 +171,20 @@ export class TempWorkspace {
     rmSync(this.root, { recursive: true, force: true });
   }
 }
+
+/**
+ * Wiki-page frontmatter in OKF v0.2 shape from the shorthand the fixtures write: `category`
+ * becomes `type`, string `sources` become `{ id, resource }` entries, and `last_updated`
+ * becomes `generated`. Keys already in the new shape pass through.
+ */
+export function okfPage(fm: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fm)) {
+    if (k === "category") out.type = v;
+    else if (k === "sources" && Array.isArray(v))
+      out.sources = v.map(s => (typeof s === "string" ? { id: s, resource: `../source/${s}.md` } : s));
+    else if (k === "last_updated") out.generated = { at: `${String(v)}T00:00:00Z`, by: "process:test" };
+    else if (k !== "last_operation") out[k] = v;
+  }
+  return out;
+}

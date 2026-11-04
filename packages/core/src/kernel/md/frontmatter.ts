@@ -5,11 +5,19 @@ import type { Frontmatter } from "../types.js";
 /**
  * Normalize a value parsed by gray-matter / js-yaml:
  * - Date objects → "YYYY-MM-DD" strings
+ * - Date objects one level down in a map → full ISO 8601 date-time strings
  * - Other values pass through unchanged
  */
 function normalizeValue(val: unknown): unknown {
   if (val instanceof Date) {
     return val.toISOString().slice(0, 10);
+  }
+  // A nested map holds date-times, not dates: a wiki page's `generated.at` (OKF v0.2)
+  // keeps its time, normalized to UTC.
+  if (val && typeof val === "object" && !Array.isArray(val) && Object.getPrototypeOf(val) === Object.prototype) {
+    return Object.fromEntries(
+      Object.entries(val as Record<string, unknown>).map(([k, v]) => [k, v instanceof Date ? v.toISOString() : v]),
+    );
   }
   return val;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage } from "@docs-mcp/test-utils";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { validateSourceFrontmatter } from "../source-schema.js";
 import { validateReportFrontmatter } from "../report-schema.js";
@@ -80,7 +80,7 @@ const WIKI_FULL: Record<string, unknown> = {
 function wiki(over: Record<string, unknown> = {}, omit: string[] = []): Record<string, unknown> {
   const base: Record<string, unknown> = { ...WIKI_FULL };
   for (const k of omit) delete base[k];
-  return { ...base, ...over };
+  return okfPage({ ...base, ...over });
 }
 
 // ── validateSourceFrontmatter ────────────────────────────────────────────────
@@ -546,57 +546,47 @@ describe("validateWikiFrontmatter", () => {
 
   it("reports missing required fields", () => {
     const r = validateWikiFrontmatter(ws.engine, {});
-    for (const f of [
-      "title",
-      "summary",
-      "initiative",
-      "category",
-      "intent",
-      "sources",
-      "last_updated",
-      "last_operation",
-    ]) {
+    for (const f of ["type", "title", "summary", "initiative", "sources", "generated"]) {
       expect(r.errors).toContain(`Missing required field: ${f}`);
     }
   });
 
-  it("flags an invalid category", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "bogus" }));
-    expect(r.errors.some(e => e.startsWith('Invalid category: "bogus" (expected: '))).toBe(true);
+  it("flags a type the configuration does not declare", () => {
+    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "bogus" }), { parentDir: "guides" });
+    expect(r.errors.some(e => e.startsWith('Invalid type: "bogus"'))).toBe(true);
   });
 
-  it("flags an invalid intent", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ intent: "bogus" }));
-    expect(r.errors.some(e => e.startsWith('Invalid intent: "bogus" (expected: '))).toBe(true);
+  it("warns when intent differs from the type default", () => {
+    const r = validateWikiFrontmatter(ws.engine, wiki({ intent: "enforce" }), { parentDir: "guides" });
+    expect(r.warnings).toContain('Intent "enforce" differs from type default "execute" for type "guide"');
   });
 
-  it("warns when intent differs from the category default", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "rule", intent: "execute" }));
-    expect(r.warnings).toContain('Intent "execute" differs from category default "enforce" for category "rule"');
-  });
-
-  it("errors when the category does not match the parent directory", () => {
+  it("errors when the type does not match the parent directory", () => {
     const r = validateWikiFrontmatter(ws.engine, wiki({ category: "rule", intent: "enforce" }), {
       parentDir: "guides",
     });
-    expect(r.errors).toContain('Category "rule" expects directory "rules/" but file is in "guides/"');
+    expect(r.errors).toContain('Type "rule" expects directory "rules/" but file is in "guides/"');
   });
 
-  it("requires an initiative-overview page to be named overview.md", () => {
+  it("requires an initiative page to have the file name its type sets", () => {
     const bad = validateWikiFrontmatter(ws.engine, wiki({ category: "initiative", intent: "orient" }), {
       fileName: "index.md",
     });
-    expect(bad.errors).toContain('Initiative overview page must be named "overview.md" (got "index.md")');
+    expect(bad.errors).toContain('A "initiative" page must be named "overview.md" (got "index.md")');
 
     const good = validateWikiFrontmatter(ws.engine, wiki({ category: "initiative", intent: "orient" }), {
       fileName: "overview.md",
     });
-    expect(good.errors.some(e => /Initiative overview page must be named/.test(e))).toBe(false);
+    expect(good.errors.some(e => /must be named/.test(e))).toBe(false);
   });
 
-  it("flags a malformed last_updated date", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ last_updated: "01-2026" }));
-    expect(r.errors).toContain('Invalid last_updated format: "01-2026" (expected: YYYY-MM-DD)');
+  it("requires generated.at to be a date-time with an offset", () => {
+    const r = validateWikiFrontmatter(
+      ws.engine,
+      wiki({ generated: { at: "2026-01-01", by: "process:test" } }, ["last_updated"]),
+      { parentDir: "guides" },
+    );
+    expect(r.errors.some(e => e.startsWith("generated.at: Expected an ISO 8601 date-time"))).toBe(true);
   });
 
   it("flags a source ID that does not match any known pattern", () => {
@@ -613,42 +603,6 @@ describe("validateWikiFrontmatter", () => {
       parentDir: "guides",
     });
     expect(r.warnings).toContain('Duplicate source ID: "ADR-PROJ-0001"');
-  });
-
-  it("warns about agent_refs that do not match the expected pattern", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ agent_refs: ["R-01", "bad"] }), { parentDir: "guides" });
-    expect(r.warnings.some(w => w.startsWith('agent ref "bad" doesn\'t match the expected pattern'))).toBe(true);
-    expect(r.warnings.some(w => /agent ref "R-01"/.test(w))).toBe(false);
-  });
-
-  // A page backing a skill/sub-agent/hook has no per-rule id to cite, so the artifact-path form
-  // is the only way it can record the back-link. The documented contract always allowed it; the
-  // pattern did not, which made the correct usage warn.
-  it("accepts an artifact path as an agent_ref", () => {
-    const r = validateWikiFrontmatter(
-      ws.engine,
-      wiki({ agent_refs: ["output/ai/my-initiative-agent/skills/review-skill/SKILL.md"] }),
-      { parentDir: "guides" },
-    );
-    expect(r.warnings.some(w => /agent ref/.test(w))).toBe(false);
-  });
-
-  it("accepts an artifact path under a relocated agent root", () => {
-    // `agent.root` is per-initiative config, so the pattern must not be anchored to output/ai/.
-    const r = validateWikiFrontmatter(
-      ws.engine,
-      wiki({ agent_refs: ["custom/agent-root/hooks/block-writes/HOOK.md"] }),
-      { parentDir: "guides" },
-    );
-    expect(r.warnings.some(w => /agent ref/.test(w))).toBe(false);
-  });
-
-  it("rejects absolute and traversing agent_ref paths", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ agent_refs: ["/etc/passwd", "../../secrets/keys.md"] }), {
-      parentDir: "guides",
-    });
-    expect(r.warnings.some(w => /agent ref "\/etc\/passwd"/.test(w))).toBe(true);
-    expect(r.warnings.some(w => /agent ref "\.\.\/\.\.\/secrets\/keys\.md"/.test(w))).toBe(true);
   });
 
   it("warns about sources missing from the source index when checkSources is on", () => {

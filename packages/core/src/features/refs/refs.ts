@@ -9,6 +9,7 @@ import { getInitiativeDirs, dirExists, walkMarkdown } from "../../kernel/fs/walk
 import { extractBody } from "../../kernel/md/frontmatter.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
+import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
 
 // The inline-id regex is derived from the engine's initiative prefixes (memoized on
 // the engine, dropped when a manifest changes). A fresh non-global-state copy is built
@@ -109,9 +110,8 @@ function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[
   collect(file.fm.resolves, "resolves");
   collect(file.fm.refined_by, "refined_by");
 
-  // Wiki pages use top-level `sources` array instead of `links`; route through collect()
-  // so a non-string entry is skipped, not thrown on (matching every other field).
-  collect(file.fm.sources, "sources");
+  // Wiki pages cite their documents in `sources` ({ id, resource } entries, OKF v0.2).
+  collect(wikiSourceIds(file.fm.sources), "sources");
 
   const body = extractBody(file.raw);
   const bodyOffset = file.raw.length - body.length;

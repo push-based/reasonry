@@ -22,6 +22,7 @@ import {
   collectWikiFilesSync,
   type DocRecord,
 } from "./xrefs-index.js";
+import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
 
 export interface XrefIssue {
   file: string;
@@ -218,12 +219,11 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
         continue;
       }
       if (!fm) continue;
-      const sources = Array.isArray(fm.sources) ? fm.sources : [];
+      const sources = wikiSourceIds(fm.sources);
       if (!sources.length) continue;
       const relPath = engine.relativePath(wikiFile);
       const pageId = (fm.id as string) || relPath;
       for (const src of sources) {
-        if (typeof src !== "string") continue;
         const target = index.get(src);
         if (!target) continue; // existence handled by wiki validation; drift-only here
         const targetStatus = (target.fm.status as string) || "";

@@ -14,6 +14,7 @@ import { initiativePrefix } from "./steps/initiative-prefix.js";
 import { flatDecisions } from "./steps/flat-decisions.js";
 import { statusSets } from "./steps/status-sets.js";
 import { workspaceFiles } from "./steps/workspace-files.js";
+import { okfPages } from "./steps/okf-pages.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -46,6 +47,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   flatDecisions,
   statusSets,
   workspaceFiles,
+  okfPages,
 ];
 
 export interface MigrationReport {

@@ -710,7 +710,7 @@
       );
     if (node.date) head.append(el("span", {}, node.date));
     if (node.initiative) head.append(el("span", {}, node.initiative));
-    if (node.category) head.append(el("span", {}, `${node.category} · ${node.intent || ""}`));
+    if (node.wiki_type) head.append(el("span", {}, `${node.wiki_type} · ${node.intent || ""}`));
     $("doc-title").textContent = node.title;
     $("doc-summary").textContent = node.summary || "";
     $("doc-summary").hidden = !node.summary;
@@ -725,8 +725,8 @@
     row("Owners", node.owners.join(", "));
     row("Reviewers", node.reviewers.join(", "));
     row("Aliases", node.aliases.join(", "));
-    if (node.last_updated)
-      row("Last updated", `${node.last_updated}${node.last_operation ? ` (${node.last_operation})` : ""}`);
+    if (node.generated_at)
+      row("Generated", `${node.generated_at}${node.generated_by ? ` by ${node.generated_by}` : ""}`);
     if (node.created) row("Created", `${fmtDate(node.created)} (${relTime(node.created)})`);
     if (node.modified)
       row(

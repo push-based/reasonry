@@ -4,7 +4,7 @@ import { validateSourceCore } from "../source.js";
 import { validateWikiCore } from "../wiki.js";
 import { validateXrefsCore } from "../xrefs.js";
 import { validate } from "../run.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage } from "@docs-mcp/test-utils";
 
 // validator.test.ts already covers extractBodyLinks + validateXrefsCore body-links.
 // This file complements it with validateSourceCore / validateWikiCore frontmatter
@@ -270,7 +270,7 @@ describe("validateSourceCore", () => {
 // Base for a wiki page that is clean under the fixture initiative (rules/ dir,
 // rule/enforce, a schema-valid source id, no source-resolution or index checks).
 function validWiki(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  return {
+  return okfPage({
     title: "A Rule Page",
     summary: "Summary of the rule",
     initiative: "my-initiative",
@@ -280,7 +280,7 @@ function validWiki(overrides: Record<string, unknown> = {}): Record<string, unkn
     last_updated: "2026-01-01",
     last_operation: "generate",
     ...overrides,
-  };
+  });
 }
 
 describe("validateWikiCore", () => {
@@ -320,7 +320,7 @@ describe("validateWikiCore", () => {
     ws.writeWiki("guides/misplaced.md", validWiki());
     const result = await validateWikiCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
-    expect(errs).toContain('Category "rule" expects directory "rules/" but file is in "guides/"');
+    expect(errs).toContain('Type "rule" expects directory "rules/" but file is in "guides/"');
     expect(result.valid).toBe(false);
   });
 
@@ -355,7 +355,7 @@ describe("validateWikiCore", () => {
     const lenient = await validateWikiCore(ws.engine);
     expect(lenient.totalErrors).toBe(0);
     expect(lenient.totalWarnings).toBe(1);
-    expect(lenient.issues[0].warnings[0]).toContain('Intent "understand" differs from category default "enforce"');
+    expect(lenient.issues[0].warnings[0]).toContain('Intent "understand" differs from type default "enforce"');
     expect(lenient.valid).toBe(true);
 
     const strict = await validateWikiCore(ws.engine, { strict: true });
