@@ -1,0 +1,216 @@
+{
+  "$id": "https://unpkg.com/@docs-mcp/core@3/schema/docs-mcp.config.schema.json",
+  "title": "docs-mcp workspace configuration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "roots": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "wiki": {
+          "type": "string"
+        }
+      },
+      "required": ["source", "wiki"],
+      "additionalProperties": false
+    },
+    "documents": {
+      "type": "object",
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validStatuses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["types", "validStatuses"],
+      "additionalProperties": false
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "tokenize": {
+                "type": "string",
+                "enum": ["strict", "forward", "reverse", "full"]
+              },
+              "resolution": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 9
+              }
+            },
+            "required": ["field", "tokenize", "resolution"],
+            "additionalProperties": false
+          }
+        },
+        "tagFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "storeFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "encoder": {
+          "type": "string",
+          "enum": ["Exact", "Default", "Normalize", "LatinBalance", "LatinAdvanced", "LatinExtra", "LatinSoundex"]
+        },
+        "context": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "resolution": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 9
+            },
+            "bidirectional": {
+              "type": "boolean"
+            }
+          },
+          "required": ["depth", "resolution", "bidirectional"],
+          "additionalProperties": false
+        },
+        "cache": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "suggest": {
+          "type": "boolean"
+        },
+        "statusPenalties": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "minScore": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wholeQueryWeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "fields",
+        "tagFields",
+        "storeFields",
+        "encoder",
+        "context",
+        "cache",
+        "suggest",
+        "statusPenalties",
+        "minScore",
+        "wholeQueryWeight"
+      ],
+      "additionalProperties": false
+    },
+    "templates": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aliases": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "flagUnknown": {
+            "type": "boolean"
+          },
+          "maxLines": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "summaryMaxWords": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "summaryMaxSentences": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "noQuestionsIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["required", "optional", "aliases", "flagUnknown", "noQuestionsIn"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "roots", "documents", "search", "templates"],
+  "additionalProperties": false
+}

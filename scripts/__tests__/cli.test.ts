@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { main, USAGE } from "@docs-mcp/cli/main.js";
@@ -226,5 +226,42 @@ describe("dispatcher", () => {
     expect(await main(["nope"], io())).toBe(2);
     expect(errs.join("")).toContain('docs-mcp: unknown command "nope"');
     expect(await main([], io())).toBe(2);
+  });
+});
+
+describe("docs-mcp compile", () => {
+  it("prints the validated configuration as JSON", async () => {
+    expect(await main(["compile"], io())).toBe(0);
+    const printed = JSON.parse(logs.join(""));
+    expect(printed.version).toBe(1);
+    expect(printed.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
+  });
+
+  it("refuses a configuration the engine refuses, with the message and no stack", async () => {
+    writeFileSync(join(ws.root, "docs-mcp.config.json"), JSON.stringify({ roots: { source: "s", wiki: "w" } }));
+    expect(await main(["compile"], io())).toBe(1);
+    expect(errs.join("")).toMatch(/^docs-mcp: .*docs-mcp\.config\.json: .*Run `docs-mcp migrate`/);
+  });
+});
+
+describe("docs-mcp migrate", () => {
+  it("plans by default, applies with --execute, and then finds nothing to do", async () => {
+    writeFileSync(
+      join(ws.root, "docs-mcp.config.json"),
+      JSON.stringify({ roots: { source: "source/initiatives", wiki: "wiki" } }),
+    );
+    expect(await main(["migrate"], io())).toBe(0);
+    expect(logs.join("")).toMatch(/Planned \(dry run/);
+    expect(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8")).version).toBeUndefined();
+
+    expect(await main(["migrate", "--execute"], io())).toBe(0);
+    expect(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8")).version).toBe(1);
+    logs = [];
+    expect(await main(["migrate"], io())).toBe(0);
+    expect(logs.join("")).toMatch(/up to date/);
+  });
+
+  it("rejects an unknown flag as a usage error", async () => {
+    expect(await main(["migrate", "--force"], io())).toBe(2);
   });
 });

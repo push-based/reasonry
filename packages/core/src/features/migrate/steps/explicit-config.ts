@@ -1,6 +1,6 @@
 /**
- * Step `explicit-config`: write every configuration value into docs-mcp.config.json and
- * set `version: 1`.
+ * Step `explicit-config`: write every configuration value into docs-mcp.config.json, set
+ * `version: 1`, and point `$schema` at the configuration's JSON Schema.
  *
  * Before version 1 the engine filled a missing file, block, or field from defaults in its
  * schema and dropped unknown fields without a word. Version 1 has no defaults and rejects
@@ -8,6 +8,7 @@
  * defaults below are a frozen copy of that schema's, and they never change.
  */
 import type { MigrationStep } from "../run.js";
+import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
 
 const CONFIG = "docs-mcp.config.json";
 
@@ -182,6 +183,7 @@ export function explicitLegacyConfig(raw: unknown, dropped: string[] = []): Json
   }
 
   return {
+    $schema: CONFIG_SCHEMA_URL,
     version: 1,
     roots: fill(d.roots, given.roots, "roots.", dropped),
     documents: fill(d.documents, given.documents, "documents.", dropped),
