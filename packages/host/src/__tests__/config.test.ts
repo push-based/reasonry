@@ -47,7 +47,7 @@ describe("discoverConfig + resolveConfig", () => {
     const cfg = resolveConfig(dir, found.fileConfig);
     expect(cfg.roots.source).toBe(join(dir, "source/initiatives"));
     expect(cfg.roots.wiki).toBe(join(dir, "wiki"));
-    // Key order is part of the docs://config resource's bytes.
+    // Resolving keeps the file's key order.
     expect(Object.keys(cfg)).toEqual(Object.keys(presetConfig()));
   });
 

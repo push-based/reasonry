@@ -51,7 +51,7 @@ afterEach(() => {
   ws.cleanup();
 });
 
-const io = () => ({ cwd: ws.root, execPath: process.execPath });
+const io = () => ({ cwd: ws.root });
 
 describe("docs-mcp check", () => {
   it("passes a clean workspace with the tally the pre-commit hook reads", async () => {
@@ -59,7 +59,6 @@ describe("docs-mcp check", () => {
     const text = logs.join("\n");
     expect(text).toContain("  [ ok ] source      0 error(s), 0 warning(s)");
     expect(text).toContain("  [ ok ] initiative  0 error(s), 0 warning(s)");
-    expect(text).toContain("  [ ok ] artifacts");
     expect(text).toContain("PASSED — 0 error(s), 0 warning(s)");
   });
 

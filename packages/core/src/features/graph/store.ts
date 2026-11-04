@@ -3,7 +3,7 @@
  * from, and reporting whether it is still fresh.
  */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { getInitiativeSlugs, walkMarkdown } from "../../kernel/fs/walk.js";
@@ -121,56 +121,4 @@ export async function checkStatus(
   const paths = new Set([...Object.keys(recorded), ...Object.keys(current)]);
   const changed = [...paths].filter(p => recorded[p] !== current[p]).sort();
   return { fresh: false, changed };
-}
-
-export function getGraphStatus(engine: Engine): {
-  exists: boolean;
-  nodeCount?: number;
-  edgeCount?: number;
-  builtAt?: string;
-  sourceHash?: string;
-  schemaVersion?: number | null;
-  /** True when the file exists but this engine refuses to read it (see assertGraphSchemaVersion). */
-  rebuildRequired?: boolean;
-  rebuildReason?: string;
-} {
-  if (!existsSync(engine.graphPath)) return { exists: false };
-  try {
-    const raw = readFileSync(engine.graphPath, "utf-8");
-    let graph: GraphFile;
-    try {
-      graph = JSON.parse(raw) as GraphFile;
-    } catch (err) {
-      // The file is there but not parseable — report it the way a version mismatch is
-      // ("present but unreadable, rebuild it"), not as a missing file.
-      return {
-        exists: true,
-        rebuildRequired: true,
-        rebuildReason: `graph.json is not valid JSON: ${(err as Error).message}`,
-      };
-    }
-    // Report the version mismatch instead of throwing: this is the status/resource
-    // surface, and "the file is there but unreadable, rebuild it" is the useful answer.
-    // The refusal that actually protects query results lives in loadGraph.
-    let rebuildRequired = false;
-    let rebuildReason: string | undefined;
-    try {
-      assertGraphSchemaVersion(graph.meta, "graph.json");
-    } catch (err) {
-      rebuildRequired = true;
-      rebuildReason = (err as Error).message;
-    }
-    return {
-      exists: true,
-      nodeCount: graph.meta.node_count,
-      edgeCount: graph.meta.edge_count,
-      builtAt: graph.meta.built_at,
-      sourceHash: graph.meta.source_hash,
-      schemaVersion: graph.meta.schema_version ?? null,
-      rebuildRequired,
-      ...(rebuildReason ? { rebuildReason } : {}),
-    };
-  } catch {
-    return { exists: false };
-  }
 }

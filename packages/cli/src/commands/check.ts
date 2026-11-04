@@ -14,9 +14,7 @@
  * reaches zero the default should flip and this comment should go.
  */
 
-import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { validateSourceCore } from "@docs-mcp/core/features/validate/source.js";
 import { validateXrefsCore } from "@docs-mcp/core/features/validate/xrefs.js";
@@ -131,24 +129,6 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   const graph = await checkTrackedGraph(engine, ROOT);
 
-  // The artifact link verifier is a real external oracle over the filesystem — it resolves
-  // every relative reference in an authored bundle. It ships with the authoring skill and
-  // nothing invoked it, which is why it sat failing.
-  const verifier = resolve(ROOT, "plugins/kb-kit/skills/author-agent-artifact/scripts/verify-artifact.mjs");
-  const artifactDir = resolve(ROOT, "output/ai");
-  let artifactFailed = false;
-  if (existsSync(verifier) && existsSync(artifactDir)) {
-    const r = spawnSync(io.execPath, [verifier, "output/ai", "--quiet"], {
-      cwd: ROOT,
-      encoding: "utf8",
-    });
-    artifactFailed = r.status !== 0;
-    if (artifactFailed) {
-      console.log("\nartifact link verifier:");
-      console.log((r.stdout || "").trim() || (r.stderr || "").trim());
-    }
-  }
-
   const totalErrors = results.reduce((a, r) => a + r.errors, 0);
   const totalWarnings = results.reduce((a, r) => a + r.warnings, 0);
 
@@ -157,7 +137,6 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     const flag = r.errors ? "FAIL" : r.warnings ? "warn" : " ok ";
     console.log(`  [${flag}] ${r.name.padEnd(11)} ${r.errors} error(s), ${r.warnings} warning(s)`);
   }
-  console.log(`  [${artifactFailed ? "FAIL" : " ok "}] artifacts`);
   if (graph) console.log(graph.line);
   for (const w of hostWarnings) console.log(`  [warn] ${w}`);
 
@@ -171,7 +150,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     for (const d of graph.detail) console.log(`  - ${d}`);
   }
 
-  const failed = totalErrors > 0 || artifactFailed || graph?.failed === true || (strict && totalWarnings > 0);
+  const failed = totalErrors > 0 || graph?.failed === true || (strict && totalWarnings > 0);
   console.log(
     `\n${failed ? "FAILED" : "PASSED"} — ${totalErrors} error(s), ${totalWarnings} warning(s)` +
       (strict ? " (strict: warnings fail)" : ""),

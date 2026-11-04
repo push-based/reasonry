@@ -28,7 +28,6 @@ export default defineConfig({
         "packages/mcp/src/server-external.ts",
         "packages/mcp/src/serve-internal.ts",
         "packages/mcp/src/serve-external.ts",
-        "packages/cli/src/validate-file.ts",
         "packages/cli/src/bin.ts",
         "packages/*/src/index.ts",
         "**/__tests__/**",

@@ -36,7 +36,7 @@ import { buildGraphCore, rebuildGraph } from "../build.js";
 import { buildAdjacency } from "../traverse.js";
 import { contradictions } from "../analyse.js";
 import { deriveBlockedEdges, gatingDocs } from "../derive.js";
-import { computeSourceHash, checkStatus, getGraphStatus, loadGraph } from "../store.js";
+import { computeSourceHash, checkStatus, loadGraph } from "../store.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile, GraphNode, GraphEdge } from "../../../kernel/types.js";
 
@@ -722,22 +722,6 @@ describe("checkStatus", () => {
     const status = await checkStatus(statusWs.engine, "graph.json", { ...legacyMeta, source_hash: "stale" });
     expect(status.fresh).toBe(false);
     expect(status.changed).toEqual(Object.keys(graph.meta.fingerprint!).sort());
-  });
-});
-
-describe("getGraphStatus", () => {
-  // A corrupt graph.json is reported through the same channel a version mismatch uses —
-  // "the file is there but this engine will not read it" (rebuildRequired/rebuildReason) —
-  // rather than as `{exists: false}`, which is the answer for no file at all.
-  it("reports a corrupt graph.json as present-but-rebuild-required", async () => {
-    const statusWs = new TempWorkspace();
-    try {
-      expect(getGraphStatus(statusWs.engine)).toEqual({ exists: false });
-      writeFileSync(join(statusWs.root, "graph.json"), "{corrupt");
-      expect(getGraphStatus(statusWs.engine)).toMatchObject({ exists: true, rebuildRequired: true });
-    } finally {
-      statusWs.cleanup();
-    }
   });
 });
 

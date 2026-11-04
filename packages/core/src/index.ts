@@ -46,7 +46,7 @@ export type {
 // Read entry points
 export { buildGraphCore, rebuildGraph, type BuildGraphOptions } from "./features/graph/build.js";
 export { graphCore, queryGraph } from "./features/graph/query.js";
-export { getGraphStatus, loadGraph } from "./features/graph/store.js";
+export { loadGraph } from "./features/graph/store.js";
 export { validate, type ValidationResult, type ValidateOptions } from "./features/validate/run.js";
 export { validateSourceDocument, type DocumentValidation } from "./features/validate/source.js";
 

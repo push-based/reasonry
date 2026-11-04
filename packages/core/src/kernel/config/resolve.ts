@@ -52,8 +52,7 @@ export function resolveConfig(root: string, fileConfig: unknown, source = "docs-
   }
   const parsed = result.data;
   const abs = (p: string): string => (isAbsolute(p) ? p : join(root, p));
-  // Spread first, then override roots in place: the `docs://config` resource
-  // serializes this object, and its key order is part of what a client sees.
+  // Spread first, then override roots in place, so the key order stays the file's.
   return {
     ...parsed,
     roots: {

@@ -6,16 +6,14 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { withLogging, type Logger } from "./logger.js";
 import { createExternalTools } from "../tools/external.js";
 
 export interface ExternalServerOptions {
   engine: Engine;
   pkg: { name: string; version: string };
-  logger: Logger;
 }
 
-export function createExternalServer({ engine, pkg, logger }: ExternalServerOptions): McpServer {
+export function createExternalServer({ engine, pkg }: ExternalServerOptions): McpServer {
   const server = new McpServer(
     {
       name: `${pkg.name}-external`,
@@ -42,7 +40,7 @@ Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documen
     },
   );
 
-  for (const tool of createExternalTools(engine).map(withLogging(logger))) {
+  for (const tool of createExternalTools(engine)) {
     server.registerTool(
       tool.name,
       {

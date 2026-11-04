@@ -8,7 +8,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { getInitiativeSlugs } from "@docs-mcp/core/kernel/fs/walk.js";
 import { createTools } from "../tools/index.js";
-import { registerResources } from "./resources.js";
 import { registerPrompts } from "./prompts.js";
 import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
@@ -64,7 +63,6 @@ Workflow tips:
     );
   }
 
-  registerResources(server, engine);
   registerPrompts(server, engine);
   return server;
 }

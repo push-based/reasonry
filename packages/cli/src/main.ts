@@ -12,9 +12,8 @@
  *
  * Every command returns an exit code and never calls process.exit, so a piped stdout
  * always flushes: 0 success, 1 findings or failure, 2 usage, 3 a migration question waits
- * for a human answer. The shims at
- * scripts/check.ts and packages/cli/src/validate-file.ts route through here, which is what
- * keeps the pre-commit hook and the write-time guard on one code path.
+ * for a human answer. The shim at
+ * scripts/check.ts routes through here.
  */
 
 import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
@@ -22,8 +21,6 @@ import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
 export interface CliIo {
   /** The workspace directory: where the config is discovered and paths are relative to. */
   cwd: string;
-  /** The Node binary, for the artifact verifier `check` spawns. */
-  execPath: string;
 }
 
 export const USAGE = [
@@ -43,10 +40,7 @@ export const USAGE = [
   "",
 ].join("\n");
 
-export async function main(
-  argv: string[],
-  io: CliIo = { cwd: process.cwd(), execPath: process.execPath },
-): Promise<number> {
+export async function main(argv: string[], io: CliIo = { cwd: process.cwd() }): Promise<number> {
   try {
     return await dispatch(argv, io);
   } catch (err) {

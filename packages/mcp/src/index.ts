@@ -9,4 +9,3 @@ export { createExternalServer, type ExternalServerOptions } from "./server/exter
 export { createTools } from "./tools/index.js";
 export { createExternalTools } from "./tools/external.js";
 export { defineTool, type ToolDef, type ToolResult, type ToolAnnotations } from "./tool-types.js";
-export { createLogger, resolveGitUser, withLogging, type Logger } from "./server/logger.js";

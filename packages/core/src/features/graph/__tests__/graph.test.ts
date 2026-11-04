@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { graphCore } from "../query.js";
 import { buildGraphCore } from "../build.js";
-import { getGraphStatus } from "../store.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
@@ -977,26 +976,5 @@ describe("graph.json schema version guard", () => {
     });
     if (!("nodes" in ok)) throw new Error("expected nodes result");
     expect(ok.nodes.map(n => n.id)).toEqual([]);
-  });
-
-  it("getGraphStatus reports the mismatch instead of throwing", async () => {
-    const statusDir = mkdtempSync(join(tmpdir(), "graph-version-status-"));
-    const statusEngine = createEngine({ root: statusDir, config: presetConfig() });
-    try {
-      writeFileSync(join(statusDir, "graph.json"), JSON.stringify(legacyGraph()));
-      const stale = getGraphStatus(statusEngine);
-      expect(stale.exists).toBe(true);
-      expect(stale.schemaVersion).toBeNull();
-      expect(stale.rebuildRequired).toBe(true);
-      expect(stale.rebuildReason).toMatch(/rebuild_graph required/);
-
-      writeFileSync(join(statusDir, "graph.json"), JSON.stringify(legacyGraph(GRAPH_SCHEMA_VERSION)));
-      const fresh = getGraphStatus(statusEngine);
-      expect(fresh.rebuildRequired).toBe(false);
-      expect(fresh.schemaVersion).toBe(GRAPH_SCHEMA_VERSION);
-      expect(fresh.rebuildReason).toBeUndefined();
-    } finally {
-      rmSync(statusDir, { recursive: true, force: true });
-    }
   });
 });
