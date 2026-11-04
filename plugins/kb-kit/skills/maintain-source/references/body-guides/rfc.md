@@ -1,4 +1,4 @@
-# RFC Mode
+# RFC body guide
 
 ## When RFC vs ADR
 

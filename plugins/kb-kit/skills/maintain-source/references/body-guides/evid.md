@@ -1,4 +1,4 @@
-# EVID Mode
+# EVID body guide
 
 ## When to Create
 
@@ -77,7 +77,7 @@ the newer EVID.
 | ---------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
 | **PoC Validation**           | Validation matrix (ADR req → status), implementation notes, gap analysis | EVID-PROJ-0004: cache-invalidation PoC vs ADR-PROJ-0005 |
 | **Module Scoring**           | Scoring rubric, module table, summary stats, priority bands              | EVID-PROJ-0006: module readiness                       |
-| **Stakeholder Confirmation** | Meeting context, key decisions/quotes, action items                      | EVID-PROJ-0005: executive sponsorship post-demo             |
+| **Stakeholder Confirmation** | Meeting context, key decisions (paraphrased), action items                      | EVID-PROJ-0005: executive sponsorship post-demo             |
 | **Failure Analysis**         | Timeline, root cause, impact, lessons learned                            | EVID-PROJ-0003: deployment rollback post-mortem   |
 
 ## Provenance (Relocated EVIDs)

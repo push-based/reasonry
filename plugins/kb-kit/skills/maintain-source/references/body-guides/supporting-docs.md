@@ -1,4 +1,4 @@
-# Supporting Docs
+# Supporting documents
 
 The body guide for the files in an initiative's `plan/` and `context/` folders. Each is a document
 of the type its folder names: `get_config` lists the types, their ID forms, and their folders. Unlike
@@ -22,7 +22,7 @@ Run `validate` after the write.
 | `plan/dependencies.md` | Blockers with owner, fallback | New dependency or resolution |
 | `plan/rollout-plan.md` | Adoption sequence, rollout gates | Shipping scope known |
 | `context/charter.md` | Scope, goals, constraints sections | Mandate shifts, new constraints |
-| `context/stakeholders.md` | Name, role, responsibilities | New people, role changes |
+| `context/stakeholders.md` | Role, team, responsibilities | New roles or teams, role changes |
 | `context/glossary.md` | Term + definition (alphabetical) | New term in any ADR/RFC |
 
 ## Rules

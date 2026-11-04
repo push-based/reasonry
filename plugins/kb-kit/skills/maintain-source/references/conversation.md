@@ -4,6 +4,8 @@ Every kb-kit skill talks to the person the same way when it needs a decision. Th
 place that order lives. `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`,
 `bootstrap-initiative`, and `migrate-initiative` all follow it.
 
+Talk to the person in the language they write in.
+
 ## Two forms
 
 The form follows what the answer does.

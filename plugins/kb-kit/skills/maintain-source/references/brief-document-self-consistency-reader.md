@@ -116,3 +116,8 @@ why: nine reads over three documents went 9 → 1 → 4, 3 → 1 → 5, and 10 �
 4 of 17 behaviour-changing defects came from fixing an earlier finding. Rereading produces more
 edits, not fewer defects. So never present your report as a pass, and state what you couldn't
 settle.
+
+## Context compaction recovery
+
+If your context is compacted mid-read, reread this brief, confirm `target`, and reread the target
+from the beginning. A partial inventory produces false findings on both sides.

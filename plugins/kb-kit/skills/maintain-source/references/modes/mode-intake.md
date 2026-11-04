@@ -106,7 +106,8 @@ Then ask each draft-ADR question on its own.
   the plan names was updated, or skipped with a reason.
 - Tracking: add an entry to `source/raw/decisions-extracted.md` with the source file, each
   candidate, and its outcome: the new ID, still pending, or applied to a supporting file. Follow the
-  shape of the latest entry.
+  shape of the latest entry. On a first run, when the file doesn't exist yet, create it, and this
+  rule is the whole shape.
 
 ## 6. Retire the material
 

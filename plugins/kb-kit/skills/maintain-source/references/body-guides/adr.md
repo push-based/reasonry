@@ -1,4 +1,4 @@
-# ADR Mode
+# ADR body guide
 
 `scaffold_document` writes the ADR's required headings from the configuration (`get_config`, the
 `adr` type's `template`). What each section needs:
@@ -28,7 +28,7 @@ Marked ✓ below are checked by `validate` as warnings; the rest are read at rev
 
 | Section        | Cap                                                                                                            |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `summary`      | ✓ 3 sentences. What was decided and what it replaces. No argument, no method notes, no section references       |
+| `summary`      | ✓ The configured sentence cap; aim for 1–3. What was decided and what it replaces. No argument, no method notes, no section references       |
 | Context        | ~250 words. What forced the choice, quantified. Not a literature review, not a drafting history                |
 | Decision       | Numbered points. Each is one bold claim plus ≤ 3 sentences, or a table. A point needing more is two points, or belongs in an RFC |
 | Consequences   | ≤ 5 positive, ≤ 5 negative, one sentence each. No citations                                                      |

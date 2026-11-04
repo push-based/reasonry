@@ -78,6 +78,9 @@ Write the outcome into the ADR's `## Challenge` section before you call `transit
 Outcome: accepted | deferred | rejected.
 ```
 
+When the gate runs again on an ADR it deferred, keep the earlier record. Add a new dated entry,
+with its own table and outcome, under the same `## Challenge` heading.
+
 "No findings" counts only when the checks named in the section ran. A challenge that searched badly
 and found nothing is worse than none: it reads as a pass.
 

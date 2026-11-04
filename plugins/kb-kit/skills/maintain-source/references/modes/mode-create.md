@@ -37,7 +37,8 @@ ADR from evidence never starts as `accepted`.
 ## 2. Check, then scaffold
 
 1. **Read the tag vocabulary.** `get_config` with the initiative returns its tags. If the initiative
-   isn't named, ask: the initiatives are in `get_config`'s answer.
+   isn't named, ask: the initiatives are in `get_config`'s answer. If the person named no tags, pick
+   them from the vocabulary by the material's topic, and ask if you're unsure.
 2. **Check for an existing document.** Run `search` on the title and the concept, `list_documents`
    with the likely tags, and `read_document` on each close hit.
 
@@ -50,9 +51,11 @@ ADR from evidence never starts as `accepted`.
 
    Tell the person the verdict and the documents you compared.
 3. **Scaffold.** Call `scaffold_document` with the type, initiative, title, tags, and owners (team
-   names), and `execute: false`. Show the preview, then call again with `execute: true`. Keep what
-   the tool writes: the next free ID, the frontmatter, and the type's required headings from the
-   configuration. Write under those headings.
+   names), and `execute: false`. The type is a name `get_config` lists, such as `adr`, `rfc`,
+   or `evidence`. The tool also takes `evid` for `evidence`, but `doc_type` and every other tool
+   use `evidence`. Show the preview, then call again with `execute: true`. Keep what the tool writes:
+   the next free ID, the frontmatter, and the type's required headings from the configuration.
+   Write under those headings.
 
 ## 3. Write the body
 
