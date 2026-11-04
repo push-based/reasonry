@@ -19,6 +19,7 @@ import { transitionStatusTool } from "./transition-status.js";
 import { rebuildGraphTool } from "./rebuild-graph.js";
 import { reportIssueTool } from "./report-issue.js";
 import { recoverInitiativeTool } from "./recover-initiative.js";
+import { scaffoldInitiativeTool } from "./scaffold-initiative.js";
 
 export type { ToolDef } from "../tool-types.js";
 
@@ -46,6 +47,7 @@ export function createTools(engine: Engine): ToolDef[] {
     // reports/ is a directory this surface already owns — review-reports triages it.
     reportIssueTool(engine),
     recoverInitiativeTool(engine),
+    scaffoldInitiativeTool(engine),
   ];
 }
 
