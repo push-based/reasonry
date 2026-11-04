@@ -5,8 +5,13 @@ of the type its folder names: `get_config` lists the types, their ID forms, and 
 an ADR, RFC, or EVID, these files accumulate rather than being written once, so the guide is a
 matrix of what goes where plus the rules for adding to a file someone else shaped.
 
-`intake` step 5 is the usual caller. The rules hold for any mode that touches these files. A new
-file in one of these folders needs frontmatter: `scaffold_document` writes it.
+`intake` step 5 is the usual caller. The rules hold for any mode that touches these files.
+
+No tool creates these files: `scaffold_document` and `upsert_document` take only ADR, RFC, and EVID.
+To start one, copy the frontmatter of `context/charter.md`, then set `doc_type`, `id`, `title`, and
+`status` from the type's entry in `get_config`: its ID form and its first status. In the preset,
+`plan/roadmap.md` gets `doc_type: plan`, `id: PLAN-ROADMAP`, and `status: active`. Run `validate`
+after the write.
 
 ## Update Matrix
 

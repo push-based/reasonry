@@ -41,7 +41,7 @@ ADR from evidence never starts as `accepted`.
    | Situation | Do |
    | --- | --- |
    | A document already records the same decision, question, or evidence | Don't create. Update it, or switch to [transition](./mode-transition.md) |
-   | The new decision replaces an accepted ADR | Create it, then supersede the old one in transition |
+   | The new decision replaces an accepted ADR | Create it and name the ADR it replaces in Context. Supersede the old one in [transition](./mode-transition.md) after the new one is accepted |
    | The new material is supporting data for an ADR or RFC | Create an EVID and add it to that document's `links` |
    | The material is distinct | Create |
 
@@ -65,9 +65,10 @@ Then write `summary`: 1–3 sentences on what was decided, proposed, or found.
 
 ## 4. Link and assign
 
-- **Links.** Add related IDs to `links`. Add `succeeded_by` or `refined_by` on an older document this
-  one replaces or refines, and `resolves` on an ADR that answers an RFC. Each structural field goes
-  on one side only.
+- **Links.** Add related IDs to `links`. Add `refined_by` on an older document this one refines, and
+  `resolves` on an ADR that answers an RFC. A `succeeded_by` on an older document this one replaces
+  waits until this one binds: [transition](./mode-transition.md) writes it. Each structural field
+  goes on one side only.
 - **Reviewers.** Name the teams the decision binds, never a person.
 
 ## 5. Finish

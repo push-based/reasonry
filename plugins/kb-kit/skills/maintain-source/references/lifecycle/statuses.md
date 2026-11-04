@@ -4,6 +4,9 @@ How a document moves between statuses, and how it retires. The status names here
 `get_config` lists the names a workspace uses for each type: the first status is where a new
 document starts, and `live: true` marks a status a reader acts on.
 
+A document is *provisional* when it's an ADR or an RFC in its type's first status (in the preset, a
+`draft` ADR or an `open` RFC). Any other document in a `live` status *binds*.
+
 The status lives in the frontmatter only. A document never moves to another folder when its status
 changes.
 
@@ -14,7 +17,7 @@ changes.
 | ADR | `draft` | `accepted` | The person accepts it after the [challenge gate](./challenge-gate.md) | The gate's outcome goes into `## Challenge` |
 | ADR | `draft` | `rejected` | The person declines it | The reason goes into Context |
 | ADR | `accepted` | `superseded` | Another ADR replaces it, or it stopped applying | `succeeded_by`, or a `reason` when nothing replaces it |
-| RFC | `open` | `resolved` | An accepted ADR answers it | `succeeded_by` on the RFC, `resolves` on the ADR |
+| RFC | `open` | `resolved` | An accepted ADR answers it | `resolves: [<RFC>]` on the ADR. Nothing on the RFC |
 | RFC | `open` | `rejected` | The question is dropped, or another RFC holds it | The reason, and the surviving RFC for a duplicate |
 | EVID | `active` | `superseded` | Newer evidence measures the same thing | `succeeded_by` names the newer EVID |
 | Report | `open` | `resolved` | The maintainers acted on it, or declined it | A `resolution` block |
@@ -26,16 +29,18 @@ An ADR that waits on an outside condition stays `accepted`. Its body states the 
 ## Retiring a document
 
 **Everything is written on the retiring document. Nothing is written on its successor.** The graph
-derives the other direction, and a reverse field would declare one relation twice.
+derives the other direction, and a reverse field would declare one relation twice. RFC resolution is
+the one exception: the answering ADR asserts the relation with `resolves`, so the RFC gets no field
+and no banner.
 
 | Pattern | Status | Field on the retiring document | The banner says |
 | --- | --- | --- | --- |
 | Supersede | `superseded` | `succeeded_by: [<ID>]` | What the successor took over, and whether it reversed the decision or absorbed it |
 | Absorb (a merge moved the content) | `superseded` | `succeeded_by: [<target>]` | *Absorbed*: the content now lives in the target |
 | Retire with no successor | `superseded` | none; `transition_status` takes a `reason` | Why it stopped applying |
-| Resolve an RFC | `resolved` | `succeeded_by: [<ADR>]` | Which ADR settled it. The ADR carries `resolves` |
 
-`transition_status` writes the status, the date, `succeeded_by`, and a one-line banner. The banner
+For `superseded`, `transition_status` writes the status, the date, `succeeded_by` or the `reason`,
+and a one-line banner. For any other status, it writes only the status and the date. The banner
 records that a successor exists, not how much it took. Replace it with the sentence a later reader
 acts on:
 
@@ -78,6 +83,7 @@ resolution:
   note: "<what was done, or why nothing was>"
 ```
 
-A declined report is `resolved` with `action: no-action-needed` and the reason in `note`. `severity`
+Then replace the placeholder under the report's `## Resolution` heading with what was done, or why
+nothing was. A declined report is `resolved` with `action: no-action-needed` and the reason in `note`. `severity`
 on an open report marks that a person has read it. A report that is real but not yet fixed stays
 `open` with its severity.

@@ -17,13 +17,14 @@ tags from its frontmatter.
 | --- | --- | --- |
 | **Reversals** | `list_documents` with the candidate's tags and each status that isn't `live` for ADRs (`get_config`), plus `search` on the topic | A retired or rejected ADR on the same ground. Read its banner or Context for why it ended |
 | **Evidence currency** | `read_document` on each EVID in the candidate's `links` | A linked EVID that is `superseded`, or one whose `Last changed` or measurement date makes it doubtful |
-| **Open threads** | `list_documents` with `doc_type: rfc` and `doc_type: report`, status `open`, filtered by the tags | An open RFC this ADR answers or should acknowledge, or an open report on the same ground |
+| **Open threads** | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags. Then `list_documents` with `doc_type: report`, the report type's first status, and the initiative, with no tag filter: reports carry no tags. Keep the reports whose `related_sources` name the candidate, an ID in its `links`, or a binding ADR that shares its tags | An open RFC this ADR answers or should acknowledge, or an open report on the same ground |
 
 ## 2. Read for conflicts and applicability
 
-Read only what step 1 found, plus the `live` ADRs that share the candidate's tags.
+Read only what step 1 found, plus the binding ADRs ([statuses.md](./statuses.md)) that share the
+candidate's tags.
 
-- **Conflicts.** Does the candidate contradict, or quietly narrow, a `live` ADR? Run the
+- **Conflicts.** Does the candidate contradict, or quietly narrow, a binding ADR? Run the
   group-reading brief from `sweep-corpus`
   ([brief-group-reader.md](../../../sweep-corpus/references/brief-group-reader.md)) on the
   candidate and those ADRs, asking for contradictions only.
@@ -42,9 +43,17 @@ with your recommendation first:
 | Option | What happens |
 | --- | --- |
 | **Keep** | The finding stands as a known tension. The ADR names it in Consequences or Open Questions |
-| **Fix** | You edit the ADR now: a missing link, a `succeeded_by` on an older ADR the candidate replaces, an actor or pass condition, a sentence on the tension |
-| **Defer** | The ADR stays `draft` until the finding is settled. Name what settles it |
+| **Fix** | You edit the candidate: a missing link, a sentence that names an older ADR the candidate replaces, an actor or pass condition that the ADR or its sources already state, a sentence on the tension |
+| **Defer** | The ADR stays in its first status until the finding is settled. Name what settles it |
 | **Reject** | The finding sinks the decision. The ADR becomes `rejected` |
+
+If closing a gap needs an actor, a time, or a pass condition that nobody has stated, recommend
+Defer. Inventing it at acceptance is authoring, not accepting.
+
+Ask every finding before you edit anything. Then apply all the Fix answers in one editing pass.
+Before each edit, find the sections that cite the number, restate the rule, or use the definition
+you change, and update them in the same pass. A fix applied on its own breaks what depends on it,
+and no second read follows to catch that.
 
 A finding about a **different** document, such as a stale reference or a wrong supersession
 elsewhere, isn't fixed here. File it with `report_issue` (`type: contradiction` or `drift`, the IDs in
@@ -73,4 +82,14 @@ Outcome: accepted | deferred | rejected.
 and found nothing is worse than none: it reads as a pass.
 
 Then apply the outcome with `transition_status`: `accepted`, `rejected` with the reason in Context,
-or no call at all for a deferral.
+or no call at all for a deferral. If the ADR is accepted and names an older ADR that it replaces, ask
+next whether to supersede the older one, as its own question in
+[transition mode](../modes/mode-transition.md).
+
+## A pre-verdict from a triage pass
+
+A `sweep-corpus` triage row for a provisional ADR carries a pre-verdict: the triager's forecast of
+this gate. `proceed` means it expects no finding, `proceed with edits` means it expects findings
+that a Fix settles, and `hold` means it expects a finding that ends in Defer or Reject. A
+pre-verdict never replaces the gate: run every check here, because the corpus can change between
+the pass and the answer.

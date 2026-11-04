@@ -19,8 +19,9 @@ the human. Raw intake files are the least trustworthy input in the system — re
   against § Classification criteria, and put its three questions to every candidate.
 - For each candidate, run the candidate-side duplicate/overlap check (`search` + `list_documents` +
   `find_references` + `read_document`) and emit a typed **affects-map** against existing docs.
-- Flag any candidate that conflicts with an `live` ADR loudly (this is what spawns a supersession
-  or an RPT report).
+- Flag any candidate that conflicts with a `live` ADR loudly. A conflict with a binding ADR (one
+  past its type's first status) leads to a supersession or a report. A conflict with an ADR still in
+  its first status is a competing proposal: the person picks which one goes on.
 - For transcripts, draft the structured analysis in the section shape under § Classification criteria — paraphrased, neutral, no verbatim quotes in the analysis body, but DO keep a
   locator so intake can verify against the original.
 - Respect the intake sensitivity filter: never surface team-perception, politics, or personal
@@ -177,7 +178,7 @@ skip:
   - { item: <topic>, reason: already-captured <ID> | impl-detail | too-preliminary | out-of-scope-sensitivity }
 
 contradiction_alerts:
-  - { candidate: Cn, conflicts_with: <live ADR ID>, note: "<the clash>" }   # → supersession or a report
+  - { candidate: Cn, conflicts_with: <live ADR ID>, note: "<the clash>" }   # binding ADR → supersession or a report; first-status ADR → competing proposal
 
 notes: <gaps, unreadable sections, ambiguous target initiative — or null>
 ```

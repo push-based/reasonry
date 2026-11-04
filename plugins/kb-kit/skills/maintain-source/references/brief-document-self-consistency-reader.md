@@ -36,12 +36,12 @@ findings; never work from memory of a similar document.
 | Class | The question | A finding looks like |
 | --- | --- | --- |
 | `enumeration_integrity` | Does a stated count match the items listed? | "§3 says eight triggers; six are listed" |
-| `set_collision` | Does a later section redefine a set an earlier one fixed? | "§3 names four tests; §4 runs a different four" |
-| `term_drift` | Is a key term used in two senses without saying so? | "'gate' blocks the release in §2 and files a finding in §4" |
+| `set_collision` | Does a later section redefine a set an earlier one fixed, or restate it as a different property? | "§3 names four tests; §4 runs a different four" · "§2 says five checks *apply* to a change; §6 says five checks *pass*" |
+| `term_drift` | Is a key term used in two senses, or with a weaker or different effect in one place, without saying so? | "'gate' blocks the release in §2 and only files a finding in §4" |
 | `scope_overstatement` | Does a summary claim something the body's detail contradicts? | "Consequences say the checks are mechanical; two are judgement calls" |
 | `orphaned_promise` | Does the document promise to cover something and never do? | "§1 says the rollout section covers migration; it doesn't" |
 | `frontmatter_body_agreement` | Do `title` and `summary` describe what the body decided? | "`summary` says the option is adopted; the body adopts nothing" |
-| `applicability` | Can a reader carry it out? Does each decision point name an actor, a time, and a pass condition? | "The rule defines two outcomes; the index it cites has three, so the third has no rule" |
+| `applicability` | Can a reader carry it out? Does each decision point name an actor, a time, and a pass condition? Do a rule's outcomes cover every value of the scale, index, or bands it measures against? | "The rule defines two outcomes; the index it cites has three bands, so the third has no rule" |
 
 Compare sets by what they contain, not by what they're called: "four tests" and "four questions"
 can be the same set or two different ones. `validate` already checks a stated count against the
@@ -52,8 +52,16 @@ every semantic mismatch.
 
 1. Read the whole target once, in order. A defect between §3 and §7 is invisible to a reader that
    samples.
-2. Build an inventory before judging: every count, every named set and its members, every key term
-   and its sense at each use, every forward promise, and the `title` and `summary` claims.
+2. Build an inventory before judging:
+   - Every count, and every named set with its members and the property that puts an item in it,
+     such as *applies*, *passes*, or *is required*. The same number stated under a second property
+     is a `set_collision`.
+   - Every key term, with its sense and its effect at each use. For a term that names a mechanism,
+     such as a gate, a check, or a review, record whether it blocks, requires, or only records. A
+     weaker or different effect at another use is `term_drift`.
+   - Every scale, index, or set of bands a rule measures against, with the outcomes the rule gives.
+     A value or band with no outcome is an `applicability` finding.
+   - Every forward promise, every statement of fact, and the `title` and `summary` claims.
 3. Run each class and each named check against the inventory. Report every named check, the clean
    ones included.
 4. Put each candidate through the held-tension test.
@@ -64,14 +72,18 @@ every semantic mismatch.
 
 The corpus records disagreements on purpose. Ask in order; the first yes decides.
 
-1. **Does the document label the tension itself?** "Unresolved", "open question", "held
+1. **Does one side state as settled what the other leaves open?** A section states a fact, such as
+   "all three checks are mechanical", and an Open Questions entry, or another passage marked open,
+   asks whether that fact holds → `defect`, located on the section that states it as settled. Open
+   Questions can hold an undecided point; a section that asserts the answer is the defect.
+2. **Does the document label the tension itself?** "Unresolved", "open question", "held
    deliberately", a struck option kept with its reasoning → `held_tension`, severity low.
-2. **Does the contrast sit in a section whose job is to hold positions the document doesn't take?**
+3. **Does the contrast sit in a section whose job is to hold positions the document doesn't take?**
    For an ADR: Alternatives Considered and the negative Consequences. For an RFC: the options,
    Tradeoffs, Risks, Open Questions, Non-Goals. For an EVID: Does Not Validate and Tensions
    Identified. Then it is the section working, not a finding.
-3. **Are both sides current instructions that can't both be followed?** → `defect`.
-4. Otherwise → `defect`, severity low, and say in `notes` why the call was close.
+4. **Are both sides current instructions that can't both be followed?** → `defect`.
+5. Otherwise → `defect`, severity low, and say in `notes` why the call was close.
 
 If you can't tell, report `unclear` and say what would settle it.
 

@@ -32,9 +32,9 @@ accept, or reject.
 
 ## 4. Run the move
 
-Call `transition_status` with `id`, `to_status`, and `execute: false`. Pass `succeeded_by` for a
-successor, or `reason` when a document retires with no successor. Show the preview, then call
-again with `execute: true`.
+Call `transition_status` with `id`, `to_status`, and `execute: false`. For `superseded`, pass
+`succeeded_by` for a successor, or `reason` when nothing replaces the document. The tool writes
+neither field for any other status. Show the preview, then call again with `execute: true`.
 
 Then finish what the tool doesn't write:
 
@@ -42,9 +42,9 @@ Then finish what the tool doesn't write:
 | --- | --- |
 | Supersede, absorb, retire | Replace the one-line banner with the scoped one ([statuses.md](../lifecycle/statuses.md) § Retiring a document) |
 | Reject an ADR | State the reason in Context |
-| Resolve an RFC | Add `resolves: [<RFC>]` to the ADR. Make sure its Decision answers the question. If the ADR answers only part of the RFC, keep the RFC open and update its body instead |
+| Resolve an RFC | Add `resolves: [<RFC>]` to the ADR if it isn't there. That field is the only record of the resolution: the RFC gets no field and no banner. Make sure the ADR's Decision answers the question. If the ADR answers only part of the RFC, keep the RFC open and update its body instead |
 | Reject an RFC | State the reason at the top of the body. For a duplicate, name the RFC that holds the question |
-| Close a report | Add the `resolution` block ([statuses.md](../lifecycle/statuses.md) § Closing a report). Do the work the report asks for first, in the mode that does it |
+| Close a report | Add the `resolution` block, and replace the `## Resolution` placeholder with what was done, or why nothing was ([statuses.md](../lifecycle/statuses.md) § Closing a report). Do the work the report asks for first, in the mode that does it |
 
 ## 5. Clean up
 
@@ -58,7 +58,7 @@ one at a time:
 
 | Type | Outcome | Apply it as |
 | --- | --- | --- |
-| ADR | `accept` | Step 3: the gate interview, then the move |
+| ADR | `accept` | Step 3: the full gate, whatever the row's pre-verdict ([challenge-gate.md](../lifecycle/challenge-gate.md) § A pre-verdict from a triage pass), then the move |
 | ADR | `accept after` | No status change. Add the condition and its owner to the ADR body; the next pass checks it |
 | ADR | `reject` | Move to `rejected`, reason in Context |
 | ADR | `keep` | No change. Report the reason and the next step, one line each |

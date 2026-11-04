@@ -10,11 +10,13 @@ The form follows what the answer does.
 
 | The answer… | Form | Examples |
 | --- | --- | --- |
-| Changes a status, or makes a document binding | **One question at a time** | Accepting or rejecting an ADR, each finding of the challenge gate, a draft ADR written from evidence, a triage outcome, retiring a document, removing one |
+| Changes a status, or makes a document binding | **One question at a time** | Accepting or rejecting an ADR, each finding of the challenge gate, a draft ADR written from evidence, each axis of `research-topic`, a triage outcome, retiring a document, removing a source document |
 | Changes nothing that binds | **One batch, with lines to strike** | An intake plan, links to add, synthesis candidates, wiki pages to refresh, migration answers |
 
 When one run holds both kinds, ask the one-at-a-time questions first. A status change can make a
-batch line moot.
+batch line moot. The exception is a question that rests on what the batch approves: ask it after the
+batch. Intake's draft ADRs from evidence are this case, because a draft can cite EVIDs that the
+intake plan creates.
 
 ## One question at a time
 
@@ -23,8 +25,8 @@ messages in view. A question carries:
 
 1. **The subject:** the document ID and title, or the finding in one sentence.
 2. **The context:** what you found and why it matters, in two or three sentences.
-3. **The sources:** the IDs and sections the finding rests on, with the status of each source
-   that isn't a `live` decision.
+3. **The sources:** the IDs and sections the finding rests on, with the `(<doc_type>, <status>)` of
+   each source that doesn't bind ([statuses.md](./lifecycle/statuses.md)), such as a draft ADR.
 4. **The options**, usually 2 to 4, each with what happens after it.
 5. **Your recommendation**, first among the options, with its reason in one sentence.
 

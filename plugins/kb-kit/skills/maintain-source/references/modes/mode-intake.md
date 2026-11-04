@@ -36,8 +36,10 @@ The triager detects only. Check what comes back, because you can see what it can
 If the triager can't run, because the file is unreadable or the material isn't a file, say so and
 stop. Classifying by hand creates a second version of the triager's rules.
 
-For a transcript, check the analysis draft against the original **now**. Step 6 deletes the
-transcript, and the analysis then becomes the only record of it.
+For a transcript, save the triager's `analysis_draft` next to the original, with the original's
+name and an `-analysis` suffix: `source/raw/<date>-<slug>-analysis.md`. Check it against the
+original **now**. Step 6 deletes the transcript, and the analysis then becomes the only record of
+it.
 
 ## 2. Confirm the duplicates
 
@@ -56,7 +58,8 @@ to create.
 For each kept cluster, read the EVIDs and ask: do they assert the same approach, technique, or
 constraint? Evidence that measures different things isn't a cluster, however close the graph puts
 it. Where they agree, the plan gets a **draft ADR from evidence** (create mode § An ADR written from
-evidence). Each draft is its own question to the person, after the batch.
+evidence). Each draft is its own question to the person, after the batch, as
+[conversation.md](../conversation.md) allows for a question that rests on the batch.
 
 ## 4. Agree the plan
 
@@ -67,6 +70,9 @@ Show the plan as one batch ([conversation.md](../conversation.md)), then wait:
 
 ### Triage review
 - <what the triager returned, and what your review changed>
+
+### Transcript analysis
+- `source/raw/<date>-<slug>-analysis.md`: <what your check against the original changed>
 
 ### Documents to create
 1. <topic> → ADR (the commitment, paraphrased)
@@ -93,7 +99,8 @@ Then ask each draft-ADR question on its own.
 
 ## 5. Write
 
-- Each approved document: [create mode](./mode-create.md). A status change the material settles,
+- Each approved document: [create mode](./mode-create.md). Create the EVIDs before a draft ADR
+  from evidence that cites them: the ADR needs their IDs. A status change the material settles,
   such as an RFC it answers: [transition mode](./mode-transition.md), one question each.
 - Supporting files: [supporting-docs.md](../body-guides/supporting-docs.md). Done means every file
   the plan names was updated, or skipped with a reason.
@@ -116,7 +123,8 @@ why in the plan.
 - Created documents stand alone: they never link to the raw material.
 - An analysis, a research brief, and the tracking file stay. They record what intake and research
   concluded.
-- Name files with a date prefix: `2026-03-10-stakeholder-prep.md`.
+- Name files with a date prefix: `2026-03-10-stakeholder-prep.md`. An analysis takes its
+  original's name with an `-analysis` suffix: `2026-03-10-stakeholder-prep-analysis.md`.
 
 ## Returns
 
