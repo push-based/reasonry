@@ -130,6 +130,11 @@ function selfTest() {
 
   const mcp = JSON.parse(readFileSync(join(ROOT, ".mcp.json"), "utf8"));
   assert.deepEqual(mcp.mcpServers[SERVER.name], stdio, ".mcp.json starts the engine major ENGINE_MAJOR names");
+  const skills = join(ROOT, "skills");
+  for (const file of readdirSync(skills, { recursive: true }).filter(f => f.endsWith(".md"))) {
+    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@docs-mcp\/cli@(\d+)/g))
+      assert.equal(Number(major), ENGINE_MAJOR, `skills/${file} names ${ref}, not the engine major ENGINE_MAJOR names`);
+  }
 
   const toml = tomlEntry(tomlEntry('model = "x"\n\n[mcp_servers.other]\ncommand = "o"\n'));
   assert.equal(toml.match(/\[mcp_servers\.docs-mcp\]/g).length, 1, "toml: one entry after two runs");

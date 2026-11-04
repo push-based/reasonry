@@ -44,8 +44,8 @@ it. The engine packages share one version. A change to the workspace configurati
 `docs-mcp migrate` step that brings an older workspace up to date.
 
 kb-kit starts the engine by major version. When the engine's major version changes, update
-`ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs` and the command in `plugins/kb-kit/.mcp.json`;
-the plugin's self-test fails while the two disagree.
+`ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs`, the command in `plugins/kb-kit/.mcp.json`, and
+every `@docs-mcp/cli@N` in the skills; the plugin's self-test fails while they disagree.
 
 ## Before you commit
 
