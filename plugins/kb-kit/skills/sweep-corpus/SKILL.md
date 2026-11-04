@@ -175,17 +175,23 @@ Two halves:
   `self_superseded_ref` warnings from `validate`: they cover a `live` document's links to every
   document that isn't `live`, except a `resolved` one, which records how a question was settled.
   Report each finding with its file, the cited ID, and its status.
-- **Claims.** Pick the EVIDs whose figures can disagree with older claims, with `list_documents`
-  and `doc_type: evidence`. Replace `DATE` with the date of the previous pass:
-  - `superseded_evids`: `status: superseded` and `date_since: DATE`. A status change writes the
-    `date` field. A document a migration superseded keeps its old date and doesn't show here.
-  - `changed_evids`: `changed_since: DATE`, and `exclude_status` set to the statuses that aren't `live`. It counts
-    each document's last commit, and documents with uncommitted changes.
+- **Claims and rules.** Pick the EVIDs whose figures and the ADRs whose rules can disagree with
+  older claims, with `list_documents`. Replace `DATE` with the date of the previous pass:
+  - `superseded_evids`: `doc_type: evidence`, `status: superseded`, and `date_since: DATE`. A
+    status change writes the `date` field. A document a migration superseded keeps its old date
+    and doesn't show here.
+  - `changed_evids`: `doc_type: evidence`, `changed_since: DATE`, and `exclude_status` set to the
+    statuses that aren't `live`. It counts each document's last commit, and documents with
+    uncommitted changes.
+  - `superseded_adrs` and `changed_adrs`: the same two calls with `doc_type: adr`. For
+    `changed_adrs`, also exclude the ADR's first status: a provisional ADR sets no rule yet.
 
-  With no previous pass, put every binding EVID in `changed_evids`. If the workspace isn't in git,
-  `changed_since` finds nothing: say so under Not checked and do the same. Run
-  [brief-corpus-claim-auditor.md](./references/brief-corpus-claim-auditor.md) with both lists. It
-  returns every place in `source/` and `output/` that asserts a figure other than the current one.
+  With no previous pass, put every binding EVID in `changed_evids` and every binding ADR in
+  `changed_adrs`. If the workspace isn't in git, `changed_since` finds nothing: say so under Not
+  checked and do the same. Run
+  [brief-corpus-claim-auditor.md](./references/brief-corpus-claim-auditor.md) with all four lists.
+  It returns every place in `source/` and `output/` that asserts a figure other than the current
+  one, or follows a rule that a later binding ADR or EVID replaced.
 
 Fixes go into the batch, each with the mode that applies it.
 

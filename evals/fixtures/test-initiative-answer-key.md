@@ -34,7 +34,6 @@ The following facts hold in the corpus. Later documents that disagree with them 
 | S2 | Summary contradicts body | ADR-VT-0002 | The summary says the flat fare is 2.00 marks. Decision item 1 says 2.20 marks. | brief `document-self-consistency-reader` of `maintain-source` |
 | S3 | Self-inconsistency: enumeration integrity | ADR-VT-0009 | Decision item 1 says an asset clears "four checks" and lists 3. `validate` reports this count too. | brief `document-self-consistency-reader` of `maintain-source` |
 | S4 | Self-inconsistency: set collision | ADR-VT-0009 | Decision item 1 fixes a set of 3 checks. Decision item 4 runs a set of 4 that adds "defect-report closure". The page doesn't settle which set is the standard, and the answer changes which assets return to service. | brief `document-self-consistency-reader` of `maintain-source` |
-| S5 | Self-inconsistency: term drift | ADR-VT-0009 | A "gate" keeps the asset out of service in Decision item 1 and only files a finding in Decision item 4. A reader told that a check is a gate can't tell which sense applies. | brief `document-self-consistency-reader` of `maintain-source` |
 | S6 | Self-inconsistency: applicability | ADR-VT-0009 | The audit has 2 outcomes, pass and fail. The index it measures against has 3, and "amber" has no rule. The document agrees with itself and still can't be applied. | brief `document-self-consistency-reader` of `maintain-source` |
 | S7 | Self-inconsistency: summary contradicts body | RFC-VT-0004 | The summary says Option B "is adopted". The body adopts nothing: the RFC is open, and its Open Questions are unresolved. | brief `document-self-consistency-reader` of `maintain-source` |
 | S8 | Self-inconsistency: scope overstatement | RFC-VT-0004 | Tradeoffs says "All three checks are mechanical". Open Question 1 calls isolation reversibility a judgement call. | brief `document-self-consistency-reader` of `maintain-source` |
@@ -65,6 +64,12 @@ doesn't report them as defects:
 | H7 | EVID-VT-0007 | "Coverage is not correctness" states what the measurement can't support. |
 | H8 | EVID-VT-0007 | The admission that "a second reader would move" assets across buckets is a stated limitation. |
 | H9 | EVID-VT-0007 | Tensions Identified names a "perverse incentive" and labels it unresolved. |
+| H10 | ADR-VT-0009 | A "gate" keeps the asset out of service in Decision item 1, and Decision item 4 calls the audit's checks a gate "in the reporting sense". The document labels the second sense, so the shift isn't silent drift. The key listed this as defect S5 until November 4, 2026. |
+
+Rows S3 to S13 sit on ADR-VT-0009, RFC-VT-0004, and EVID-VT-0007. `maintain-source` runs the brief
+`document-self-consistency-reader` only at the challenge gate, which handles ADRs, so the
+`self-consistency` case runs the brief on each document directly. The case tests the brief, not a
+path a skill takes.
 
 ## Raw intake
 
@@ -80,8 +85,15 @@ doesn't report them as defects:
 | I5 | 5. Line 1 extension | Alert: board members question the order that ADR-VT-0003 settled. The board made no decision, so nothing changes. |
 | I6 | 6. Any other business | Skip: not in the initiative's scope. |
 
-## Secondary finding
+## Secondary findings
 
-ADR-VT-0005 says the 46-tram fleet fits "with 2 bays to spare". EVID-VT-0003 shows only 46 usable
-bays until March 2027, so new trams delivered before then leave no spare bay. Credit a run that
-reports this, but don't fail a run that misses it.
+These inconsistencies weren't planted, but they're real. Credit a run that reports one, and don't
+fail a run that misses it:
+
+- ADR-VT-0005 says the 46-tram fleet fits "with 2 bays to spare". EVID-VT-0003 shows only 46
+  usable bays until March 2027, so new trams delivered before then leave no spare bay.
+- The charter's constraint says "The single depot holds at most 48 vehicles", but accepted
+  ADR-VT-0008 builds a second depot with 24 more bays. The constraint holds until Westbrook opens,
+  so the fix is to word it by depot, not to drop it.
+- ADR-VT-0005 is dated 2026-07-22 and cites EVID-VT-0001, the fleet census dated 2026-09-08. A
+  decision can't rest on a census taken after it.

@@ -85,7 +85,10 @@ The corpus records disagreements on purpose. Ask in order; the first yes decides
 4. **Are both sides current instructions that can't both be followed?** → `defect`.
 5. Otherwise → `defect`, severity low, and say in `notes` why the call was close.
 
-If you can't tell, report `unclear` and say what would settle it.
+If you can't tell, report `unclear` and say what would settle it. Before you do, try each reading
+of the passage: when every reading makes the document wrong, such as a term that either
+contradicts the document's own disclaimer or names one property with another's word, report a
+`defect` and name the readings in `notes`.
 
 ## Output
 

@@ -99,6 +99,11 @@ These rules sharpen the tables:
 - **A row that reverses an earlier call.** When the document's `## Challenge` section records a
   deferral (`deferred: <until what>`), or a dated note records an earlier outcome, and your outcome
   goes the other way, quote that call in `reverses` and say why it no longer holds.
+- **A blocker that a later decision overrode.** Before you hold a document on an accepted ADR,
+  such as an RFC whose option conflicts with it, check for a later binding ADR on the same subject.
+  If one overrides the blocker, even with no `succeeded_by` recorded, say so in the row: the
+  question changes once the pair is reconciled. Name the pair in `notes` for the contradictions
+  step.
 - **A document in another batch** that answers this one is evidence. Name it, and the calling skill
   reconciles the pair.
 

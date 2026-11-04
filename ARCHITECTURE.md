@@ -282,8 +282,14 @@ The skill eval on November 4, 2026 (5 cases, $8.49) found 22 of the answer key's
 follows an overtaken fare rule, because the drift step audits evidence figures, not rules, and it
 called S5's term drift a held tension. It left S12 unclear and gave T5 without the fare
 contradiction behind it. The step 3
-reader also reported real inconsistencies the key doesn't list, such as ADR-VT-0005's spare depot
-bays.
+reader also reported 3 real inconsistencies that weren't planted. The key lists them as secondary
+findings, which a run gets credit for but doesn't fail on.
+
+After that run, the key moved S5 to the held tensions, because the document labels the second
+sense. The drift step and the claim auditor check rules as well as figures, the self-consistency
+reader reports a defect when every reading of a term makes the document wrong, and the triager
+checks whether a later decision overrode the blocker it holds a document on. A rerun of the drift
+case on the same day ($1.61) found SC2 along with SC1, SC3, and SC4.
 
 For how to run each, see [Run the evals](CONTRIBUTING.md#run-the-evals).
 
