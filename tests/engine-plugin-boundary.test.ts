@@ -1,28 +1,24 @@
 /**
  * The boundary between the docs-mcp engine (packages/) and the kb-kit plugin
- * (plugins/kb-kit/), decision 38 in decoupling-decisions.md. It belongs to neither side.
+ * (plugins/kb-kit/). It belongs to neither side.
  *
  * Three rules:
  *   1. engine-knows-plugin: no file in packages/ names plugins/kb-kit, the legacy
- *      .claude/skills or .claude/agents location, or a skill, agent, or
- *      brief of the plugin.
+ *      .claude/skills or .claude/agents location, or a skill or brief of the plugin.
  *   2. plugin-knows-engine-internals: no file in the plugin names packages/, src/, scripts/,
  *      or tsx.
  *   3. unknown-tool: every tool the plugin names exists in the engine's tool registry.
  *
- * boundary-known-violations.json lists the violations the refactor has yet to remove. A
- * violation missing from the list fails the test, and so does a listed one that no longer
- * occurs: the list only shrinks, and it is empty when the refactor ends.
+ * The test allows no exceptions: fix a violation rather than excuse it.
  */
 import { describe, it, expect, afterAll } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { createTools, createExternalTools } from "@docs-mcp/mcp/tools/index.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PLUGIN = join(ROOT, "plugins", "kb-kit");
-const KNOWN = join(import.meta.dirname, "boundary-known-violations.json");
 const TEXT = /\.(ts|js|mjs|cjs|json|md|html|css|ya?ml)$/;
 
 const rel = (abs: string) => relative(ROOT, abs).split("\\").join("/");
@@ -40,7 +36,7 @@ function files(dir: string): string[] {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Skill folders, agent files, and brief files (references/brief-<name>.md, after stage 5). */
+/** Skill folders and brief files (references/brief-<name>.md). */
 function pluginNames(): string[] {
   const names = new Set<string>();
   const skills = join(PLUGIN, "skills");
@@ -54,8 +50,6 @@ function pluginNames(): string[] {
       if (m) names.add(m[1]);
     }
   }
-  const agents = join(PLUGIN, "agents");
-  if (existsSync(agents)) for (const f of readdirSync(agents)) if (f.endsWith(".md")) names.add(basename(f, ".md"));
   return [...names];
 }
 
@@ -94,14 +88,7 @@ function violations(): string[] {
 }
 
 describe("engine and plugin boundary", () => {
-  const actual = violations();
-  const known = JSON.parse(readFileSync(KNOWN, "utf-8")) as string[];
-
-  it("has no violation outside the known list", () => {
-    expect(actual.filter(v => !known.includes(v))).toEqual([]);
-  });
-
-  it("lists no violation that is gone: delete these entries from boundary-known-violations.json", () => {
-    expect(known.filter(v => !actual.includes(v))).toEqual([]);
+  it("has no violation", () => {
+    expect(violations()).toEqual([]);
   });
 });

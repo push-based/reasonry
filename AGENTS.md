@@ -32,12 +32,8 @@ The engine and the plugin are separated by these principles:
 ## The boundary test
 
 `tests/engine-plugin-boundary.test.ts` enforces principles 1 and 2 and checks that every tool the
-plugin names exists in the engine's tool registry. `tests/boundary-known-violations.json` lists
-the violations that exist today. The list only shrinks:
-
-- Don't add an entry to the list. Fix the violation instead.
-- After you remove a violation, delete its entry. The test fails on a listed violation that no
-  longer occurs.
+plugin names exists in the engine's tool registry. The test allows no exceptions: if it fails, fix
+the violation.
 
 ## Contract changes
 
