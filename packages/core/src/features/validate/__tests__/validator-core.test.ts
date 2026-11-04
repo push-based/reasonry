@@ -467,8 +467,8 @@ describe("validateSourceCore — provenance completeness", () => {
 });
 
 // ── Wiki-source-drift (RFC-KI-0005) ──────────────────────────────────────────
-// An active wiki page whose `sources` cite a source doc that has since become
-// superseded or archived is stale. Detection lives in validateXrefsCore (mirrors
+// An active wiki page whose `sources` cite a source doc that is no longer live
+// (superseded, rejected, resolved, …) is stale. Detection lives in validateXrefsCore (mirrors
 // the source-side stale_ref check) and is reported as a `wiki_source_drift` warning.
 
 describe("validateXrefsCore — wiki-source-drift", () => {
@@ -515,6 +515,20 @@ describe("validateXrefsCore — wiki-source-drift", () => {
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
     expect(drift).toHaveLength(1);
     expect(drift[0].message).toContain("superseded ADR-PROJ-0003 (superseded by unknown)");
+  });
+
+  it("warns when a wiki page cites a rejected source", () => {
+    ws.writeSource(
+      "my-initiative/decisions/ADR-PROJ-0004-no.md",
+      validAdr({ id: "ADR-PROJ-0004", status: "rejected" }),
+    );
+    ws.writeWiki("rules/page.md", validWiki({ sources: ["ADR-PROJ-0004"] }));
+    ws.reset();
+
+    const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
+    expect(drift.map(i => i.message)).toEqual([
+      "sources cites rejected ADR-PROJ-0004 — refresh or re-source this wiki page",
+    ]);
   });
 
   it("stays silent when the cited source is current", () => {

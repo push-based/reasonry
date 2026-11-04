@@ -510,3 +510,47 @@ describe("loadGraphIndex stale-graph version guard", () => {
     );
   });
 });
+
+describe("validateXrefsCore stale refs to any status that isn't live", () => {
+  let dir: string;
+  const write = (name: string, fm: string[]) =>
+    writeFileSync(join(dir, `${name}.md`), ["---", ...fm, "---", "Body"].join("\n"));
+
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), "validator-notlive-test-"));
+    const base = (id: string, type: string, status: string) => [
+      `id: ${id}`,
+      `doc_type: ${type}`,
+      `title: ${id}`,
+      `status: ${status}`,
+      "initiative: ini-1",
+    ];
+    write("ADR-N-0001", base("ADR-N-0001", "adr", "rejected"));
+    write("RFC-N-0001", base("RFC-N-0001", "rfc", "resolved"));
+    write("ADR-N-0002", base("ADR-N-0002", "adr", "accepted"));
+    write("ADR-N-0010", [
+      ...base("ADR-N-0010", "adr", "accepted"),
+      'links: ["ADR-N-0001", "RFC-N-0001", "ADR-N-0002"]',
+    ]);
+    write("ADR-N-0011", [...base("ADR-N-0011", "adr", "rejected"), 'links: ["ADR-N-0001"]']);
+  });
+
+  function staleFor(id: string): string[] {
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
+    return result.issues
+      .filter(i => i.id === id && i.type === "stale_ref")
+      .map(i => i.message)
+      .sort();
+  }
+
+  it("flags a rejected ADR and a resolved RFC in a live document's links, and not a live one", () => {
+    expect(staleFor("ADR-N-0010")).toEqual([
+      "links references rejected ADR-N-0001",
+      "links references resolved RFC-N-0001",
+    ]);
+  });
+
+  it("leaves a referrer that isn't live itself alone", () => {
+    expect(staleFor("ADR-N-0011")).toEqual([]);
+  });
+});

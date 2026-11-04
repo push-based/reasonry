@@ -136,7 +136,7 @@ schema file.
 
 The wiki is maintained on request. Changing a source doesn't touch the wiki: `validate` warns with
 `wiki_page_stale` when a source's status date or last change in git is newer than the page's
-`generated.at`, and with `wiki_source_drift` when a page cites a `superseded` source. An export for a consumer is a
+`generated.at`, and with `wiki_source_drift` when a page cites a source that isn't `live`. An export for a consumer is a
 selection of the same concepts in `output/okf/`.
 
 ## The engine

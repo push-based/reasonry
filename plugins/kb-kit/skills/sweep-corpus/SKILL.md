@@ -152,10 +152,8 @@ Two halves:
 - **Mechanical, no brief.** Search `output/` for `_Source: <ID>` citations, and resolve each ID with
   `read_document`. A citation of a document that isn't `live`, or of an ID that doesn't resolve, is
   a finding. For `links`, take the `stale_ref` and `self_superseded_ref` warnings from `validate`:
-  they cover links to `superseded` documents only. For each other status that `get_config` marks
-  `live: false`, call `list_documents` with that status and run `find_references` on each result: a
-  `live` document that names it in `links` is a finding. Report each finding with its file, the
-  cited ID, and its status.
+  they cover a `live` document's links to every document that isn't `live`. Report each finding
+  with its file, the cited ID, and its status.
 - **Claims.** Pick the EVIDs whose figures can disagree with older claims. Run
   `git log --since=DATE --name-only --format= -- source/` for the files committed since the previous
   pass, and `git status --porcelain -- source/` for uncommitted ones. Replace `DATE` with the date of

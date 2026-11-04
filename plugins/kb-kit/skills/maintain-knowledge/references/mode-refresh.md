@@ -9,7 +9,7 @@ Take the target from the request, or from `validate`:
 
 | Request | Pages |
 | --- | --- |
-| None, or "refresh what's stale" | Each page `validate` warns about: `wiki_page_stale` (a source changed after the page was generated) and `wiki_source_drift` (a source is `superseded`) |
+| None, or "refresh what's stale" | Each page `validate` warns about: `wiki_page_stale` (a source changed after the page was generated) and `wiki_source_drift` (a source isn't `live`: superseded, rejected, or resolved) |
 | A page path | That page |
 | A source ID | `find_references` on the ID for the pages that cite it, and `search` on its key concepts for pages that cover it without citing it |
 | A type, such as "all guides" | Each page in that type's folder |

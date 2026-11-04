@@ -33,6 +33,7 @@ Also search for related patterns:
 | **Narrative mention**     | "As decided in old-initiative's ADR-PROJ-0006..."          | Update name and ID, add context note |
 | **Historical context**    | "old-initiative's PoC validated this approach"             | Keep as-is, verify accuracy          |
 | **Superseded reference**  | A live doc's `links` points at a superseded doc            | Repoint at the successor — walk `succeeded_by` to the end of the chain, since it records one hop. Leave `succeeded_by` / `resolves` / `refined_by` entries alone; they are meant to point at retired docs |
+| **Retired reference**     | A live doc's `links` points at a rejected ADR or a resolved RFC | Drop it, or repoint at the document that settled the question: a resolved RFC names it in its body or in the ADR's `resolves` |
 
 ## Step 3 — Generate Fix Plan
 

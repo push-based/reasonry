@@ -1,7 +1,6 @@
 /**
  * Cross-reference integrity: every frontmatter link target and every local body
- * link must resolve, and an active document should not cite a superseded or
- * archived one.
+ * link must resolve, and a live document should not cite one that isn't live.
  */
 
 import { readFileSync } from "node:fs";
@@ -23,6 +22,7 @@ import {
   type DocRecord,
 } from "./xrefs-index.js";
 import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
+import { isLive } from "../../kernel/config/types.js";
 
 export interface XrefIssue {
   file: string;
@@ -79,6 +79,11 @@ function checkableMdPath(target: string): string | null {
   } catch {
     return path;
   }
+}
+
+/** Whether a document's status is live for its type; an unknown type or status counts as live. */
+function docIsLive(engine: Engine, fm: Frontmatter): boolean {
+  return isLive(engine.config, (fm.doc_type as string) || "", (fm.status as string) || "");
 }
 
 function xrefScanDirs(engine: Engine): string[] {
@@ -161,21 +166,28 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       }
     }
 
-    // Stale reference check: active documents should not reference superseded documents
+    // Stale reference check: a live document should not reference a document that isn't
+    // live (superseded, rejected, resolved, …: the configuration's `live: false` statuses)
     // in general "see also" links. Only the flat `links` list is checked — it is the sole
     // untyped "see also" container. The directional top-level fields (`succeeded_by`,
-    // `resolves`, `refined_by`) are expected to point at superseded documents and
+    // `resolves`, `refined_by`) are expected to point at retired documents and
     // stay exempt, which is why they are keyed with "@" and skipped here.
-    const docStatus = (doc.fm.status as string) || "";
-    const isActiveDoc = docStatus !== "superseded";
-    if (isActiveDoc) {
+    if (docIsLive(engine, doc.fm)) {
       const fieldLabel = xrefFieldLabel(FLAT_LINKS_KEY);
       for (const ref of doc.links[FLAT_LINKS_KEY] || []) {
         if (!engine.idPatterns().roleId.test(ref)) continue;
         const target = index.get(ref);
-        if (!target) continue;
+        if (!target || docIsLive(engine, target.fm)) continue;
         const targetStatus = (target.fm.status as string) || "";
-        if (targetStatus === "superseded") {
+        if (targetStatus !== "superseded") {
+          issues.push({
+            file: relPath,
+            id: docId,
+            severity: "warning",
+            type: "stale_ref",
+            message: `${fieldLabel} references ${targetStatus} ${ref}`,
+          });
+        } else {
           const successors = successorsOf(target.fm);
           if (successors.includes(docId)) {
             issues.push({
@@ -242,15 +254,18 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
           }
         }
         const targetStatus = (target.fm.status as string) || "";
-        if (targetStatus === "superseded") {
+        if (!docIsLive(engine, target.fm)) {
           const successors = successorsOf(target.fm);
-          const successorList = successors.length ? successors.join(", ") : "unknown";
+          const cited =
+            targetStatus === "superseded"
+              ? `superseded ${src} (superseded by ${successors.length ? successors.join(", ") : "unknown"})`
+              : `${targetStatus} ${src}`;
           issues.push({
             file: relPath,
             id: pageId,
             severity: "warning",
             type: "wiki_source_drift",
-            message: `sources cites superseded ${src} (superseded by ${successorList}) — refresh or re-source this wiki page`,
+            message: `sources cites ${cited} — refresh or re-source this wiki page`,
           });
         }
       }
