@@ -470,6 +470,19 @@ describe("okf-pages", () => {
     const step = runMigration(dir).steps.find(s => s.id === "okf-pages")!;
     expect(step.questions.map(q => q.key)).toEqual(["wiki/rules/x.md"]);
   });
+
+  it("writes a kept unresolved source with the ID as its resource", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    mkdirSync(join(dir, "wiki/rules"), { recursive: true });
+    writeFileSync(
+      join(dir, "wiki/rules/x.md"),
+      "---\ntitle: X\ncategory: rule\nsources: [ADR-ZZ-0009]\nlast_updated: 2026-02-03\n---\n",
+    );
+    runMigration(dir, { execute: true, answers: { "okf-pages": { "wiki/rules/x.md": "keep" } } });
+    const page = readFileSync(join(dir, "wiki/rules/x.md"), "utf-8");
+    expect(page).toContain("resource: ADR-ZZ-0009");
+    expect(page).not.toContain("resource: ''");
+  });
 });
 
 describe("okf-reserved-files", () => {

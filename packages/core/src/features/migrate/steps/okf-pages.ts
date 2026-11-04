@@ -11,8 +11,9 @@
  * - `last_updated` → `generated: { at: <date>T00:00:00Z, by: "process:docs-mcp-migrate" }`;
  * - `last_operation` and `agent_refs` go.
  *
- * A source ID that matches no document keeps an empty `resource` and asks, keyed by the
- * page path: answer `keep` to leave the entry as it is.
+ * A source ID that matches no document asks, keyed by the page path. Answer `keep` to write the
+ * entry with `resource` set to the ID itself: the schema accepts the page, and `validate` warns
+ * that the resource isn't found until someone fixes the ID.
  */
 import { posix } from "node:path";
 import matter from "gray-matter";
@@ -78,7 +79,7 @@ export const okfPages: MigrationStep = {
         const id = String(entry);
         const target = pathById.get(id);
         if (!target) unresolved.push(id);
-        return { id, resource: target ? posix.relative(wikiRoot, target) : "" };
+        return { id, resource: target ? posix.relative(wikiRoot, target) : id };
       });
       if (unresolved.length && ctx.answer(page) !== "keep") {
         ctx.ask(
