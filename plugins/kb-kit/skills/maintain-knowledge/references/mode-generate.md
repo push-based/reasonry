@@ -6,21 +6,11 @@ Before starting, read [editorial-framework.md](./editorial-framework.md) — it 
 
 ## Step 1: Scope & Discover Sources
 
-Set `SOURCE_ROOT=source/initiatives/<slug>` if scoped, else `source/initiatives/*`.
+Scope the run to one initiative, or to each initiative in turn.
 
-**ADRs by status** (add `initiative` parameter when scoped):
-
-1. Call `list_documents` with `doc_type: "adr", status: "accepted"` (and optionally `initiative`).
-2. Call `list_documents` with `doc_type: "adr", status: "proposed"` (and optionally `initiative`). Repeat for `blocked` and `draft`.
-
-**Exclude** archived and superseded ADRs — verify explicitly.
-
-**Additional sources** (read directly, substitute `$SOURCE_ROOT`):
-
-- RFCs: `$SOURCE_ROOT/proposals/RFC-*.md`
-- Evidence: `$SOURCE_ROOT/evidence/EVID-*.md`
-- Context: `$SOURCE_ROOT/context/{charter,glossary,stakeholders,constraints}.md`
-- Plan: `$SOURCE_ROOT/plan/{roadmap,workstreams,dependencies,rollout-plan}.md`
+Call `list_documents` with the initiative, once per document type and `live` status (`get_config`
+lists them). Documents in a status that isn't `live` never feed a page: leave them out and say
+so.
 
 **Source triage:** Call `search` with topic keywords to discover relevant sources, then call `read_document` with the ID to read summaries before reading full documents. Select which sources to read in full based on summary relevance.
 
@@ -50,7 +40,7 @@ Using the cluster and contradiction data plus the discovered sources, identify:
 - **Recurring workflows** — multi-step processes described across several sources
 - **Background topics** — historical, organizational, or rationale material
 - **Contradictions** — from `contradictions` output plus any detected by reading sources
-- **Provisional areas** — topics that depend on proposed/blocked/draft sources
+- **Provisional areas** — topics that depend on tier 5–6 sources
 - **Likely external-agent tasks** — concrete tasks an MCP-connected agent would probably need to perform using this wiki
 
 Apply the source authority tiers from [editorial-framework.md](./editorial-framework.md) to each cluster.
@@ -92,7 +82,7 @@ Using the source landscape, plan candidate pages. Do NOT map one page per source
 
 For each candidate page, determine:
 
-- **Page path** and **category** (per SCHEMA.md § Page Types)
+- **Page path** and **type** (editorial-framework.md § Page types and structure)
 - **Reader question** — one sentence stating what the page answers
 - **Canonical sources** — tier 1–2 sources grounding the thesis
 - **Provisional sources** — tier 5–6 sources that extend or qualify
@@ -118,7 +108,7 @@ Also evaluate whether a candidate should have a **companion guide**. A companion
 
 Consult [planning-examples.md](./planning-examples.md) for concrete examples of weak vs. strong plans.
 
-Initiative overview lives at `wiki/<initiative>/overview.md`, not in a category subfolder.
+The initiative overview lives at `wiki/<initiative>/overview.md`, not in a type folder.
 
 ## Step 4: Present Editorial Plan & Approve
 
@@ -127,7 +117,7 @@ Present the plan in this format:
 ```markdown
 ### Page Plan — <initiative>
 
-| #   | Page Path | Category | Reader Question | Canonical Sources | Provisional Sources | Confidence | Overlap Notes |
+| #   | Page Path | Type | Reader Question | Canonical Sources | Provisional Sources | Confidence | Overlap Notes |
 | --- | --------- | -------- | --------------- | ----------------- | ------------------- | ---------- | ------------- |
 
 **Excluded Candidates:**
@@ -151,7 +141,8 @@ End with total page count, source count, and a brief rationale for the page set 
 
 If any high-frequency task is left as `none-yet`, explain whether that is due to weak source support or an explicit editorial decision.
 
-**STOP. Wait for user approval.**
+Present it as one batch ([conversation.md](../../maintain-source/references/conversation.md)) and
+wait for the answer.
 
 ## Step 5: Generate Pages
 
@@ -159,60 +150,24 @@ Create in order: rules → guides → context → initiatives.
 
 Per page:
 
-1. Read all cited source documents in full
-2. Synthesize content per SCHEMA.md § Content Rules and page structure conventions
-3. Write frontmatter: `initiative`, `summary`, `category`, `intent`, `sources`, `agent_refs` (if applicable), `last_updated`, `last_operation: generate`
-4. Reconcile frontmatter `sources` with the page body:
-   - every source ID cited in body content must appear in `sources`
-   - remove IDs from `sources` that do not materially feed the page's content or explicit related-source context
-5. Mark content from tier 5–6 sources as provisional
-6. Add `## Related Sources` table (see SCHEMA.md § Related Sources Section)
-7. Verify the page meets the quality bar from [editorial-framework.md](./editorial-framework.md) § Quality Bar
-8. For guide pages, verify that the ordered steps are traceable to cited sources and that the page materially increases task executability relative to related rule pages
+1. Read every cited source in full.
+2. Write the page in its type's structure, with inline citations and the markers from
+   editorial-framework.md § Citations and markers.
+3. Write the frontmatter: `type`, `title`, `summary`, `initiative`, `intent` when it differs from
+   the type's default, `sources` as `{ id, resource }` with `resource` the source file's path
+   relative to the page, and `generated: { at: <now, with offset>, by: "process:maintain-knowledge" }`.
+4. Reconcile `sources` with the body: every cited ID is in `sources`, and nothing in `sources` is
+   unused.
+5. Mark content from tier 5–6 sources as provisional.
+6. End with `## Related Sources`.
+7. Check the page against editorial-framework.md § Quality Bar. For a guide, check that each step
+   traces to a cited source.
 
 ## Step 6: Post-Generation Audit
 
-### 6a: Per-page self-consistency read
-
-Every check below compares a page to something external — its sources, the other pages, the graph.
-Nothing compares a page to **itself**, and a generated page can miscount its own list or contradict
-itself section to section while passing all of them.
-
-**Sub-agent dispatch, one per generated page:** dispatch the `document-self-consistency-reader`
-sub-agent with:
-
-> "target: '<wiki page path>'; doc_kind: wiki. Read it whole and report intra-document defects across
-> the six core classes. named_checks: [<every count this page states, and every pair of sections whose
-> claims cross>]. Distinguish defects from provisional blocks and surfaced contradictions, which are
-> the page doing its job. Do not fix anything."
-
-**Fill `named_checks` per page** — you generated it, so you know which figures it asserts and which
-sections restate each other. Named checks narrow the reader's attention without narrowing its scope;
-all six classes still run.
-
-Dispatch these in parallel while working through the rest of this step. Fix `changes_behaviour: true`
-defects before Step 7; a page that contradicts itself is worse than a missing page, because an agent
-consuming it cannot tell which half to follow.
-
-**One dispatch per page. Do not re-dispatch after fixing.** Read the whole envelope, then apply the
-fixes as a single editing pass, checking each finding's `propagation_targets` and updating every
-section that referenced the changed text in that same pass. Then stop.
-
-Re-reading after fixes does not converge — measured, across nine consecutive reads: every document
-rose on its final pass and none reached a clean one. The reader's own § Why there is no second read carries the figures. The read has no
-oracle, so more rounds means more edits on findings of unmeasured precision, not fewer defects.
-
-Read **severity**, not the finding count. A page dense with tables will almost always return
-something, and an empty envelope is not a pass certificate.
-
-Generated pages need this more than authored ones: they carry the same exposure with less human
-attention on the way out.
-
-### 6b: Set-level review
-
 After all pages are written, review the set:
 
-- **Coverage verification** — call `query_graph` with `command: "coverage"` to confirm no accepted ADRs were missed by the wiki.
+- **Coverage verification** — call `query_graph` with `command: "coverage"` to confirm no tier-1 ADR was missed.
 - **Overlap check** — do any two pages answer substantially the same question? If so, merge before finalizing.
 - **Quality bar** — does each page synthesize across sources, or did any degrade into single-ADR summaries? Rewrite if needed.
 - **Thin page check** — any page with <3 substantive paragraphs likely failed the candidacy test. Consider merging.
@@ -222,10 +177,4 @@ After all pages are written, review the set:
 
 ## Step 7: Finalize
 
-1. Populate `wiki/index.md` (all pages by category).
-2. Append to `wiki/log.md`: `## [YYYY-MM-DD] generate | <summary>` with page count, source count, page list, validation results.
-3. Validate:
-   - Call `validate` with `target: "xrefs"`.
-   - Call `validate` with `target: "wiki"`.
-
-   Fix broken references before completing.
+Run `rebuild_graph`, then `validate`. Fix every error and broken reference before you finish.

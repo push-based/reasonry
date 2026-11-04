@@ -1,6 +1,18 @@
-# Editorial Framework
+# Editorial framework
 
-Shared editorial judgment criteria for all wiki modes. Mode files reference this document — do not duplicate its content inline.
+The editorial rules for every wiki page: what the wiki is for, which sources count, when a page
+deserves to exist, how a page is built, and how it cites. Mode files point here rather than repeat
+it.
+
+## Purpose
+
+The wiki is a synthesis layer over `source/` for two readers: agents choosing which documents to
+read, enforcing constraints, and following procedures; and people who need the rules without
+reading fifty ADRs. It is **not** a summary of ADRs. A page earns its place with knowledge that
+comes from combining decisions: implications no single ADR states, concrete guidance, and
+actionable constraints.
+
+The wiki reads `source/` and never changes it.
 
 ## Source Authority Tiers
 
@@ -8,12 +20,15 @@ Not all sources carry equal weight. Apply this hierarchy when planning pages and
 
 | Tier | Source Type | Role | Behavioral Rule |
 | ---- | ----------- | ---- | --------------- |
-| 1 | Accepted ADRs | Canonical decision backbone | Page thesis must be grounded here |
-| 2 | Charter, constraints, foundational context | Framing authority | May co-anchor a page thesis alongside tier 1 |
-| 3 | Evidence docs (EVID) | Validation authority | Supports and validates claims; does not originate them |
-| 4 | Roadmap, workstreams, dependencies | Operational context | Provides timeline and sequencing; does not define rules |
-| 5 | RFCs (open, resolved) | Proposal-level | May extend, qualify, or forecast; never silently redefine |
-| 6 | Pending, blocked, draft ADRs | Provisional enrichment | Always marked provisional; never forms the core thesis |
+| 1 | ADRs in a `live` status after their first, such as `accepted` | Canonical decision backbone | Page thesis must be grounded here |
+| 2 | Charter and foundational `context/` documents | Framing authority | May co-anchor a page thesis alongside tier 1 |
+| 3 | Evidence (EVID) in a `live` status | Validation authority | Supports and validates claims; does not originate them |
+| 4 | `plan/` documents: roadmap, workstreams, dependencies | Operational context | Provides timeline and sequencing; does not define rules |
+| 5 | Open RFCs | Proposal-level | May extend, qualify, or forecast; never silently redefine |
+| 6 | ADRs in their first status, such as `draft` | Provisional enrichment | Always marked provisional; never forms the core thesis |
+
+**A source in a status that isn't `live` never feeds a page.** `get_config` marks each status. If a
+cited source retires, `validate` warns about the page, and refresh re-derives it from the successor.
 
 ### Rules
 
@@ -141,14 +156,14 @@ A good wiki page must:
 ### Critical (must avoid)
 
 - **One-ADR summary page** — a page that restates a single ADR without cross-cutting synthesis. Absorb into a broader page.
-- **Provisional-as-canonical** — treating proposed/blocked/draft sources as settled truth. Always mark provisional.
+- **Provisional-as-canonical** — treating tier 5–6 sources as settled. Always mark them provisional.
 - **Mechanical source mapping** — creating one page per source cluster without testing page value. Apply the candidacy test.
 
 ### Warning (watch for)
 
 - **Over-splitting** — too many thin pages that could be one strong page. Merge when reader questions overlap.
 - **Background duplication** — the same historical narrative repeated across rule and context pages. Extract to one context page and cross-link. Specifically: tables (ownership, criteria, stakeholder tensions) must live in exactly one page. Other pages reference them via cross-link, not by inlining a copy.
-- **Citation-only update** — adding a source to frontmatter without changing content. If the source matters, the content should change.
+- **Citation-only update** — adding a source to `sources` without changing content. If the source matters, the content should change.
 - **Scope creep** — a page that tries to cover too many topics. If >6 sources are needed, the scope is probably too broad.
 - **Reference-only wiki** — the page set explains architecture and constraints but leaves common implementation tasks to be reconstructed from multiple pages.
 - **Guide starvation** — high-frequency external-agent tasks are covered only by rule pages with no execution surface.
@@ -158,3 +173,94 @@ A good wiki page must:
 - **Mechanical refresh** — replacing source citations without rethinking the page thesis. Refresh is thesis re-evaluation.
 - **Orphan cleanup without knowledge disposition** — deleting a page without recording where the knowledge went.
 - **Flat contradiction handling** — noting a contradiction in a callout without letting it influence page structure.
+
+## Page types and structure
+
+`get_config` lists the page types under `wiki.types`, each with its folder and default intent. The
+preset's types:
+
+| Type | Folder | Intent | Holds |
+| --- | --- | --- | --- |
+| `rule` | `wiki/<initiative>/rules/` | `enforce` | Hard constraints, gates, and implementation patterns |
+| `guide` | `wiki/<initiative>/guides/` | `execute` | Step-by-step procedures for multi-step tasks |
+| `context` | `wiki/<initiative>/context/` | `understand` | Background: history, team model, rationale |
+| `initiative` | `wiki/<initiative>/overview.md` | `orient` | Where an initiative stands, and where to start |
+
+A type the workspace adds, which this framework doesn't describe, follows the `context` structure
+unless the workspace's `AGENTS.md` sets another.
+
+Filenames are kebab-case and descriptive. Type folders stay flat.
+
+**Rule pages:** constraints first, then implementation.
+
+```markdown
+# <Title>
+
+<One sentence on what these rules constrain.>
+
+## Constraints
+- <Constraint> (<source-id>)
+
+## Implementation
+### <Aspect>
+<Concrete example: paths, patterns, imports>
+
+## Rationale
+<Why the constraints exist.>
+
+## Related Sources
+```
+
+**Guide pages:** prerequisites, then numbered steps.
+
+```markdown
+# <Title>
+
+## Prerequisites
+- [ ] <Prerequisite> (<source-id>)
+
+## Steps
+### 1. <First step>
+
+## Related Sources
+```
+
+**Context and overview pages:** explanatory prose, then Related Sources.
+
+## Citations and markers
+
+- **Every factual claim cites its source inline:** `<claim> (<source-id>)`, or several IDs for a
+  claim combined from several sources. No uncited claims.
+- **Synthesis** that no single source states is marked:
+
+  ```markdown
+  > 🔗 **Synthesis:** Combining <point from ID-1> with <point from ID-2> implies <conclusion>.
+  ```
+
+- **Provisional** content from a tier 5–6 source is marked:
+
+  ```markdown
+  > 📋 **Provisional (pending <source-id>):** <claim that may change once it settles>
+  ```
+
+- **Contradictions** between sources are stated, not flattened:
+
+  ```markdown
+  > ⚠️ **Contradiction:** <ID-1> states <A>, but <ID-2> states <B>. This needs a decision.
+  ```
+
+- **Source documents** are named by bare ID, never by a file link: the ID survives any change to
+  the document's file. Other wiki pages are linked with relative Markdown links.
+
+## Related Sources
+
+Every page ends with a `## Related Sources` table of 2–6 IDs. The right column describes what the
+source covers, not what the reader should do with it. More than 6 suggests the page is too broad.
+
+```markdown
+## Related Sources
+
+| Source | Relevance |
+| --- | --- |
+| <source-id> | <what this source covers> |
+```

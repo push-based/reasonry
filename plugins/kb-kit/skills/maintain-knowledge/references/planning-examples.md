@@ -1,6 +1,6 @@
 # Planning Examples
 
-Concrete examples of weak and strong page plans. Use these as reference when evaluating candidate pages during generate and ingest modes.
+Concrete examples of weak and strong page plans. Use these as reference when evaluating candidate pages during generate and refresh.
 
 > The examples below use `my-initiative` for concreteness; the same evaluation applies to any initiative — substitute its slug and document IDs.
 
@@ -8,7 +8,7 @@ Concrete examples of weak and strong page plans. Use these as reference when eva
 
 This plan maps sources to pages by topic keyword without testing candidacy.
 
-| # | Page Path | Category | Sources |
+| # | Page Path | Type | Sources |
 | - | --------- | -------- | ------- |
 | 1 | `wiki/my-initiative/rules/cache-invalidation.md` | rule | ADR-PROJ-0012 |
 | 2 | `wiki/my-initiative/rules/cache-strategy.md` | rule | ADR-PROJ-0043 |
@@ -32,7 +32,7 @@ This plan maps sources to pages by topic keyword without testing candidacy.
 
 This plan groups sources by reader question, tests candidacy, and resolves overlap.
 
-| # | Page Path | Category | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
+| # | Page Path | Type | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
 | - | --------- | -------- | --------------- | ----------------- | ----------- | ---------- | ------------- |
 | 1 | `wiki/my-initiative/rules/cache-invalidation.md` | rule | How does cached data flow from write to invalidation across tiers? | ADR-PROJ-0012, ADR-PROJ-0043, ADR-PROJ-0057 | RFC-PROJ-0004 | high | Scoped to cache write/flow/invalidation. Override surfaces handled in page 2. |
 | 2 | `wiki/my-initiative/rules/cache-overrides.md` | rule | What override surfaces do services expose for caching, and what constraints apply? | ADR-PROJ-0028, ADR-PROJ-0027, ADR-PROJ-0059 | — | high | Caching referenced for context but cache flow stays in page 1. |
@@ -61,7 +61,7 @@ This plan groups sources by reader question, tests candidacy, and resolves overl
 
 This plan keeps a rule page and a guide page that intentionally share sources because they answer different questions.
 
-| # | Page Path | Category | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
+| # | Page Path | Type | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
 | - | --------- | -------- | --------------- | ----------------- | ----------- | ---------- | ------------- |
 | 1 | `wiki/my-initiative/rules/cache-overrides.md` | rule | What override surfaces are allowed, and what constraints govern their use? | ADR-PROJ-0027, ADR-PROJ-0028, ADR-PROJ-0059, ADR-PROJ-0060 | RFC-PROJ-0013 | high | Reference surface for constraints, runtime pieces, and public contracts. |
 | 2 | `wiki/my-initiative/guides/create-cache-override.md` | guide | How do I create a cache override using the approved override mechanisms? | ADR-PROJ-0027, ADR-PROJ-0028, ADR-PROJ-0059, ADR-PROJ-0060 | RFC-PROJ-0013 | high | Shares sources with page 1 by design. Different question: execution, not constraints. |
