@@ -22,10 +22,12 @@ inherits. The decision lives at the disagreements, and a summary smooths them ov
 
 Seven-phase workflow: **Frame → Triangulate → Expand → Read → Map → Hand off → Elicit**
 
-Phases 1–6 map the choice, settle nothing, and write nothing. Phase 7 works the axes into settled
-positions, one at a time, each behind a human answer, and then writes the ADRs in `draft` by the
-rules and body guides of `maintain-source` create mode. The skill never settles an axis on the
-author's behalf, and the person accepts each ADR later, through the challenge gate.
+Phases 1–6 map the choice and settle nothing. They write only the brief, when the person asks to
+keep it, and a `report_issue` for a tension worth tracking (see What This Skill Does Not Do). Phase
+7 works the axes into settled positions, one at a time, each behind a human answer, and then writes
+the ADRs in `draft` by the rules and body guides of `maintain-source` create mode. The skill never
+settles an axis on the author's behalf, and the person accepts each ADR later, through the challenge
+gate.
 
 Phase 7 is optional and separately reachable: a brief that already exists enters at Phase 7 without
 re-running the research.
@@ -141,11 +143,13 @@ A bounded working set, plus an explicit frontier list with prune reasons.
 
    Its findings are the spine of Phase 5's axes: it separates a contradiction (mutually exclusive
    prescriptions) from a tension (differently scoped overlap) and records whether a later document
-   reconciles either side. Build on it rather than re-derive it.
+   reconciles either side. Build on it rather than re-derive it. Keep only `kind: semantic` findings
+   whose both sides are admissible (step 5). A `kind: structural` pair is a status conflict, and a
+   pair with a provisional ADR or an RFC on one side goes in the inventory, not on an axis.
 
-2. **If the axes look like duplication rather than conflict**, run the same brief on the same ID set
-   with `find: [redundancy]`. Two documents saying the same thing twice is a consolidation candidate
-   for `sweep-corpus`, not a decision. Getting this wrong is the most common way a brief invents an
+2. **If the axes look like duplication rather than conflict**, they aren't axes. Two documents saying
+   the same thing twice is a consolidation candidate for `sweep-corpus`, not a decision: name the
+   pair in the brief and route it there. Getting this wrong is the most common way a brief invents an
    axis that doesn't exist.
 
 3. **Read each working-set document yourself** with `read_document`. In an ADR read **Context**,
@@ -159,9 +163,11 @@ A bounded working set, plus an explicit frontier list with prune reasons.
    Apply the discriminating test in [tension-test.md](./references/tension-test.md). Default to
    "merely related" and require the test to pass before calling anything a tension.
 
-5. **Check admissibility as you go.** An ADR in its first status, such as `draft`, grounds nothing,
-   and an **RFC may only establish that an open question exists — never what is true**. A brief is
-   exactly where that line gets crossed, because open questions are its subject matter.
+5. **Check admissibility as you go.** Only a binding document grounds a claim. A provisional ADR (in
+   its type's first status, such as `draft`) grounds nothing, and neither does a document in a status
+   that isn't `live`, such as a `rejected` ADR. An **RFC, in any status, may only establish that an
+   open question exists — never what is true**. A brief is exactly where that line gets crossed,
+   because open questions are its subject matter.
 
 ### Exit criteria
 
@@ -250,7 +256,7 @@ validated; the person told that each one goes through the challenge gate to be a
 | Write an RFC or EVID | `maintain-source` create mode |
 | Author a deliverable document | Nothing in kb-kit; `output/documents/` holds what people write |
 | Produce something that runs | **Nothing here does.** A request for a working artifact states cleanly as a decision question, so Phase 1 passes it through and answers with a brief. Say plainly that this skill ends at a brief and stop. Research still grounds a spec; it never builds one |
-| Write link fields on other documents | `maintain-source`. Phase 7 sets `links` and `resolves` only on the ADRs it writes |
+| Write link fields on other documents | `maintain-source`. Phase 7 sets `links` and `resolves` only on the ADRs it writes. An accepted ADR that a new one overturns is superseded in transition, after the challenge gate accepts the new one |
 | Resolve a tension it found | The author decides; the brief frames, and Phase 7 puts the choice to them |
 | Report corpus defects | `report_issue` (`type: "contradiction"`) — a defect is not a decision input |
 

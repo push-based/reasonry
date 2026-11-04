@@ -37,7 +37,7 @@ Useful groundings: `list_documents` for how many records hold a position, `query
 
 ## Step 3: Ask One Axis
 
-One axis per question. Never batch — answering one axis routinely dissolves or reshapes the next, and a batch cannot show that.
+One axis per question. Never batch — answering one axis routinely dissolves or reshapes the next, and a batch cannot show that. The axis is this skill's form of the one-at-a-time question in [conversation.md](../../maintain-source/references/conversation.md): the heading is the subject, the lines are the context, the table holds the options and their sources, and the recommendation comes first.
 
 Restate the **decision scope** before each question. If the question you are about to ask is about a specific file or this repository's particular configuration rather than a portable rule, that is the signal that the axis has drifted out of scope — stop and say so instead of asking it.
 
@@ -49,23 +49,22 @@ Present each axis in this shape:
 **Scope:** <the decision boundary this question sits inside>
 **What this forces:** <one sentence — what has to be picked>
 **Live state:** <what was read and what it says, or "not state-dependent">
+**Recommendation:** <branch> — <its reason in one sentence> — **its own cost:** <the cost of the option you recommend, not only its benefit>
 
-| | Branch A | Branch B |
+| | Branch A (recommended) | Branch B |
 | - | -------- | -------- |
 | Position | | |
 | Held by | <doc IDs + status> | <doc IDs + status> |
 | **Evidence weight** | <how many records hold it, their provenance, what their own `Does Not Validate` disclaims> | |
 | Cost of taking it | | |
 | Grounding | inherited (<source §>) \| **invented** | |
-
-**Recommendation (if any):** <option> — **its own cost:** <state the cost of the option you are recommending, not only its benefit>
 ```
 
 Rules that make the presentation honest:
 
 - **Show evidence weight, not just positions.** An axis that looks balanced by document count is often not: one unvalidated draft against two accepted records is an asymmetry the human cannot see unless you surface it.
 - **Mark invented options.** Any option not traceable to an admissible source is labelled **invented**. An RFC establishes only that an open question exists — never what is true.
-- **A recommendation must carry its own cost.** A recommendation stated without what it costs is the framing failure this phase exists to gate.
+- **A recommendation must carry its own cost.** A recommendation stated without what it costs is the framing failure this phase exists to gate. If no branch has a grounded case, write "Recommendation: none" and the reason rather than invent one.
 
 Then **wait for the answer** ([conversation.md](../../maintain-source/references/conversation.md)). Don't move to the next axis, and don't answer on the human's behalf if the reply is ambiguous — ask again.
 
@@ -83,15 +82,23 @@ The settled positions decide the count: one ADR per decision a reader could adop
 own. Positions that only make sense together are one ADR. Propose the cut, with each ADR's title and
 the axes it carries, as one question, and wait for the answer.
 
+A deferred axis that no ADR in the cut carries is still an open question. Propose it in the same
+question as an RFC in its type's first status, written through `maintain-source` create mode. If the
+person declines, the axis survives only in the brief: say so.
+
 ## Step 6: Write the ADRs in `draft`
 
 Write each ADR with `maintain-source` create mode: its type check, its preflight against existing
-documents, `scaffold_document`, and the ADR body guide. Two rules come from this phase:
+documents, `scaffold_document`, and the ADR body guide. These rules come from this phase:
 
 - **Context** records the axes the ADR settles, the branch taken on each, and what the corpus held
   on each side, with IDs. A position with no admissible source behind it is marked 💡 **Invented.**
   in the Decision point that states it.
 - Retired and deferred axes go into Alternatives Considered or Open Questions, never dropped.
+- Don't cite or link the brief, or anything else in `source/raw/`: the ADR stands alone.
+- An accepted ADR that the answer overturns goes into the new ADR's `links` and Context. Don't
+  supersede it now, whatever create mode's preflight says: it's superseded in `maintain-source`
+  transition only after the challenge gate accepts the new ADR.
 
 Set `links` to the sources each ADR rests on, and `resolves` when it answers an open RFC. The ADRs
 stay in `draft`. Tell the person that each one is accepted through the challenge gate in
@@ -140,6 +147,7 @@ This phase stops once per axis. A seven-axis brief stops seven times. That is th
 | Field | Value |
 | --- | --- |
 | ADRs | the IDs written, each in `draft` |
+| RFCs | the IDs written through create mode for deferred axes, if any |
 | Axes | settled, retired with a reason, or deferred — counted and listed |
 | Grounding split | how many settled positions are inherited, and how many invented |
 | Next step | the challenge gate for each ADR, or "nothing to decide" |

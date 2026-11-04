@@ -101,7 +101,7 @@ Prune reasons worth naming:
 | `hub` | High degree; read as context, not expanded through |
 | `off-boundary` | Outside the decision boundary set in Phase 1 |
 | `saturated` | Reached, but its claims already appear in the working set |
-| `inadmissible` | An ADR in its first status, a plan, or a report — cannot ground a claim |
+| `inadmissible` | A provisional ADR (in its type's first status), an ADR in a status that isn't `live` with no successor to walk (such as `rejected`), a plan, or a report — cannot ground a claim |
 | `stale` | In a status that isn't `live`, and its `succeeded_by` chain was walked — the live tip is in the set instead |
 
 Note that `stale` is a prune of the *document*, never of the edge that reaches it: rule 0 still

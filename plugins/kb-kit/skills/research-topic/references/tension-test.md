@@ -61,7 +61,7 @@ reuse it rather than invent a parallel scheme:
 
 | Auditor classification | Means | Brief treatment |
 | ---------------------- | ----- | ---------------- |
-| `contradiction` | Mutually exclusive prescriptions for the same subject | An axis. The decision is forced. |
+| `contradiction` | Mutually exclusive prescriptions for the same subject | An axis when it's `kind: semantic` and both sides are admissible. The decision is forced. A `kind: structural` pair, or a pair with a provisional ADR or an RFC on one side, goes in the inventory. |
 | `tension` | Overlapping or under-specified; the two can co-exist | An axis only if the discriminating test passes independently. Often it does not. |
 | `reconciled` | A later document already resolves it | Not an axis. Cite the resolving document in the inventory. |
 
