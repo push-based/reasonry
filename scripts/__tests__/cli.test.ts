@@ -1,7 +1,7 @@
 /**
  * The `docs-mcp` dispatcher, driven in-process against a temp workspace. What the
- * commands print is what the pre-commit hook and the edit hook show a human, so the
- * assertions are on the text as well as the exit code.
+ * commands print is what a person or an agent reads after a run, so the assertions are
+ * on the text as well as the exit code.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { execFileSync } from "node:child_process";
@@ -54,7 +54,7 @@ afterEach(() => {
 const io = () => ({ cwd: ws.root });
 
 describe("docs-mcp check", () => {
-  it("passes a clean workspace with the tally the pre-commit hook reads", async () => {
+  it("passes a clean workspace and prints the tally", async () => {
     expect(await main(["check"], io())).toBe(0);
     const text = logs.join("\n");
     expect(text).toContain("  [ ok ] source      0 error(s), 0 warning(s)");
@@ -225,6 +225,24 @@ describe("dispatcher", () => {
     expect(await main(["nope"], io())).toBe(2);
     expect(errs.join("")).toContain('docs-mcp: unknown command "nope"');
     expect(await main([], io())).toBe(2);
+  });
+
+  it("prints a command's own usage for --help or -h, before the command runs", async () => {
+    for (const command of ["init", "serve", "check", "validate", "graph", "upsert", "viz", "migrate", "compile"]) {
+      logs = [];
+      expect(await main([command, "--help"], io())).toBe(0);
+      expect(logs.join("")).toMatch(new RegExp(`^usage: docs-mcp\\n  ${command}\\b`));
+    }
+    logs = [];
+    expect(await main(["validate", "-h"], io())).toBe(0);
+    expect(logs.join("")).toContain("validate --files");
+  });
+
+  it("reports an unknown flag as a usage error with the command's usage, not a stack trace", async () => {
+    expect(await main(["check", "--nope"], io())).toBe(2);
+    const text = errs.join("");
+    expect(text).toContain("docs-mcp check: Unknown option '--nope'");
+    expect(text).toContain("  check [--strict]");
   });
 });
 

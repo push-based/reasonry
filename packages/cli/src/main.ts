@@ -53,12 +53,36 @@ export async function main(argv: string[], io: CliIo = { cwd: process.cwd() }): 
       process.stderr.write(`docs-mcp: ${err.message}\n`);
       return 1;
     }
+    // A flag a command's parseArgs doesn't know is a usage error, not a crash.
+    if (
+      typeof (err as { code?: unknown }).code === "string" &&
+      (err as { code: string }).code.startsWith("ERR_PARSE_ARGS")
+    ) {
+      process.stderr.write(`docs-mcp ${argv[0]}: ${(err as Error).message}\n${commandUsage(argv[0])}`);
+      return 2;
+    }
     throw err;
   }
 }
 
+/** The USAGE lines of one command: its own lines and their indented continuations. */
+export function commandUsage(command: string): string {
+  const lines = USAGE.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] !== `  ${command}` && !lines[i].startsWith(`  ${command} `)) continue;
+    out.push(lines[i]);
+    while (lines[i + 1]?.startsWith("    ")) out.push(lines[++i]);
+  }
+  return out.length ? `usage: docs-mcp\n${out.join("\n")}\n` : USAGE;
+}
+
 async function dispatch(argv: string[], io: CliIo): Promise<number> {
   const [command, ...rest] = argv;
+  if (command && (rest.includes("--help") || rest.includes("-h"))) {
+    process.stdout.write(commandUsage(command));
+    return 0;
+  }
   switch (command) {
     case "init":
       return (await import("./commands/init.js")).run(rest, io);

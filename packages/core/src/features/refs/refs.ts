@@ -75,7 +75,10 @@ async function loadFiles(engine: Engine, extraDirs: string[]): Promise<FileData[
 
 function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[] {
   const refs: Ref[] = [];
-  const targetSet = new Set(targetIds);
+  // IDs match case-insensitively, but a hit carries the target as the caller wrote it,
+  // so a namespaced ID such as `my-initiative/CHARTER` finds its references and keys
+  // the result the caller indexes by.
+  const targets = new Map(targetIds.map(t => [t.toUpperCase(), t]));
 
   // Records one frontmatter reference per matching ID in `values`, attributed to
   // `field`. Non-string entries are skipped rather than thrown on: the parser no
@@ -85,10 +88,8 @@ function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[
     if (!Array.isArray(values)) return;
     for (const val of values) {
       if (typeof val !== "string") continue;
-      const upper = val.toUpperCase();
-      if (targetSet.has(upper)) {
-        refs.push({ refType: "frontmatter", targetId: upper, linkField: field });
-      }
+      const targetId = targets.get(val.toUpperCase());
+      if (targetId) refs.push({ refType: "frontmatter", targetId, linkField: field });
     }
   };
 
@@ -116,11 +117,11 @@ function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[
     let match;
     idRegex.lastIndex = 0;
     while ((match = idRegex.exec(line)) !== null) {
-      const foundId = match[1].toUpperCase();
-      if (targetSet.has(foundId)) {
+      const targetId = targets.get(match[1].toUpperCase());
+      if (targetId) {
         const context = line.trim().slice(0, 120);
         const lineNum = fmLineCount + i + 1;
-        refs.push({ refType: "inline", targetId: foundId, lineNum, context });
+        refs.push({ refType: "inline", targetId, lineNum, context });
       }
     }
   }
@@ -176,7 +177,7 @@ export async function refsCore(engine: Engine, ids: string[], opts?: RefsOptions
       byTarget.get(r.targetId)!.push(r);
     }
     for (const [targetId, targetRefs] of byTarget) {
-      const isSelf = selfId === targetId;
+      const isSelf = selfId === targetId.toUpperCase();
       references[targetId].sources.push({ sourceId: selfId, sourcePath: f.relPath, isSelf, refs: targetRefs });
     }
   }

@@ -1,9 +1,11 @@
 import { describe, it, expect, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { createInternalServer } from "../internal.js";
 import { createExternalServer } from "../external.js";
 import { createTools, createExternalTools } from "../../tools/index.js";
+import { ENGINE_INFO } from "../../engine-info.js";
 
 // Drives both servers through the MCP protocol, so a schema or prompt the SDK fails to
 // register shows up here and not first in a client. Both transport halves come from the
@@ -60,5 +62,12 @@ describe("the external server over MCP", () => {
         .map(t => t.name)
         .sort(),
     );
+  });
+});
+
+describe("ENGINE_INFO", () => {
+  it("is the engine's own name and version, whatever the workspace's package.json says", () => {
+    const own = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf-8"));
+    expect(ENGINE_INFO).toEqual({ name: "docs-mcp", version: own.version });
   });
 });

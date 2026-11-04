@@ -255,11 +255,12 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
     expect(entry.sources[0].refs).toEqual([{ refType: "frontmatter", targetId: "ADR-PROJ-0020", linkField: "links" }]);
   });
 
-  it("finds nothing when the QUERY id is not upper case", async () => {
-    // Only the found value is uppercased; the requested ids are used verbatim, so a
-    // lowercase query can never match. It reports zero rather than raising.
+  it("matches a QUERY id that is not upper case, and keys the hit as the query wrote it", async () => {
     const { references } = await refsCore(ws.engine, ["adr-proj-0020"]);
-    expect(references["adr-proj-0020"]).toEqual({ totalReferences: 0, referencingFiles: 0, sources: [] });
+    expect(references["adr-proj-0020"].totalReferences).toBe(1);
+    expect(references["adr-proj-0020"].sources[0].refs).toEqual([
+      { refType: "frontmatter", targetId: "adr-proj-0020", linkField: "links" },
+    ]);
   });
 
   it("reports 1-based file line numbers for inline references", async () => {

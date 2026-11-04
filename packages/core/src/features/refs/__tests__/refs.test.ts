@@ -20,6 +20,31 @@ function sourceIds(entry: { sources: Array<{ sourceId: string | null }> }): stri
     .sort();
 }
 
+describe("refsCore with IDs not in upper case", () => {
+  it("finds a namespaced ID and a lower-case ID, keyed as the caller wrote them", async () => {
+    const ws = new TempWorkspace();
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    ws.writeSource(
+      "my-initiative/decisions/ADR-PROJ-0001-cites.md",
+      {
+        doc_type: "adr",
+        id: "ADR-PROJ-0001",
+        title: "Cites the charter",
+        status: "accepted",
+        initiative: "my-initiative",
+        links: ["my-initiative/CHARTER", "ADR-PROJ-0002"],
+      },
+      "# Body",
+    );
+    ws.reset();
+    const { references } = await refsCore(ws.engine, ["my-initiative/CHARTER", "adr-proj-0002"]);
+    expect(sourceIds(references["my-initiative/CHARTER"])).toEqual(["ADR-PROJ-0001"]);
+    expect(references["my-initiative/CHARTER"].sources[0].isSelf).toBe(false);
+    expect(references["adr-proj-0002"].referencingFiles).toBe(1);
+    ws.cleanup();
+  });
+});
+
 describe("refsCore", () => {
   let ws: TempWorkspace;
 

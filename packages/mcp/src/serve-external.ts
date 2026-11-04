@@ -4,7 +4,8 @@
  */
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
+import { parseConfigFlag } from "@docs-mcp/host/config.js";
+import { ENGINE_INFO } from "./engine-info.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createExternalServer } from "./server/external.js";
 
@@ -15,7 +16,7 @@ export interface ServeOptions {
 
 export async function serveExternal({ cwd, argv }: ServeOptions): Promise<void> {
   const engine = createEngineFromDir(cwd, { configPath: parseConfigFlag(argv) });
-  const pkg = readPackageInfo(cwd);
+  const pkg = ENGINE_INFO;
 
   console.error(`[docs-mcp-external] Workspace: ${cwd}`);
   console.error(`[docs-mcp-external] ${pkg.name} v${pkg.version}`);
