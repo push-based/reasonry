@@ -49,7 +49,8 @@ export function upsertDocumentTool(engine: Engine): ToolDef {
     annotations: { idempotentHint: true },
     schema: {
       id: z.string().optional().describe("Document to update. Omit to create."),
-      type: z.enum(["adr", "rfc", "evid"]).optional().describe("Create only: document type"),
+      type: z.string().optional().describe("Create only: document type, any type `get_config` lists except report"),
+      name: z.string().optional().describe("Create only, for a type with named IDs: the name part, such as `roadmap`"),
       initiative: z.string().optional().describe("Create only: initiative slug"),
       title: z.string().optional().describe("Required to create. On update, replaces the title and the H1."),
       frontmatter: z
@@ -78,6 +79,7 @@ export function upsertDocumentTool(engine: Engine): ToolDef {
         const result = await upsertDocument(engine, {
           id: args.id,
           type: args.type,
+          name: args.name,
           initiative: args.initiative,
           title: args.title,
           frontmatter: args.frontmatter,

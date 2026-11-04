@@ -1239,3 +1239,69 @@ describe("transitionStatus — closing a report", () => {
     ).rejects.toThrow(/only when a report moves to resolved/);
   });
 });
+
+describe("scaffoldDocument — types beyond ADR, RFC, and evidence", () => {
+  it("builds a named ID from the name, files it under the type's folder, and refuses a second one", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    const r = await scaffoldDocument(ws.engine, {
+      type: "plan",
+      name: "Road map",
+      initiative: "my-initiative",
+      title: "Roadmap",
+      execute: true,
+    });
+    expect(r.id).toBe("PLAN-ROAD-MAP");
+    expect(r.filePath).toBe(join(ws.sourceRoot, "my-initiative", "plan", "road-map.md"));
+    const fm = readFm(r.filePath)!;
+    expect(fm).toMatchObject({ doc_type: "plan", id: "PLAN-ROAD-MAP", status: "active" });
+    expect(readFileSync(r.filePath, "utf-8")).toContain("\n# Roadmap\n");
+    await expect(
+      scaffoldDocument(ws.engine, {
+        type: "plan",
+        name: "road map",
+        initiative: "my-initiative",
+        title: "Again",
+        execute: true,
+      }),
+    ).rejects.toThrow(/already has PLAN-ROAD-MAP/);
+  });
+
+  it("builds a fixed ID, and needs a name only where the ID form takes one", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    const charter = await scaffoldDocument(ws.engine, {
+      type: "charter",
+      initiative: "my-initiative",
+      title: "Charter",
+    });
+    expect(charter.id).toBe("CHARTER");
+    expect(charter.fileName).toBe("charter.md");
+    await expect(
+      scaffoldDocument(ws.engine, { type: "plan", initiative: "my-initiative", title: "x" }),
+    ).rejects.toThrow(/needs a name/);
+    await expect(
+      scaffoldDocument(ws.engine, { type: "adr", name: "x", initiative: "my-initiative", title: "x" }),
+    ).rejects.toThrow(/takes no name/);
+  });
+
+  it("leaves reports to report_issue", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    await expect(
+      scaffoldDocument(ws.engine, { type: "report", initiative: "my-initiative", title: "x" }),
+    ).rejects.toThrow(/report_issue/);
+  });
+
+  it("writes a plan that validates", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    await scaffoldDocument(ws.engine, {
+      type: "plan",
+      name: "roadmap",
+      initiative: "my-initiative",
+      title: "Roadmap",
+      owners: ["Platform"],
+      execute: true,
+    });
+    ws.reset();
+    const result = await validateSourceCore(ws.engine);
+    expect(result.issues.filter(i => i.file.includes("roadmap")).flatMap(i => i.errors)).toEqual([]);
+  });
+});

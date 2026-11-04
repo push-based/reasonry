@@ -664,3 +664,19 @@ describe("list_documents waiting filter", () => {
     expect(text(await listDocumentsTool(ws.engine).handler({ waiting: false }))).not.toContain("ADR-PROJ-0002");
   });
 });
+
+describe("scaffold_document for a named type", () => {
+  it("previews a plan from its name", async () => {
+    ws = setup();
+    const t = text(
+      await scaffoldDocumentTool(ws.engine).handler({
+        type: "plan",
+        name: "roadmap",
+        initiative: "my-initiative",
+        title: "Roadmap",
+      }),
+    );
+    expect(t).toContain("PLAN-ROADMAP");
+    expect(t).toContain("roadmap.md");
+  });
+});

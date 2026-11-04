@@ -47,8 +47,10 @@ import { typeBlock } from "../../kernel/config/types.js";
 export interface UpsertOptions {
   /** The document to update. Absent means create. */
   id?: string;
-  /** Create only. */
-  type?: "adr" | "rfc" | "evid";
+  /** Create only: a type the configuration declares, except report. */
+  type?: string;
+  /** Create only, for a type with named IDs: the name part of the ID. */
+  name?: string;
   /** Create only. */
   initiative?: string;
   /** Required on create. On update, replaces the title in the frontmatter and the H1. */
@@ -425,7 +427,7 @@ export async function upsertDocument(engine: Engine, opts: UpsertOptions): Promi
   if (!opts.type || !opts.initiative || !opts.title) {
     throw new Error("create needs type, initiative, and title (pass id to update an existing document)");
   }
-  const scaffoldOpts = { type: opts.type, initiative: opts.initiative, title: opts.title };
+  const scaffoldOpts = { type: opts.type, name: opts.name, initiative: opts.initiative, title: opts.title };
   const preview = await scaffoldDocument(engine, { ...scaffoldOpts, execute: false });
   const c = buildCandidate(engine, preview.content, preview.filePath, opts, hooks, committable);
   const result: UpsertResult = {

@@ -11,6 +11,9 @@ Write one ADR, RFC, or EVID, after checking that a new document is the right ans
 | Measures or audits something: data, benchmarks, test results, an analysis | **EVID** |
 | Is trivial and easy to reverse | **No document.** Say so |
 
+A new file in `plan/` or `context/` follows
+[supporting-docs.md](../body-guides/supporting-docs.md) instead of this mode.
+
 Material that both commits and measures is an ADR *and* an EVID that link to each other. A question
 with a proposed answer is an ADR in `draft`, not an RFC. If the type is unclear, ask.
 

@@ -2,7 +2,7 @@
  * `upsert --spec=<file> [--execute]` — create or update one document from a JSON
  * request, the same request the `upsert_document` tool takes:
  *
- *   { "id"?, "type"?, "initiative"?, "title"?, "frontmatter"?, "sections"?, "data"? }
+ *   { "id"?, "type"?, "name"?, "initiative"?, "title"?, "frontmatter"?, "sections"?, "data"? }
  *
  * Without `--execute` it previews. The candidate is validated like `check`; errors
  * refuse the write and exit 1. Instance hooks load per call, so a `format` hook
@@ -18,7 +18,7 @@ import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { formatUpsertResult } from "@docs-mcp/mcp/tools/upsert-document.js";
 import type { CliIo } from "../main.js";
 
-const FIELDS = new Set(["id", "type", "initiative", "title", "frontmatter", "sections", "data"]);
+const FIELDS = new Set(["id", "type", "name", "initiative", "title", "frontmatter", "sections", "data"]);
 
 export async function run(args: string[], io: CliIo): Promise<number> {
   let values: { spec?: string; execute?: boolean; config?: string };

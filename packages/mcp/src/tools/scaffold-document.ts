@@ -10,7 +10,15 @@ export function scaffoldDocumentTool(engine: Engine): ToolDef {
       "Create a new ADR, RFC, or evidence document with auto-incremented ID and template body. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
-      type: z.enum(["adr", "rfc", "evid"]).describe("Document type to create"),
+      type: z
+        .string()
+        .describe("Document type to create: any type `get_config` lists except report (`evid` also means evidence)"),
+      name: z
+        .string()
+        .optional()
+        .describe(
+          "For a type with named IDs, such as plan: the name part, so `roadmap` gives PLAN-ROADMAP in roadmap.md",
+        ),
       initiative: z.string().describe("Initiative slug (e.g. my-initiative, other-initiative)"),
       title: z.string().describe("Document title"),
       targetDir: z
@@ -36,6 +44,7 @@ export function scaffoldDocumentTool(engine: Engine): ToolDef {
       try {
         const result = await scaffoldDocument(engine, {
           type: args.type,
+          name: args.name,
           initiative: args.initiative,
           title: args.title,
           targetDir: args.targetDir,

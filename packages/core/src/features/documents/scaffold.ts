@@ -1,7 +1,8 @@
 /**
- * Scaffold a new ADR / RFC / evidence document: validate the request against the
- * initiative's manifest, mint the next ID, and project the body from the doc_type's
- * template contract. Dry-run by default.
+ * Scaffold a new document of any type the configuration declares, except reports
+ * (report_issue writes those): validate the request against the initiative's manifest,
+ * derive the ID from the type's ID rule — mint the next number, or build a named or
+ * fixed ID — and project the body from the type's template contract. Dry-run by default.
  */
 
 import { writeFile, mkdir, stat } from "node:fs/promises";
@@ -15,10 +16,16 @@ import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
 import { MAX_MINT_ATTEMPTS, withMintLock, isEexist, scanForHighestId } from "./mint.js";
 import { expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
-import { initialStatus, typeBlock, typeFolder } from "../../kernel/config/types.js";
+import { initialStatus, typeBlock, typeFolder, typeNames } from "../../kernel/config/types.js";
 
 export interface ScaffoldOptions {
-  type: "adr" | "rfc" | "evid";
+  /** A type the configuration declares; "evid" also means evidence. */
+  type: string;
+  /**
+   * The name part of a named ID, such as "roadmap" for PLAN-ROADMAP in plan/roadmap.md.
+   * Required for a type whose ID form is named; refused for any other.
+   */
+  name?: string;
   initiative: string;
   title: string;
   targetDir?: string;
@@ -80,10 +87,19 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const summary = opts.summary ?? null;
   const execute = opts.execute ?? false;
 
-  const VALID_TYPES = ["adr", "rfc", "evid"];
+  // "evid" stays as the short name callers have always passed for evidence.
+  const canonicalType = docType === "evid" ? "evidence" : docType;
+  if (canonicalType === "report") throw new Error("Reports are written by report_issue, not scaffold_document");
+  const VALID_TYPES = typeNames(engine.config).filter(t => t !== "report");
   const VALID_INITIATIVES = getInitiativeSlugs(engine);
   const validationErrors: string[] = [];
-  if (!VALID_TYPES.includes(docType)) validationErrors.push(`type must be one of: ${VALID_TYPES.join(", ")}`);
+  if (!VALID_TYPES.includes(canonicalType)) validationErrors.push(`type must be one of: ${VALID_TYPES.join(", ")}`);
+  const idRule = typeBlock(engine.config, canonicalType)?.id;
+  const nameKebab = opts.name ? toKebab(opts.name) : "";
+  if (idRule?.form === "named" && !nameKebab) {
+    validationErrors.push(`a ${canonicalType} needs a name for its ID, such as "roadmap" for ${idRule.start}-ROADMAP`);
+  }
+  if (idRule && idRule.form !== "named" && opts.name) validationErrors.push(`a ${canonicalType} takes no name`);
   if (!VALID_INITIATIVES.includes(initiative))
     validationErrors.push(`initiative must be one of: ${VALID_INITIATIVES.join(", ")}`);
   if (!title) validationErrors.push("title is required");
@@ -126,12 +142,11 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const initDir = initiativeDir(engine.sourceRoot, initiative);
 
   function getDefaultTargetDir(): string {
-    return join(initDir, typeFolder(engine.config, docType === "evid" ? "evidence" : docType) ?? docType);
+    return join(initDir, typeFolder(engine.config, canonicalType) ?? canonicalType);
   }
 
   // Shared derivation (kernel/doc/constants.js) — the same helper the id↔initiative
   // validate rule reads, so a minted id can never fail its own validation.
-  const canonicalType = docType === "evid" ? "evidence" : docType;
 
   function getIdPrefix(): string {
     const start = typeBlock(engine.config, canonicalType)?.id.start ?? canonicalType.toUpperCase();
@@ -145,8 +160,10 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
 
   // Use provided targetDir or fall back to convention. targetDir controls PLACEMENT
   // ONLY — it must never scope the ID scan (see below).
+  // An explicit targetDir must exist; the type's own folder is created with its first document.
   const targetDir = opts.targetDir ?? getDefaultTargetDir();
-  if (!(await dirExistsAsync(targetDir))) throw new Error(`Target directory does not exist: ${targetDir}`);
+  if (opts.targetDir && !(await dirExistsAsync(targetDir)))
+    throw new Error(`Target directory does not exist: ${targetDir}`);
 
   const pattern = getIdPattern();
   const prefix = getIdPrefix();
@@ -175,7 +192,6 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
    * ("evid" in, "evidence" out); keeping one map means the scaffold cannot emit a
    * doc_type that no contract covers.
    */
-  const DOC_TYPE: Record<string, string> = { adr: "adr", rfc: "rfc", evid: "evidence" };
 
   /**
    * Build the body from the template contract rather than from a literal here.
@@ -199,12 +215,13 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
    * exactly as the old literals drifted from the contract.
    */
   function generate(id: string): string {
-    const docTypeValue = DOC_TYPE[docType];
+    const docTypeValue = canonicalType;
+    const heading = idRule?.form === "numbered" ? `${id}: ${title}` : title;
     const tags = tagsBlock();
     const tagsSection = tags ? `\n${tags}` : "";
     const required = typeBlock(engine.config, docTypeValue)?.template?.required ?? [];
     const sections = required.map(s => `## ${s}\n`).join("\n");
-    return `---\ndoc_type: ${docTypeValue}\nid: ${id}\ntitle: ${yamlString(title)}\nsummary: ${summaryLine()}\nstatus: ${initialStatus(engine.config, docTypeValue) ?? "draft"}\ninitiative: ${yamlString(initiative)}${tagsSection}\nowners: ${ownersLine()}\nreviewers: ${reviewersLine()}\ndate: ${dateStr}\nlinks: []\n---\n\n# ${id}: ${title}\n\n${sections}`;
+    return `---\ndoc_type: ${docTypeValue}\nid: ${id}\ntitle: ${yamlString(title)}\nsummary: ${summaryLine()}\nstatus: ${initialStatus(engine.config, docTypeValue) ?? "draft"}\ninitiative: ${yamlString(initiative)}${tagsSection}\nowners: ${ownersLine()}\nreviewers: ${reviewersLine()}\ndate: ${dateStr}\nlinks: []\n---\n\n# ${heading}\n\n${sections}`;
   }
 
   // Mint from the highest ID across the WHOLE initiative, never the placement dir.
@@ -225,6 +242,35 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     const fileName = slug ? `${id}-${slug}.md` : `${id}.md`;
     const content = generate(id);
     return { id, fileName, filePath: join(placementDir, fileName), content, executed: false, idProvisional: true, num };
+  }
+
+  // A named or fixed ID is built, not minted: one file per ID, named after it in lower
+  // case (plan/roadmap.md holds PLAN-ROADMAP, context/charter.md holds CHARTER). The
+  // exclusive write refuses a second one.
+  if (idRule && idRule.form !== "numbered") {
+    const id = idRule.form === "named" ? `${idRule.start}-${nameKebab.toUpperCase()}` : idRule.start;
+    const fileName = `${idRule.form === "named" ? nameKebab : idRule.start.toLowerCase()}.md`;
+    const filePath = join(placementDir, fileName);
+    const doc = { id, fileName, filePath, content: generate(id), idProvisional: false };
+    const taken = `${initiative} already has ${id} (${engine.relativePath(filePath)}); update it with upsert_document`;
+    if (!execute) {
+      if (
+        await stat(filePath).then(
+          () => true,
+          () => false,
+        )
+      )
+        throw new Error(taken);
+      return { ...doc, executed: false };
+    }
+    await mkdir(placementDir, { recursive: true });
+    try {
+      await writeFile(filePath, doc.content, { encoding: "utf-8", flag: "wx" });
+    } catch (err) {
+      if (isEexist(err)) throw new Error(taken, { cause: err });
+      throw err;
+    }
+    return { ...doc, executed: true };
   }
 
   // A dry run reads but never writes, so its ID is a prediction that reserves nothing:

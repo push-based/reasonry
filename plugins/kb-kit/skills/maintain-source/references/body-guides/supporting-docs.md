@@ -7,11 +7,11 @@ matrix of what goes where plus the rules for adding to a file someone else shape
 
 `intake` step 5 is the usual caller. The rules hold for any mode that touches these files.
 
-No tool creates these files: `scaffold_document` and `upsert_document` take only ADR, RFC, and EVID.
-To start one, copy the frontmatter of `context/charter.md`, then set `doc_type`, `id`, `title`, and
-`status` from the type's entry in `get_config`: its ID form and its first status. In the preset,
-`plan/roadmap.md` gets `doc_type: plan`, `id: PLAN-ROADMAP`, and `status: active`. Run `validate`
-after the write.
+To start one, call `scaffold_document` with the folder's type, the initiative, and a title, with
+`execute: false` first. A type with named IDs also takes `name`: in the preset, `type: plan` with
+`name: roadmap` gives `PLAN-ROADMAP` in `plan/roadmap.md`, with the type's first status. A type with
+a fixed ID, such as the charter, has one document per initiative, and the tool refuses a second.
+Run `validate` after the write.
 
 ## Update Matrix
 
