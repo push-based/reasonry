@@ -121,6 +121,37 @@ command: the pages are in `packages/cli/viz/` and the server is
 `packages/cli/src/commands/viz.ts`. To run it, enter `docs-mcp viz [--port=<n>]` in a workspace
 and open the URL it prints.
 
+## Run the evals
+
+The evals measure the engine's search and the plugin's skills against `evals/workspace/`. Both
+need the engine built: run `pnpm install` first.
+
+The search eval runs the queries in `evals/fixtures/recall-gold-set.json` and prints recall@10 and
+MRR. It costs nothing to run:
+
+```bash
+pnpm eval
+```
+
+The skill eval runs each prompt in `evals/cases/` with Claude Code and your working copy of
+kb-kit, in a fresh copy of `evals/workspace/` outside the repository. It calls a model, and
+`EVAL_BUDGET_USD` caps the spend per case (default 5). To run every case, or name the cases to
+run:
+
+```bash
+pnpm eval:skills
+```
+
+```bash
+pnpm eval:skills drift self-consistency
+```
+
+The runner writes each answer to `evals/results/TIMESTAMP/CASE.json`, and the files a case changed
+to `CASE.changes`, which stays empty for a correct run. Score the answers by hand against
+`evals/fixtures/test-initiative-answer-key.md`: each case covers the answer-key rows of the skill
+step or brief its prompt names. The answer key sits outside the workspace so that no agent reads
+it during a run.
+
 ## Release a change
 
 To release a change, follow these steps:

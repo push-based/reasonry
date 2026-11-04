@@ -26,3 +26,6 @@ graph.json
 .vscode/
 .idea/
 
+
+# Answers of evals/run-skills.sh
+evals/results/
