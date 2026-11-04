@@ -3,5 +3,5 @@
   "prefix": "{{prefix}}",
   "domain": "{{domain}}",
   "tags": [],
-  "recommends": []
+  "recommends": ["summary"]
 }

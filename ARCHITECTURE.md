@@ -123,6 +123,11 @@ and creates an empty `AGENTS.md`.
 server builds a short stanza from it for a consumer's own `AGENTS.md`: the consumer's agent records
 the stanza and calls `get_skill('corpus-navigation')` before it relies on the knowledge base.
 
+A deliverable in `output/` can cite any document, a draft ADR, a plan, or a report included. The
+preset's rule "Cite what you build on" asks for the source's `(<doc_type>, <status>)` instead of
+banning a source, so a reviewer sees the trust level. The removed `author-output-document` skill
+banned those sources; the looser rule was kept on November 4, 2026.
+
 Rules have a precedence, written in the preset's `AGENTS.md`: the person's decision on a specific
 change, then the initiative's `AGENTS.md`, then the workspace's `AGENTS.md`, then kb-kit's
 procedure defaults, then the code and configuration, then examples in the corpus. The closer rule

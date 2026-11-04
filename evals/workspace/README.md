@@ -25,6 +25,14 @@ The workspace has three layers:
 `AGENTS.md` holds the rules for agents that work in this workspace. An initiative can add its
 own rules in its own `AGENTS.md`.
 
+## Connect a consumer repository
+
+To let an agent in another repository consult this knowledge base, add the external server to that
+repository's MCP configuration. The server runs `docs-mcp serve --external` in this folder and
+serves the knowledge base read only. Then have that agent call `get_activation` with the
+initiatives the repository consumes, and save the stanza it returns in the repository's
+`AGENTS.md` file.
+
 ## Checks
 
 To check the workspace, run `docs-mcp check`. To upgrade a workspace written for an older

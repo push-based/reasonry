@@ -38,7 +38,7 @@ describe("scaffoldInitiative", () => {
       prefix: "VT",
       domain: "Planning the tram network.",
       tags: [],
-      recommends: [],
+      recommends: ["summary"],
     });
     expect(existsSync(join(ws.sourceRoot, "trams"))).toBe(false);
   });
