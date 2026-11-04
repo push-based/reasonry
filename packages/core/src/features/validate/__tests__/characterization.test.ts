@@ -284,7 +284,12 @@ describe("validate() orchestrator", () => {
         links: ["ADR-PROJ-9999"],
       }),
     );
-    ws.writeWiki("rules/page.md", wikiPage());
+    ws.writeWiki(
+      "rules/page.md",
+      wikiPage({
+        sources: [{ id: "ADR-PROJ-0001", resource: `../${srcRel(INIT, "decisions", "ADR-PROJ-0001-a.md")}` }],
+      }),
+    );
     // The wiki is an OKF bundle: its index.md declares the version and lists nothing.
     ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
     // A directory under source/initiatives/ with no manifest is NOT an initiative: it
@@ -436,11 +441,21 @@ describe("validateWikiCore — per-run source/index state", () => {
 
   it("re-resolves a source id added to the corpus mid-session", async () => {
     ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["ADR-PROJ-0001", "ADR-PROJ-0002"] }));
+    const resource = (file: string) => `../${srcRel(INIT, "decisions", file)}`;
+    ws.writeWiki(
+      "rules/page.md",
+      wikiPage({
+        sources: [
+          { id: "ADR-PROJ-0001", resource: resource("ADR-PROJ-0001-a.md") },
+          { id: "ADR-PROJ-0002", resource: resource("ADR-PROJ-0002-b.md") },
+        ],
+      }),
+    );
 
     const before = await validateWikiCore(ws.engine, { checkSources: true });
     expect(before.issues.flatMap(i => i.warnings)).toEqual([
       'Source ID "ADR-PROJ-0002" not found in source/ documents',
+      `Source "ADR-PROJ-0002" resource not found: ${resource("ADR-PROJ-0002-b.md")}`,
     ]);
 
     // The missing document now exists, and every documented cache reset has been run.

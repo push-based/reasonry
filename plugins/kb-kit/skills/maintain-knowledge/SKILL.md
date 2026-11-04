@@ -35,7 +35,7 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
 - **Page frontmatter** is an OKF concept: `type` (a key of `wiki.types`), `title`, `summary`,
   `initiative`, `intent` (optional), `sources` as `{ id, resource }` entries, and
   `generated: { at, by }` with `at` as a date-time with an offset, such as `2026-11-04T10:00:00Z`.
-  `validate` checks the fields and that each source ID exists. It doesn't check `resource`.
+  `validate` checks the fields, that each source ID exists, and that each `resource` names a file.
 - **Scope to one initiative.** Pass `initiative` to `list_documents`, `search`, and `query_graph`.
   A page cites documents of its own initiative. If a cross-reference to another initiative is
   necessary, the plan says why.
@@ -45,6 +45,6 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
   Write nothing before the answer.
 - **Finish with** `rebuild_graph`, then `validate`. Done means no errors, and no wiki warning for
   the pages you touched: no stale page (`wiki_page_stale`), no source drift (`wiki_source_drift`),
-  and no source ID that isn't found.
+  no source ID that isn't found, and no `resource` that isn't found.
 - `wiki/index.md` holds only `okf_version` and is never a catalog: `list_documents` lists the pages.
   There is no log to append: git records each change.

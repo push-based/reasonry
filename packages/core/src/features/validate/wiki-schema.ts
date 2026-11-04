@@ -4,6 +4,8 @@
 // names the kind of page, `sources` lists the documents it rests on as `{ id, resource }`
 // entries, and `generated` records when and by whom it was derived. OKF lets a page carry
 // further keys, so the schema passes them through.
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { z } from "zod";
 import type { Engine } from "../../kernel/engine.js";
 import { WIKI_REQUIRED_FIELDS } from "../../kernel/doc/constants.js";
@@ -109,6 +111,17 @@ export function validateWikiFrontmatter(
   if (opts?.checkSources && opts.sourceIdIndex) {
     for (const srcId of ids) {
       if (!opts.sourceIdIndex.has(srcId)) warnings.push(`Source ID "${srcId}" not found in source/ documents`);
+    }
+  }
+  // `resource` is the source file's path from the wiki root (OKF v0.2); a moved or
+  // renamed source leaves it pointing at nothing even when the ID still resolves.
+  const wikiRoot = engine.wikiRoot();
+  if (opts?.checkSources && wikiRoot) {
+    for (const src of sources as Array<{ id?: unknown; resource?: unknown }>) {
+      if (typeof src?.resource !== "string" || !src.resource) continue;
+      if (!existsSync(resolve(wikiRoot, src.resource))) {
+        warnings.push(`Source "${String(src.id)}" resource not found: ${src.resource}`);
+      }
     }
   }
 

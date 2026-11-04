@@ -566,3 +566,23 @@ describe("validateXrefsCore — body links on wiki pages", () => {
     ws.cleanup();
   });
 });
+
+describe("validateWikiCore — sources[].resource", () => {
+  it("warns when a source's resource names no file, and only when sources are checked", async () => {
+    const ws = new TempWorkspace();
+    ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"], recommends: [] });
+    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", validAdr({ id: "ADR-PROJ-0001", status: "accepted" }));
+    const real = "../source/initiatives/my-initiative/decisions/ADR-PROJ-0001-a.md";
+    ws.writeWiki("rules/ok.md", validWiki({ sources: [{ id: "ADR-PROJ-0001", resource: real }] }));
+    ws.writeWiki("rules/moved.md", validWiki({ sources: [{ id: "ADR-PROJ-0001", resource: "../source/gone.md" }] }));
+    ws.reset();
+
+    const checked = await validateWikiCore(ws.engine, { checkSources: true });
+    expect(checked.issues.map(i => [i.file, i.warnings])).toEqual([
+      ["wiki/rules/moved.md", ['Source "ADR-PROJ-0001" resource not found: ../source/gone.md']],
+    ]);
+    const unchecked = await validateWikiCore(ws.engine);
+    expect(unchecked.issues.flatMap(i => i.warnings)).toEqual([]);
+    ws.cleanup();
+  });
+});
