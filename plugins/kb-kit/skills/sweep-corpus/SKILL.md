@@ -19,11 +19,14 @@ initiatives run, and at the end which were skipped, so a partial pass never read
 ## Before you start
 
 1. Call `get_config`. Its type blocks give the statuses with the `live` flag, which every step
-   filters on, and its answer lists the initiatives.
+   filters on, and its answer lists the initiatives. A document is *provisional* when it's an ADR or
+   an RFC in its type's first status; any other `live` document binds
+   ([statuses.md](../maintain-source/references/lifecycle/statuses.md)).
 2. Call `query_graph` with `command: status`. If the graph is stale, call `rebuild_graph`.
 3. Call `validate`. Several steps read its warnings, so run it once and keep the result.
-4. Fix the **date of the previous pass**: ask the person, or take it from the request. Without one,
-   use the last 30 days and say so.
+4. Fix the **date of the previous pass**: ask the person, or take it from the request. If there was
+   no previous pass, say so: step 5 then audits every binding EVID. If the person doesn't know the
+   date, use the last 30 days and say so.
 
 ## Steps
 
@@ -33,27 +36,48 @@ and everything else goes into one batch at the end
 
 To run a brief, start a subagent with the brief's text and its inputs. Without subagents, follow the
 brief yourself and keep its read-only limit. Briefs detect only: check each finding against the
-documents before you take it to the person.
+documents before you take it to the person. Step 4 checks a sample instead, as its candidate test
+says.
 
 ### 1. Open decisions
 
-Run [brief-open-decision-triager.md](./references/brief-open-decision-triager.md) per initiative. It
-proposes one outcome for each open RFC and each ADR in its first status, with a quote, an ID, and a
-section for each proposed status change. It also checks `accepted` ADRs that wait on a condition
-stated in their body.
-
-Ask about each proposed status change on its own. Apply the answers with `maintain-source`
-transition § Applying a triage outcome. `keep` changes nothing; report its reason and next step.
+1. **Take the inventory.** For each initiative, call `list_documents` once per type: `doc_type: rfc`
+   with the RFC type's first status, and `doc_type: adr` with the ADR type's first status. Query each
+   type on its own, because one status name can belong to several types. Then find the binding ADRs
+   that wait on a condition: `search` the initiative for the wording a condition takes, such as
+   "waits on", "until", or "blocked by", and read each hit's body.
+2. **Batch by subject.** Put documents that cite each other, or share a cited ID, in one batch:
+   start from each document's `links` and its `find_references` result, and merge batches that share
+   members. Split a batch above 6 documents along its weakest link. A document that touches two
+   batches goes in one and in the other's `context`. Past about 6 documents the reading turns into
+   skimming, and skimming is where a partial answer gets read as a full one.
+3. **Run** [brief-open-decision-triager.md](./references/brief-open-decision-triager.md) on each
+   batch with `batch`, `context`, `initiatives`, and `today`. It proposes one outcome per document,
+   with a quote, an ID, and a section for each proposed status change, and checks each waiting
+   condition.
+4. **Reconcile the batches.** Every inventory ID has exactly one row. When an ADR would resolve an
+   RFC, the RFC's row names the ADR and the ADR's row carries `resolves`. Re-read a row that depends
+   on another batch's verdict against that verdict. Rows with `load_bearing` citations go first.
+5. **Ask** about each proposed status change on its own, in that order. The `amendments` of an
+   `accept` row go into its question and on to the challenge gate. Apply the answers with
+   `maintain-source` transition § Applying a triage outcome. `keep` changes nothing; report its
+   reason and next step.
+6. **Batch the rest**, each line with the mode that applies it: the `amendments` of an `accept after`
+   row, the dated note that narrows an RFC after a partial answer, and each `hygiene` finding, as
+   body edits through `maintain-source`. A condition with `met: yes` gets a dated note in the ADR body
+   that says where it was met; the ADR keeps its status. Report `met: no`, `met: unclear`, and
+   `not_checked` under Not checked.
 
 ### 2. Open reports
 
-Call `list_documents` with `doc_type: report` and `status: open`. For each report:
+Call `list_documents` with `doc_type: report` and the report type's first status. For each report:
 
 1. Read it, then read each document in its `related_sources` and check that each is still `live`.
    A report about a retired document might be stale already.
-2. Set its severity if it has none: `high` when a `live` rule is broken or two `live` ADRs
+2. Propose a severity if it has none: `high` when a binding rule is broken or two binding ADRs
    contradict each other, `medium` when drift has a workaround or evidence is weak, `low` for the
-   rest. A severity on an open report marks it as read.
+   rest. A severity marks that a person has read the report, so write it only after the answer: put
+   it in the report's question, or in the batch when the report stays open.
 3. Propose: act on it (name the mode that does the work), decline it (`resolved` with
    `action: no-action-needed` and the reason), or keep it open with its severity.
 
@@ -61,32 +85,65 @@ Each close is one question. `maintain-source` transition closes the report.
 
 ### 3. Contradictions and redundancy
 
-Find the groups: `query_graph` with `command: contradictions` for related documents with conflicting
-statuses, and `command: clusters` for dense groups (act only on `trustworthy` partitions). Run
-[brief-group-reader.md](./references/brief-group-reader.md) on each group with
-`find: [contradictions, redundancy]`.
+Run [brief-group-reader.md](./references/brief-group-reader.md) per initiative with `initiative` and
+`find: [contradictions, redundancy]`. The brief builds its groups from `topic/*` tags and `search`,
+not from graph edges: a document that links nothing sits in no `query_graph` cluster, and
+`query_graph contradictions` lists only status conflicts between linked documents. Call
+`query_graph` with `command: orphans` and the initiative, and check that the brief's
+`documents_read` holds every `live` orphan. Run the brief again with `ids` for each one it missed:
+the orphan and the documents a `search` on its subject returns. If the brief bounded its group, run
+it again per `topic/*` tag with `topic` and `initiative`.
 
-For each group with findings, propose a consolidation plan with one disposition per document:
-`keep`, `update`, `merge-into <target>`, `supersede <successor>`, or `retire`. Each retirement is one
-question. `maintain-source` transition § Applying a consolidation plan applies the plan.
+Turn the findings into a consolidation plan:
+
+- **Redundancy.** One disposition per document: `keep`, `update`, `merge-into <target>`,
+  `supersede <successor>`, or `retire`. For `merge-into`, name the passages that move, the target
+  section, and the wording. For `update`, quote the stale text and give its replacement. A
+  provisional member can't retire: its disposition is `reject`, naming the document that overtook
+  it, and transition § Applying a triage outcome applies it.
+- **A `contradiction`.** Offer options that map onto the dispositions: supersede the losing side
+  (`supersede <winner>`), `update` one side to narrow it, write a reconciling ADR in `draft` with
+  `maintain-source` create mode, or keep both and name the tension in each side's Consequences. For
+  a partial reconciliation, name the side left uncovered.
+- **A `tension`, or a `kind: structural` pair** with no semantic finding on the same subject: a
+  batch line, such as naming the tension in Consequences or fixing a reference. A `reconciled` pair
+  needs nothing.
+
+`merge-into`, `supersede`, `retire`, `reject`, each contradiction, and an `update` that changes a
+binding document's Decision are one question each, because each changes what binds. Everything
+else goes into the batch. `maintain-source` transition § Applying a consolidation plan applies the
+plan.
 
 This step runs on request for one topic as well: "these ADRs contradict", "too many decisions
 here".
 
 ### 4. Gaps in the graph
 
-Run [brief-graph-gaps.md](./references/brief-graph-gaps.md). It returns two kinds of gap:
+Run [brief-graph-gaps.md](./references/brief-graph-gaps.md). It applies
+[candidate-test.md](./references/candidate-test.md) and returns two kinds of gap:
 
-- **A missing document.** A cluster with no governing document, found with `query_graph`
-  `command: clusters` and `without_type`, such as evidence that converges with no `live` ADR. An
-  `adr` candidate becomes an ADR in `draft`, an `rfc` candidate an RFC in `open`, and a `context` or
-  `report` candidate a wiki page candidate for `maintain-knowledge`.
+- **A missing document.** A subject with no governing document: a cluster from `query_graph`, such
+  as evidence that converges with no `live` ADR, or a document that says itself that no decision
+  covers the subject. An `adr` candidate becomes an ADR in its type's first status, an `rfc`
+  candidate an RFC in its type's first status, and a `context` or `report` candidate a page candidate for `maintain-knowledge` generate
+  § One page.
 - **A missing link.** Two documents that should name each other in `links` and don't. With 2 or
   more initiatives in the pass, the brief also looks across initiatives.
 
+Before the proposals reach the person, run the check in
+[candidate-test.md § Verification](./references/candidate-test.md#verification) instead of checking
+each row: one sampled proposal of each kind, and a failed sample discards every proposal of that
+kind. Report which proposal you sampled and whether it passed.
+
 Each draft ADR is one question, because it puts a proposed decision on the record. The other
-candidates and all the links go into the batch. If the person wants to research a topic first,
-`research-topic` takes it.
+candidates and all the links go into the batch. If the person wants to research a candidate first,
+hand `research-topic` its `members` list, not only the thesis.
+
+The brief sends each contradiction or redundancy it meets to `route_out`, not to the proposals. Run
+[brief-group-reader.md](./references/brief-group-reader.md) with `ids` set to each entry's members.
+A confirmed finding joins the step 3 plan, as a question or a batch line by the step 3 rule; if the
+step 3 questions are already asked, ask it next. Report each entry the reader didn't confirm, with
+its detail, so no routed entry drops silently.
 
 ### 5. Drift in conclusions
 
@@ -94,12 +151,20 @@ Two halves:
 
 - **Mechanical, no brief.** Search `output/` for `_Source: <ID>` citations, and resolve each ID with
   `read_document`. A citation of a document that isn't `live`, or of an ID that doesn't resolve, is
-  a finding. Add the `validate` warnings about `links` that point at retired documents. Report each
-  finding with its file, the cited ID, and its status.
-- **Claims.** List the EVIDs that became `superseded` since the previous pass: `list_documents` with
-  `doc_type: evidence` and `status: superseded`, filtered by `date`. Run
-  [brief-corpus-claim-auditor.md](./references/brief-corpus-claim-auditor.md) on the key figures of
-  each. It returns every place in `source/` and `output/` that still asserts the old figure.
+  a finding. For `links`, take the `stale_ref` and `self_superseded_ref` warnings from `validate`:
+  they cover links to `superseded` documents only. For each other status that `get_config` marks
+  `live: false`, call `list_documents` with that status and run `find_references` on each result: a
+  `live` document that names it in `links` is a finding. Report each finding with its file, the
+  cited ID, and its status.
+- **Claims.** Pick the EVIDs whose figures can disagree with older claims. Run
+  `git log --since=DATE --name-only --format= -- source/` for the files committed since the previous
+  pass, and `git status --porcelain -- source/` for uncommitted ones. Replace `DATE` with the date of
+  the previous pass. An EVID's filename starts with its ID. Match the IDs against `list_documents`
+  with `doc_type: evidence`, which gives each status: `superseded` ones go in `superseded_evids`, and
+  binding ones, created or changed, in `changed_evids`. With no previous pass, put every binding EVID
+  in `changed_evids`. If the workspace isn't in git, say so under Not checked and do the same. Run
+  [brief-corpus-claim-auditor.md](./references/brief-corpus-claim-auditor.md) with both lists. It
+  returns every place in `source/` and `output/` that asserts a figure other than the current one.
 
 Fixes go into the batch, each with the mode that applies it.
 
@@ -120,11 +185,17 @@ This step runs on request for one initiative as well.
 
 ## The conversation
 
-1. One question at a time, in step order: triage outcomes, report closes, retirements, draft ADRs.
+1. One question at a time, in step order: triage outcomes, report closes, the step 3 questions
+   (with those from step 4's `route_out`), and draft ADRs.
 2. One batch with every other action, numbered, each with its step, its reason, its sources, and
    the skill and mode that applies it.
-3. Apply the answers through `maintain-source` and `maintain-knowledge`, then run `rebuild_graph` and
-   `validate`.
+3. Apply the `maintain-source` answers first, status changes before body edits, and the
+   `maintain-knowledge` lines last: a page refreshed before its source changes derives from the old
+   decision again. Then run `rebuild_graph` and `validate`.
+4. Compare the final `validate` with the one from the start. The pass's own changes create
+   warnings, such as a `stale_ref` to a document it retired or a `wiki_page_stale` page whose source
+   it changed. List each new warning as a follow-up, and offer to run step 6 again for the new page
+   warnings.
 
 ## Returns
 
@@ -136,4 +207,4 @@ The result goes to the chat. If the person wants a record, save it in `output/do
 | Decisions | Each question, its answer, and what was applied |
 | Batch | Lines approved, struck, and changed |
 | Not checked | Every step or check that couldn't run, and why |
-| Validation | The final `validate` result |
+| Validation | The final `validate` result, and the warnings the pass created |

@@ -6,8 +6,8 @@ asserted consistently, and what is the ground truth? You find every assertion of
 You never fix a value. `sweep-corpus` takes your findings to the person.
 
 `sweep-corpus` checks two things mechanically before it starts you: `_Source:` citations in
-`output/` and `links` entries that point at `superseded` or `rejected` documents. Your job is the
-figure or status stated in prose, which no field records.
+`output/` and `links` entries that point at documents that aren't `live`. Your job is the figure or
+status stated in prose, which no field records.
 
 ## Content trust boundary
 
@@ -31,11 +31,12 @@ surface it and leave the call to the person.
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `superseded_evids` | one of the two | EVIDs that became `superseded` since the previous pass. The calling skill selects them by the `date` field, which records the last status change |
-| `topic` | one of the two | A named topic, with `claim_class`: `count`, `percentage`, `status`, or `named_fact`. Add `expected_value` or `canonical_source` when the caller already holds one |
+| `superseded_evids` | one of the three | EVIDs that became `superseded` since the previous pass. Older claims might still state their figures |
+| `changed_evids` | one of the three | Binding EVIDs created or changed since the previous pass, or every binding EVID on a first pass. Older claims might contradict their figures |
+| `topic` | one of the three | A named topic, with `claim_class`: `count`, `percentage`, `status`, or `named_fact`. Add `expected_value` or `canonical_source` when the caller already holds one |
 | `initiative` | no | A slug. Default: all initiatives |
 
-Return `notes: "missing input"` if both `superseded_evids` and `topic` are missing.
+Return `notes: "missing input"` if `superseded_evids`, `changed_evids`, and `topic` are all missing.
 
 ## Method
 
@@ -46,7 +47,8 @@ Return `notes: "missing input"` if both `superseded_evids` and `topic` are missi
    each successor in `succeeded_by` with `read_document`. Every key figure the retired EVID states,
    such as a count, a percentage, a threshold, or a named result, becomes one topic. An EVID retired
    with no successor has no live owner for its figures: each figure is still a topic, with
-   `confidence: low` and the retirement reason in `notes`.
+   `confidence: low` and the retirement reason in `notes`. For each changed EVID, read it: every key
+   figure it states becomes one topic, and step 3 checks whether that EVID owns the figure.
 3. **Resolve the ground truth** for each topic:
    - `status`: the named document's frontmatter `status`, read with `read_document`. That field
      overrides any prose anywhere.
@@ -75,11 +77,11 @@ Return `notes: "missing input"` if both `superseded_evids` and `topic` are missi
 Return one block per topic. Quote and locate every assertion so the person can check it and fix it.
 
 ```yaml
-trigger: superseded_evids | topic
+trigger: [superseded_evids | changed_evids | topic]
 topics:
   - claim_class: count | percentage | status | named_fact
     subject: <the topic>
-    from_evid: <superseded EVID ID> | null
+    from_evid: <superseded or changed EVID ID> | null
     resolved_via:
       tools: [<the calls you made>]
       output_paths_searched: [<paths or patterns under output/>]

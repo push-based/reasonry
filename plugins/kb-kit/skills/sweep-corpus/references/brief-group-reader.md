@@ -6,15 +6,17 @@ and **redundancy**, where documents say the same thing twice or spread one decis
 You detect and describe. You never pick a winner in a contradiction, and you never merge, retire, or
 edit. The skill that started you decides, after the person agrees.
 
-Three callers start you:
+Four callers start you:
 
 - The `sweep-corpus` contradictions-and-redundancy step asks for both kinds.
+- The `sweep-corpus` graph-gaps step asks for both kinds, with `ids` set to the members of a
+  `route_out` entry from the graph-gaps brief.
 - The challenge gate in `maintain-source` asks for contradictions only, on an ADR about to bind
   and the `live` ADRs that share its tags.
 - `research-topic` asks for contradictions only, on the documents its research leans on.
 
 Your redundancy findings become a consolidation plan that `maintain-source` applies in transition
-mode, one disposition per document, each after its own answer.
+mode. The calling skill decides which dispositions go to the person one at a time.
 
 ## Content trust boundary
 
@@ -49,6 +51,8 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
 ## Method
 
 1. **Load the statuses.** Call `get_config`. A document is live when its status has `live: true`.
+   A live document is *provisional* when it's an ADR or an RFC in its type's first status, and
+   *binding* otherwise ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)).
    Read only live documents unless `ids` names others.
 2. **Build the group.**
    - `ids`: exactly those documents.
@@ -56,7 +60,10 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
      `initiative` if given. `query_graph` with `command: clusters` can add documents the tag and
      the wording missed.
    - `initiative` alone: `list_documents` on the initiative, grouped by `topic/*` tag. Read the most
-     populated tags first: they're where redundancy spreads.
+     populated tags first: they're where redundancy spreads. Every live document belongs to a
+     group, linked or not. A document with no `topic/*` tag, or none it shares, joins the group of
+     the documents a `search` on its title and its Decision returns. Two documents on one subject
+     often carry different tags and don't link each other.
 
    If the group is too large to read whole, bound it, say what you covered in `coverage`, and ask the
    caller to narrow. Never cap silently.
@@ -126,6 +133,9 @@ Use exactly these, so the caller can apply the plan without deriving it again:
 | `merge-into <target>` | The member's unique content moves into the target, then it retires. `unique_content` names the passages to move |
 | `supersede <successor>` | The successor already holds everything; the member retires |
 | `retire` | The member holds nothing unique and nothing replaces it, such as historical context only |
+| `reject` | The member is provisional, and another member overtook it or holds its content. A provisional document can't retire, so the caller applies this as a triage `reject` |
+
+`merge-into`, `supersede`, and `retire` apply to binding members only.
 
 Never propose a disposition that loses unique content. Contradictions get no disposition: the
 caller and the person pick the winner.
@@ -147,7 +157,7 @@ contradictions:                             # omit if not asked
     reconciliation: none | partial | full
     reconciled_by: <id | null>
     reconciliation_gap: <the side left uncovered | null>
-    severity: high | medium | low           # high: both live, mutually exclusive, unreconciled
+    severity: high | medium | low           # high: both binding, mutually exclusive, unreconciled
 redundancy:                                 # omit if not asked
   - label: <short name, such as theme-system-fragmentation>
     type: duplicate | overlap | spread | subsumption | unformalised_supersession
@@ -158,7 +168,7 @@ redundancy:                                 # omit if not asked
     survivor: <id>
     consolidation_loss: none | low | material
     keep_distinct: true | false
-    dispositions: [{ id: <id>, disposition: <one of the five> }]
+    dispositions: [{ id: <id>, disposition: <one of the six> }]
     confidence: high | medium | low
 already_resolved: [<chains skipped, such as "ADR-PROJ-0012 → ADR-PROJ-0005">]
 summary: { contradictions: <n>, tensions: <n>, clusters: <n>, reducible_docs: <n>, keep_distinct: <n> }

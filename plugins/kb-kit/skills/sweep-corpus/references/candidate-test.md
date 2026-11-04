@@ -34,12 +34,16 @@ A cluster is a candidate only if all of these hold:
    `why_missing`.
 4. The cluster neither contradicts nor repeats itself (see the "Route out" section).
 
+The member count weights the score and never disqualifies a candidate: 2 members, or 1 document
+that states the gap, still qualify.
+
 ### Signals
 
 The following table lists the signals, strongest first. Record every signal that fires.
 
 | Signal | The artifact | How you find it | Default type |
 | --- | --- | --- | --- |
+| `stated-gap` | A live document says that no decision covers a subject, such as "no ADR covers X" or "X is still undecided" | Grep the live bodies for such statements and quote the line. The members are the stating documents and the documents on that subject. A quoted statement is an artifact, not text similarity | `adr`, or `rfc` when the text says the options are still open |
 | `evidence-cluster` | A cluster of live EVIDs with no live ADR, whose EVIDs assert one approach, technique, or constraint | `query_graph` with `command: clusters`, `type: evidence`, `without_type: adr`, and `initiative`. It returns clusters of 2 or more live EVIDs with no live ADR. Read the EVIDs and judge whether they share one approach | `adr` |
 | `hub-less-cluster` | A trustworthy community whose highest-ranked member is not an ADR or RFC | `query_graph` `clusters` and `centrality`, both with `initiative` | `adr` for an EVID hub, `rfc` for open work |
 | `bridge-gap` | A cited ID or alias in the member sets of two communities with at most one edge between them | Intersect the communities' cited-ID sets; count edges with `find_references` | `context` or `report` |
@@ -61,8 +65,8 @@ Each signal names a default type, and the members decide:
 | --- | --- | --- |
 | `adr` | Evidence or a community with no decision over it | An ADR in `draft`, through `maintain-source` |
 | `rfc` | Open work with no question that holds it | An RFC in `open`, through `maintain-source` |
-| `context` | A concept both sides assume, or a join between clusters | A wiki concept candidate for `maintain-knowledge` |
-| `report` | A narrative that spans the members, not a decision | A wiki concept candidate for `maintain-knowledge` |
+| `context` | A concept both sides assume, or a join between clusters | A page candidate for `maintain-knowledge` generate § One page |
+| `report` | A narrative that spans the members, not a decision | A page candidate for `maintain-knowledge` generate § One page |
 
 If the person wants to research a candidate first, the caller hands it to `research-topic` with the
 `members` list as the starting set. Hand over the members, not only the thesis: given a thesis alone,
@@ -74,7 +78,7 @@ The score is additive, and you echo every component so the person can reject one
 rest:
 
 ```text
-confidence = 0.35 * signals_fired / 5
+confidence = 0.35 * signals_fired / 6
            + 0.25 * min(member_count, 6) / 6
            + 0.20 * (1 if a trustworthy community backs the member set, else 0)
            + 0.20 * (1 if find_references and search verified the absence, else 0)
@@ -164,11 +168,15 @@ still look fine: a failed sample means the method drifted, and the other rows sh
 - **Missing ADR, one signal.** The cluster query returns `EVID-PROJ-0012`, `EVID-PROJ-0019`, and
   `EVID-PROJ-0023`, `trustworthy: true`. All three assert a review gate before merge, with the
   threshold unsettled. `find_references` on each returns only the other EVIDs, and
-  `search("review gate threshold")` returns no ADR. Score: 0.07 + 0.125 + 0.20 + 0.20 = 0.595,
+  `search("review gate threshold")` returns no ADR. Score: 0.058 + 0.125 + 0.20 + 0.20 = 0.583,
   `medium`, type `adr`.
 - **Missing ADR, two signals.** The same EVIDs and two context documents form a trustworthy community
   whose top-ranked member is `EVID-PROJ-0004`, so `hub-less-cluster` fires too. Five members:
-  0.14 + 0.208 + 0.20 + 0.20 = 0.75, `high`.
+  0.117 + 0.208 + 0.20 + 0.20 = 0.725, `high`.
+- **Missing ADR, stated.** A plan says "no decision covers the rollback window yet", and one EVID
+  measures it. No cluster holds them, and `search("rollback window")` returns no ADR. `stated-gap`
+  fires with 2 members: 0.058 + 0.083 + 0 + 0.20 = 0.341, `low`, type `adr`. The band ranks it low,
+  and it stays a candidate.
 - **Governed, dropped.** Three EVIDs share an alias, and `find_references` shows `ADR-PROJ-0009`
   cites all three. The document exists, so there is no candidate.
 - **Text only, dropped.** Four onboarding documents read alike but share no cited ID, alias,

@@ -39,7 +39,8 @@ rows, not the reading: the answer to a question often sits in a document outside
 
 Call `get_config` before the first document. The names here are the preset's. A workspace can
 rename them: each type's first status is where a new document starts, and `live: true` marks a
-status a reader acts on.
+status a reader acts on. An ADR or RFC in its type's first status is *provisional*; any other `live`
+document *binds* ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)).
 
 | Type | Move | When |
 | --- | --- | --- |
@@ -129,17 +130,25 @@ whatever you find.
 ## Pre-verdict
 
 The challenge gate runs in full at acceptance, because the corpus can change between the pass and
-the person's answer. Your pre-verdict tells the person what the gate is likely to find. Run the
-gate's three checks and keep the exact calls:
+the person's answer. Your pre-verdict tells the person what the gate is likely to find. Run these
+checks and keep the exact calls:
 
 | Check | How | A finding is |
 | --- | --- | --- |
 | Reversals | `list_documents` with the ADR's tags and each ADR status that isn't `live`, plus `search` on the topic | A rejected or superseded ADR on the same ground |
 | Evidence currency | `read_document` on each EVID in the ADR's `links` | A linked EVID that is `superseded`, or one whose `Last changed` or measurement date makes it doubtful |
-| Open threads | `list_documents` with `doc_type: rfc` and with `doc_type: report`, status `open`, filtered by the tags | An open RFC this ADR answers or has to acknowledge, or an open report on the same ground |
+| Open threads | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags. Reports carry no tags: `list_documents` with `doc_type: report`, the report type's first status, and the initiative, then keep those whose `related_sources` name the ADR or its sources | An open RFC this ADR answers or has to acknowledge, or an open report on the same ground |
+| Conflicts | `list_documents` with `doc_type: adr`, the tags, and each binding ADR status; read each result's Decision, as the group-reader brief reads with `find: [contradictions]` | A binding ADR that the draft contradicts or quietly narrows |
 
 Then read the ADR for applicability yourself: does each decision point name an actor, a time, and a
-pass condition? Give `proceed`, `proceed with edits`, or `hold`, with a one-line reason.
+pass condition? Give one verdict with a one-line reason, as
+[challenge-gate.md § A pre-verdict from a triage pass](../../maintain-source/references/lifecycle/challenge-gate.md#a-pre-verdict-from-a-triage-pass)
+defines them:
+
+- `proceed`: every check ran, and you expect no finding at the gate.
+- `proceed with edits`: you expect findings that a fix, such as an amendment, settles.
+- `hold`: you expect a finding that ends in a deferral or a rejection, such as a conflict with a
+  binding ADR.
 
 ## Amendments
 

@@ -69,13 +69,15 @@ one at a time:
 
 ## Applying a consolidation plan
 
-`sweep-corpus` proposes one disposition per document in a redundant or conflicting group. Apply
-them one at a time, each after its own answer:
+`sweep-corpus` proposes one disposition per document in a redundant or conflicting group. A
+disposition that retires a document is one question at a time; `keep` and `update` arrive in the
+batch ([conversation.md](../conversation.md)). Apply each after its answer:
 
 | Disposition | Apply it as |
 | --- | --- |
 | `keep` | No status change. Fix the references the plan names |
-| `update` | Edit the body in place, as the plan says, then `validate` |
+| `update` | Edit the body in place with `upsert_document`, as the plan says, then `validate`. An amendment, a dated note, or a repointed reference from another `sweep-corpus` step is applied the same way |
+| `reject` | For a provisional member: apply it as the triage outcome `reject` in [§ Applying a triage outcome](#applying-a-triage-outcome) |
 | `merge-into <target>` | Move the named passages into the target first. Then retire this document with `succeeded_by: [<target>]` and an *Absorbed* banner |
 | `supersede <successor>` | Retire this document with `succeeded_by: [<successor>]` |
 | `retire` | Retire with a `reason` and no successor |
