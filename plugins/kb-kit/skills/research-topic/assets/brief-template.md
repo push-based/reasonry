@@ -16,7 +16,7 @@ discovery path, not the document's importance.
 | -- | ------------- | ----- | -------------------- |
 | ADR-PROJ-0012 | adr / accepted | seeded, structural | Establishes the current rule |
 | EVID-PROJ-0031 | evidence / active | lexical, seeded | Measurement both branches cite |
-| EVID-PROJ-0044 | evidence / superseded | lexical only | Vocabulary gap — see Coverage |
+| EVID-PROJ-0044 | evidence / active | lexical only | Vocabulary gap — see Coverage |
 | ADR-PROJ-0005 | adr / accepted | topological | Hub; read as context, not expanded |
 
 ---

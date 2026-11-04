@@ -92,6 +92,9 @@ these; they belong in the brief's Coverage section and are often the first real 
 > can cross initiatives. Entering through the wiki alone starts from a partial view with no way to
 > know it. Use it as one entry among the others, never as the working set.
 
+When `sweep-corpus` hands over a candidate's `members` list, those members are the seeded entry:
+start from them, and add the other entries as usual. Record their entry point as `seeded`.
+
 ### Exit criteria
 
 A candidate set where every document carries the entry point that found it. Overlap across entries
@@ -262,5 +265,6 @@ validated; the person told that each one goes through the challenge gate to be a
 
 A tension worth tracking beyond this session, but which no ADR is about to settle, is a
 `report_issue` with `type: "contradiction"` and both IDs in `related_sources`. That gives it a real
-lifecycle (`open → resolved`) and makes it enumerable via `list_documents` with
-`doc_type: "report", status: "open"` — without inventing anything.
+lifecycle, from the report's first status to `resolved`, and makes it enumerable via
+`list_documents` with `doc_type: "report"` and each `live` status of `report` from `get_config` —
+without inventing anything.

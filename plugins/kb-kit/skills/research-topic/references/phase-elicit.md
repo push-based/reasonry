@@ -88,12 +88,13 @@ person declines, the axis survives only in the brief: say so.
 
 ## Step 6: Write the ADRs in `draft`
 
-Write each ADR with `maintain-source` create mode: its type check, its preflight against existing
-documents, `scaffold_document`, and the ADR body guide. These rules come from this phase:
+Write each ADR with `maintain-source` create mode, from § 1 to § 5. These rules come from this
+phase:
 
-- **Context** records the axes the ADR settles, the branch taken on each, and what the corpus held
-  on each side, with IDs. A position with no admissible source behind it is marked 💡 **Invented.**
-  in the Decision point that states it.
+- **Context** names the axes the ADR settles and what the corpus held on each side, with IDs, within
+  the ADR guide's Context cap. The branch taken goes into Decision, and the branch not taken into
+  Alternatives Considered with the reason. A position with no admissible source behind it is marked
+  💡 **Invented.** in the Decision point that states it.
 - Retired and deferred axes go into Alternatives Considered or Open Questions, never dropped.
 - Don't cite or link the brief, or anything else in `source/raw/`: the ADR stands alone.
 - An accepted ADR that the answer overturns goes into the new ADR's `links` and Context. Don't

@@ -54,20 +54,20 @@ These are the cases that most often get mislabelled. None of them is a tension.
 
 ---
 
-## Classifying with the auditor's vocabulary
+## Classifying with the group reader's vocabulary
 
-The group-reading brief already returns a classification per finding, and the brief should
-reuse it rather than invent a parallel scheme:
+The group reader already returns a classification per finding, and the research brief reuses it
+rather than inventing a parallel scheme:
 
-| Auditor classification | Means | Brief treatment |
-| ---------------------- | ----- | ---------------- |
+| Group reader classification | Means | Brief treatment |
+| --------------------------- | ----- | ---------------- |
 | `contradiction` | Mutually exclusive prescriptions for the same subject | An axis when it's `kind: semantic` and both sides are admissible. The decision is forced. A `kind: structural` pair, or a pair with a provisional ADR or an RFC on one side, goes in the inventory. |
 | `tension` | Overlapping or under-specified; the two can co-exist | An axis only if the discriminating test passes independently. Often it does not. |
 | `reconciled` | A later document already resolves it | Not an axis. Cite the resolving document in the inventory. |
 
 Also read its `reconciliation` and `reconciliation_gap` fields. A finding marked `partial` is the
-most valuable thing the auditor produces for a brief: something was decided, but only for one side,
-and the uncovered side is a live axis with most of the framing already done.
+most valuable thing the group reader produces for a research brief: something was decided, but only
+for one side, and the uncovered side is a live axis with most of the framing already done.
 
 ---
 
