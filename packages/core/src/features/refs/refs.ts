@@ -9,6 +9,7 @@ import { extractBody } from "../../kernel/md/frontmatter.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
 import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
+import { bodyLinkFiles } from "../validate/xrefs.js";
 
 // The inline-id regex is derived from the engine's initiative prefixes (memoized on
 // the engine, dropped when a manifest changes). A fresh non-global-state copy is built
@@ -27,6 +28,7 @@ export interface Ref {
 
 interface FileData {
   relPath: string;
+  absPath: string;
   raw: string;
   fm: ParsedDocument["frontmatter"];
 }
@@ -68,12 +70,24 @@ async function loadFiles(engine: Engine, extraDirs: string[]): Promise<FileData[
 
   return [...allDocs, ...wikiDocs].map(doc => ({
     relPath: engine.relativePath(doc.path),
+    absPath: doc.path,
     raw: doc.raw,
     fm: doc.frontmatter,
   }));
 }
 
-function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[] {
+/** Each loaded file's absolute path, mapped to its ID: a Markdown link resolves through it. */
+function idsByPath(files: FileData[]): Map<string, string> {
+  return new Map(files.filter(f => typeof f.fm.id === "string").map(f => [f.absPath, f.fm.id as string]));
+}
+
+function extractRefs(
+  file: FileData,
+  targetIds: string[],
+  idRegex: RegExp,
+  pathIds: Map<string, string>,
+  root: string,
+): Ref[] {
   const refs: Ref[] = [];
   // IDs match case-insensitively, but a hit carries the target as the caller wrote it,
   // so a namespaced ID such as `my-initiative/CHARTER` finds its references and keys
@@ -126,12 +140,26 @@ function extractRefs(file: FileData, targetIds: string[], idRegex: RegExp): Ref[
     }
   }
 
+  // Markdown links to another document's file, such as wiki pages linking each other:
+  // the link resolves to a path, and the path to the ID of the file it names.
+  for (const { target, abs } of bodyLinkFiles(root, file.absPath, body)) {
+    const linked = pathIds.get(abs);
+    const targetId = linked ? targets.get(linked.toUpperCase()) : undefined;
+    if (!targetId) continue;
+    const i = bodyLines.findIndex(l => l.includes(`(${target}`) || l.includes(`]: ${target}`));
+    const lineNum = i >= 0 ? fmLineCount + i + 1 : undefined;
+    // A link whose text is the ID itself, such as [ADR-X-0001](ADR-X-0001-y.md), is one reference.
+    if (refs.some(r => r.refType === "inline" && r.targetId === targetId && r.lineNum === lineNum)) continue;
+    refs.push({ refType: "inline", targetId, lineNum, context: (i >= 0 ? bodyLines[i].trim() : target).slice(0, 120) });
+  }
+
   return refs;
 }
 
 export async function orphansCore(engine: Engine, opts?: RefsOptions): Promise<OrphanResult> {
   const files = await loadFiles(engine, opts?.dirs ?? []);
   const idRegex = buildInlineIdRegex(engine);
+  const pathIds = idsByPath(files);
   const allIds = new Map<string, { relPath: string; title: string; status: string }>();
   for (const f of files) {
     if (f.fm.id) {
@@ -147,7 +175,7 @@ export async function orphansCore(engine: Engine, opts?: RefsOptions): Promise<O
     let referencedByOther = false;
     for (const f of files) {
       if (f.fm.id && f.fm.id.toUpperCase() === docId) continue;
-      const refs = extractRefs(f, [docId], idRegex);
+      const refs = extractRefs(f, [docId], idRegex, pathIds, engine.root);
       if (refs.length > 0) {
         referencedByOther = true;
         break;
@@ -162,12 +190,13 @@ export async function refsCore(engine: Engine, ids: string[], opts?: RefsOptions
   const refType = opts?.refType ?? "all";
   const files = await loadFiles(engine, opts?.dirs ?? []);
   const idRegex = buildInlineIdRegex(engine);
+  const pathIds = idsByPath(files);
   const references: RefsResult["references"] = {};
   for (const id of ids) references[id] = { totalReferences: 0, referencingFiles: 0, sources: [] };
 
   for (const f of files) {
     const selfId = f.fm.id?.toUpperCase() ?? null;
-    const refs = extractRefs(f, ids, idRegex);
+    const refs = extractRefs(f, ids, idRegex, pathIds, engine.root);
     if (!refs.length) continue;
     const filtered = refs.filter(r => refType === "all" || r.refType === refType);
     if (!filtered.length) continue;

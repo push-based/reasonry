@@ -551,3 +551,18 @@ describe("validateXrefsCore — wiki-source-drift", () => {
     expect(drift).toHaveLength(0);
   });
 });
+
+describe("validateXrefsCore — body links on wiki pages", () => {
+  it("warns on a page's link to a page that doesn't exist, and not on one that does", () => {
+    const ws = new TempWorkspace();
+    ws.writeWiki("guides/caching.md", { title: "Caching" }, "# Caching");
+    ws.writeWiki("guides/overview.md", { title: "Overview" }, "See [caching](caching.md) and [old](removed.md).");
+    ws.reset();
+
+    const broken = validateXrefsCore(ws.engine).issues.filter(i => i.type === "broken_body_link");
+    expect(broken.map(i => [i.file, i.message])).toEqual([
+      ["wiki/guides/overview.md", "body link references missing file: removed.md"],
+    ]);
+    ws.cleanup();
+  });
+});

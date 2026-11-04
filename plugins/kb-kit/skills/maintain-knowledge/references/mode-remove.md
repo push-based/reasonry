@@ -8,9 +8,10 @@ User provides wiki page path(s). Verify the files exist.
 
 ## Step 2: Find All References
 
-Search the workspace text for the page's filename, such as
-`grep -rn "caching.md" wiki/ source/ output/`, and keep each hit whose link resolves to the page. `find_references` and `validate` don't see
-Markdown links between pages, so neither one replaces this search.
+Call `find_references` with the page's ID: its `id`, or `wiki/` and its path without `.md`, such
+as `wiki/guides/caching`. It lists every wiki page and source document that links to the page or
+names its ID. It doesn't scan `output/`, so search that folder for the filename, such as
+`grep -rn "caching.md" output/`, and keep each hit whose link resolves to the page.
 
 A hit outside `wiki/` goes in the plan as a note for the person: this mode changes only wiki pages.
 
@@ -48,7 +49,7 @@ and wait for the answer.
 1. Clean every reference **before** deleting the page.
 2. Delete the page file.
 3. Run `rebuild_graph`, then `validate`, as "Finish with" in [SKILL.md](../SKILL.md) defines.
-4. Repeat the Step 2 search. Done means it returns no link to the removed page inside `wiki/`.
+4. Done means `validate` reports no `broken_body_link` that points at the removed page inside `wiki/`.
 
 ## Returns
 

@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
+import { extractBody, parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { getSourceDirs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import type { Frontmatter } from "../../kernel/types.js";
@@ -81,6 +81,32 @@ function checkableMdPath(target: string): string | null {
   }
 }
 
+/**
+ * The local .md files a body links to, once each: `target` as written, `abs` as resolved,
+ * a leading `/` from the workspace root, anything else from the linking file's folder.
+ */
+export function bodyLinkFiles(root: string, filePath: string, body: string): Array<{ target: string; abs: string }> {
+  const seen = new Set<string>();
+  const out: Array<{ target: string; abs: string }> = [];
+  for (const target of extractBodyLinks(body)) {
+    const mdPath = checkableMdPath(target);
+    if (!mdPath || seen.has(mdPath)) continue;
+    seen.add(mdPath);
+    out.push({ target, abs: mdPath.startsWith("/") ? join(root, mdPath) : resolve(dirname(filePath), mdPath) });
+  }
+  return out;
+}
+
+function brokenBodyLink(file: string, id: string, target: string): XrefIssue {
+  return {
+    file,
+    id,
+    severity: "warning",
+    type: "broken_body_link",
+    message: `body link references missing file: ${target}`,
+  };
+}
+
 /** Whether a document's status is live for its type; an unknown type or status counts as live. */
 function docIsLive(engine: Engine, fm: Frontmatter): boolean {
   return isLive(engine.config, (fm.doc_type as string) || "", (fm.status as string) || "");
@@ -148,21 +174,8 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
     // Body-link check: every local .md link in the body must resolve to an existing
     // file. Skipped when docs were loaded from graph.json (bodies unavailable).
     if (doc.body) {
-      const seen = new Set<string>();
-      for (const target of extractBodyLinks(doc.body)) {
-        const mdPath = checkableMdPath(target);
-        if (!mdPath || seen.has(mdPath)) continue;
-        seen.add(mdPath);
-        const abs = mdPath.startsWith("/") ? join(engine.root, mdPath) : resolve(dirname(doc.path), mdPath);
-        if (!fileExistsSync(abs)) {
-          issues.push({
-            file: relPath,
-            id: docId,
-            severity: "warning",
-            type: "broken_body_link",
-            message: `body link references missing file: ${target}`,
-          });
-        }
+      for (const { target, abs } of bodyLinkFiles(engine.root, doc.path, doc.body)) {
+        if (!fileExistsSync(abs)) issues.push(brokenBodyLink(relPath, docId, target));
       }
     }
 
@@ -221,16 +234,23 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
   if (wikiRoot && dirExistsSync(wikiRoot)) {
     for (const wikiFile of collectWikiFilesSync(wikiRoot)) {
       let fm: Frontmatter | null;
+      let raw: string;
       try {
-        fm = parseFrontmatter(readFileSync(wikiFile, "utf-8"));
+        raw = readFileSync(wikiFile, "utf-8");
+        fm = parseFrontmatter(raw);
       } catch {
         continue;
       }
       if (!fm) continue;
-      const sources = wikiSourceIds(fm.sources);
-      if (!sources.length) continue;
       const relPath = engine.relativePath(wikiFile);
       const pageId = (fm.id as string) || relPath;
+      // Wiki pages link to each other with relative Markdown links; a link to a page that
+      // was removed or renamed is the same broken body link a source document can have.
+      for (const { target, abs } of bodyLinkFiles(engine.root, wikiFile, extractBody(raw))) {
+        if (!fileExistsSync(abs)) issues.push(brokenBodyLink(relPath, pageId, target));
+      }
+      const sources = wikiSourceIds(fm.sources);
+      if (!sources.length) continue;
       const at = (fm.generated as { at?: unknown } | undefined)?.at;
       const generatedAt = typeof at === "string" ? Date.parse(at) : NaN;
       for (const src of sources) {

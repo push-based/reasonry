@@ -392,3 +392,29 @@ describe("refsCore flat links and promoted top-level fields", () => {
     expect(top.refs.map(r => r.linkField).sort()).toEqual(["refined_by", "resolves"]);
   });
 });
+
+describe("Markdown links between wiki pages", () => {
+  it("finds a page linked only from another page, so it isn't an orphan", async () => {
+    const ws = new TempWorkspace();
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    ws.writeWiki("guides/caching.md", { title: "Caching" }, "# Caching\nNo links out.");
+    ws.writeWiki("guides/index-page.md", { title: "Guides" }, "# Guides\n\nSee [the caching guide](caching.md) first.");
+    ws.reset();
+
+    const { references } = await refsCore(ws.engine, ["wiki/guides/caching"]);
+    const entry = references["wiki/guides/caching"];
+    expect(entry.sources.map(s => s.sourceId)).toEqual(["WIKI/GUIDES/INDEX-PAGE"]);
+    expect(entry.sources[0].refs).toEqual([
+      {
+        refType: "inline",
+        targetId: "wiki/guides/caching",
+        lineNum: 7,
+        context: "See [the caching guide](caching.md) first.",
+      },
+    ]);
+
+    const { orphans } = await orphansCore(ws.engine);
+    expect(orphans.map(o => o.id)).not.toContain("WIKI/GUIDES/CACHING");
+    ws.cleanup();
+  });
+});
