@@ -171,7 +171,7 @@ A good wiki page must:
 ### Style (prefer to avoid)
 
 - **Mechanical refresh** — replacing source citations without rethinking the page thesis. Refresh is thesis re-evaluation.
-- **Orphan cleanup without knowledge disposition** — deleting a page without recording where the knowledge went.
+- **Orphan cleanup without knowledge disposition** — deleting a page without a knowledge disposition in the removal plan and its result.
 - **Flat contradiction handling** — noting a contradiction in a callout without letting it influence page structure.
 
 ## Page types and structure

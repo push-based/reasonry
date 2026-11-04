@@ -155,7 +155,9 @@ Per page:
    editorial-framework.md § Citations and markers.
 3. Write the frontmatter: `type`, `title`, `summary`, `initiative`, `intent` when it differs from
    the type's default, `sources` as `{ id, resource }` with `resource` the source file's path
-   relative to the page, and `generated: { at: <now, with offset>, by: "process:maintain-knowledge" }`.
+   from the wiki root, as the engine writes it (such as
+   `../source/initiatives/<slug>/decisions/ADR-<PREFIX>-0001.md`), and
+   `generated: { at: <now, with offset>, by: "process:maintain-knowledge" }`.
 4. Reconcile `sources` with the body: every cited ID is in `sources`, and nothing in `sources` is
    unused.
 5. Mark content from tier 5–6 sources as provisional.
@@ -177,4 +179,16 @@ After all pages are written, review the set:
 
 ## Step 7: Finalize
 
-Run `rebuild_graph`, then `validate`. Fix every error and broken reference before you finish.
+Run `rebuild_graph`, then `validate`. Fix every error and every wiki warning for the pages you
+wrote, as "Finish with" in [SKILL.md](../SKILL.md) defines.
+
+## One page
+
+Use this path to add one page: a candidate that `sweep-corpus` hands over, or a page a person asks
+for. Run the steps for that one candidate only:
+
+1. Step 1 for the candidate's topic: find its sources with `search` and `list_documents`.
+2. Step 3 for the candidate. Test candidacy, and check overlap against the initiative's existing
+   pages (`list_documents` with `doc_type: "wiki"`). If an existing page answers the same
+   question, propose refreshing that page instead ([mode-refresh.md](./mode-refresh.md)).
+3. Steps 4 to 7 for the one page. The plan is the page's row, or the reason the candidate fails.

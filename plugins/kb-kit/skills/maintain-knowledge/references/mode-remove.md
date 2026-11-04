@@ -8,9 +8,11 @@ User provides wiki page path(s). Verify the files exist.
 
 ## Step 2: Find All References
 
-Call `find_references` with `id: "<page-filename>"` to find all incoming references.
+Search the workspace text for the page's filename, such as
+`grep -rn "caching.md" wiki/ source/ output/`, and keep each hit whose link resolves to the page. `find_references` and `validate` don't see
+Markdown links between pages, so neither one replaces this search.
 
-This finds the wiki pages and documents that link to the page.
+A hit outside `wiki/` goes in the plan as a note for the person: this mode changes only wiki pages.
 
 ## Step 3: Classify Cleanup Actions
 
@@ -45,4 +47,15 @@ and wait for the answer.
 
 1. Clean every reference **before** deleting the page.
 2. Delete the page file.
-3. Run `rebuild_graph`, then `validate`. Done means no dangling references.
+3. Run `rebuild_graph`, then `validate`, as "Finish with" in [SKILL.md](../SKILL.md) defines.
+4. Repeat the Step 2 search. Done means it returns no link to the removed page inside `wiki/`.
+
+## Returns
+
+| Field | Value |
+| --- | --- |
+| Pages | Each removed page, with its disposition and replacement path from the plan |
+| References | Each link redirected or removed, and each hit outside `wiki/` left for the person |
+| Validation | The `validate` result and the result of the repeated search |
+
+The disposition lives in this result: there is no log or catalog to write it to.

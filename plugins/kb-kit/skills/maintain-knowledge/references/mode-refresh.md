@@ -20,8 +20,9 @@ For each page, call `read_document` on each entry in `sources`, and classify it:
 
 | Source | Action |
 | --- | --- |
-| In a `live` status after its first | Keep, and read the current content. `Last changed` shows when it changed |
-| In its first status (an RFC that's open, an ADR in `draft`) | Keep, and mark what it feeds as provisional |
+| Provisional: an ADR or an RFC in its type's first status (in the preset, a `draft` ADR or an `open` RFC) | Keep, and mark what it feeds as provisional |
+| Binding: any other `live` source, such as an `accepted` ADR or an `active` EVID or charter | Keep, and read the current content. `Last changed` shows when it changed |
+| Binding, with `succeeded_by`: a partial supersession | Keep it for the part its banner leaves to it, and re-derive the rest from the successors |
 | `superseded` | Follow `succeeded_by` to the end of the chain and re-derive from the live successors. Several successors mean the source was split: read all of them |
 | Retired with no successor, or rejected | Remove the citation and what it fed |
 | Not found | A broken reference: say so |
@@ -46,7 +47,8 @@ split, or removal. Wait for the answer.
 1. Rewrite the page from its current sources.
 2. Update `sources` and set `generated.at` to now. Reconcile `sources` with the body.
 3. Rebuild `## Related Sources`, and fix links to other pages.
-4. Run `rebuild_graph`, then `validate`. Done means no stale-page warning for the refreshed pages.
+4. Run `rebuild_graph`, then `validate`. Done is as "Finish with" in [SKILL.md](../SKILL.md)
+   defines it.
 
 ## Returns
 

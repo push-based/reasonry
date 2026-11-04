@@ -1,6 +1,6 @@
 ---
 name: maintain-knowledge
-description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the docs-mcp server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); a health pass over the whole corpus (use sweep-corpus)."
+description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative, or one page), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the docs-mcp server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); a health pass over the whole corpus (use sweep-corpus)."
 argument-hint: "Mode (generate / refresh / remove / export), an initiative slug, and a target: a page path, a source ID, or an export topic and consumer"
 ---
 
@@ -25,6 +25,7 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
 | Mode | Use it for | Reference |
 | --- | --- | --- |
 | **generate** | Plan and write the pages for an initiative, the first time or after a major change | [mode-generate.md](./references/mode-generate.md) |
+| **generate, one page** | Add one page: a candidate from `sweep-corpus` or a person's request | [mode-generate.md § One page](./references/mode-generate.md#one-page) |
 | **refresh** | Re-derive pages that `validate` reports as stale, or pages that cite a given source | [mode-refresh.md](./references/mode-refresh.md) |
 | **remove** | Delete a page and clean what links to it | [mode-remove.md](./references/mode-remove.md) |
 | **export** | Ship a topic's pages as an OKF bundle for a named consumer, on explicit request only | [okf-export.md](./references/okf-export.md) |
@@ -34,12 +35,16 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
 - **Page frontmatter** is an OKF concept: `type` (a key of `wiki.types`), `title`, `summary`,
   `initiative`, `intent` (optional), `sources` as `{ id, resource }` entries, and
   `generated: { at, by }` with `at` as a date-time with an offset, such as `2026-11-04T10:00:00Z`.
-  `validate` checks the fields and resolves each source.
+  `validate` checks the fields and that each source ID exists. It doesn't check `resource`.
+- **Scope to one initiative.** Pass `initiative` to `list_documents`, `search`, and `query_graph`.
+  A page cites documents of its own initiative. If a cross-reference to another initiative is
+  necessary, the plan says why.
 - **`sources` is the page's source contract.** Every ID the body cites is in `sources`, and every
   entry in `sources` feeds the page.
 - **Plans go to the person as one batch** ([conversation.md](../maintain-source/references/conversation.md)).
   Write nothing before the answer.
-- **Finish with** `rebuild_graph`, then `validate`. Done means no errors and no stale-page warning
-  for the pages you touched.
+- **Finish with** `rebuild_graph`, then `validate`. Done means no errors, and no wiki warning for
+  the pages you touched: no stale page (`wiki_page_stale`), no source drift (`wiki_source_drift`),
+  and no source ID that isn't found.
 - `wiki/index.md` holds only `okf_version` and is never a catalog: `list_documents` lists the pages.
   There is no log to append: git records each change.
