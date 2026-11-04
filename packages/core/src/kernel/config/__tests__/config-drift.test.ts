@@ -19,7 +19,7 @@ interface SearchBlock {
 }
 
 const rawConfig = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, "../../../../../..", "docs-mcp.config.json"), "utf-8"),
+  readFileSync(resolve(import.meta.dirname, "../../../../../..", "evals/workspace/docs-mcp.config.json"), "utf-8"),
 ) as {
   documents: { types: string[]; validStatuses: string[]; links?: string[] };
   search: SearchBlock;
