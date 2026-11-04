@@ -5,7 +5,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { getSourceDirs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -219,9 +219,28 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       if (!sources.length) continue;
       const relPath = engine.relativePath(wikiFile);
       const pageId = (fm.id as string) || relPath;
+      const at = (fm.generated as { at?: unknown } | undefined)?.at;
+      const generatedAt = typeof at === "string" ? Date.parse(at) : NaN;
       for (const src of sources) {
         const target = index.get(src);
         if (!target) continue; // existence handled by wiki validation; drift-only here
+        // Stale page (decision 53): the source changed after the page was generated, by
+        // its status date or its last change in git.
+        if (!Number.isNaN(generatedAt)) {
+          const date = typeof target.fm.date === "string" ? Date.parse(`${target.fm.date}T00:00:00Z`) : NaN;
+          const sourcePath = isAbsolute(target.path) ? engine.relativePath(target.path) : target.path;
+          const changed = Date.parse(engine.lastChanged(sourcePath) ?? "");
+          const newer = [date, changed].filter(t => t > generatedAt);
+          if (newer.length) {
+            issues.push({
+              file: relPath,
+              id: pageId,
+              severity: "warning",
+              type: "wiki_page_stale",
+              message: `${src} changed after this page was generated (${new Date(Math.max(...newer)).toISOString()}) — refresh the page`,
+            });
+          }
+        }
         const targetStatus = (target.fm.status as string) || "";
         if (targetStatus === "superseded") {
           const successors = successorsOf(target.fm);

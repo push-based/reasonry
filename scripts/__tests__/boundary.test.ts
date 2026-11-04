@@ -62,7 +62,6 @@ describe("boundaries", () => {
   it("the external server never reaches the hook loader; the internal server does", () => {
     const external = [...importClosure(join(src("mcp"), "server-external.ts"))].map(rel);
     expect(external).not.toContain("packages/host/src/hooks-loader.ts");
-    expect(external).not.toContain("packages/host/src/git.ts");
     const internal = [...importClosure(join(src("mcp"), "server-internal.ts"))].map(rel);
     expect(internal).toContain("packages/host/src/hooks-loader.ts");
   });

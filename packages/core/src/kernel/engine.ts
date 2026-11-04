@@ -35,6 +35,8 @@ export interface EngineOptions {
   hooks?: HookRegistry;
   /** Files git would commit, supplied by the host. Default: everything. */
   committable?: (absPath: string) => boolean;
+  /** When a workspace-relative file last changed in git, supplied by the host. Default: never known. */
+  lastChanged?: (relPath: string) => string | undefined;
 }
 
 export interface Engine {
@@ -45,6 +47,8 @@ export interface Engine {
   readonly graphPath: string;
   readonly hooks: HookRegistry;
   readonly committable: (absPath: string) => boolean;
+  /** When a workspace-relative file last changed in git (ISO date-time), if the host knows. */
+  readonly lastChanged: (relPath: string) => string | undefined;
   /** The wiki root when the directory exists, else null; checked at call time. */
   wikiRoot(): string | null;
   relativePath(absPath: string): string;
@@ -80,6 +84,7 @@ export function createEngine(opts: EngineOptions): Engine {
     graphPath: join(root, GRAPH_FILE),
     hooks: opts.hooks ?? new Map(),
     committable: opts.committable ?? (() => true),
+    lastChanged: opts.lastChanged ?? (() => undefined),
     wikiRoot: () => (existsSync(config.roots.wiki) ? config.roots.wiki : null),
     relativePath: absPath => relative(root, absPath),
     resolvePath: (...paths) => {

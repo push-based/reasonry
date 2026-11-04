@@ -29,7 +29,6 @@
  * The data is built once; a corpus edit shows after a restart.
  */
 
-import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -40,7 +39,7 @@ import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { parseFrontmatter } from "@docs-mcp/core/kernel/md/frontmatter.js";
 import type { GraphEdge, GraphNode } from "@docs-mcp/core/kernel/types.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { gitVisibleFiles } from "@docs-mcp/host/git.js";
+import { gitHistory, gitVisibleFiles, type FileHistory } from "@docs-mcp/host/git.js";
 import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
 import type { CliIo } from "../main.js";
 import { allStatusNames, isLive, statusNames, typeNames } from "@docs-mcp/core/kernel/config/types.js";
@@ -80,58 +79,16 @@ export interface BuildVizDataOptions extends Pick<BuildGraphOptions, "hooks" | "
   visible?: ReadonlySet<string>;
 }
 
-interface FileHistory {
-  created: string;
-  modified: string;
-  commits: number;
-}
-
-/**
- * Author dates per workspace-relative path, from one `git log` over the corpus roots
- * rather than one process per file. Walking newest first, a rename maps the old path
- * onto the current one, so a document moved between folders keeps its creation date.
- * Empty outside a work tree.
- */
-function gitHistory(engine: Engine): Map<string, FileHistory> {
-  const history = new Map<string, FileHistory>();
-  const roots = [engine.sourceRoot, engine.config.roots.wiki].map(p => engine.relativePath(p) || ".");
-  let out: string;
-  try {
-    out = execFileSync(
-      "git",
-      ["-c", "core.quotePath=false", "log", "-M", "--name-status", "--relative", "--format=%x00%aI", "--", ...roots],
-      { cwd: engine.root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
-    );
-  } catch {
-    return history;
-  }
-  const renamedTo = new Map<string, string>();
-  for (const commit of out.split("\0").slice(1)) {
-    const [date, ...lines] = commit.split("\n");
-    for (const line of lines) {
-      const [status, from, to] = line.split("\t");
-      if (!from) continue;
-      const path = renamedTo.get(to ?? from) ?? to ?? from;
-      const h = history.get(path);
-      if (h) {
-        h.created = date;
-        h.commits++;
-      } else {
-        history.set(path, { created: date, modified: date, commits: 1 });
-      }
-      if (status.startsWith("R") && to) renamedTo.set(from, path);
-    }
-  }
-  return history;
-}
-
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? [v] : [];
 
 /** The one document both pages read. */
 export async function buildVizData(engine: Engine, opts: BuildVizDataOptions = {}): Promise<VizData> {
   const graph = await buildGraphCore(engine, { hooks: opts.hooks, committable: opts.committable });
-  const history = gitHistory(engine);
+  const history = gitHistory(
+    engine.root,
+    [engine.sourceRoot, engine.config.roots.wiki].map(p => engine.relativePath(p) || "."),
+  );
   const dropped = new Set<string>();
   const nodes: VizNode[] = [];
   for (const node of Object.values(graph.nodes)) {

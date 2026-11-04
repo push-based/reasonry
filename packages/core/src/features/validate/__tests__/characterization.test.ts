@@ -32,7 +32,8 @@ import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { INITIATIVE_CONFIG_FILE } from "../../../kernel/config/layout.js";
-import { TempWorkspace, okfPage } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage, presetConfig } from "@docs-mcp/test-utils";
+import { createEngine } from "../../../kernel/engine.js";
 
 // ── Fixture builders ─────────────────────────────────────────────────────────
 
@@ -1178,5 +1179,52 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     expect(result.totalInitiatives).toBe(1);
     expect(result.issues.map(i => i.slug)).toEqual(["stray"]);
     expect(result.totalWarnings).toBe(1);
+  });
+});
+
+// ── wiki_page_stale (decision 53) ────────────────────────────────────────────
+
+describe("validateXrefsCore — wiki_page_stale", () => {
+  let ws: TempWorkspace;
+  beforeEach(() => {
+    ws = freshWorkspace();
+    ws.writeWiki("rules/page.md", wikiPage({ last_updated: "2026-02-01" }));
+  });
+  afterEach(() => ws.cleanup());
+
+  const stale = (engine = ws.engine) =>
+    validateXrefsCore(engine)
+      .issues.filter(i => i.type === "wiki_page_stale")
+      .map(i => i.message);
+
+  it("says nothing while every source is older than the page", () => {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-02-01" }));
+    ws.reset();
+    expect(stale()).toEqual([]);
+  });
+
+  it("warns when a source's status date is newer than the page", () => {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-03-01" }));
+    ws.reset();
+    expect(stale()).toEqual([
+      "ADR-PROJ-0001 changed after this page was generated (2026-03-01T00:00:00.000Z) — refresh the page",
+    ]);
+  });
+
+  it("warns when git changed a source after the page was generated", () => {
+    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-01-01" }));
+    const seen: string[] = [];
+    const engine = createEngine({
+      root: ws.root,
+      config: presetConfig(),
+      lastChanged: rel => {
+        seen.push(rel);
+        return "2026-04-01T10:00:00+02:00";
+      },
+    });
+    expect(stale(engine)).toEqual([
+      "ADR-PROJ-0001 changed after this page was generated (2026-04-01T08:00:00.000Z) — refresh the page",
+    ]);
+    expect(seen).toEqual([join("source", "initiatives", INIT, "decisions", "ADR-PROJ-0001-a.md")]);
   });
 });

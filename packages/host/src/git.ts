@@ -112,3 +112,65 @@ export function gitTracksFile(root: string, relPath: string): boolean {
     return false;
   }
 }
+
+export interface FileHistory {
+  created: string;
+  modified: string;
+  commits: number;
+}
+
+/**
+ * Author dates per path relative to `root`, from one `git log` over `paths` rather than
+ * one process per file. Walking newest first, a rename maps the old path
+ * onto the current one, so a document moved between folders keeps its creation date.
+ * Empty outside a work tree.
+ */
+export function gitHistory(root: string, paths: string[]): Map<string, FileHistory> {
+  const history = new Map<string, FileHistory>();
+  let out: string;
+  try {
+    out = execFileSync(
+      "git",
+      ["-c", "core.quotePath=false", "log", "-M", "--name-status", "--relative", "--format=%x00%aI", "--", ...paths],
+      { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] },
+    );
+  } catch {
+    return history;
+  }
+  const renamedTo = new Map<string, string>();
+  for (const commit of out.split("\0").slice(1)) {
+    const [date, ...lines] = commit.split("\n");
+    for (const line of lines) {
+      const [status, from, to] = line.split("\t");
+      if (!from) continue;
+      const path = renamedTo.get(to ?? from) ?? to ?? from;
+      const h = history.get(path);
+      if (h) {
+        h.created = date;
+        h.commits++;
+      } else {
+        history.set(path, { created: date, modified: date, commits: 1 });
+      }
+      if (status.startsWith("R") && to) renamedTo.set(from, path);
+    }
+  }
+  return history;
+}
+
+/**
+ * When each file under `paths` last changed in git, as an ISO date-time, by path relative
+ * to `root` (decision 21). The history is read with one `git log` and kept for 30 seconds,
+ * as long as the document store keeps its cache. Outside a work tree every answer is
+ * undefined.
+ */
+export function gitLastChanged(root: string, paths: () => string[]): (relPath: string) => string | undefined {
+  let readAt = -Infinity;
+  let history = new Map<string, FileHistory>();
+  return relPath => {
+    if (Date.now() - readAt > 30_000) {
+      history = gitHistory(root, paths());
+      readAt = Date.now();
+    }
+    return history.get(relPath)?.modified;
+  };
+}
