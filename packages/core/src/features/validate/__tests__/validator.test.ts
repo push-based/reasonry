@@ -543,11 +543,8 @@ describe("validateXrefsCore stale refs to any status that isn't live", () => {
       .sort();
   }
 
-  it("flags a rejected ADR and a resolved RFC in a live document's links, and not a live one", () => {
-    expect(staleFor("ADR-N-0010")).toEqual([
-      "links references rejected ADR-N-0001",
-      "links references resolved RFC-N-0001",
-    ]);
+  it("flags a rejected ADR in a live document's links, and not a resolved RFC or a live ADR", () => {
+    expect(staleFor("ADR-N-0010")).toEqual(["links references rejected ADR-N-0001"]);
   });
 
   it("leaves a referrer that isn't live itself alone", () => {

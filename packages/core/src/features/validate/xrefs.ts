@@ -1,6 +1,6 @@
 /**
  * Cross-reference integrity: every frontmatter link target and every local body
- * link must resolve, and a live document should not cite one that isn't live.
+ * link must resolve, and a live document should not cite one that was replaced or refused.
  */
 
 import { readFileSync } from "node:fs";
@@ -112,6 +112,16 @@ function docIsLive(engine: Engine, fm: Frontmatter): boolean {
   return isLive(engine.config, (fm.doc_type as string) || "", (fm.status as string) || "");
 }
 
+/**
+ * Whether citing a document points a reader at content that no longer holds: its status
+ * isn't live and isn't `resolved`. A resolved RFC or report finished its job and records
+ * how the question was settled, so a link to it is history; a superseded or rejected
+ * document was replaced or refused.
+ */
+function isRetired(engine: Engine, fm: Frontmatter): boolean {
+  return !docIsLive(engine, fm) && fm.status !== "resolved";
+}
+
 function xrefScanDirs(engine: Engine): string[] {
   return getSourceDirs(engine);
 }
@@ -179,9 +189,9 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       }
     }
 
-    // Stale reference check: a live document should not reference a document that isn't
-    // live (superseded, rejected, resolved, …: the configuration's `live: false` statuses)
-    // in general "see also" links. Only the flat `links` list is checked — it is the sole
+    // Stale reference check: a live document should not reference a retired one (see
+    // isRetired: superseded, rejected, and other statuses that aren't live, but not
+    // resolved) in general "see also" links. Only the flat `links` list is checked — it is the sole
     // untyped "see also" container. The directional top-level fields (`succeeded_by`,
     // `resolves`, `refined_by`) are expected to point at retired documents and
     // stay exempt, which is why they are keyed with "@" and skipped here.
@@ -190,7 +200,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       for (const ref of doc.links[FLAT_LINKS_KEY] || []) {
         if (!engine.idPatterns().roleId.test(ref)) continue;
         const target = index.get(ref);
-        if (!target || docIsLive(engine, target.fm)) continue;
+        if (!target || !isRetired(engine, target.fm)) continue;
         const targetStatus = (target.fm.status as string) || "";
         if (targetStatus !== "superseded") {
           issues.push({
@@ -274,7 +284,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
           }
         }
         const targetStatus = (target.fm.status as string) || "";
-        if (!docIsLive(engine, target.fm)) {
+        if (isRetired(engine, target.fm)) {
           const successors = successorsOf(target.fm);
           const cited =
             targetStatus === "superseded"

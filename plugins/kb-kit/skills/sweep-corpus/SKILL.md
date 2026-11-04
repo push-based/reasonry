@@ -155,7 +155,8 @@ Two halves:
 - **Mechanical, no brief.** Search `output/` for `_Source: <ID>` citations, and resolve each ID with
   `read_document`. A citation of a document that isn't `live`, or of an ID that doesn't resolve, is
   a finding. For `links`, take the `stale_ref` and `self_superseded_ref` warnings from `validate`:
-  they cover a `live` document's links to every document that isn't `live`. Report each finding
+  they cover a `live` document's links to every document that isn't `live`, except a `resolved`
+  one, which records how a question was settled. Report each finding
   with its file, the cited ID, and its status.
 - **Claims.** Pick the EVIDs whose figures can disagree with older claims, with `list_documents`
   and `doc_type: evidence`. Replace `DATE` with the date of the previous pass:

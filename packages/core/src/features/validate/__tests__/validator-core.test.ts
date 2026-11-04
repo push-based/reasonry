@@ -531,6 +531,17 @@ describe("validateXrefsCore — wiki-source-drift", () => {
     ]);
   });
 
+  it("stays silent when the cited source is a resolved RFC: it records how the question was settled", () => {
+    ws.writeSource(
+      "my-initiative/proposals/RFC-PROJ-0001-q.md",
+      validAdr({ doc_type: "rfc", id: "RFC-PROJ-0001", status: "resolved" }),
+    );
+    ws.writeWiki("rules/page.md", validWiki({ sources: ["RFC-PROJ-0001"] }));
+    ws.reset();
+
+    expect(validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift")).toEqual([]);
+  });
+
   it("stays silent when the cited source is current", () => {
     ws.writeSource(
       "my-initiative/decisions/ADR-PROJ-0001-clean.md",
