@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "docs-mcp-internal": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["../../packages/mcp/dist/server-internal.js"]
-    }
-  }
-}

@@ -47,12 +47,15 @@ function content(dir: string, rel: string): unknown {
 const differing = (a: string, b: string, paths: string[]) =>
   paths.filter(p => JSON.stringify(content(a, p)) !== JSON.stringify(content(b, p)));
 
-/** `dir` equals evals/workspace except for the manual edits, and lacks the files they add. */
+/** `dir` equals evals/workspace except for the manual edits: it lacks the files they add and keeps the ones they delete. */
 function expectWorkspaceExceptManualEdits(dir: string) {
   const manual = new Set([...readFileSync(MANUAL_EDITS, "utf-8").matchAll(/^\| `([^`]+)` \|/gm)].map(m => m[1]));
   const added = files(WORKSPACE).filter(f => manual.has(f) && !existsSync(join(dir, f)));
-  expect(files(dir)).toEqual(files(WORKSPACE).filter(f => !added.includes(f)));
-  expect(differing(dir, WORKSPACE, files(dir)).sort()).toEqual([...manual].filter(f => !added.includes(f)).sort());
+  const deleted = files(dir).filter(f => manual.has(f) && !existsSync(join(WORKSPACE, f)));
+  const common = files(dir).filter(f => !deleted.includes(f));
+  expect(common).toEqual(files(WORKSPACE).filter(f => !added.includes(f)));
+  const changed = [...manual].filter(f => common.includes(f));
+  expect(differing(dir, WORKSPACE, common).sort()).toEqual(changed.sort());
 }
 
 describe("evals/workspace", () => {
@@ -60,7 +63,6 @@ describe("evals/workspace", () => {
     const own = (f: string) =>
       f.startsWith("source/initiatives/test-initiative/") ||
       f.startsWith("source/raw/") ||
-      f === ".mcp.json" ||
       f === ".claude/settings.json";
     const workspace = files(WORKSPACE).filter(f => !own(f));
     const preset = files(presetDir());

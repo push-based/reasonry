@@ -105,8 +105,7 @@ there. These files in `evals/workspace/` wire it together:
 | --- | --- | --- |
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.mcp.json` | Registers the `docs-mcp-internal` server from `../../packages/mcp/dist/`, which the skills call. The plugin's own server needs `@docs-mcp/cli` on npm and doesn't start before the first release. | Run `pnpm install` in the repository root to build `dist/`, then approve the server when Claude Code asks. |
-| `.claude/settings.json` | Declares the repository root as the `kb-kit` marketplace and enables `kb-kit@kb-kit`. | Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/kb-kit`. |
+| `.claude/settings.json` | Declares the repository root as the `kb-kit` marketplace and enables `kb-kit@kb-kit`. The plugin starts its `docs-mcp` server with `npx -y @docs-mcp/cli@3 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/kb-kit`. |
 | `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
