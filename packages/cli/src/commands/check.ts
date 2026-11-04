@@ -123,7 +123,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   results.push(tally("xrefs", validateXrefsCore(engine).issues ?? []));
 
-  const wiki = await validateWikiCore(engine, { checkSources: true, checkIndex: true });
+  const wiki = await validateWikiCore(engine, { checkSources: true });
   results.push(tally("wiki", wiki.issues ?? []));
 
   const initiative = await validateInitiativeCore(engine, { hooks });

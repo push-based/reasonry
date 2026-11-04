@@ -35,9 +35,6 @@ export interface WikiValidationOpts {
   validInitiatives?: string[];
   checkSources?: boolean;
   sourceIdIndex?: Set<string>;
-  checkIndex?: boolean;
-  indexContent?: string;
-  relFromWiki?: string;
 }
 
 export function validateWikiFrontmatter(
@@ -112,13 +109,6 @@ export function validateWikiFrontmatter(
   if (opts?.checkSources && opts.sourceIdIndex) {
     for (const srcId of ids) {
       if (!opts.sourceIdIndex.has(srcId)) warnings.push(`Source ID "${srcId}" not found in source/ documents`);
-    }
-  }
-
-  // 7. Index check
-  if (opts?.checkIndex && opts.indexContent !== undefined && opts.relFromWiki) {
-    if (!opts.indexContent.includes(opts.relFromWiki)) {
-      warnings.push(`Page not found in index.md (looked for "${opts.relFromWiki}")`);
     }
   }
 

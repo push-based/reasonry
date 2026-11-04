@@ -69,7 +69,7 @@ export async function validate(
     // sweep in scripts/check.ts. Without these the wiki core only regex-checks the id
     // format, so a wiki page citing a source that does not exist validates clean
     // through the MCP tool while failing on the command line.
-    const r = await validateWikiCore(engine, { dirs: opts?.dirs, strict, checkSources: true, checkIndex: true });
+    const r = await validateWikiCore(engine, { dirs: opts?.dirs, strict, checkSources: true });
     result.wiki = r;
     totalErrors += r.totalErrors;
     totalWarnings += r.totalWarnings;

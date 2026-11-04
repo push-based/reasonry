@@ -451,3 +451,29 @@ describe("okf-pages", () => {
     expect(step.questions.map(q => q.key)).toEqual(["wiki/rules/x.md"]);
   });
 });
+
+describe("okf-reserved-files", () => {
+  const LEGACY_WIKI = join(import.meta.dirname, "../../../../../..", "evals/fixtures/legacy-workspace/wiki");
+
+  it("reduces the shipped index.md to the OKF version and deletes the shipped log.md and SCHEMA.md", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    mkdirSync(join(dir, "wiki"), { recursive: true });
+    for (const name of ["index.md", "log.md", "SCHEMA.md"]) {
+      writeFileSync(join(dir, "wiki", name), readFileSync(join(LEGACY_WIKI, name), "utf-8"));
+    }
+    runMigration(dir, { execute: true });
+    expect(readFileSync(join(dir, "wiki/index.md"), "utf-8")).toBe('---\nokf_version: "0.2"\n---\n');
+    expect(existsSync(join(dir, "wiki/log.md"))).toBe(false);
+    expect(existsSync(join(dir, "wiki/SCHEMA.md"))).toBe(false);
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("asks about an edited index.md or log.md instead of discarding it", () => {
+    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    mkdirSync(join(dir, "wiki"), { recursive: true });
+    writeFileSync(join(dir, "wiki/index.md"), "# Our own index\n");
+    writeFileSync(join(dir, "wiki/log.md"), "# 2026-01-01\n- did a thing\n");
+    const step = runMigration(dir).steps.find(s => s.id === "okf-reserved-files")!;
+    expect(step.questions.map(q => q.key)).toEqual(["wiki/index.md", "wiki/log.md"]);
+  });
+});

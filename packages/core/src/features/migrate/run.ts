@@ -15,6 +15,7 @@ import { flatDecisions } from "./steps/flat-decisions.js";
 import { statusSets } from "./steps/status-sets.js";
 import { workspaceFiles } from "./steps/workspace-files.js";
 import { okfPages } from "./steps/okf-pages.js";
+import { okfReservedFiles } from "./steps/okf-reserved-files.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -48,6 +49,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   statusSets,
   workspaceFiles,
   okfPages,
+  okfReservedFiles,
 ];
 
 export interface MigrationReport {

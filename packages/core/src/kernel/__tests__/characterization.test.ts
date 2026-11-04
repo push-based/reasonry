@@ -254,11 +254,12 @@ describe("constants.ts — skip patterns", () => {
     expect(SKIP_FILES.test("ADR-PROJ-0001-readme.md")).toBe(false);
   });
 
-  it("WIKI_SKIP_FILES requires the name to be followed by a literal dot", () => {
+  it("WIKI_SKIP_FILES skips exactly the files OKF v0.2 reserves: index.md and log.md", () => {
     expect(WIKI_SKIP_FILES.test("index.md")).toBe(true);
-    expect(WIKI_SKIP_FILES.test("SCHEMA.md")).toBe(true);
     expect(WIKI_SKIP_FILES.test("log.md")).toBe(true);
-    expect(WIKI_SKIP_FILES.test("README.md")).toBe(true);
+    // Every other Markdown file in an OKF bundle is a concept page.
+    expect(WIKI_SKIP_FILES.test("SCHEMA.md")).toBe(false);
+    expect(WIKI_SKIP_FILES.test("README.md")).toBe(false);
     // The `\.` is what separates it from SKIP_FILES' bare prefix match: a page whose
     // name merely starts with one of these words is a real page and is kept.
     expect(WIKI_SKIP_FILES.test("indexes.md")).toBe(false);

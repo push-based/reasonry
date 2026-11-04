@@ -658,7 +658,7 @@ export async function captureSnapshot(): Promise<Snapshot> {
     // with both on, which is where the index-membership and source-id-resolution paths
     // live. Snapshot the checked configuration too or those paths go unwatched.
     await probe("validate.wiki#checked", async () =>
-      normaliseWikiReport(await validateWikiCore({ checkSources: true, checkIndex: true })),
+      normaliseWikiReport(await validateWikiCore({ checkSources: true })),
     );
 
     await probe("xrefs.core", () => normaliseXrefReport(validateXrefsCore()));

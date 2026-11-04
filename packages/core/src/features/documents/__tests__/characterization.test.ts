@@ -564,7 +564,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
 });
 
 describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
-  it("skips SCHEMA./index./log./README. but keeps names that merely start with those words", async () => {
+  it("skips the OKF reserved index.md and log.md, and keeps every other page", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     for (const name of ["SCHEMA.md", "index.md", "log.md", "README.md"]) {
       ws.writeWiki(name, { title: name, summary: "s", initiative: "my-initiative" }, "# skip");
@@ -574,7 +574,7 @@ describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
     ws.writeWiki("rules/naming.md", { title: "Naming", summary: "s", initiative: "my-initiative" }, "# keep");
 
     const ids = (await getAllDocuments(ws.engine, true)).map(d => d.id).sort();
-    expect(ids).toEqual(["wiki/indexes", "wiki/rules/naming"]);
+    expect(ids).toEqual(["wiki/README", "wiki/SCHEMA", "wiki/indexes", "wiki/rules/naming"]);
   });
 
   it("keeps a wiki _template- page, which the same name under source/ would have skipped", async () => {

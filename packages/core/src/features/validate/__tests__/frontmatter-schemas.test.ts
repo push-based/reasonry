@@ -614,22 +614,4 @@ describe("validateWikiFrontmatter", () => {
     expect(r.warnings).toContain('Source ID "ADR-PROJ-0002" not found in source/ documents');
     expect(r.warnings.some(w => /Source ID "ADR-PROJ-0001" not found/.test(w))).toBe(false);
   });
-
-  it("warns when the page is absent from index.md, and stays quiet when present", () => {
-    const missing = validateWikiFrontmatter(ws.engine, wiki(), {
-      parentDir: "guides",
-      checkIndex: true,
-      indexContent: "- something/else.md\n",
-      relFromWiki: "guides/foo.md",
-    });
-    expect(missing.warnings).toContain('Page not found in index.md (looked for "guides/foo.md")');
-
-    const present = validateWikiFrontmatter(ws.engine, wiki(), {
-      parentDir: "guides",
-      checkIndex: true,
-      indexContent: "- guides/foo.md\n",
-      relFromWiki: "guides/foo.md",
-    });
-    expect(present.warnings.some(w => /Page not found in index\.md/.test(w))).toBe(false);
-  });
 });

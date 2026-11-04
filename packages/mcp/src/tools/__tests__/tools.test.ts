@@ -599,22 +599,12 @@ describe("validate tool", () => {
     expect(strict).toContain("**Valid:** No");
   });
 
-  it("wiki target flags a page missing from index.md", async () => {
+  it("wiki target flags a bundle index without the OKF version", async () => {
     ws = setup();
-    ws.writeWiki("rules/unindexed.md", {
-      title: "Unindexed page",
-      summary: "Not listed in index.md.",
-      initiative: "my-initiative",
-      category: "rule",
-      intent: "enforce",
-      sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
-      last_updated: "2026-01-01",
-      last_operation: "generate",
-    });
     ws.writeRaw(join(ws.wikiRoot, "index.md"), "# Index\n");
     ws.reset();
 
     const t = text(await validateTool(ws.engine).handler({ target: "wiki", strict: false }));
-    expect(t).toContain('Page not found in index.md (looked for "rules/unindexed.md")');
+    expect(t).toContain('index.md must declare okf_version: "0.2" in its frontmatter');
   });
 });

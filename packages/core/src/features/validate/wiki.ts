@@ -5,9 +5,9 @@
  */
 
 import { readFile, readdir, stat } from "node:fs/promises";
-import { join, relative, dirname, basename } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
-import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
+import { OKF_VERSION, WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import { getInitiativeSlugs, getSourceDirs, collectFiles } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { validateWikiFrontmatter } from "./wiki-schema.js";
@@ -42,12 +42,22 @@ async function buildSourceIdIndex(engine: Engine): Promise<Set<string>> {
   return sourceIds;
 }
 
-async function loadIndex(wikiDir: string): Promise<string> {
+/**
+ * The wiki is an Open Knowledge Format v0.2 bundle (decision 54), so its root `index.md`
+ * declares the version: `okf_version: "0.2"` and nothing else in the frontmatter.
+ */
+async function checkBundleIndex(wikiDir: string): Promise<string | null> {
+  let text: string;
   try {
-    return await readFile(join(wikiDir, "index.md"), "utf-8");
+    text = await readFile(join(wikiDir, "index.md"), "utf-8");
   } catch {
-    return "";
+    return 'Missing index.md: an OKF bundle declares its version in index.md, with okf_version: "0.2"';
   }
+  const fm = parseFrontmatter(text);
+  if (!fm || fm.okf_version !== OKF_VERSION) {
+    return `index.md must declare okf_version: "${OKF_VERSION}" in its frontmatter`;
+  }
+  return null;
 }
 
 async function validateWikiPage(
@@ -56,9 +66,7 @@ async function validateWikiPage(
   filePath: string,
   wikiDir: string,
   checkSources: boolean,
-  checkIndex: boolean,
   sourceIdIndex: Set<string> | undefined,
-  indexContent: string | undefined,
 ): Promise<{ errors: string[]; warnings: string[] }> {
   const fileName = basename(filePath);
   const parentDir = basename(dirname(filePath));
@@ -69,9 +77,6 @@ async function validateWikiPage(
     validInitiatives: getInitiativeSlugs(engine),
     checkSources,
     sourceIdIndex: checkSources ? sourceIdIndex : undefined,
-    checkIndex,
-    indexContent: checkIndex ? indexContent : undefined,
-    relFromWiki: checkIndex ? relative(wikiDir, filePath) : undefined,
   });
 }
 
@@ -115,7 +120,6 @@ export interface WikiValidationIssue {
 export interface ValidateWikiOptions {
   dirs?: string[];
   checkSources?: boolean;
-  checkIndex?: boolean;
   strict?: boolean;
 }
 
@@ -131,7 +135,6 @@ export async function validateWikiCore(engine: Engine, opts: ValidateWikiOptions
   const wikiRoot = engine.wikiRoot();
   const scanDirs = opts.dirs?.length ? opts.dirs : wikiRoot ? [wikiRoot] : [];
   const checkSources = opts.checkSources ?? false;
-  const checkIndex = opts.checkIndex ?? false;
   const strict = opts.strict ?? false;
 
   const activeDirs: string[] = [];
@@ -152,11 +155,23 @@ export async function validateWikiCore(engine: Engine, opts: ValidateWikiOptions
 
   // Build once per run, not per page, and never across runs.
   const sourceIdIndex = checkSources ? await buildSourceIdIndex(engine) : undefined;
-  const indexContent = checkIndex ? await loadIndex(wikiDir) : undefined;
-
   const issues: WikiValidationIssue[] = [];
   let totalErrors = 0;
   let totalWarnings = 0;
+
+  // The bundle's root, when the run covers it: its index.md declares the OKF version.
+  if (wikiRoot && activeDirs.includes(wikiRoot)) {
+    const bundleError = await checkBundleIndex(wikiRoot);
+    if (bundleError) {
+      issues.push({
+        file: engine.relativePath(join(wikiRoot, "index.md")),
+        title: "index",
+        errors: [bundleError],
+        warnings: [],
+      });
+      totalErrors++;
+    }
+  }
 
   for (const filePath of allFiles) {
     const content = await readFile(filePath, "utf-8");
@@ -169,16 +184,7 @@ export async function validateWikiCore(engine: Engine, opts: ValidateWikiOptions
       continue;
     }
 
-    const { errors, warnings } = await validateWikiPage(
-      engine,
-      fm,
-      filePath,
-      wikiDir,
-      checkSources,
-      checkIndex,
-      sourceIdIndex,
-      indexContent,
-    );
+    const { errors, warnings } = await validateWikiPage(engine, fm, filePath, wikiDir, checkSources, sourceIdIndex);
     if (errors.length || warnings.length) {
       issues.push({ file: relPath, title: (fm.title as string) || "?", errors, warnings });
       totalErrors += errors.length;

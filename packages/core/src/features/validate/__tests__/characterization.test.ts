@@ -269,9 +269,8 @@ describe("validate() orchestrator", () => {
       }),
     );
     ws.writeWiki("rules/page.md", wikiPage());
-    // The orchestrator checks index membership like the CLI sweep, so a clean
-    // workspace lists its pages in index.md.
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), "# Index\n\n- [Page](rules/page.md)\n");
+    // The wiki is an OKF bundle: its index.md declares the version and lists nothing.
+    ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
     // A directory under source/initiatives/ with no manifest is NOT an initiative: it
     // does not count, and validate warns once that its documents are not scanned.
     mkdirSync(join(ws.sourceRoot, "stray"), { recursive: true });
@@ -361,21 +360,23 @@ describe("validateWikiCore — page selection", () => {
 
   afterEach(() => ws.cleanup());
 
-  it("skips SCHEMA./index./log./README. pages but not names that merely start with them", async () => {
+  it("skips the OKF reserved index.md and log.md, and validates every other page", async () => {
     ws.writeWiki("rules/a.md", wikiPage());
-    for (const name of ["index.md", "SCHEMA.md", "log.md", "README.md"]) {
+    for (const name of ["SCHEMA.md", "log.md", "README.md"]) {
       ws.writeRaw(join(ws.wikiRoot, name), "# junk, no frontmatter\n");
     }
-    // WIKI_SKIP_FILES requires a literal "." after the word, so these two are pages.
+    // Only index.md and log.md are reserved; these two are pages.
     ws.writeRaw(join(ws.wikiRoot, "rules", "index-of-pages.md"), "# junk, no frontmatter\n");
     ws.writeRaw(join(ws.wikiRoot, "rules", "logbook.md"), "# junk, no frontmatter\n");
     ws.writeRaw(join(ws.wikiRoot, "rules", "notes.txt"), "not markdown");
 
     const result = await validateWikiCore(ws.engine);
 
-    expect(result.totalFiles).toBe(3);
-    expect(result.totalErrors).toBe(2);
+    expect(result.totalFiles).toBe(5);
+    expect(result.totalErrors).toBe(4);
     expect(result.issues.map(i => i.file).sort()).toEqual([
+      join("wiki", "README.md"),
+      join("wiki", "SCHEMA.md"),
       join("wiki", "rules", "index-of-pages.md"),
       join("wiki", "rules", "logbook.md"),
     ]);
@@ -431,20 +432,6 @@ describe("validateWikiCore — per-run source/index state", () => {
     ws.reset();
 
     const after = await validateWikiCore(ws.engine, { checkSources: true });
-    expect(after.issues.flatMap(i => i.warnings)).toEqual([]);
-  });
-
-  it("re-reads index.md after a page is added to it mid-session", async () => {
-    ws.writeWiki("rules/page.md", wikiPage());
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), "# Index\n\n- guides/something-else.md\n");
-
-    const before = await validateWikiCore(ws.engine, { checkIndex: true });
-    expect(before.issues.flatMap(i => i.warnings)).toEqual(['Page not found in index.md (looked for "rules/page.md")']);
-
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), "# Index\n\n- rules/page.md\n");
-    ws.reset();
-
-    const after = await validateWikiCore(ws.engine, { checkIndex: true });
     expect(after.issues.flatMap(i => i.warnings)).toEqual([]);
   });
 });

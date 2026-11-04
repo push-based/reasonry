@@ -97,6 +97,8 @@ export class TempWorkspace {
     mkdirSync(this.sourceRoot, { recursive: true });
     mkdirSync(join(this.root, "source", "reports"), { recursive: true });
     mkdirSync(this.wikiRoot, { recursive: true });
+    // The wiki is an OKF v0.2 bundle: its root index.md declares the version.
+    writeFileSync(join(this.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
     // The preset's configuration, whose roots are relative to the workspace root.
     writeFileSync(join(this.root, "docs-mcp.config.json"), JSON.stringify(presetConfig(), null, 2));
 
