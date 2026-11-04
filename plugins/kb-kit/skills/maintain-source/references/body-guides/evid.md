@@ -22,9 +22,9 @@ An EVID has exactly two required sections; the rest of its shape follows the KIN
 | Measurement | + How to Reproduce · Result · Interpretation |
 | Craft reference | + Techniques · When it applies & caveats · Source & Provenance |
 
-The accepted spellings, the summary cap and the line ceiling live at `templates.evidence` in
-`docs-mcp.config.json`, and `validate --target source` reports them. The two-kinds split above is not
-encoded there — it is a judgement about what was measured, and it stays here.
+The accepted spellings, the summary cap, and the line ceiling live in the workspace configuration,
+in the `evidence` type's `template`, and `validate` reports them. The two-kinds split above isn't
+there: it is a judgement about what was measured, and it stays here.
 
 ## Register
 
@@ -64,20 +64,12 @@ usable by a reader who disagrees with its conclusion.
 | Does Not Validate   | Which assumptions or claims the data undermines, with specifics              |
 | Tensions Identified | Contradictions between existing decisions, or results that need a follow-up  |
 
-## File Placement
+## Status
 
-All EVIDs: `source/<initiative>/evidence/` — flat, no status subfolders.
-
-## Status Values
-
-| Status       | Meaning                                |
-| ------------ | -------------------------------------- |
-| `draft`      | In progress or under review            |
-| `documented` | Complete, ready to influence decisions |
-
-No rejected status. New contradicting data → new EVID. Record the succession on the **older** EVID
-with top-level `succeeded_by: ["EVID-{PREFIX}-NNNN"]`; a reader walks that chain one hop at a time to
-reach the current measurement, so leave it complete and never write a reverse field on the new EVID.
+A new EVID starts `active`. There is no rejected status: new data that contradicts it is a new EVID,
+and the older one becomes `superseded` with `succeeded_by` naming the newer one. A reader follows
+that chain one step at a time to the current measurement, so leave it complete and write nothing on
+the newer EVID.
 
 ## Common Patterns
 
@@ -102,11 +94,11 @@ provenance:
 
 - [ ] All required frontmatter fields present (`validate` reports any that are missing)
 - [ ] `summary` captures what was measured/proven in ≤ 3 sentences
-- [ ] Tags set from the initiative's declared vocabulary (its `initiative.json`) — tag **what the evidence is about**, not the ADR it supports
+- [ ] Tags set from the initiative's vocabulary — tag **what the evidence is about**, not the ADR it supports
 - [ ] "What This Evidence Is" clearly states what is validated
 - [ ] "How to Reproduce" has enough detail for verification
 - [ ] Results presented as structured data (tables preferred)
 - [ ] Interpretation separates observation from opinion
 - [ ] ADRs/RFCs this evidence supports listed in `links` (flat IDs; the citing document may list it too)
 - [ ] Raw artifacts (MR links, scripts) referenced
-- [ ] `validate --target source` reports no `Template:` warning for this file
+- [ ] `validate` reports no `Template:` warning for this file

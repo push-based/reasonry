@@ -1,10 +1,12 @@
 # Supporting Docs
 
-The body guide for the fourth document class this skill writes — `plan/`, `context/`, and the
-orientation READMEs. Unlike an ADR, RFC or EVID, these accumulate rather than being authored once, so
-the guide is a matrix of what goes where plus the rules for adding to a file someone else shaped.
+The body guide for the files in an initiative's `plan/` and `context/` folders. Each is a document
+of the type its folder names: `get_config` lists the types, their ID forms, and their folders. Unlike
+an ADR, RFC, or EVID, these files accumulate rather than being written once, so the guide is a
+matrix of what goes where plus the rules for adding to a file someone else shaped.
 
-`intake` Step 5 is the usual caller. The rules hold for any mode that touches these files.
+`intake` step 5 is the usual caller. The rules hold for any mode that touches these files. A new
+file in one of these folders needs frontmatter: `scaffold_document` writes it.
 
 ## Update Matrix
 
@@ -17,7 +19,6 @@ the guide is a matrix of what goes where plus the rules for adding to a file som
 | `context/charter.md` | Scope, goals, constraints sections | Mandate shifts, new constraints |
 | `context/stakeholders.md` | Name, role, responsibilities | New people, role changes |
 | `context/glossary.md` | Term + definition (alphabetical) | New term in any ADR/RFC |
-| `README.md` (initiative) | Purpose, layout, filing rules, next step | Rarely — when the initiative's *purpose or structure* changes. **Never** to update document counts (see below) |
 
 ## Rules
 
@@ -35,14 +36,14 @@ Follows [register.md](./register.md). One carve-out: rule 8's grounding markers 
 **Invented.**) are for a document that takes a position. A roadmap row or a glossary entry takes none,
 and Rule 3 above already covers where the content came from.
 
-Rule 9 bites hardest here — `context/stakeholders.md` is the file most likely to attract a name.
+The workspace's "When you write" rules bite hardest here: `context/stakeholders.md` is the file most likely to attract a name. Record roles and teams, never people.
 
 ## Corpus-state claims — do not write them
 
-Orientation files — an initiative's `README.md`, the charter status blurb, the workspace-root
-README — describe what a corpus is *for*. They must not state how much it currently *holds*.
+Orientation text — the charter's status line, an initiative's `AGENTS.md`, the workspace's root
+README — describes what a corpus is *for*. It must not state how much the corpus currently *holds*.
 
-**Never write into an orientation file:**
+**Never write into orientation text:**
 
 - Document counts — "27 EVIDs", "16 accepted ADRs + 10 EVIDs"
 - Current-total ID ranges — "EVID-PROJ-0001…0027"
@@ -50,15 +51,14 @@ README — describe what a corpus is *for*. They must not state how much it curr
 - Derived-layer counts — "an 8-page wiki synthesis layer", "a 30-term glossary"
 
 Each is a cache with no invalidation: correct the day it is written, wrong at the next intake.
-Nothing validates them — untyped READMEs are invisible to every engine surface, and the
-validation cores read frontmatter, not narrative — so they rot silently while
-`validate --target all --strict` reports clean.
+`validate` reads frontmatter and structure, not narrative, so these claims rot while it reports
+clean.
 
 **Write instead:** qualitative state (`populated`, `scaffold only`, `EVIDs only — by charter
 design`) and point the reader at `list_documents` for live figures.
 
 **The test:** _does adding one document make this sentence false?_ If yes, it does not belong in
-an orientation file.
+orientation text.
 
 **Safe to record** — immutable history, which describes what happened rather than what currently
 exists:

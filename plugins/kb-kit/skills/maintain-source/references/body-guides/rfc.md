@@ -6,8 +6,8 @@ If you can write a clear Decision section without needing feedback → **ADR**. 
 
 ## Body Signals
 
-`scaffold_document` writes the nine required headings, projected from `templates.rfc` in
-`docs-mcp.config.json`. Key signals:
+`scaffold_document` writes the RFC's required headings from the configuration (`get_config`, the
+`rfc` type's `template`). What each section needs:
 
 | Section           | Signal                                                                     |
 | ----------------- | -------------------------------------------------------------------------- |
@@ -23,37 +23,25 @@ If you can write a clear Decision section without needing feedback → **ADR**. 
 
 ## Shape and length
 
-The section set, the accepted spellings, the summary cap and the line ceiling live at `templates.rfc`
-in `docs-mcp.config.json`, and `validate --target source` reports them as warnings. Change them there,
-not here.
+The section set, the accepted spellings, the summary cap, and the line ceiling live in the workspace
+configuration, in the `rfc` type's `template`, and `validate` reports them as warnings. Change them
+there, not here.
 
-Status updates and negotiation notes get no section of their own — put them in the section they change, or in the initiative changelog. Above the ceiling, split the RFC or move the measurement to an EVID.
+Status updates and negotiation notes get no section of their own: put them in the section they
+change. Above the ceiling, split the RFC or move the measurement to an EVID.
 
 ## Register
 
 Follows [register.md](./register.md). One carve-out: an RFC weighs options, so its Tradeoffs and Open Questions sections legitimately hold questions — rule 2 does not carry over.
 
-## File Placement
+## Discussion and resolution
 
-All RFCs: `source/<initiative>/proposals/` — flat, no status subfolders.
-
-## Discussion Phase
-
-1. `status: open`, populate `reviewers`
-2. Update body as answers emerge — strike through resolved questions
-3. If data needed → create EVID, add its ID to `links`
-
-## Resolution Workflow
-
-### Resolving (ADR accepted)
-
-The RFC retires and the ADR records what it settled. Both sides, the banner form, and the rule that
-the RFC is never deleted are in [status-transitions.md](../lifecycle/status-transitions.md)
-§ Retiring a Document → *RFC resolution*. `transition` mode Step 5 runs it.
-
-### Rejecting
-
-`status: rejected`. Note at top with reason and date. Keep file.
+1. A new RFC starts `open`. Name the reviewing teams in `reviewers`.
+2. Update the body as answers come in. Strike through answered questions and write the answer next
+   to them.
+3. If the question needs data, write an EVID and add it to `links`.
+4. An accepted ADR that answers the RFC resolves it, and a dropped question rejects it:
+   [statuses.md](../lifecycle/statuses.md). The RFC is never deleted.
 
 ## Provenance (Relocated RFCs)
 
@@ -70,7 +58,7 @@ provenance:
 
 - [ ] All required frontmatter fields present (`validate` reports any that are missing)
 - [ ] `summary` captures the proposal in ≤ 3 sentences
-- [ ] Tags set from the initiative's declared vocabulary (its `initiative.json`) — tag the **problem domain**, not the solution
+- [ ] Tags set from the initiative's vocabulary — tag the **problem domain**, not the solution
 - [ ] Summary is business-friendly
 - [ ] Goals and non-goals explicit
 - [ ] ≥2 options with pros/cons
@@ -78,4 +66,4 @@ provenance:
 - [ ] Open questions listed
 - [ ] Reviewers assigned
 - [ ] Cited ADRs/EVIDs listed in `links` (flat IDs, no nesting)
-- [ ] `validate --target source` reports no `Template:` warning for this file
+- [ ] `validate` reports no `Template:` warning for this file

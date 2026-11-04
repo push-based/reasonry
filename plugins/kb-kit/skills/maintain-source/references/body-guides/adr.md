@@ -1,7 +1,7 @@
 # ADR Mode
 
-`scaffold_document` writes the four required headings, projected from `templates.adr` in
-`docs-mcp.config.json`. Key quality signals per section:
+`scaffold_document` writes the ADR's required headings from the configuration (`get_config`, the
+`adr` type's `template`). What each section needs:
 
 | Section      | Signal                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------- |
@@ -20,11 +20,11 @@ Budget by decision points, not by importance. A document overruns on argument, n
 | Single mechanism or structural choice       | 3–5 decision points, one table                | ≤ 120 lines |
 | Multi-point schema or contract change       | 6–9 decision points, field tables, migration | ≤ 250 lines |
 
-Over the largest budget, split the ADR or move the excess out: the argument to an RFC, the measurement to an EVID, the drafting history to the changelog. Length is not evidence of rigour.
+Over the largest budget, split the ADR or move the excess out: the argument to an RFC, the measurement to an EVID. Drafting history doesn't belong anywhere: git keeps it. Length is not evidence of rigor.
 
 ### Section caps
 
-Marked ✓ below are checked by `validate --target source` as warnings; the rest are read at review.
+Marked ✓ below are checked by `validate` as warnings; the rest are read at review.
 
 | Section        | Cap                                                                                                            |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -36,9 +36,9 @@ Marked ✓ below are checked by `validate --target source` as warnings; the rest
 | Open Questions | Optional. ≤ 5 rows, one sentence each                                                                           |
 | Links          | Bare list. Annotate only where the relation is not obvious, one clause                                          |
 
-✓ **No other top-level sections.** Scope, terminology, and compliance belong inside the decision point they qualify — name the actor and the occasion there, not in a section of their own. `## Challenge` is the one further section the contract admits.
+✓ **No other top-level sections.** Scope, terminology, and compliance belong inside the decision point they qualify — name the actor and the occasion there, not in a section of their own. `## Challenge` is the further section the challenge gate writes.
 
-The section set, the aliases, the line ceiling, and the sentence cap live in `docs-mcp.config.json` under `templates.adr`. Change them there, not here.
+The section set, the accepted spellings, the line ceiling, and the sentence cap live in the workspace configuration, in the `adr` type's `template`. Change them there, not here.
 
 ## Register
 
@@ -46,29 +46,14 @@ Follows [register.md](./register.md), which governs all three body types. An ADR
 from it: it reads as a decision on the record, not as an essay defending one, and rule 2's ban on
 rhetorical questions applies to it in full.
 
-## File Placement
+## Review
 
-| Status                 | Location              |
-| ---------------------- | --------------------- |
-| `draft`                | `decisions/draft/`    |
-| `proposed`             | `decisions/proposed/` |
-| `accepted`             | `decisions/accepted/` |
+Name the teams the decision binds in `reviewers`, never a person. An ADR is accepted only through
+the [challenge gate](../lifecycle/challenge-gate.md); declining it makes it `rejected`, with the
+reason in Context.
 
-## Review Gates
-
-Populate reviewers on `proposed` with team or organisation names, never individuals, scoped to the teams the decision binds. Consensus-based:
-
-- **Accept** → `status: accepted`, move to `accepted/`
-- **Request changes** → author revises
-- **Reject** → `status: rejected`, document reason in Context
-
-## Maintenance Patterns
-
-Supersession, absorption, archival and refinement are all authored on the **older** ADR, and the
-mechanics are in [status-transitions.md](../lifecycle/status-transitions.md) § Retiring a Document —
-the status, the field, the file move, and what each banner must say.
-
-Run them through `transition` mode rather than by hand where a tool path exists.
+Supersession, absorption, retirement, and refinement are written on the **older** ADR:
+[statuses.md](../lifecycle/statuses.md) § Retiring a document.
 
 ## Acceptance Checklist
 
@@ -76,11 +61,10 @@ Run them through `transition` mode rather than by hand where a tool path exists.
 - [ ] `summary` captures the core decision in ≤ 3 sentences
 - [ ] Body is within the § Length budget for its decision kind, and carries no section outside the template
 - [ ] Body passes every rule in [register.md](./register.md), with no ADR carve-out
-- [ ] `validate --target source` reports no `Template:` warning for this file
-- [ ] Tags set from the initiative's declared vocabulary (its `initiative.json`)
+- [ ] `validate` reports no `Template:` warning for this file
+- [ ] Tags set from the initiative's vocabulary (`get_config` with the initiative)
 - [ ] Context is quantified and evidence-backed
 - [ ] Decision is explicit and self-contained
 - [ ] Consequences list both positive and negative tradeoffs
 - [ ] At least one alternative considered
 - [ ] Supporting EVIDs and related ADRs/RFCs listed in `links` (flat IDs, no nesting)
-- [ ] File in correct status subfolder

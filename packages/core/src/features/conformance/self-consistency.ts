@@ -9,9 +9,8 @@
  * Scope is deliberately narrow. The semantic half of intra-document consistency — a
  * later section silently redefining a set an earlier one fixed, a load-bearing term
  * carrying two senses, a summary claiming a property the body's detail contradicts —
- * is not reachable from here and belongs to the `document-self-consistency-reader`
- * sub-agent. This is the cheap first line that runs on every `validate`, not a
- * replacement for that read.
+ * is not reachable from here and belongs to a reviewer reading the whole document. This
+ * is the cheap first line that runs on every `validate`, not a replacement for that read.
  *
  * Everything here is reported as a WARNING, never an error. Each check is a heuristic
  * over prose, and a false error would block a legitimate document; a false warning

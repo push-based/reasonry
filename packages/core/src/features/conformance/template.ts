@@ -10,8 +10,8 @@
  * aphorism", "no drafting history", "cite rather than re-argue", and em-dash density
  * are not mechanically decidable, and the one that is (em-dash density) was measured
  * against a real corpus and fired on 70% of documents — a check that flags the middle
- * of the distribution reports nothing. Those stay review-time rules in the body guides,
- * and the semantic read stays with the document-self-consistency-reader sub-agent.
+ * of the distribution reports nothing. Those stay review-time rules, and the semantic
+ * read stays with a reviewer reading the whole document.
  *
  * The contract per doc_type lives in config (`templates` in docs-mcp.config.json,
  * defaults in config.schema.ts), so a deployment can retune ceilings and declare its

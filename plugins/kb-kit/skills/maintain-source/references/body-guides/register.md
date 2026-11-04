@@ -6,14 +6,14 @@ and `context/` files alike. Each body guide points here and states its own carve
 A source document reads as a record, not as an essay defending one.
 
 1. **Declarative present.** "`links` is a flat array of bare IDs." Not "we have decided that links should be".
-2. **No rhetorical questions.** A question mark appears only in an Open Questions row. ✓ `validate` enforces this for the **Decision** section of an ADR alone — the sections it covers are `templates.adr.noQuestionsIn` in `docs-mcp.config.json`. Everywhere else the rule is read at review. *(RFC carves this out — see rfc-mode.md.)*
+2. **No rhetorical questions.** A question mark appears only in an Open Questions row. ✓ `validate` enforces this for the sections the `adr` type's `template` lists in `noQuestionsIn`, usually Decision alone. Everywhere else the rule is read at review. *(RFC carves this out — see rfc.md.)*
 3. **No aphorism.** Cut epigrams, reversals, and chiasmus. State the rule; delete the line that admires it.
-4. **No drafting history.** Amendments written and withdrawn, review rounds, defect counts, what the pass "surfaced" or "does not own" belong in one sentence in Open Questions, or in the changelog, rather than in the body.
-5. **Cite, do not re-argue.** A citation is a pointer. The argument lives in the EVID or RFC it points at. *(EVID carves this out for Interpretation — see evid-mode.md.)*
+4. **No drafting history.** Amendments written and withdrawn, review rounds, defect counts, and what a pass "surfaced" belong in one sentence in Open Questions at most. Git keeps the rest.
+5. **Cite, do not re-argue.** A citation is a pointer. The argument lives in the EVID or RFC it points at. *(EVID carves this out for Interpretation — see evid.md.)*
 6. **One em-dash per paragraph.** The em-dash appositive is what makes a short document read long.
 7. **No intensifiers or self-assessment.** Let the measurement or the citation carry the weight; a claim strong enough to need an intensifier needs an EVID behind it instead. Drop "extremely", "wholesale", "outright", "precisely", "honest limits", "measurably", and "load-bearing" used for emphasis.
 8. **Grounding is a marker, not a paragraph.** `_Source:` where a source carries the point, 💡 **Invented.** where none does; no prose defending the inference. The marker is 💡 rather than ⚠️ because an unsourced position is an origin, not a hazard — and ⚠️ already means a status badge in lint output and a banner in a superseded document.
-9. **Paraphrase all stakeholder statements** — SKILL.md § Shared Rules, Language. That rule reaches beyond the body into intake analyses and supporting docs, so it stays canonical there; it is listed here because the register is what an author reads while writing.
+9. **The workspace's writing rules hold too.** The section "When you write" in the workspace's `AGENTS.md` sets how to paraphrase and attribute, what to record instead of a judgement, how to date what will go stale, and how to cite. This file doesn't repeat them.
 
 | Avoid                                                                       | Prefer                                                                       |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
