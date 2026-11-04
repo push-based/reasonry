@@ -6,6 +6,7 @@ import { validateXrefsCore, extractBodyLinks } from "../xrefs.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { createEngine } from "../../../kernel/engine.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 describe("extractBodyLinks", () => {
   it("extracts inline links, including titled ones", () => {
@@ -103,7 +104,7 @@ describe("validateXrefsCore body links and stale refs", () => {
   });
 
   it("flags broken body links as warnings, deduplicated per document", () => {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const bodyIssues = result.issues.filter(i => i.type === "broken_body_link");
     expect(bodyIssues.map(i => i.message)).toEqual([
       "body link references missing file: ./missing-doc.md",
@@ -113,7 +114,7 @@ describe("validateXrefsCore body links and stale refs", () => {
   });
 
   it("does not flag valid, external, non-md, anchor, or code-fenced links", () => {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const messages = result.issues.map(i => i.message).join("\n");
     expect(messages).not.toContain("ADR-T-0003.md");
     expect(messages).not.toContain("fenced-missing");
@@ -123,7 +124,7 @@ describe("validateXrefsCore body links and stale refs", () => {
   });
 
   it("flags a related link to a doc the document itself supersedes", () => {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const self = result.issues.filter(i => i.type === "self_superseded_ref");
     expect(self).toHaveLength(1);
     expect(self[0].id).toBe("ADR-T-0001");
@@ -131,35 +132,40 @@ describe("validateXrefsCore body links and stale refs", () => {
   });
 
   it("flags a related link to an archived doc as stale_ref", () => {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const stale = result.issues.filter(i => i.type === "stale_ref");
     expect(stale).toHaveLength(1);
     expect(stale[0].message).toContain("archived ADR-T-0003");
   });
 
   it("counts all issues as warnings, not errors", () => {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     expect(result.totalErrors).toBe(0);
     expect(result.totalWarnings).toBe(4);
     expect(result.totalWarnings).toBe(result.issues.length);
   });
 
   it("propagates xref warnings into the orchestrated totals", async () => {
-    const result = await validate(createEngine({ root: dir }), "xrefs", { dirs: [dir] });
+    const result = await validate(createEngine({ root: dir, config: presetConfig() }), "xrefs", { dirs: [dir] });
     expect(result.totalWarnings).toBe(4);
     expect(result.valid).toBe(true); // warnings don't fail non-strict runs
   });
 
   it("fails strict validation when xref warnings exist", async () => {
-    const result = await validate(createEngine({ root: dir }), "xrefs", { dirs: [dir], strict: true });
+    const result = await validate(createEngine({ root: dir, config: presetConfig() }), "xrefs", {
+      dirs: [dir],
+      strict: true,
+    });
     expect(result.valid).toBe(false);
   });
 
   it("rejects dirs for the targets that perform no directory scan", async () => {
-    await expect(validate(createEngine({ root: dir }), "all", { dirs: [dir] })).rejects.toThrow(/target "all"/);
-    await expect(validate(createEngine({ root: dir }), "initiative", { dirs: [dir] })).rejects.toThrow(
-      /target "initiative"/,
+    await expect(validate(createEngine({ root: dir, config: presetConfig() }), "all", { dirs: [dir] })).rejects.toThrow(
+      /target "all"/,
     );
+    await expect(
+      validate(createEngine({ root: dir, config: presetConfig() }), "initiative", { dirs: [dir] }),
+    ).rejects.toThrow(/target "initiative"/);
   });
 });
 
@@ -242,7 +248,7 @@ describe("validateXrefsCore flat links and promoted top-level fields", () => {
   });
 
   function messagesFor(id: string): string[] {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     return result.issues
       .filter(i => i.id === id && i.type === "broken_id")
       .map(i => i.message)
@@ -263,7 +269,7 @@ describe("validateXrefsCore flat links and promoted top-level fields", () => {
 
   it("never emits a links.<type> label — the map shape is not indexed", () => {
     expect(messagesFor("ADR-X-0004")).toEqual([]);
-    const all = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] })
+    const all = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] })
       .issues.map(i => i.message)
       .join("\n");
     expect(all).not.toContain("links.");
@@ -389,7 +395,7 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
   });
 
   function issuesFor(id: string, type: string): string[] {
-    const result = validateXrefsCore(createEngine({ root: dir }), { dirs: [dir] });
+    const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     return result.issues
       .filter(i => i.id === id && i.type === type)
       .map(i => i.message)
@@ -419,7 +425,7 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
 // The traversal path (loadGraph in engine/graph.ts) refuses a graph.json whose stored
 // schema version is absent or older than the engine's, because the stored edge
 // DIRECTIONS changed meaning between versions. validateXrefsCore's own graph loader
-// had no such guard, so an unstamped or v1 file passed straight through and validate(createEngine({ root: dir }))
+// had no such guard, so an unstamped or v1 file passed straight through and validate(createEngine({ root: dir, config: presetConfig() }))
 // reported against edge directions this engine no longer uses.
 describe("loadGraphIndex stale-graph version guard", () => {
   let dir: string;
@@ -454,24 +460,36 @@ describe("loadGraphIndex stale-graph version guard", () => {
 
   it("refuses an UNSTAMPED graph.json (no meta at all)", () => {
     const p = writeGraphFile("no-meta.json", undefined);
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/carries no schema version/);
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/rebuild_graph required/);
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /carries no schema version/,
+    );
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /rebuild_graph required/,
+    );
   });
 
   it("refuses a graph.json whose meta omits schema_version", () => {
     const p = writeGraphFile("meta-no-version.json", { built_at: "2026-01-01T00:00:00Z" });
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/carries no schema version/);
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /carries no schema version/,
+    );
   });
 
   it("refuses a v1 graph.json (older than the engine)", () => {
     const p = writeGraphFile("v1.json", { schema_version: 1, built_at: "2026-01-01T00:00:00Z" });
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/built at schema v1/);
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/rebuild_graph required/);
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /built at schema v1/,
+    );
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /rebuild_graph required/,
+    );
   });
 
   it("refuses a graph.json newer than the engine", () => {
     const p = writeGraphFile("v99.json", { schema_version: 99, built_at: "2026-01-01T00:00:00Z" });
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(/newer than this engine/);
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
+      /newer than this engine/,
+    );
   });
 
   it("accepts a current-version graph.json", () => {
@@ -479,13 +497,15 @@ describe("loadGraphIndex stale-graph version guard", () => {
       schema_version: GRAPH_SCHEMA_VERSION,
       built_at: "2026-01-01T00:00:00Z",
     });
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).not.toThrow();
+    expect(() =>
+      validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p }),
+    ).not.toThrow();
   });
 
   it("still reports a malformed file before reaching the version guard", () => {
     const p = join(dir, "malformed.json");
     writeFileSync(p, JSON.stringify({ meta: { schema_version: GRAPH_SCHEMA_VERSION } }));
-    expect(() => validateXrefsCore(createEngine({ root: dir }), { graphPath: p })).toThrow(
+    expect(() => validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { graphPath: p })).toThrow(
       /missing "nodes" or "edges"/,
     );
   });

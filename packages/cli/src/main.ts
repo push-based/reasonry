@@ -7,12 +7,16 @@
  *   docs-mcp graph build
  *   docs-mcp upsert --spec=<file> [--execute]
  *   docs-mcp viz [--port=<n>]
+ *   docs-mcp migrate [PATH] [--execute] [--answers=<file>]
  *
  * Every command returns an exit code and never calls process.exit, so a piped stdout
- * always flushes: 0 success, 1 findings or failure, 2 usage. The shims at
+ * always flushes: 0 success, 1 findings or failure, 2 usage, 3 a migration question waits
+ * for a human answer. The shims at
  * scripts/check.ts and packages/cli/src/validate-file.ts route through here, which is what
  * keeps the pre-commit hook and the write-time guard on one code path.
  */
+
+import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
 
 export interface CliIo {
   /** The workspace directory: where the config is discovered and paths are relative to. */
@@ -32,6 +36,8 @@ export const USAGE = [
   "  graph build                               rebuild graph.json",
   "  upsert --spec=<file> [--execute]          create or update one document from a JSON request, validated before the write",
   "  viz [--port=<n>]                          serve the graph view and status board on 127.0.0.1 (default port 3000)",
+  "  migrate [PATH] [--execute] [--answers=<file>]",
+  "                                            bring a workspace up to this engine's contract; dry run unless --execute",
   "",
 ].join("\n");
 
@@ -39,6 +45,20 @@ export async function main(
   argv: string[],
   io: CliIo = { cwd: process.cwd(), execPath: process.execPath },
 ): Promise<number> {
+  try {
+    return await dispatch(argv, io);
+  } catch (err) {
+    // A workspace the engine refuses (no config, old version, invalid field) is a finding,
+    // not a crash: print the message without a stack.
+    if (err instanceof ConfigError) {
+      process.stderr.write(`docs-mcp: ${err.message}\n`);
+      return 1;
+    }
+    throw err;
+  }
+}
+
+async function dispatch(argv: string[], io: CliIo): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
     case "serve":
@@ -53,6 +73,8 @@ export async function main(
       return (await import("./commands/upsert.js")).run(rest, io);
     case "viz":
       return (await import("./commands/viz.js")).run(rest, io);
+    case "migrate":
+      return (await import("./commands/migrate.js")).run(rest, io);
     case "--help":
     case "-h":
     case "help":

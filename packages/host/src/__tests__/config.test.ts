@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverConfig, parseConfigFlag, readPackageInfo } from "../config.js";
 import { createEngineFromDir } from "../engine.js";
-import { resolveConfig } from "@docs-mcp/core/kernel/config/resolve.js";
-import { DocumentsSchema } from "@docs-mcp/core/kernel/config/schema.js";
+import { ConfigError, resolveConfig } from "@docs-mcp/core/kernel/config/resolve.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 // Discovery takes its inputs as values (a directory, an optional explicit path), so
 // every case is a pure function of a temp dir: no chdir, no argv, no reset.
@@ -21,47 +21,68 @@ afterEach(() => {
   tempDirs = [];
 });
 
+/** The preset's configuration with some fields replaced: the smallest valid file. */
+function config(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...presetConfig(), ...overrides };
+}
+
 describe("discoverConfig + resolveConfig", () => {
-  it("returns schema defaults (roots resolved to the root) when no config file exists", () => {
+  it("refuses a workspace without a config file", () => {
     const dir = makeDir();
-    expect(discoverConfig({ cwd: dir })).toEqual({ fileConfig: {}, path: null });
-    const cfg = resolveConfig(dir, {});
-    expect(cfg.roots.source).toBe(join(dir, "source/initiatives"));
-    expect(cfg.roots.wiki).toBe(join(dir, "wiki"));
-    expect(cfg.documents).toEqual(DocumentsSchema.parse({}));
-    expect(cfg.search.minScore).toBe(0.15);
-    expect(cfg.search.encoder).toBe("LatinBalance");
-    expect(cfg.search.statusPenalties.archived).toBe(0.1);
-    // Key order is part of the docs://config resource's bytes.
-    expect(Object.keys(cfg)).toEqual(["roots", "documents", "search", "templates"]);
+    expect(() => discoverConfig({ cwd: dir })).toThrow(ConfigError);
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/No docs-mcp\.config\.json/);
   });
 
-  it("discovers docs-mcp.config.json and overrides defaults, keeping per-field defaults", () => {
+  it("refuses a discovered file that is not valid JSON, naming the file", () => {
     const dir = makeDir();
-    writeFileSync(
-      join(dir, "docs-mcp.config.json"),
-      JSON.stringify({
-        roots: { source: "custom/src", wiki: "custom/wiki" },
-        documents: { types: ["adr", "rfc"] },
-      }),
-    );
+    writeFileSync(join(dir, "docs-mcp.config.json"), "{ not valid json");
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/docs-mcp\.config\.json: not valid JSON/);
+  });
+
+  it("resolves roots against the root and keeps the file's key order", () => {
+    const dir = makeDir();
+    writeFileSync(join(dir, "docs-mcp.config.json"), JSON.stringify(config()));
     const found = discoverConfig({ cwd: dir });
     expect(found.path).toBe(join(dir, "docs-mcp.config.json"));
     const cfg = resolveConfig(dir, found.fileConfig);
-    expect(cfg.roots.source).toBe(join(dir, "custom/src"));
-    expect(cfg.roots.wiki).toBe(join(dir, "custom/wiki"));
-    expect(cfg.documents.types).toEqual(["adr", "rfc"]);
-    expect(cfg.documents.validStatuses).toEqual(DocumentsSchema.parse({}).validStatuses);
+    expect(cfg.roots.source).toBe(join(dir, "source/initiatives"));
+    expect(cfg.roots.wiki).toBe(join(dir, "wiki"));
+    // Key order is part of the docs://config resource's bytes.
+    expect(Object.keys(cfg)).toEqual(Object.keys(presetConfig()));
+  });
+
+  it("refuses a missing field, naming the field", () => {
+    const dir = makeDir();
+    const { search: _search, ...withoutSearch } = config();
+    expect(() => resolveConfig(dir, withoutSearch, "ws.json")).toThrow(/ws\.json is invalid:\n {2}search:/);
+    const partial = config({ roots: { source: "src" } });
+    expect(() => resolveConfig(dir, partial)).toThrow(/roots\.wiki:/);
+  });
+
+  it("refuses an unknown field, naming the field", () => {
+    const dir = makeDir();
+    expect(() => resolveConfig(dir, config({ extra: true }))).toThrow(/extra: Unrecognized key/);
+    const search = { ...presetConfig().search, tokenise: "forward" };
+    expect(() => resolveConfig(dir, config({ search }))).toThrow(/search\.tokenise: Unrecognized key/);
+  });
+
+  it("checks the version before the schema: older means migrate, newer means upgrade", () => {
+    const dir = makeDir();
+    const { version: _version, ...unversioned } = config();
+    expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*docs-mcp migrate/);
+    // An old shape with no version gets "migrate", not a list of unknown fields.
+    expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/docs-mcp migrate/);
+    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*Upgrade docs-mcp/);
   });
 
   it("honors an explicit config path, resolved against the root, and ignores the root's own file", () => {
     const explicitDir = makeDir();
     const cfgPath = join(explicitDir, "explicit.json");
-    writeFileSync(cfgPath, JSON.stringify({ roots: { source: "explicit/src", wiki: "explicit/wiki" } }));
+    writeFileSync(cfgPath, JSON.stringify(config({ roots: { source: "explicit/src", wiki: "explicit/wiki" } })));
     const cwdDir = makeDir();
     writeFileSync(
       join(cwdDir, "docs-mcp.config.json"),
-      JSON.stringify({ roots: { source: "ignored/src", wiki: "ignored/wiki" } }),
+      JSON.stringify(config({ roots: { source: "ignored/src", wiki: "ignored/wiki" } })),
     );
 
     const engine = createEngineFromDir(cwdDir, { configPath: cfgPath });
@@ -76,34 +97,37 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => discoverConfig({ cwd: dir, configPath: join(dir, "nope.json") })).toThrow(/Config file not found/);
   });
 
-  it("falls back to .docs-mcp.json, prefers docs-mcp.config.json, and swallows a malformed discovered file", () => {
+  it("falls back to .docs-mcp.json and prefers docs-mcp.config.json", () => {
     const dot = makeDir();
-    writeFileSync(join(dot, ".docs-mcp.json"), JSON.stringify({ roots: { source: "dot/src", wiki: "dot/wiki" } }));
+    writeFileSync(join(dot, ".docs-mcp.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
     expect(resolveConfig(dot, discoverConfig({ cwd: dot }).fileConfig).roots.source).toBe(join(dot, "dot/src"));
 
     const both = makeDir();
-    writeFileSync(join(both, "docs-mcp.config.json"), JSON.stringify({ roots: { source: "primary/src", wiki: "w" } }));
-    writeFileSync(join(both, ".docs-mcp.json"), JSON.stringify({ roots: { source: "fallback/src", wiki: "w" } }));
+    writeFileSync(
+      join(both, "docs-mcp.config.json"),
+      JSON.stringify(config({ roots: { source: "primary/src", wiki: "w" } })),
+    );
+    writeFileSync(
+      join(both, ".docs-mcp.json"),
+      JSON.stringify(config({ roots: { source: "fallback/src", wiki: "w" } })),
+    );
     expect(resolveConfig(both, discoverConfig({ cwd: both }).fileConfig).roots.source).toBe(join(both, "primary/src"));
-
-    const bad = makeDir();
-    writeFileSync(join(bad, "docs-mcp.config.json"), "{ not valid json");
-    expect(discoverConfig({ cwd: bad })).toEqual({ fileConfig: {}, path: null });
   });
 
   it("an engine snapshots its config at creation; a rewritten file needs a new engine", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "docs-mcp.config.json"), JSON.stringify({ roots: { source: "first/src", wiki: "w" } }));
+    const file = join(dir, "docs-mcp.config.json");
+    writeFileSync(file, JSON.stringify(config({ roots: { source: "first/src", wiki: "w" } })));
     const a = createEngineFromDir(dir);
     expect(a.config).toBe(a.config);
-    writeFileSync(join(dir, "docs-mcp.config.json"), JSON.stringify({ roots: { source: "second/src", wiki: "w" } }));
+    writeFileSync(file, JSON.stringify(config({ roots: { source: "second/src", wiki: "w" } })));
     expect(a.config.roots.source).toBe(join(dir, "first/src"));
     expect(createEngineFromDir(dir).config.roots.source).toBe(join(dir, "second/src"));
   });
 
   it("keeps absolute roots as they are", () => {
     const dir = makeDir();
-    const cfg = resolveConfig(dir, { roots: { source: "/abs/src", wiki: "/abs/wiki" } });
+    const cfg = resolveConfig(dir, config({ roots: { source: "/abs/src", wiki: "/abs/wiki" } }));
     expect(cfg.roots).toEqual({ source: "/abs/src", wiki: "/abs/wiki" });
   });
 });

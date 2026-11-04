@@ -291,9 +291,16 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
     ws.writeRaw(
       join(ws.root, "docs-mcp.config.json"),
       JSON.stringify({
-        roots: { source: "source/initiatives", wiki: "wiki" },
+        ...presetConfig(),
         templates: {
-          memo: { required: ["Position"], optional: [], flagUnknown: true, maxLines: 5 },
+          memo: {
+            required: ["Position"],
+            optional: [],
+            aliases: {},
+            flagUnknown: true,
+            maxLines: 5,
+            noQuestionsIn: [],
+          },
         },
       }),
     );
@@ -313,9 +320,8 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
   });
 
   it("checks nothing for a doc type the config's templates block omits", () => {
-    // A `templates` key REPLACES the schema defaults wholesale rather than merging
-    // with them, so a deployment that declares one contract silently disables the
-    // built-in adr/rfc/evidence ones. Nothing warns about that.
+    // The configuration is the whole contract: a type with no template entry is not
+    // checked, whatever the preset ships for it.
     expect(
       checkTemplateConformance({ doc_type: "adr" }, "## Nothing Required Here", 900, ws.engine.config.templates),
     ).toEqual([]);

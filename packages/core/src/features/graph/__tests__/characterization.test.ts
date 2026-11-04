@@ -30,7 +30,7 @@ import { createEngine } from "../../../kernel/engine.js";
 import { readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 import { graphCore, queryGraph } from "../query.js";
 import { buildGraphCore, rebuildGraph } from "../build.js";
 import { buildAdjacency } from "../traverse.js";
@@ -659,7 +659,7 @@ describe("computeSourceHash", () => {
     const a = join(ws.root, "hash-a.md");
     const b = join(ws.root, "hash-b.md");
     const fromRoot = computeSourceHash(ws.engine, [a, b]);
-    const nested = createEngine({ root: ws.sourceRoot });
+    const nested = createEngine({ root: ws.sourceRoot, config: presetConfig() });
     expect(computeSourceHash(nested, [a, b])).not.toBe(fromRoot);
   });
 });

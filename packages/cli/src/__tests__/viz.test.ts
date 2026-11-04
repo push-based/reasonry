@@ -5,7 +5,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 import { buildVizData, servablePath } from "../commands/viz.js";
 
 let ws: TempWorkspace;
@@ -14,12 +14,13 @@ afterEach(() => ws?.cleanup());
 describe("buildVizData", () => {
   it("takes types, statuses, and retired statuses from the workspace config, not from the pages", async () => {
     ws = new TempWorkspace();
+    const preset = presetConfig();
     writeFileSync(
       join(ws.root, "docs-mcp.config.json"),
       JSON.stringify({
-        roots: { source: "source/initiatives", wiki: "wiki" },
+        ...preset,
         documents: { types: ["adr", "rfc"], validStatuses: ["open", "draft", "accepted", "superseded"] },
-        search: { statusPenalties: { superseded: 0.1, accepted: 1 } },
+        search: { ...preset.search, statusPenalties: { superseded: 0.1, accepted: 1 } },
       }),
     );
     ws.reloadConfig();

@@ -8,6 +8,7 @@ import { getGraphStatus } from "../store.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 function node(id: string, overrides: Partial<GraphFile["nodes"][string]> = {}) {
   return { id, doc_type: "adr", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
@@ -57,69 +58,122 @@ describe("graphCore traversal", () => {
   }
 
   it("ancestors follows outgoing links (what the doc builds on)", async () => {
-    expect(ids(await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "A" }))).toEqual(["B", "C"]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "C" }))).toEqual([]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "A" })),
+    ).toEqual(["B", "C"]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "C" })),
+    ).toEqual([]);
   });
 
   it("descendants follows incoming links (what builds on the doc)", async () => {
-    expect(ids(await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "C" }))).toEqual([
-      "A",
-      "B",
-      "D",
-    ]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "D" }))).toEqual([]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", { graphPath, id: "C" })),
+    ).toEqual(["A", "B", "D"]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", { graphPath, id: "D" })),
+    ).toEqual([]);
   });
 
   it("impact returns direct dependents by default (depth 1)", async () => {
     // impact is bounded to direct dependents; descendants gives the full closure.
-    expect(ids(await graphCore(createEngine({ root: dir }), "impact", { graphPath, id: "A" }))).toEqual(["D"]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "impact", { graphPath, id: "C" }))).toEqual(["B"]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "impact", { graphPath, id: "A" })),
+    ).toEqual(["D"]);
+    expect(
+      ids(await graphCore(createEngine({ root: dir, config: presetConfig() }), "impact", { graphPath, id: "C" })),
+    ).toEqual(["B"]);
     // an explicit depth restores deeper reach (matches descendants at sufficient depth).
-    expect(ids(await graphCore(createEngine({ root: dir }), "impact", { graphPath, id: "C", depth: 5 }))).toEqual([
-      "A",
-      "B",
-      "D",
-    ]);
+    expect(
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "impact", {
+          graphPath,
+          id: "C",
+          depth: 5,
+        }),
+      ),
+    ).toEqual(["A", "B", "D"]);
   });
 
   it("respects the depth limit", async () => {
-    expect(ids(await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "A", depth: 1 }))).toEqual([
-      "B",
-    ]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "C", depth: 1 }))).toEqual([
-      "B",
-    ]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "C", depth: 2 }))).toEqual([
-      "A",
-      "B",
-    ]);
-    expect(ids(await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "A", depth: 0 }))).toEqual(
-      [],
-    );
+    expect(
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+          graphPath,
+          id: "A",
+          depth: 1,
+        }),
+      ),
+    ).toEqual(["B"]);
+    expect(
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", {
+          graphPath,
+          id: "C",
+          depth: 1,
+        }),
+      ),
+    ).toEqual(["B"]);
+    expect(
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", {
+          graphPath,
+          id: "C",
+          depth: 2,
+        }),
+      ),
+    ).toEqual(["A", "B"]);
+    expect(
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+          graphPath,
+          id: "A",
+          depth: 0,
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("applies the initiative filter to traversals", async () => {
     expect(
-      ids(await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "A", initiative: "ini-1" })),
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+          graphPath,
+          id: "A",
+          initiative: "ini-1",
+        }),
+      ),
     ).toEqual(["B"]);
     expect(
-      ids(await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "C", initiative: "ini-2" })),
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", {
+          graphPath,
+          id: "C",
+          initiative: "ini-2",
+        }),
+      ),
     ).toEqual([]);
     expect(
-      ids(await graphCore(createEngine({ root: dir }), "impact", { graphPath, id: "C", initiative: "ini-1" })),
+      ids(
+        await graphCore(createEngine({ root: dir, config: presetConfig() }), "impact", {
+          graphPath,
+          id: "C",
+          initiative: "ini-1",
+        }),
+      ),
     ).toEqual(["B"]);
   });
 
   it("rejects a missing id with the MCP parameter name", async () => {
-    await expect(graphCore(createEngine({ root: dir }), "ancestors", { graphPath })).rejects.toThrow(
-      '"id" is required',
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath }),
+    ).rejects.toThrow('"id" is required');
   });
 
   it("rejects an unknown node id", async () => {
-    await expect(graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "NOPE" })).rejects.toThrow(
-      "not found in graph",
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "NOPE" }),
+    ).rejects.toThrow("not found in graph");
   });
 });
 
@@ -162,7 +216,7 @@ describe("graphCore edge direction is taken verbatim", () => {
 
   it("does not flip refined_by (or any other type) during traversal", async () => {
     const ids = async (cmd: string, id: string) => {
-      const r = await graphCore(createEngine({ root: dir }), cmd, { graphPath, id });
+      const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), cmd, { graphPath, id });
       if (!("nodes" in r)) throw new Error("expected nodes result");
       return r.nodes.map(n => n.id);
     };
@@ -214,7 +268,9 @@ describe("graphCore contradictions and clusters", () => {
   });
 
   it("dedupes reciprocal contradiction pairs", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "contradictions", { graphPath });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "contradictions", {
+      graphPath,
+    });
     if (!("pairs" in result)) throw new Error("expected pairs result");
     expect(result.pairs).toEqual([
       { accepted: { id: "A", title: "Title A" }, conflicting: { id: "B", title: "Title B", status: "superseded" } },
@@ -222,21 +278,30 @@ describe("graphCore contradictions and clusters", () => {
   });
 
   it("applies the initiative filter to contradictions", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "contradictions", { graphPath, initiative: "ini-2" });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "contradictions", {
+      graphPath,
+      initiative: "ini-2",
+    });
     if (!("pairs" in result)) throw new Error("expected pairs result");
     expect(result.pairs).toEqual([]);
   });
 
   it("applies the initiative filter to clusters", async () => {
-    const all = await graphCore(createEngine({ root: dir }), "clusters", { graphPath });
+    const all = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath });
     if (!("clusters" in all)) throw new Error("expected clusters result");
     expect(all.clusters.map(c => c.size).sort((a, b) => a - b)).toEqual([3]);
 
-    const ini2 = await graphCore(createEngine({ root: dir }), "clusters", { graphPath, initiative: "ini-2" });
+    const ini2 = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", {
+      graphPath,
+      initiative: "ini-2",
+    });
     if (!("clusters" in ini2)) throw new Error("expected clusters result");
     expect(ini2.clusters).toHaveLength(1);
 
-    const ini1 = await graphCore(createEngine({ root: dir }), "clusters", { graphPath, initiative: "ini-1" });
+    const ini1 = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", {
+      graphPath,
+      initiative: "ini-1",
+    });
     if (!("clusters" in ini1)) throw new Error("expected clusters result");
     expect(ini1.clusters).toEqual([]);
   });
@@ -311,7 +376,9 @@ describe("buildGraphCore edge source namespacing", () => {
   });
 
   it("attributes per-initiative doc edges to the namespaced node, not a phantom", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [join(dir, "docs")] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), {
+      dirs: [join(dir, "docs")],
+    });
 
     expect(Object.keys(graph.nodes).sort()).toEqual(["ADR-T-0001", "ADR-T-0002", "ini-1/PLAN-X", "ini-2/PLAN-X"]);
 
@@ -434,13 +501,13 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
   });
 
   it("(a) synthesizes exactly one successor->predecessor supersedes edge from succeeded_by alone", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const superEdges = graph.edges.filter(e => e.type === "supersedes" && e.target === "ADR-T-0001");
     expect(superEdges).toEqual([{ source: "ADR-T-0002", target: "ADR-T-0001", type: "supersedes" }]);
   });
 
   it("(b) dedups when succeeded_by names the same successor twice", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const superEdges = graph.edges.filter(
       e => e.type === "supersedes" && e.source === "ADR-T-0004" && e.target === "ADR-T-0003",
     );
@@ -448,12 +515,12 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
   });
 
   it("(c) traversal reaches successor<->predecessor over the synthesized edge", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const graphPath = join(dir, "graph.json");
     writeFileSync(graphPath, JSON.stringify(graph));
 
     const ids = async (cmd: string, id: string) => {
-      const r = await graphCore(createEngine({ root: dir }), cmd, { graphPath, id });
+      const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), cmd, { graphPath, id });
       if (!("nodes" in r)) throw new Error("expected nodes result");
       return r.nodes.map(n => n.id);
     };
@@ -464,7 +531,7 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
   });
 
   it("(d) refined_by coexists with a succeeded_by-derived edge without collision", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     // Both are emitted successor -> predecessor; only the type distinguishes
     // them, so the dedupe key must keep both.
     expect(graph.edges).toContainEqual({ source: "ADR-T-0006", target: "ADR-T-0005", type: "supersedes" });
@@ -605,7 +672,7 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("produces one edge per entry of a flat links array, typed `related`", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const fromFlat = graph.edges.filter(e => e.source === "ADR-G-0001");
     expect(fromFlat).toHaveLength(2);
     expect(fromFlat).toContainEqual({ source: "ADR-G-0001", target: "ADR-G-0002", type: "related" });
@@ -614,7 +681,7 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("emits no typed link edges at all — every links entry is `related`", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     expect(graph.edges).toContainEqual({ source: "ADR-G-0002", target: "ADR-G-0001", type: "related" });
     // The evidence target is `related` too; there is no `evidence` edge type any more.
     expect(graph.edges).toContainEqual({ source: "ADR-G-0002", target: "EVID-G-0001", type: "related" });
@@ -623,7 +690,7 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("synthesizes one supersedes edge per succeeded_by entry, successor -> predecessor", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const edges = graph.edges.filter(e => e.type === "supersedes" && e.target === "ADR-G-0003");
     expect(edges).toHaveLength(2);
     expect(edges).toContainEqual({ source: "ADR-G-0004", target: "ADR-G-0003", type: "supersedes" });
@@ -631,10 +698,13 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("both successors of a multi-entry succeeded_by are reachable by traversal", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const graphPath = join(dir, "graph.json");
     writeFileSync(graphPath, JSON.stringify(graph));
-    const r = await graphCore(createEngine({ root: dir }), "descendants", { graphPath, id: "ADR-G-0003" });
+    const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", {
+      graphPath,
+      id: "ADR-G-0003",
+    });
     if (!("nodes" in r)) throw new Error("expected nodes result");
     const ids = r.nodes.map(n => n.id);
     expect(ids).toContain("ADR-G-0004");
@@ -642,7 +712,7 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("synthesizes resolves forward-side and refined_by pre-flipped", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     // resolves: the settling ADR points at what it settled — already oriented
     // "source builds on target".
     expect(graph.edges).toContainEqual({ source: "ADR-G-0006", target: "RFC-G-0001", type: "resolves" });
@@ -654,10 +724,14 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
   });
 
   it("traversal has the refiner building on the refined doc", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const graphPath = join(dir, "graph.json");
     writeFileSync(graphPath, JSON.stringify(graph));
-    const r = await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "ADR-G-0006", depth: 1 });
+    const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+      graphPath,
+      id: "ADR-G-0006",
+      depth: 1,
+    });
     if (!("nodes" in r)) throw new Error("expected nodes result");
     expect(r.nodes.map(n => n.id)).toContain("RFC-G-0001");
   });
@@ -746,7 +820,7 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("derives one blocked_by edge per in-progress doc linked to a not-yet-accepted ADR", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const derived = graph.edges.filter(e => e.type === "blocked_by");
     expect(derived).toContainEqual({ source: "RFC-B-0001", target: "ADR-B-0001", type: "blocked_by", derived: true });
     expect(derived).toContainEqual({ source: "RPT-B-0001", target: "ADR-B-0001", type: "blocked_by", derived: true });
@@ -756,12 +830,12 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
   });
 
   it("does not gate on an accepted ADR", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     expect(graph.edges.filter(e => e.type === "blocked_by" && e.target === "ADR-B-0002")).toEqual([]);
   });
 
   it("emits no depends_on edge, and a document's depends_on field gates nothing", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     // Narrowing DEP_EDGE_TYPES to {related} removed a type the builder cannot emit.
     expect(graph.edges.filter(e => e.type === "depends_on")).toEqual([]);
     expect(graph.edges.filter(e => e.source === "RFC-B-0004")).toEqual([]);
@@ -769,16 +843,16 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
   });
 
   it("blocked and gating read the derived edges unchanged", async () => {
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const graphPath = join(dir, "graph.json");
     writeFileSync(graphPath, JSON.stringify(graph));
 
-    const blocked = await graphCore(createEngine({ root: dir }), "blocked", { graphPath });
+    const blocked = await graphCore(createEngine({ root: dir, config: presetConfig() }), "blocked", { graphPath });
     if (!("blocked" in blocked)) throw new Error("expected blocked result");
     expect(blocked.blocked.map(b => b.id).sort()).toEqual(["RFC-B-0001", "RFC-B-0003", "RPT-B-0001"]);
     expect(blocked.blocked.find(b => b.id === "RFC-B-0001")!.gated_by.map(g => g.id)).toEqual(["ADR-B-0001"]);
 
-    const gating = await graphCore(createEngine({ root: dir }), "gating", { graphPath });
+    const gating = await graphCore(createEngine({ root: dir, config: presetConfig() }), "gating", { graphPath });
     if (!("gating" in gating)) throw new Error("expected gating result");
     // ADR-B-0001 blocks the RFC and the report; ADR-B-0003 blocks one doc.
     expect(gating.gating.map(g => [g.id, g.blocks_count])).toEqual([
@@ -848,36 +922,36 @@ describe("graph.json schema version guard", () => {
         "Body",
       ].join("\n"),
     );
-    const graph = await buildGraphCore(createEngine({ root: dir }), { dirs: [docs] });
+    const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     expect(graph.meta.schema_version).toBe(GRAPH_SCHEMA_VERSION);
   });
 
   it("refuses an unstamped (pre-versioning) graph.json instead of traversing it", async () => {
     const graphPath = write("legacy-unstamped.json", legacyGraph());
-    await expect(graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "RFC-V-0001" })).rejects.toThrow(
-      /rebuild_graph required/,
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+    ).rejects.toThrow(/rebuild_graph required/);
     // Every reader path, not just traversal.
-    await expect(graphCore(createEngine({ root: dir }), "blocked", { graphPath })).rejects.toThrow(
-      /rebuild_graph required/,
-    );
-    await expect(graphCore(createEngine({ root: dir }), "status", { graphPath })).rejects.toThrow(
-      /rebuild_graph required/,
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "blocked", { graphPath }),
+    ).rejects.toThrow(/rebuild_graph required/);
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "status", { graphPath }),
+    ).rejects.toThrow(/rebuild_graph required/);
   });
 
   it("refuses a graph.json stamped with an older version", async () => {
     const graphPath = write("legacy-v1.json", legacyGraph(GRAPH_SCHEMA_VERSION - 1));
-    await expect(graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "RFC-V-0001" })).rejects.toThrow(
-      new RegExp(`built at schema v${GRAPH_SCHEMA_VERSION - 1}`),
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+    ).rejects.toThrow(new RegExp(`built at schema v${GRAPH_SCHEMA_VERSION - 1}`));
   });
 
   it("refuses a graph.json from a newer engine, with a different message", async () => {
     const graphPath = write("future.json", legacyGraph(GRAPH_SCHEMA_VERSION + 1));
-    await expect(graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "RFC-V-0001" })).rejects.toThrow(
-      /newer than this engine/,
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+    ).rejects.toThrow(/newer than this engine/);
   });
 
   it("the refusal is what stands between the reader and a backwards answer", async () => {
@@ -886,7 +960,10 @@ describe("graph.json schema version guard", () => {
     // wrong answer the guard exists to prevent — it is only reachable by lying
     // about the version.
     const graphPath = write("mislabelled.json", legacyGraph(GRAPH_SCHEMA_VERSION));
-    const r = await graphCore(createEngine({ root: dir }), "ancestors", { graphPath, id: "RFC-V-0001" });
+    const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+      graphPath,
+      id: "RFC-V-0001",
+    });
     if (!("nodes" in r)) throw new Error("expected nodes result");
     expect(r.nodes.map(n => n.id)).toEqual(["ADR-V-0001"]);
     // Correct v2 storage is the opposite tuple, and yields the opposite answer.
@@ -894,14 +971,17 @@ describe("graph.json schema version guard", () => {
       ...legacyGraph(GRAPH_SCHEMA_VERSION),
       edges: [{ source: "ADR-V-0001", target: "RFC-V-0001", type: "refined_by" }],
     });
-    const ok = await graphCore(createEngine({ root: dir }), "ancestors", { graphPath: fixed, id: "RFC-V-0001" });
+    const ok = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
+      graphPath: fixed,
+      id: "RFC-V-0001",
+    });
     if (!("nodes" in ok)) throw new Error("expected nodes result");
     expect(ok.nodes.map(n => n.id)).toEqual([]);
   });
 
   it("getGraphStatus reports the mismatch instead of throwing", async () => {
     const statusDir = mkdtempSync(join(tmpdir(), "graph-version-status-"));
-    const statusEngine = createEngine({ root: statusDir });
+    const statusEngine = createEngine({ root: statusDir, config: presetConfig() });
     try {
       writeFileSync(join(statusDir, "graph.json"), JSON.stringify(legacyGraph()));
       const stale = getGraphStatus(statusEngine);

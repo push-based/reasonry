@@ -3,19 +3,19 @@ import { z } from "zod";
 /**
  * FlexSearch field configuration.
  */
-export const FieldConfigSchema = z.object({
+export const FieldConfigSchema = z.strictObject({
   field: z.string(),
-  tokenize: z.enum(["strict", "forward", "reverse", "full"]).default("forward"),
-  resolution: z.number().min(1).max(9).default(5),
+  tokenize: z.enum(["strict", "forward", "reverse", "full"]),
+  resolution: z.number().min(1).max(9),
 });
 
 /**
  * FlexSearch context search options for proximity scoring.
  */
-export const ContextConfigSchema = z.object({
-  depth: z.number().min(0).max(5).default(2),
-  resolution: z.number().min(1).max(9).default(5),
-  bidirectional: z.boolean().default(true),
+export const ContextConfigSchema = z.strictObject({
+  depth: z.number().min(0).max(5),
+  resolution: z.number().min(1).max(9),
+  bidirectional: z.boolean(),
 });
 
 /**
@@ -23,45 +23,33 @@ export const ContextConfigSchema = z.object({
  * Multiplier applied to the raw score for documents with these statuses.
  * 1.0 = no penalty, 0.1 = heavy penalty (score × 0.1).
  */
-export const StatusPenaltiesSchema = z.record(z.string(), z.number().min(0).max(1)).default({
-  archived: 0.1,
-  superseded: 0.1,
-  rejected: 0.1,
-});
+export const StatusPenaltiesSchema = z.record(z.string(), z.number().min(0).max(1));
 
 /**
  * FlexSearch search configuration.
  */
-export const SearchConfigSchema = z.object({
+export const SearchConfigSchema = z.strictObject({
   // Full-text indexed fields with per-field tokenization and resolution.
   // NOTE: `status` is intentionally NOT indexed as full text — it is a filter +
   // stored field only (see tagFields/storeFields below). Every document carries a
-  // status, so indexing it as text adds noise without improving relevance. Keep
-  // this default in sync with docs-mcp.config.json (guarded by config-drift.test.ts).
-  fields: z.array(FieldConfigSchema).default([
-    { field: "title", tokenize: "forward", resolution: 9 },
-    { field: "id", tokenize: "strict", resolution: 5 },
-    { field: "summary", tokenize: "forward", resolution: 7 },
-    { field: "body", tokenize: "forward", resolution: 3 },
-  ]),
+  // status, so indexing it as text adds noise without improving relevance.
+  fields: z.array(FieldConfigSchema),
   // Native tag filters (indexed, not post-filter)
-  tagFields: z.array(z.string()).default(["initiative", "doc_type", "status", "provenance"]),
+  tagFields: z.array(z.string()),
   // Fields stored in results (not indexed)
-  storeFields: z.array(z.string()).default(["title", "status", "initiative", "tags", "summary"]),
+  storeFields: z.array(z.string()),
   // Encoder preset for fuzzy phonetic matching
-  encoder: z
-    .enum(["Exact", "Default", "Normalize", "LatinBalance", "LatinAdvanced", "LatinExtra", "LatinSoundex"])
-    .default("LatinBalance"),
+  encoder: z.enum(["Exact", "Default", "Normalize", "LatinBalance", "LatinAdvanced", "LatinExtra", "LatinSoundex"]),
   // Context search for proximity scoring
-  context: ContextConfigSchema.default(() => ContextConfigSchema.parse({})),
+  context: ContextConfigSchema,
   // Cache size (number of queries to cache, false to disable)
-  cache: z.union([z.boolean(), z.number()]).default(100),
+  cache: z.union([z.boolean(), z.number()]),
   // Return suggestions when no exact match found
-  suggest: z.boolean().default(true),
+  suggest: z.boolean(),
   // Status-based score penalties (multipliers for archived/superseded/rejected docs)
   statusPenalties: StatusPenaltiesSchema,
   // Minimum score threshold — results below this score are dropped from output
-  minScore: z.number().min(0).default(0.15),
+  minScore: z.number().min(0),
   // Share of the final relevance score contributed by the whole-query cross-field pass;
   // the remainder (1 - this) comes from the IDF-weighted per-term pass. Both passes are
   // max-normalized before blending, so this is a true 0..1 split.
@@ -71,46 +59,24 @@ export const SearchConfigSchema = z.object({
   // values weight term rarity more heavily: a query whose only overlap with a document is
   // corpus-wide vocabulary ("work", "time", "tool") scores near zero on the IDF pass,
   // which is what stops it outranking a document sharing a rare term.
-  wholeQueryWeight: z.number().min(0).max(1).default(0.5),
+  wholeQueryWeight: z.number().min(0).max(1),
 });
 
-export const RootsSchema = z.object({
-  source: z.string().default("source/initiatives"),
-  wiki: z.string().default("wiki"),
+export const RootsSchema = z.strictObject({
+  source: z.string(),
+  wiki: z.string(),
 });
 
-export const DocumentsSchema = z.object({
-  types: z.array(z.string()).default(["adr", "rfc", "evidence", "charter", "context", "plan", "report"]),
-  // One name per state. `pending` (a second spelling of `proposed`) and `acknowledged`
-  // (a report state carrying no field and always skippable) were removed — see the
-  // comments on STATUS_FOLDERS and REPORT_STATUSES in lib/schema.ts.
-  validStatuses: z
-    .array(z.string())
-    .default([
-      "draft",
-      "proposed",
-      "accepted",
-      "rejected",
-      "superseded",
-      "blocked",
-      "archived",
-      "open",
-      "resolved",
-      "documented",
-      "active",
-    ]),
-  // NOTE: tag vocabularies are per-initiative, not global — see InitiativeConfigSchema
-  // and source/initiatives/<slug>/initiative.json. Types and statuses stay global.
-  // There is no `links` vocabulary: `links` is a flat, untyped list of IDs.
+export const DocumentsSchema = z.strictObject({
+  types: z.array(z.string()),
+  validStatuses: z.array(z.string()),
+  // Tag vocabularies are per-initiative, not global: see InitiativeConfigSchema. There is
+  // no `links` vocabulary: `links` is a flat, untyped list of IDs.
 });
 
 /**
- * The machine-checkable half of a doc type's body template.
- *
- * The files under `.claude/skills/maintain-source/assets/*-template.md` are the
- * human-readable form; this is what `validate --target source` reads. The two must
- * describe the same shape — `template-conformance.test.ts` checks that every `required`
- * heading below actually appears in the matching template file.
+ * The machine-checkable half of a doc type's body template: what `validate --target
+ * source` reads. The workspace configuration holds the values.
  *
  * Everything derived from this is reported as a WARNING, never an error. A body-shape
  * rule is a heuristic over prose, and the mechanical tier must not block a document on
@@ -120,17 +86,17 @@ export const DocumentsSchema = z.object({
  * Thresholds are calibrated, not chosen: each fires on the tail of an existing corpus
  * rather than on its middle. A check that fires on most documents reports nothing.
  */
-export const TemplateContractSchema = z.object({
+export const TemplateContractSchema = z.strictObject({
   /** H2 headings the body must carry. Matched case-insensitively, after aliasing. */
-  required: z.array(z.string()).default([]),
+  required: z.array(z.string()),
   /** H2 headings the body may carry. Only consulted when `flagUnknown` is true. */
-  optional: z.array(z.string()).default([]),
+  optional: z.array(z.string()),
   /**
    * Accepted spellings of a canonical heading: authored form → canonical name.
    * A heading reached through an alias satisfies its canonical entry silently —
    * an alias records that two spellings are both legitimate, not that one is wrong.
    */
-  aliases: z.record(z.string(), z.string()).default({}),
+  aliases: z.record(z.string(), z.string()),
   /**
    * Warn on an H2 outside `required ∪ optional ∪ aliases`.
    *
@@ -139,7 +105,7 @@ export const TemplateContractSchema = z.object({
    * fixed form — an EVID's shape is set by what was measured, and flagging that would
    * spend the check's credibility on documents doing nothing wrong.
    */
-  flagUnknown: z.boolean().default(false),
+  flagUnknown: z.boolean(),
   /**
    * Hard ceiling on total file lines. Above it, split the document or move the
    * argument out (to an RFC), the measurement out (to an EVID), or the drafting
@@ -166,7 +132,7 @@ export const TemplateContractSchema = z.object({
    * that asks rather than states is the mechanically decidable half of "reads like a
    * decision, not an essay"; Open Questions is where a question belongs.
    */
-  noQuestionsIn: z.array(z.string()).default([]),
+  noQuestionsIn: z.array(z.string()),
 });
 
 export type TemplateContract = z.infer<typeof TemplateContractSchema>;
@@ -176,74 +142,22 @@ export type TemplateContract = z.infer<typeof TemplateContractSchema>;
  * which is why charter/context/plan/report carry no entry — their bodies are free-form
  * or (for report) already pinned by a dedicated Zod schema.
  */
-export const TemplatesSchema = z.record(z.string(), TemplateContractSchema).default({
-  adr: {
-    required: ["Context", "Decision", "Consequences", "Alternatives Considered"],
-    // `Challenge` is an established gate section that no template ever declared.
-    // `Applying this`, `Status` and per-decision journal headings are deliberately
-    // absent: compliance and scope belong inside the decision point they qualify.
-    optional: ["Open Questions", "Links", "Challenge"],
-    aliases: {},
-    flagUnknown: true,
-    maxLines: 250,
-    summaryMaxSentences: 6,
-    noQuestionsIn: ["Decision"],
-  },
-  rfc: {
-    required: [
-      "Summary",
-      "Problem Statement",
-      "Goals",
-      "Non-Goals",
-      "Proposal",
-      "Tradeoffs",
-      "Rollout Plan",
-      "Risks",
-      "Open Questions",
-    ],
-    optional: ["Alternatives Considered", "Links", "Rejection rationale"],
-    aliases: {
-      "Problem / Current State": "Problem Statement",
-      "Rollout / Migration Plan": "Rollout Plan",
-      "Risks & Mitigations": "Risks",
-    },
-    flagUnknown: true,
-    maxLines: 250,
-    summaryMaxSentences: 6,
-    noQuestionsIn: [],
-  },
-  evidence: {
-    // Evidence has exactly two universal sections. The rest of its shape splits by
-    // evidence kind — a measurement carries How to Reproduce / Result / Interpretation,
-    // a craft reference carries Techniques / When it applies & caveats — and requiring
-    // either set would flag half the population for following the other convention.
-    required: ["What This Evidence Is", "Links"],
-    optional: [
-      "How to Reproduce",
-      "Result",
-      "Interpretation",
-      "Techniques",
-      "When it applies & caveats",
-      "Source & Provenance",
-    ],
-    aliases: {
-      "What this is": "What This Evidence Is",
-      "What This Reference Captures": "What This Evidence Is",
-      What: "What This Evidence Is",
-      "Cross-references": "Links",
-      "Interpretation & Caveats": "Interpretation",
-    },
-    flagUnknown: false,
-    maxLines: 250,
-    summaryMaxSentences: 6,
-    noQuestionsIn: [],
-  },
-});
+export const TemplatesSchema = z.record(z.string(), TemplateContractSchema);
 
-export const DocsMcpConfigSchema = z.object({
-  roots: RootsSchema.default(() => RootsSchema.parse({})),
-  documents: DocumentsSchema.default(() => DocumentsSchema.parse({})),
-  search: SearchConfigSchema.default(() => SearchConfigSchema.parse({})),
+/** The contract version this engine reads. `docs-mcp migrate` brings older workspaces up to it. */
+export const CONFIG_VERSION = 1;
+
+/**
+ * The workspace configuration, docs-mcp.config.json. Every field is required and unknown
+ * fields are errors: the values live in the workspace (a copy of the preset in
+ * examples/default/), never in this schema.
+ */
+export const DocsMcpConfigSchema = z.strictObject({
+  $schema: z.string().optional(),
+  version: z.literal(CONFIG_VERSION),
+  roots: RootsSchema,
+  documents: DocumentsSchema,
+  search: SearchConfigSchema,
   templates: TemplatesSchema,
 });
 

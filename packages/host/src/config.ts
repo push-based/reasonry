@@ -7,6 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
 
 /** The `--config=<path>` flag, if present. Tolerant: unknown flags are ignored. */
 export function parseConfigFlag(argv: string[]): string | undefined {
@@ -20,40 +21,37 @@ export function parseConfigFlag(argv: string[]): string | undefined {
 }
 
 export interface DiscoveredConfig {
-  /** Parsed JSON of the config file, or {} when none was found or the found file was unreadable. */
+  /** Parsed JSON of the config file. */
   fileConfig: unknown;
-  /** Absolute path of the file that was read, or null. */
-  path: string | null;
+  /** Absolute path of the file that was read. */
+  path: string;
 }
 
 /**
  * Resolution order:
- *   1. an explicit path (from `--config=<path>`), resolved against `cwd`; must exist
+ *   1. an explicit path (from `--config=<path>`), resolved against `cwd`
  *   2. docs-mcp.config.json in `cwd`
  *   3. .docs-mcp.json in `cwd`
- *   4. nothing (schema defaults)
- * A discovered file that fails to parse is ignored, as it always was; an explicit one
- * that is missing throws.
+ * A workspace without a config file, or with a file that is not valid JSON, is an error:
+ * the engine has no default values to fall back on.
  */
 export function discoverConfig(o: { cwd: string; configPath?: string }): DiscoveredConfig {
-  if (o.configPath) {
-    const abs = resolve(o.cwd, o.configPath);
-    if (!existsSync(abs)) {
-      throw new Error(`Config file not found: ${abs}`);
-    }
-    return { fileConfig: JSON.parse(readFileSync(abs, "utf-8")), path: abs };
+  const candidates = o.configPath
+    ? [resolve(o.cwd, o.configPath)]
+    : ["docs-mcp.config.json", ".docs-mcp.json"].map(f => resolve(o.cwd, f));
+  const path = candidates.find(c => existsSync(c));
+  if (!path) {
+    throw new ConfigError(
+      o.configPath
+        ? `Config file not found: ${candidates[0]}`
+        : `No docs-mcp.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @docs-mcp/core/examples/default.`,
+    );
   }
-  for (const filename of ["docs-mcp.config.json", ".docs-mcp.json"]) {
-    const candidate = resolve(o.cwd, filename);
-    if (!existsSync(candidate)) continue;
-    try {
-      return { fileConfig: JSON.parse(readFileSync(candidate, "utf-8")), path: candidate };
-    } catch {
-      /* ignore parse errors */
-    }
-    break;
+  try {
+    return { fileConfig: JSON.parse(readFileSync(path, "utf-8")), path };
+  } catch (err) {
+    throw new ConfigError(`${path}: not valid JSON (${err instanceof Error ? err.message : String(err)})`);
   }
-  return { fileConfig: {}, path: null };
 }
 
 /** Name and version from a directory's package.json, with defaults when absent. */

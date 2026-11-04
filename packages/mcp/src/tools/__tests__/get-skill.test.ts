@@ -3,9 +3,10 @@ import { tmpdir } from "node:os";
 import { listSkillNames, getSkillByName } from "@docs-mcp/core/features/skills/index.js";
 import { createEngine } from "@docs-mcp/core/kernel/engine.js";
 import { getSkillTool } from "../get-skill.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 // get_skill reads nothing from the workspace; any engine will do.
-const engine = createEngine({ root: tmpdir() });
+const engine = createEngine({ root: tmpdir(), config: presetConfig() });
 
 describe("get_skill tool", () => {
   it("returns the catalog when called with no name", async () => {

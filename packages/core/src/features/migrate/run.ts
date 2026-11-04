@@ -1,0 +1,89 @@
+/**
+ * `docs-mcp migrate`: bring a workspace written for an older contract up to the one this
+ * engine reads (decision 28). Steps run in order over one file view, so each sees what the
+ * steps before it planned. A step decides for itself whether it has anything to do, which
+ * makes a second run a no-op. Nothing is written unless `execute` is set.
+ *
+ * A step that needs a human decision asks a question keyed by a document ID or a path.
+ * The answers come back in a file (`--answers`), so a migration can be replayed.
+ */
+import { MigrationFiles, type FileChange } from "./files.js";
+import { explicitConfig } from "./steps/explicit-config.js";
+
+export interface MigrationQuestion {
+  step: string;
+  /** A document ID or a workspace-relative path: the key of the answer. */
+  key: string;
+  question: string;
+}
+
+/** Answers by step ID, then by question key. */
+export type MigrationAnswers = Record<string, Record<string, string>>;
+
+export interface StepContext {
+  /** The recorded answer to a question, if there is one. */
+  answer(key: string): string | undefined;
+  /** Ask a question this run cannot settle; the step leaves that item unchanged. */
+  ask(key: string, question: string): void;
+}
+
+export interface MigrationStep {
+  id: string;
+  title: string;
+  run(files: MigrationFiles, ctx: StepContext): void;
+}
+
+/** Every step, oldest contract change first. */
+export const MIGRATION_STEPS: readonly MigrationStep[] = [explicitConfig];
+
+export interface MigrationReport {
+  root: string;
+  executed: boolean;
+  steps: Array<{ id: string; title: string; changes: FileChange[]; questions: MigrationQuestion[] }>;
+}
+
+export function runMigration(
+  root: string,
+  opts: { execute?: boolean; answers?: MigrationAnswers; steps?: readonly MigrationStep[] } = {},
+): MigrationReport {
+  const files = new MigrationFiles(root);
+  const report: MigrationReport = { root, executed: Boolean(opts.execute), steps: [] };
+  for (const step of opts.steps ?? MIGRATION_STEPS) {
+    files.step = step.id;
+    const questions: MigrationQuestion[] = [];
+    const recorded = opts.answers?.[step.id] ?? {};
+    const before = files.changes.length;
+    step.run(files, {
+      answer: key => recorded[key],
+      ask: (key, question) => questions.push({ step: step.id, key, question }),
+    });
+    report.steps.push({ id: step.id, title: step.title, changes: files.changes.slice(before), questions });
+  }
+  if (opts.execute) files.flush();
+  return report;
+}
+
+/** Plain-text report: one block per step with something to do, then the open questions. */
+export function formatMigrationReport(report: MigrationReport): string {
+  const lines: string[] = [];
+  const pending = report.steps.filter(s => s.changes.length || s.questions.length);
+  if (!pending.length) return "The workspace is up to date. Nothing to migrate.\n";
+  lines.push(report.executed ? "Applied:" : "Planned (dry run, nothing written; pass --execute to apply):", "");
+  for (const step of pending) {
+    lines.push(`${step.id}: ${step.title}`);
+    for (const c of step.changes) {
+      const target = c.action === "move" ? `${c.path} -> ${c.to}` : c.path;
+      lines.push(`  ${c.action.padEnd(6)} ${target}: ${c.summary}`);
+    }
+    for (const q of step.questions) lines.push(`  ask    ${q.key}: ${q.question}`);
+    lines.push("");
+  }
+  const questions = pending.flatMap(s => s.questions);
+  if (questions.length) {
+    lines.push(
+      `${questions.length} question(s) need a human decision. Record each answer in a JSON file, ` +
+        `{ "<step>": { "<key>": "<answer>" } }, and pass it with --answers. Until then those items stay unchanged.`,
+    );
+  }
+  return `${lines.join("\n")}\n`;
+}

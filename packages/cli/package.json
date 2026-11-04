@@ -1,6 +1,6 @@
 {
   "name": "@docs-mcp/cli",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "The docs-mcp command: serve, check, validate, graph, upsert, viz",
   "license": "MIT",
   "bin": {

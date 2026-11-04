@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createEngine } from "../../engine.js";
 import { adrPrefixInfix, expectedIdPrefix } from "../id-patterns.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 // The ID patterns are memoized per ENGINE, derived from that engine's manifests. Each
 // case builds its own workspace and its own engine; nothing is shared across cases and
@@ -34,7 +35,7 @@ function engineWith(initiatives: Array<[string, Spec]>) {
       }),
     );
   }
-  return { dir, srcRoot, engine: createEngine({ root: dir }) };
+  return { dir, srcRoot, engine: createEngine({ root: dir, config: presetConfig() }) };
 }
 
 /** anyAdr is a global (/g) regex — build a fresh non-global copy so lastIndex never leaks. */

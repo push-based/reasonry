@@ -15,6 +15,12 @@ export interface EngineFromDirOptions {
 }
 
 export function createEngineFromDir(root: string, opts: EngineFromDirOptions = {}): Engine {
-  const { fileConfig } = discoverConfig({ cwd: root, configPath: opts.configPath });
-  return createEngine({ root, config: fileConfig, hooks: opts.hooks, committable: opts.committable });
+  const { fileConfig, path } = discoverConfig({ cwd: root, configPath: opts.configPath });
+  return createEngine({
+    root,
+    config: fileConfig,
+    configSource: path,
+    hooks: opts.hooks,
+    committable: opts.committable,
+  });
 }

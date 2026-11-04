@@ -1,6 +1,6 @@
 {
   "name": "kb-kit-workspace",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "The docs-mcp engine, the kb-kit plugin, and the workspace their evals run in",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "mcp": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve",
     "mcp:internal": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve",
     "mcp:external": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve --external",
+    "docs-mcp": "tsx -C @docs-mcp/source packages/cli/src/bin.ts",
     "eval": "tsx -C @docs-mcp/source scripts/eval/run-recall.ts",
     "eval:consistency": "tsx -C @docs-mcp/source scripts/eval/run-consistency.ts",
     "snapshot": "tsx -C @docs-mcp/source scripts/eval/run-snapshot.ts",

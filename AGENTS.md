@@ -41,8 +41,11 @@ the violations that exist today. The list only shrinks:
 
 ## Contract changes
 
-If you change the contract of an MCP tool or the `docs-mcp` command, raise the major version of
-the engine packages. The engine packages share one version.
+If you change the contract of an MCP tool, the `docs-mcp` command, or the workspace
+configuration, the engine packages need a major version above the last release. Raise it once
+per release, not once per change: while the version already sits above the last release, leave
+it. The engine packages share one version. A change to the workspace configuration also needs a
+`docs-mcp migrate` step that brings an older workspace up to date.
 
 ## Before you commit
 

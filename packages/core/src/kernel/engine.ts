@@ -27,8 +27,10 @@ import { deriveIdPatterns, type IdPatterns } from "./doc/id-patterns.js";
 export interface EngineOptions {
   /** Workspace root. Resolved to absolute; never realpath'd. */
   root: string;
-  /** Raw file config (parsed JSON), pre-schema. Omitted means schema defaults. */
-  config?: unknown;
+  /** Raw file config (parsed JSON), pre-schema. Required: the engine has no defaults. */
+  config: unknown;
+  /** Where the config came from, for error messages. Default: "docs-mcp.config.json". */
+  configSource?: string;
   /** Instance hooks loaded by the host. Default: none. */
   hooks?: HookRegistry;
   /** Files git would commit, supplied by the host. Default: everything. */
@@ -62,7 +64,7 @@ export interface Engine {
 
 export function createEngine(opts: EngineOptions): Engine {
   const root = resolve(opts.root);
-  const config = resolveConfig(root, opts.config);
+  const config = resolveConfig(root, opts.config, opts.configSource);
   const sourceRoot = config.roots.source;
   const slots = new Map<symbol, unknown>();
   let idPatterns: IdPatterns | null = null;

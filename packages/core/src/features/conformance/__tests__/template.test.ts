@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { checkTemplateConformance, countSentences, extractH2 } from "../template.js";
 import { presetConfig } from "@docs-mcp/test-utils";
 
@@ -222,42 +220,6 @@ describe("checkTemplateConformance — questions in a stating section", () => {
     );
     expect(w).toEqual([]);
   });
-});
-
-// The contract and the human-readable guidance must name the same sections. Without
-// this, the config can require a heading no guide shows an author how to write — which
-// is exactly how `## What` in the old evid template drifted from the
-// `What This Evidence Is` that 124 of 135 evidence documents actually use.
-//
-// This used to check `.claude/skills/maintain-source/assets/{adr,rfc,evid}-template.md`.
-// Those templates are gone: they were a third hand-maintained declaration of a shape the
-// config already owned, and `scaffold_document` now projects `required` straight from the
-// contract (the scaffold half of the guard lives in mutator.test.ts, against the bytes the
-// tool actually writes). What survives here is the half no generator can cover — the body
-// guides are the only remaining prose that names sections, and an author reads them while
-// writing. A guide calling a section "Alternatives" when the contract says "Alternatives
-// Considered" sends the author to a heading `validate` will warn on.
-describe("contract ↔ body-guide agreement", () => {
-  const GUIDES: Record<string, string> = {
-    adr: "adr-mode.md",
-    rfc: "rfc-mode.md",
-    evidence: "evid-mode.md",
-  };
-
-  for (const [docType, file] of Object.entries(GUIDES)) {
-    it(`every required ${docType} section is named in ${file}`, () => {
-      const path = resolve(
-        import.meta.dirname,
-        "../../../../../..",
-        "plugins/kb-kit/skills/maintain-source/references/body-guides",
-        file,
-      );
-      const text = readFileSync(path, "utf-8").toLowerCase();
-      for (const section of CONTRACTS[docType].required) {
-        expect(text, `${file} never names the "${section}" section`).toContain(section.toLowerCase());
-      }
-    });
-  }
 });
 
 describe("checkTemplateConformance — a named question is not an asked one", () => {

@@ -6,6 +6,7 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
 // Covers the graphology-backed commodity commands added in RFC-KI-0014:
 // clusters (Louvain), components (connected components), centrality (PageRank),
@@ -54,7 +55,7 @@ describe("graphCore clusters (Louvain) and components", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("finds ≥2 communities where connected components sees one blob", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "clusters", { graphPath });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath });
     if (!("clusters" in result)) throw new Error("expected clusters result");
     expect(result.algorithm).toBe("louvain");
     expect(result.resolution).toBe(1);
@@ -65,15 +66,15 @@ describe("graphCore clusters (Louvain) and components", () => {
     expect(result.clusters.reduce((n, c) => n + c.size, 0)).toBe(8);
 
     // components collapses the same graph into a single component of 8
-    const comp = await graphCore(createEngine({ root: dir }), "components", { graphPath });
+    const comp = await graphCore(createEngine({ root: dir, config: presetConfig() }), "components", { graphPath });
     if (!("components" in comp)) throw new Error("expected components result");
     expect(comp.components).toHaveLength(1);
     expect(comp.components[0].size).toBe(8);
   });
 
   it("is deterministic across runs (pinned seed)", async () => {
-    const a = await graphCore(createEngine({ root: dir }), "clusters", { graphPath });
-    const b = await graphCore(createEngine({ root: dir }), "clusters", { graphPath });
+    const a = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath });
+    const b = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath });
     expect(JSON.stringify(a)).toEqual(JSON.stringify(b));
   });
 
@@ -85,7 +86,7 @@ describe("graphCore clusters (Louvain) and components", () => {
       Object.fromEntries(["K1", "K2", "K3", "K4", "K5"].map(id => [id, node(id)])),
       clique(["K1", "K2", "K3", "K4", "K5"]),
     );
-    const result = await graphCore(createEngine({ root: dir }), "clusters", { graphPath: gp });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath: gp });
     if (!("clusters" in result)) throw new Error("expected clusters result");
     expect(result.modularity).toBeLessThan(0.3);
     expect(result.trustworthy).toBe(false);
@@ -99,7 +100,7 @@ describe("graphCore clusters (Louvain) and components", () => {
       Object.fromEntries([...["X1", "X2", "X3"].map(id => [id, node(id)]), ["W", node("W", { doc_type: "wiki" })]]),
       [...clique(["X1", "X2", "X3"]), { source: "W", target: "X1", type: "sources" }],
     );
-    const result = await graphCore(createEngine({ root: dir }), "clusters", { graphPath: gp });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "clusters", { graphPath: gp });
     if (!("clusters" in result)) throw new Error("expected clusters result");
     const members = result.clusters.flatMap(c => c.nodes.map(n => n.id));
     expect(members).not.toContain("W");
@@ -127,7 +128,7 @@ describe("graphCore centrality", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("ranks the hub highest and returns scores in descending order", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "centrality", { graphPath });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "centrality", { graphPath });
     if (!("ranked" in result)) throw new Error("expected centrality result");
     expect(result.algorithm).toBe("pagerank");
     expect(result.ranked[0].id).toBe("H");
@@ -156,7 +157,11 @@ describe("graphCore path", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("returns the shortest path between two docs", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "path", { graphPath, id: "P1", target: "P4" });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "path", {
+      graphPath,
+      id: "P1",
+      target: "P4",
+    });
     if (!("path" in result)) throw new Error("expected path result");
     expect(result.from).toBe("P1");
     expect(result.to).toBe("P4");
@@ -165,15 +170,19 @@ describe("graphCore path", () => {
   });
 
   it("returns null when no path exists", async () => {
-    const result = await graphCore(createEngine({ root: dir }), "path", { graphPath, id: "P1", target: "ISO" });
+    const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "path", {
+      graphPath,
+      id: "P1",
+      target: "ISO",
+    });
     if (!("path" in result)) throw new Error("expected path result");
     expect(result.path).toBeNull();
     expect(result.length).toBeNull();
   });
 
   it("requires a target", async () => {
-    await expect(graphCore(createEngine({ root: dir }), "path", { graphPath, id: "P1" })).rejects.toThrow(
-      '"target" is required',
-    );
+    await expect(
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "path", { graphPath, id: "P1" }),
+    ).rejects.toThrow('"target" is required');
   });
 });
