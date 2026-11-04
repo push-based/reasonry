@@ -1,0 +1,39 @@
+/**
+ * Step `agents-md`: the workspace's `AGENTS.md` holds only its own rules (decision 12).
+ * The general rules for reading and changing the corpus moved into the engine's
+ * `corpus-navigation` and `corpus-maintenance` skills. An `AGENTS.md` byte-identical to a
+ * version a workspace template shipped is replaced with the preset's; any other asks:
+ * answer `replace` to take the preset's, or `keep` to move the general rules out by hand.
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { presetDir } from "../../../kernel/config/preset.js";
+import type { MigrationStep } from "../run.js";
+
+const PATH = "AGENTS.md";
+
+/** sha256 of the AGENTS.md versions workspace templates shipped. */
+const SHIPPED = new Set([
+  "6ecb96bcb666f5d2fd883aab67fb001205bdc8f0081a315891f7481315567cea", // kb-template, before version 1
+  "62c84797e13e48874ad750a2af495add99ae56c9f8468c73410f2bf8bc248a6b", // preset, configuration version 1
+]);
+
+export const agentsMd: MigrationStep = {
+  id: "agents-md",
+  title: "Keep only the workspace's own rules in AGENTS.md",
+  run(files, ctx) {
+    const text = files.read(PATH);
+    const preset = readFileSync(join(presetDir(), PATH), "utf-8");
+    if (text === null || text === preset) return;
+    const answer = ctx.answer(PATH);
+    if (SHIPPED.has(createHash("sha256").update(text).digest("hex")) || answer === "replace") {
+      files.write(PATH, preset, "replaced with the preset's: the general rules come from the engine's skills");
+    } else if (answer !== "keep") {
+      ctx.ask(
+        PATH,
+        `${PATH} differs from every version a template shipped. Its general rules now come from the engine's skills. Answer "replace" to take the preset's file, or "keep" to edit it by hand.`,
+      );
+    }
+  },
+};

@@ -10,6 +10,8 @@ import { typeBlocksFrom } from "../steps/type-blocks.js";
 import { changelogs } from "../steps/changelogs.js";
 import { untypedFiles } from "../steps/untyped-files.js";
 import { bareIdLinks } from "../steps/bare-id-links.js";
+import { agentsMd } from "../steps/agents-md.js";
+import { presetDir } from "../../../kernel/config/preset.js";
 import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -570,5 +572,26 @@ describe("bare-id-links", () => {
       ),
     );
     expect(runMigration(dir, { steps: [bareIdLinks] }).steps[0].changes).toEqual([]);
+  });
+});
+
+describe("agents-md", () => {
+  const preset = () => readFileSync(join(presetDir(), "AGENTS.md"), "utf-8");
+  const LEGACY_AGENTS = join(import.meta.dirname, "../../../../../..", "evals/fixtures/legacy-workspace/AGENTS.md");
+
+  it("replaces a shipped AGENTS.md with the preset's", () => {
+    const dir = workspace({ "AGENTS.md": readFileSync(LEGACY_AGENTS, "utf-8") });
+    runMigration(dir, { steps: [agentsMd], execute: true });
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe(preset());
+    expect(runMigration(dir, { steps: [agentsMd] }).steps[0].changes).toEqual([]);
+  });
+
+  it("asks about an edited AGENTS.md, then replaces or keeps it as answered", () => {
+    const dir = workspace({ "AGENTS.md": "# Our rules\n" });
+    expect(runMigration(dir, { steps: [agentsMd] }).steps[0].questions.map(q => q.key)).toEqual(["AGENTS.md"]);
+    runMigration(dir, { steps: [agentsMd], execute: true, answers: { "agents-md": { "AGENTS.md": "keep" } } });
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe("# Our rules\n");
+    runMigration(dir, { steps: [agentsMd], execute: true, answers: { "agents-md": { "AGENTS.md": "replace" } } });
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe(preset());
   });
 });

@@ -1,5 +1,6 @@
 import type { Skill } from "./types.js";
 import { SOURCING_RULES } from "./shared.js";
+import { initialStatusOf, settledStatuses } from "./render.js";
 
 export const reportingIssues: Skill = {
   name: "reporting-issues",
@@ -17,7 +18,7 @@ export const reportingIssues: Skill = {
     "mismatch",
     "conflict",
   ],
-  body: `# Skill: Reporting issues with source documents
+  body: config => `# Skill: Reporting issues with source documents
 
 When you find that the governed record is wrong, conflicting, or unsupported,
 you can push feedback back to the documentation workspace with \`report_issue\`.
@@ -29,7 +30,7 @@ report is a signal to the documentation owners, not a scratchpad.
 | Type | Use when | Example |
 | --- | --- | --- |
 | \`drift\` | Canonical knowledge no longer matches code or runtime reality. | An ADR specifies one configuration value, but the running code uses another. |
-| \`contradiction\` | Two governed source documents conflict with each other. | Two \`accepted\` ADRs assign ownership of the same component to different teams. |
+| \`contradiction\` | Two governed source documents conflict with each other. | Two settled ADRs assign ownership of the same component to different teams. |
 | \`missing-evidence\` | A decision makes a claim with no backing evidence. | An ADR asserts a performance win but links no EVID and none exists. |
 
 If you are unsure between \`drift\` and \`contradiction\`: drift is doc-vs-world,
@@ -57,17 +58,17 @@ verified the issue and want the report file created.
 ## Before you file — verify
 
 Most bad reports come from misreading the corpus. Run the checks from the
-\`interpreting-decisions\` skill first:
+\`corpus-navigation\` skill first:
 
-- Are you reading the **current** document, not a \`superseded\` one?
-- Did you follow \`succeeded_by\` to the end of the chain, to the doc that actually governs?
-- Is the document you are objecting to actually governed (\`accepted\`), or just a
-  \`draft\` that was never binding?
+- Are you reading the **current** document, not a retired one?
+- Did you follow \`succeeded_by\` to the end of the chain, to the document that governs?
+- Is the document you object to settled (${settledStatuses(config, "adr")}), or an ADR in
+  ${initialStatusOf(config, "adr")} that was never binding?
 
 ## Do not report
 
 - Your own incomplete reading or a tool result you did not follow through.
-- A \`draft\` or \`rejected\` document treated as if it were binding.
+- An ADR in ${initialStatusOf(config, "adr")}, or a retired document, treated as if it were binding.
 - Style, wording, or formatting preferences.
 - Things you can confirm are already correct once you read the current version.
 

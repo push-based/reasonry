@@ -32,6 +32,9 @@ Available document types: ${typeNames(config).join(", ")}
 Call 'get_config' for the types, their statuses and ID rules, and the initiatives; pass an
 initiative to get its manifest, including its tag vocabulary.
 
+Before you read, load the 'corpus-navigation' skill with 'get_skill'. Before you change the
+corpus, load 'corpus-maintenance': it says which tool does what and what to ask first.
+
 Workflow tips:
 - Use 'search' to find documents by content, then 'read_document' for full details.
 - Use 'list_documents' to browse by type/status/tags.

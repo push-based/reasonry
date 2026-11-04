@@ -29,7 +29,7 @@ export function createExternalTools(engine: Engine): ToolDef[] {
     listDocumentsTool(engine),
     findReferencesTool(engine),
     queryGraphTool(engine),
-    getSkillTool(engine),
+    getSkillTool(engine, "external"),
     getConfigTool(engine),
     getActivationTool(engine),
     reportIssueTool(engine),

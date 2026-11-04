@@ -7,7 +7,7 @@ export function scaffoldDocumentTool(engine: Engine): ToolDef {
   return defineTool({
     name: "scaffold_document",
     description:
-      "Create a new ADR, RFC, or evidence document with auto-incremented ID and template body. Dry-run by default.",
+      "Create a new ADR, RFC, or evidence document with auto-incremented ID and template body. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
       type: z.enum(["adr", "rfc", "evid"]).describe("Document type to create"),

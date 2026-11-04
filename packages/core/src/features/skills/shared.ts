@@ -1,12 +1,8 @@
 /**
- * Shared sourcing-integrity rules, interpolated into every skill body so that
- * an agent consuming this server over MCP receives them no matter which skill
- * it loads first (external agents do not have the workspace's AGENTS.md).
- *
- * The workspace's own always-on copy lives in AGENTS.md. This is the
- * consuming-agent-facing restatement, scoped to reading the corpus and filing
- * reports — it deliberately omits the recency-marker writing habit, which only
- * applies to authoring source docs.
+ * Shared sourcing-integrity rules, interpolated into every skill body so that an agent
+ * receives them no matter which skill it loads first. They are the engine's copy of the
+ * rule against false absence (decisions 12 and 57): the workspace's AGENTS.md holds only
+ * local rules.
  *
  * Single source of truth: edit here, not in the individual skill bodies.
  */

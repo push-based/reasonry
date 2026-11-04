@@ -7,7 +7,7 @@ export function scaffoldInitiativeTool(engine: Engine): ToolDef {
   return defineTool({
     name: "scaffold_initiative",
     description:
-      "Create a new initiative from the workspace's templates/initiative/: its initiative.json, an empty AGENTS.md for its own rules, and its charter. Refuses an existing folder or a prefix another initiative holds. Dry-run by default.",
+      "Create a new initiative from the workspace's templates/initiative/: its initiative.json, an empty AGENTS.md for its own rules, and its charter. Refuses an existing folder or a prefix another initiative holds. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
       slug: z.string().describe("Folder name of the initiative, such as tram-network"),

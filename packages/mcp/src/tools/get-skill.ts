@@ -1,16 +1,16 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { SKILLS, getSkillByName } from "@docs-mcp/core/features/skills/index.js";
+import { skillsFor, type Skill } from "@docs-mcp/core/features/skills/index.js";
 
-function renderCatalog(): string {
+function renderCatalog(skills: Skill[]): string {
   const lines = [
     "# Available skills",
     "",
-    'Skills are procedural guides for reasoning about this documentation knowledge base. Load one with `get_skill(name="<name>")`. Start with `corpus-navigation` if you are new to the corpus.',
+    'Skills are procedural guides for working with this documentation knowledge base. Load one with `get_skill(name="<name>")`. Start with `corpus-navigation`.',
     "",
   ];
-  for (const skill of SKILLS) {
+  for (const skill of skills) {
     lines.push(`## ${skill.name}`);
     lines.push(skill.description);
     lines.push(`Keywords: ${skill.keywords.join(", ")}`);
@@ -19,11 +19,12 @@ function renderCatalog(): string {
   return lines.join("\n").trimEnd();
 }
 
-export function getSkillTool(_engine: Engine): ToolDef {
+/** `get_skill` for one server: the internal server serves every skill, the external one fewer. */
+export function getSkillTool(engine: Engine, server: "internal" | "external" = "internal"): ToolDef {
+  const skills = skillsFor(server);
   return defineTool({
     name: "get_skill",
-    description:
-      "Get procedural guidance on how to reason about this documentation knowledge base. Call with no arguments to list available skills (the catalog); call with a `name` to load that skill's full guidance. Skills cover navigating the corpus, interpreting governed decisions, and reporting issues. Prefer loading a skill proactively when starting work, not after an error.",
+    description: `Get procedural guidance for working with this documentation knowledge base. Call with no arguments to list the skills; call with a \`name\` to load one. Skills: ${skills.map(s => s.name).join(", ")}. Load \`corpus-navigation\` before you start.`,
     annotations: { readOnlyHint: true, idempotentHint: true },
     schema: {
       name: z
@@ -33,24 +34,21 @@ export function getSkillTool(_engine: Engine): ToolDef {
     },
     handler: async args => {
       if (!args.name) {
-        return { content: [{ type: "text", text: renderCatalog() }] };
+        return { content: [{ type: "text", text: renderCatalog(skills) }] };
       }
-
-      const skill = getSkillByName(args.name);
+      const skill = skills.find(s => s.name === args.name);
       if (!skill) {
-        const available = SKILLS.map(s => s.name).join(", ");
         return {
           content: [
             {
               type: "text",
-              text: `Unknown skill: ${args.name}\n\nAvailable skills: ${available}`,
+              text: `Unknown skill: ${args.name}\n\nAvailable skills: ${skills.map(s => s.name).join(", ")}`,
             },
           ],
           isError: true,
         };
       }
-
-      return { content: [{ type: "text", text: skill.body }] };
+      return { content: [{ type: "text", text: skill.body(engine.config) }] };
     },
   });
 }

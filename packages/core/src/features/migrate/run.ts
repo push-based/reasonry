@@ -20,6 +20,7 @@ import { changelogs } from "./steps/changelogs.js";
 import { untypedFiles } from "./steps/untyped-files.js";
 import { bareIdLinks } from "./steps/bare-id-links.js";
 import { initiativeDomain } from "./steps/initiative-domain.js";
+import { agentsMd } from "./steps/agents-md.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -58,6 +59,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   untypedFiles,
   bareIdLinks,
   initiativeDomain,
+  agentsMd,
 ];
 
 export interface MigrationReport {

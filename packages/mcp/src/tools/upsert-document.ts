@@ -45,7 +45,7 @@ export function upsertDocumentTool(engine: Engine): ToolDef {
   return defineTool({
     name: "upsert_document",
     description:
-      "Create a document (type, initiative, title) or update one (id) from structured input: merged frontmatter, body sections by heading, or data rendered by the initiative's format hook. The result is validated like `check`; errors refuse the write. Dry-run by default.",
+      "Create a document (type, initiative, title) or update one (id) from structured input: merged frontmatter, body sections by heading, or data rendered by the initiative's format hook. The result is validated like `check`; errors refuse the write. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
       id: z.string().optional().describe("Document to update. Omit to create."),

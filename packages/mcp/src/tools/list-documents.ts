@@ -14,12 +14,12 @@ export function listDocumentsTool(engine: Engine): ToolDef {
       status: z
         .union([z.string(), z.array(z.string())])
         .optional()
-        .describe('Filter by status — one status or an OR-set (e.g. ["accepted", "draft"])'),
+        .describe("Filter by status — one status or an OR-set. `get_config` lists the statuses of each type."),
       exclude_status: z
         .array(z.string())
         .optional()
         .describe(
-          'Drop documents whose status is in this set (e.g. ["superseded", "rejected"] to keep only live documents). ANDed with `status`.',
+          "Drop documents whose status is in this set, such as the statuses that aren't live, to keep only current documents. ANDed with `status`.",
         ),
       initiative: z.string().optional().describe("Filter by initiative slug"),
       tags: z.array(z.string()).optional().describe("Filter by tags (match any)"),

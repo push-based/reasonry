@@ -7,7 +7,7 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
   return defineTool({
     name: "recover_initiative",
     description:
-      "Reconstruct an initiative.json manifest for an initiative that has none, or whose manifest is corrupt. Takes the ID prefix from the prefix argument, the corrupt manifest, or the charter's legacy adr_prefix, and proposes a tag vocabulary from tags observed across the initiative's documents. Refuses to overwrite a valid manifest. Dry-run by default.",
+      "Reconstruct an initiative.json manifest for an initiative that has none, or whose manifest is corrupt. Takes the ID prefix from the prefix argument, the corrupt manifest, or the charter's legacy adr_prefix, and proposes a tag vocabulary from tags observed across the initiative's documents. Refuses to overwrite a valid manifest. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
       slug: z.string().describe("Initiative slug whose manifest to recover"),
