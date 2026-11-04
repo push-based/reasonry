@@ -52,9 +52,12 @@ Return `notes: "missing input"` if `superseded_evids`, `changed_evids`, and `top
 3. **Resolve the ground truth** for each topic:
    - `status`: the named document's frontmatter `status`, read with `read_document`. That field
      overrides any prose anywhere.
-   - Anything else: the owner is the newest live EVID or `accepted` ADR that establishes the figure.
-     Find it with `search` on the topic and `list_documents` filtered by `doc_type` and the live
-     statuses. Walk `succeeded_by` one hop at a time to the live tip. If a document has several
+   - Anything else: the owner is the binding EVID or ADR that establishes the figure, the latest by
+     `date` when several do. A document binds when it's `live` and isn't an ADR or an RFC in its
+     type's first status
+     ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)). Find it with `search`
+     on the topic and `list_documents` filtered by `doc_type` and the live statuses. Walk
+     `succeeded_by` one hop at a time to the live tip. If a document has several
      successors, the figure might have been split across them, so check each one. Record the owner
      and the basis. Two live documents that claim the figure with different values are a finding in
      their own right: return both with `confidence: low`.
@@ -89,7 +92,7 @@ topics:
     ground_truth:
       value: <the authoritative value, or the frontmatter status>
       source_id: <owner ID> | null
-      basis: <"frontmatter status" | "newest live EVID owning the figure" | ...>
+      basis: <"frontmatter status" | "latest binding EVID owning the figure" | ...>
       confidence: high | medium | low     # low: owner ambiguous or missing
       owner_candidates: [<ID>]            # only when confidence is low
     assertions:

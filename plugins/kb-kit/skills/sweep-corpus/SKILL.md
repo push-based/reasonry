@@ -62,7 +62,8 @@ says.
    RFC, the RFC's row names the ADR and the ADR's row carries `resolves`. Re-read a row that depends
    on another batch's verdict against that verdict. Rows with `load_bearing` citations go first.
 5. **Ask** about each proposed status change on its own, in that order. The `amendments` of an
-   `accept` row go into its question and on to the challenge gate. Apply the answers with
+   `accept` row go into its question and on to the challenge gate. A row with `reverses` names the
+   earlier call it reverses in its question. Apply the answers with
    `maintain-source` transition § Applying a triage outcome. `keep` changes nothing; report its
    reason and next step.
 6. **Batch the rest**, each line with the mode that applies it: the `amendments` of an `accept after`
@@ -73,7 +74,8 @@ says.
 
 ### 2. Open reports
 
-Call `list_documents` with `doc_type: report` and the report type's first status. For each report:
+Call `list_documents` with `doc_type: report` and the report type's first status. Take the reports
+in severity order, high first, then those with none. For each report:
 
 1. Read it, then read each document in its `related_sources` and check that each is still `live`.
    A report about a retired document might be stale already.
@@ -81,8 +83,19 @@ Call `list_documents` with `doc_type: report` and the report type's first status
    contradict each other, `medium` when drift has a workaround or evidence is weak, `low` for the
    rest. A severity marks that a person has read the report, so write it only after the answer: put
    it in the report's question, or in the batch when the report stays open.
-3. Propose: act on it (name the mode that does the work), decline it (`resolved` with
-   `action: no-action-needed` and the reason), or keep it open with its severity.
+3. Propose: act on it, decline it (`resolved` with `action: no-action-needed` and the reason), or
+   keep it open with its severity. To act, name the fix by the report's type, with the mode that
+   applies it:
+   - `drift`: give the ADR the `update` disposition of `maintain-source` transition, or refresh
+     the wiki page with `maintain-knowledge` refresh. A fix in code is out of scope: say so in the
+     resolution.
+   - `contradiction`: take the pair through step 3's options for a `contradiction`.
+   - `missing-evidence`: write the EVID with `maintain-source` create mode, and add it to the ADR's
+     `links`.
+
+   Common reasons to decline: a related source was retired since the report was filed, the drift is
+   intentional and recorded elsewhere, the reporter misread the rule, or the report repeats one
+   already resolved.
 
 Each close is one question. `maintain-source` transition closes the report.
 
@@ -109,13 +122,15 @@ Turn the findings into a consolidation plan:
   `maintain-source` create mode, or keep both and name the tension in each side's Consequences. For
   a partial reconciliation, name the side left uncovered.
 - **A `tension`, or a `kind: structural` pair** with no semantic finding on the same subject: a
-  batch line, such as naming the tension in Consequences or fixing a reference. A `reconciled` pair
-  needs nothing.
+  batch line, such as naming the tension in Consequences or fixing a reference. Each `uncited` pair
+  is a batch line that adds the assumed document to `links`. A `reconciled` pair needs nothing.
 
 `merge-into`, `supersede`, `retire`, `reject`, each contradiction, and an `update` that changes a
 binding document's Decision are one question each, because each changes what binds. Everything
 else goes into the batch. `maintain-source` transition § Applying a consolidation plan applies the
-plan.
+plan. After it applies, check each group: `list_documents` with the group's tags gives the count
+before and after, no contradiction in the group is left without an answer, and the surviving
+documents tell the decision chain as one story. Report the counts and any gap under Decisions.
 
 This step runs on request for one topic as well: "these ADRs contradict", "too many decisions
 here".
@@ -154,10 +169,12 @@ Two halves:
 
 - **Mechanical, no brief.** Search `output/` for `_Source: <ID>` citations, and resolve each ID with
   `read_document`. A citation of a document that isn't `live`, or of an ID that doesn't resolve, is
-  a finding. For `links`, take the `stale_ref` and `self_superseded_ref` warnings from `validate`:
-  they cover a `live` document's links to every document that isn't `live`, except a `resolved`
-  one, which records how a question was settled. Report each finding
-  with its file, the cited ID, and its status.
+  a finding. So is a citation of a source other than a binding ADR, such as an EVID or a draft ADR,
+  whose `(<doc_type>, <status>)` qualifier is missing or names another status: the workspace
+  `AGENTS.md` rule "Cite what you build on" requires it. For `links`, take the `stale_ref` and
+  `self_superseded_ref` warnings from `validate`: they cover a `live` document's links to every
+  document that isn't `live`, except a `resolved` one, which records how a question was settled.
+  Report each finding with its file, the cited ID, and its status.
 - **Claims.** Pick the EVIDs whose figures can disagree with older claims, with `list_documents`
   and `doc_type: evidence`. Replace `DATE` with the date of the previous pass:
   - `superseded_evids`: `status: superseded` and `date_since: DATE`. A status change writes the
@@ -209,6 +226,7 @@ The result goes to the chat. If the person wants a record, save it in `output/do
 | --- | --- |
 | Scope | Steps and initiatives run, and those skipped |
 | Decisions | Each question, its answer, and what was applied |
+| Pattern | What the shape of the step 1 result says, in one sentence: many dormant rows mean the initiative proposes more than it decides, many `accept` rows with `load_bearing` citations mean decisions are taken in practice and never recorded, and many `keep` rows waiting on one condition mean that condition is the bottleneck |
 | Batch | Lines approved, struck, and changed |
 | Not checked | Every step or check that couldn't run, and why |
 | Validation | The final `validate` result, and the warnings the pass created |

@@ -14,8 +14,9 @@ When in doubt, surface it and leave the call to the person.
 
 ## Limits
 
-- No writes. Don't call `transition_status`, `scaffold_document`, `report_issue`, or
-  `rebuild_graph`, and don't edit any file.
+- Read only. Use `get_config`, `list_documents`, `read_document`, `find_references`, `search`, and
+  `query_graph`, plus your file tools to read files. Call no tool that writes, and don't edit any
+  file.
 - Propose only the outcomes in this brief, and only the legal moves.
 - Don't name people. Write owners and deciders as the roles the initiative's documents use: the
   `owners` and `reviewers` frontmatter and the stakeholder map in `context/`.
@@ -95,6 +96,9 @@ These rules sharpen the tables:
 - **An earlier `accept after`.** When a draft ADR's body records a condition from an earlier pass,
   check it first. If the condition holds, the outcome is `accept`, and the evidence quotes where it
   was met. Otherwise the outcome is `accept after` again.
+- **A row that reverses an earlier call.** When the document's `## Challenge` section records a
+  deferral (`deferred: <until what>`), or a dated note records an earlier outcome, and your outcome
+  goes the other way, quote that call in `reverses` and say why it no longer holds.
 - **A document in another batch** that answers this one is evidence. Name it, and the calling skill
   reconciles the pair.
 
@@ -193,6 +197,7 @@ rows:
     amendments: [<edit>]
     load_bearing: [<accepted ID> <section>: <how it depends on this ADR>]   # ADR rows, [] when none
     resolves: [<RFC ID>]                      # ADR rows that would resolve an RFC on acceptance
+    reverses: { call: "<verbatim>", source: <ID § section>, why: <one line> }   # only when it reverses an earlier call
     reason: <one line>                        # keep only
     next_step: <one line, with its actor as a role>   # keep only
     owner: <role> decides, <role> acts
@@ -209,6 +214,8 @@ hygiene:
 
 not_checked:
   - { item: <ID or path>, reason: <one line> }
+
+notes: <missing input, or anything the rows don't hold | null>
 ```
 
 Hygiene findings are stale citations of `superseded` or `rejected` documents, `links` gaps, empty

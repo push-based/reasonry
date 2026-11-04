@@ -53,8 +53,11 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
 1. **Load the statuses.** Call `get_config`. A document is live when its status has `live: true`.
    A live document is *provisional* when it's an ADR or an RFC in its type's first status, and
    *binding* otherwise ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)).
-   Read only live documents unless `ids` names others.
-2. **Build the group.**
+   Read only live documents unless `ids` names others. Then call `query_graph` with
+   `command: status`. If the graph is stale, carry on and set `graph_fresh: false`: the caller
+   rebuilds.
+2. **Build the group.** Name the group before you read any body. A group that grows during the
+   reading is a second group, not a wider one: report the newcomers in `notes`.
    - `ids`: exactly those documents.
    - `topic`: union `search` on the topic with `list_documents` on the tag, filtered by
      `initiative` if given. `query_graph` with `command: clusters` can add documents the tag and
@@ -74,12 +77,15 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
 4. **Find contradictions.** Compare claims on each shared subject.
    - `contradiction`: two live documents prescribe mutually exclusive things, such as a key named
      `retry.maxAttempts` in one and `retry.limit` in the other.
-   - `tension`: the claims overlap or are scoped differently and can coexist.
+   - `tension`: the claims overlap or are scoped differently and can coexist. Drift is a
+     `tension` too: an earlier document's Context rests on an assumption that a later live document
+     invalidates. Name the assumption in `subject`.
    - `reconciled`: a later document resolves the pair.
 
    Also call `query_graph` with `command: contradictions` and fold its pairs in as
    `kind: structural`. The ones you found by reading are `kind: semantic`. Never present a
-   structural pair as something you read.
+   structural pair as something you read. A document that assumes another's decision without
+   citing it is a missing link, not a contradiction: list the pair under `uncited`.
 5. **Check reconciliation.** For each pair, look for a third document that resolves it: one named in
    either side's `succeeded_by` or `refined_by`, or in an inline refinement or supersession banner.
    These fields sit on one side only, so use `find_references` to find a reconciler that neither side
@@ -112,7 +118,8 @@ One decision per ADR is correct. Don't propose merging atomic decisions because 
 A member **earns standalone** if it has at least one of these: a decision no sibling makes, an
 external dependency cited by ID, an operational reference (PRs, tooling, or docs), or a defined gate,
 threshold, or compliance rule. A member is **safe to absorb** if it's a subset of a broader document,
-its unique content is one paragraph or less, or it holds historical context only.
+its unique content is one paragraph or less, it holds historical context only, or it was relocated
+from a retired initiative and this initiative has its own equivalent.
 
 `consolidation_loss` is `none` when a member holds nothing unique, `low` when its unique content is
 one paragraph or less and can move, and `material` when a distinct decision, dependency, gate, or
@@ -146,7 +153,7 @@ caller and the person pick the winner.
 scope: { topic: <str|null>, initiative: <str|null>, ids: [<id>]|null, find: [<kind>] }
 resolved_via:
   documents_read: [<id>]
-  graph_fresh: true | false | unknown       # from query_graph status
+  graph_fresh: true | false | unknown       # from query_graph status in step 1
   coverage: <what was read, if you bounded the group | null>
 contradictions:                             # omit if not asked
   - subject: <what both claims are about>
@@ -170,6 +177,7 @@ redundancy:                                 # omit if not asked
     keep_distinct: true | false
     dispositions: [{ id: <id>, disposition: <one of the six> }]
     confidence: high | medium | low
+uncited: [{ from: <id>, assumes: <id>, quote: "<verbatim>" }]   # [] when none
 already_resolved: [<chains skipped, such as "ADR-PROJ-0012 → ADR-PROJ-0005">]
 summary: { contradictions: <n>, tensions: <n>, clusters: <n>, reducible_docs: <n>, keep_distinct: <n> }
 notes: <group too broad, ambiguous subject, other-domain decisions, nothing found | null>

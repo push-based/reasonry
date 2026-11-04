@@ -67,7 +67,9 @@ graph, or an index.
 2. List the admissible sources: `list_documents` per type and `live` status, narrowed by `topic`
    when given. Read the decisions in full. Before you word a candidate from an EVID, read its
    `### Does Not Validate` section, and word only the claim the evidence supports: a narrow finding
-   turned into a broad rule is the most common sourcing error.
+   turned into a broad rule is the most common sourcing error. Before you word a candidate from a
+   decision, read the documents in its `refined_by` and `links`: a later document might have
+   narrowed it.
 3. For each decision point, ask: is it something an agent does or must not do while working on the
    code? If yes, pick its kind.
 4. Group decision points that one artifact would carry together, such as several naming rules in
@@ -92,4 +94,6 @@ skipped:
 notes: <or null>
 ```
 
-No candidates is a valid answer.
+No candidates is a valid answer. If most or all candidates rest on something other than an ADR in a
+`live` status after its first, say so in `notes`: the person then knows the artifact enforces
+evidence, not decisions.

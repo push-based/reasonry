@@ -63,7 +63,9 @@ The signals, the absence check, the scoring, and the caps are in
    thesis. Drop the cluster if the implied document exists. Record what you ran in `why_missing`.
 7. **Find missing links.** Within each initiative, and across each unordered pair of initiatives when
    there are 2 or more, gather pairs on the link signals. Drop a pair that already links in either
-   direction: check both documents' fields and `find_references`.
+   direction: check both documents' fields and `find_references`. If the initiative pairs are too
+   many to read, bound them, list the pairs you covered in `initiative_pairs_scanned`, and say so in
+   `notes`. Never cap silently.
 8. **Screen for conflict and redundancy.** Call `query_graph` with `command: contradictions`. Send to
    `route_out` any cluster or pair that holds a listed pair, whose live members' claims on the shared
    subject look mutually exclusive, or whose members read as duplicates or as one decision spread
@@ -81,6 +83,7 @@ resolved_via:
   graph_fresh: true | false | unknown
   clusters_trustworthy: true | false | n/a
   dropped_by_cap: { documents: <n>, links: <n> }
+  initiative_pairs_scanned: [[<slug>, <slug>]] | n/a
 missing_documents:
   - candidate_type: adr | rfc | context | report
     becomes: ADR in draft | RFC in open | page candidate for maintain-knowledge generate § One page
