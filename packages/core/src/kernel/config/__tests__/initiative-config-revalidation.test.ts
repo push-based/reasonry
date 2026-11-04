@@ -40,7 +40,7 @@ describe("initiative config — stamp revalidation", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/a"] });
     expect(ws.engine.manifestConfig("my-initiative")?.tags).toEqual(["topic/a"]);
 
-    writeManifest("my-initiative", { prefix: "PROJ", tags: ["topic/a", "topic/bb"], recommends: [] });
+    writeManifest("my-initiative", { domain: "d", prefix: "PROJ", tags: ["topic/a", "topic/bb"], recommends: [] });
     expect(ws.engine.manifestConfig("my-initiative")?.tags).toEqual(["topic/a", "topic/bb"]);
   });
 
@@ -61,7 +61,7 @@ describe("initiative config — stamp revalidation", () => {
 
     expect(ws.engine.manifest("my-initiative").state).toBe("absent");
 
-    writeManifest("my-initiative", { prefix: "PROJ", tags: [], recommends: [] });
+    writeManifest("my-initiative", { domain: "d", prefix: "PROJ", tags: [], recommends: [] });
     expect(ws.engine.manifest("my-initiative").state).toBe("valid");
   });
 
@@ -79,7 +79,7 @@ describe("initiative config — stamp revalidation", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     expect(anyAdrMatches("ADR-PROJ-0001")).toBe(true);
 
-    writeManifest("my-initiative", { prefix: "OPSX", tags: [], recommends: [] });
+    writeManifest("my-initiative", { domain: "d", prefix: "OPSX", tags: [], recommends: [] });
     // The config load is the detection trigger; no explicit clearIdPatternCache().
     ws.engine.manifestConfig("my-initiative");
     expect(anyAdrMatches("ADR-OPSX-0001")).toBe(true);
@@ -90,7 +90,7 @@ describe("initiative config — stamp revalidation", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     expect(anyAdrMatches("ADR-PROJ-0001")).toBe(true);
 
-    writeManifest("my-initiative", { prefix: "OPSX", tags: [], recommends: [] });
+    writeManifest("my-initiative", { domain: "d", prefix: "OPSX", tags: [], recommends: [] });
     // recover_initiative rewrites the manifest and calls only this; the invalidation
     // listeners must carry the drop through to the ID-pattern caches.
     ws.engine.invalidateManifests();

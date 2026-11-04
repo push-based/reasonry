@@ -1,6 +1,7 @@
 {
   "name": "Veltmark Tramways",
   "prefix": "VT",
+  "domain": "Planning, running, and funding the Veltmark tram network: routes, fleet, depots, fares, timetables, and accessibility.",
   "tags": [
     "topic/network",
     "topic/fares",

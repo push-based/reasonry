@@ -18,6 +18,7 @@ import { findReferencesTool } from "./find-references.js";
 import { queryGraphTool } from "./query-graph.js";
 import { getSkillTool } from "./get-skill.js";
 import { getConfigTool } from "./get-config.js";
+import { getActivationTool } from "./get-activation.js";
 import { reportIssueTool } from "./report-issue.js";
 
 /** External tools — read-only subset plus report_issue for consuming agents */
@@ -30,6 +31,7 @@ export function createExternalTools(engine: Engine): ToolDef[] {
     queryGraphTool(engine),
     getSkillTool(engine),
     getConfigTool(engine),
+    getActivationTool(engine),
     reportIssueTool(engine),
   ];
 }

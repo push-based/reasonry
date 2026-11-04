@@ -11,5 +11,8 @@
   },
   "untyped-files": {
     "source/initiatives/test-initiative/plan/roadmap.md": "2026-11-03"
+  },
+  "initiative-domain": {
+    "test-initiative": "Planning, running, and funding the Veltmark tram network: routes, fleet, depots, fares, timetables, and accessibility."
   }
 }

@@ -57,7 +57,7 @@ describe("loadHookRegistry", () => {
 
     writeFileSync(
       join(dir, "initiative.json"),
-      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: "../escape.mjs" }),
+      JSON.stringify({ prefix: "PROJ", domain: "d", tags: [], recommends: [], hooks: "../escape.mjs" }),
     );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual([
@@ -67,7 +67,7 @@ describe("loadHookRegistry", () => {
     mkdirSync(join(dir, "hooksdir"));
     writeFileSync(
       join(dir, "initiative.json"),
-      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: "hooksdir" }),
+      JSON.stringify({ prefix: "PROJ", domain: "d", tags: [], recommends: [], hooks: "hooksdir" }),
     );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual(['hooks path "hooksdir" must be a file, not a directory']);
@@ -76,7 +76,7 @@ describe("loadHookRegistry", () => {
     ws.writeRaw(join(dir, broken), "export default { adr: { validate: (");
     writeFileSync(
       join(dir, "initiative.json"),
-      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: broken }),
+      JSON.stringify({ prefix: "PROJ", domain: "d", tags: [], recommends: [], hooks: broken }),
     );
     ws.reset();
     // Under vitest the module goes through Vite's parser first, so the error text is
@@ -89,7 +89,7 @@ describe("loadHookRegistry", () => {
     ws.writeRaw(join(dir, shape), "export default 42;");
     writeFileSync(
       join(dir, "initiative.json"),
-      JSON.stringify({ prefix: "PROJ", tags: [], recommends: [], hooks: shape }),
+      JSON.stringify({ prefix: "PROJ", domain: "d", tags: [], recommends: [], hooks: shape }),
     );
     ws.reset();
     expect((await load()).get("alpha")!.diagnostics).toEqual([

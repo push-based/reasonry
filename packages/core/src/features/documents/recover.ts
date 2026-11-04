@@ -24,6 +24,8 @@ export interface RecoverInitiativeOptions {
   slug: string;
   /** The initiative's ID prefix, when neither the charter nor the old manifest holds one. */
   prefix?: string;
+  /** The work the initiative governs, when the old manifest doesn't hold it. */
+  domain?: string;
   execute?: boolean;
 }
 
@@ -94,6 +96,13 @@ async function recoverInitiativeManifestCore(
     );
   }
 
+  const domain = opts.domain || (typeof prior?.domain === "string" ? prior.domain : "");
+  if (!domain) {
+    throw new Error(
+      `No domain for "${slug}": its manifest doesn't hold one. Pass domain, one phrase on which work needs this knowledge base.`,
+    );
+  }
+
   // Infer the vocabulary from tags observed across the initiative's own documents.
   const scanDirs = allTypeFolders(engine.config).map(sub => join(initiativeDir(engine.sourceRoot, slug), sub));
   const docs = await walkMarkdown(scanDirs);
@@ -110,6 +119,7 @@ async function recoverInitiativeManifestCore(
   const manifest: Record<string, unknown> = {};
   if (typeof prior?.name === "string" && prior.name) manifest.name = prior.name;
   manifest.prefix = prefix;
+  manifest.domain = domain;
   manifest.tags = inferredTags;
   manifest.recommends = [];
 

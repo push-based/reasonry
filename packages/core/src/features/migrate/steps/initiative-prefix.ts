@@ -14,7 +14,8 @@
 import type { MigrationStep } from "../run.js";
 
 const CONFIG = "docs-mcp.config.json";
-const KNOWN = ["name", "prefix", "tags", "recommends", "hooks"];
+// `domain` came later (step initiative-domain); it must survive a rerun of this step.
+const KNOWN = ["name", "prefix", "domain", "tags", "recommends", "hooks"];
 const PREFIX = /^[A-Z][A-Z0-9]*$/;
 /** The `adr_prefix` line of a charter's frontmatter. */
 const CHARTER_PREFIX = /^adr_prefix:\s*["']?([^"'\n]*?)["']?\s*$/m;

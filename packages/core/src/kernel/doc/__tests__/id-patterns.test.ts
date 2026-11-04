@@ -30,6 +30,7 @@ function engineWith(initiatives: Array<[string, Spec]>) {
       join(idir, "initiative.json"),
       JSON.stringify({
         prefix: spec.prefix ?? "PROJ",
+        domain: "d",
         tags: spec.tags ?? [],
         recommends: spec.recommends ?? [],
       }),
@@ -152,7 +153,10 @@ describe("re-derivation after an on-disk prefix change", () => {
   it("reflects a changed prefix once the manifest is re-read", () => {
     const { srcRoot, engine } = engineWith([["a", { prefix: "PROJ" }]]);
     const writePrefix = (p: string) =>
-      writeFileSync(join(srcRoot, "a", "initiative.json"), JSON.stringify({ prefix: p, tags: [], recommends: [] }));
+      writeFileSync(
+        join(srcRoot, "a", "initiative.json"),
+        JSON.stringify({ prefix: p, domain: "d", tags: [], recommends: [] }),
+      );
 
     expect(anyMatch(engine.idPatterns().anyAdr, "ADR-PROJ-0001")).toBe(true);
     expect(anyMatch(engine.idPatterns().anyAdr, "ADR-OPS-0026")).toBe(false);

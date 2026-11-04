@@ -19,6 +19,7 @@ import { okfReservedFiles } from "./steps/okf-reserved-files.js";
 import { changelogs } from "./steps/changelogs.js";
 import { untypedFiles } from "./steps/untyped-files.js";
 import { bareIdLinks } from "./steps/bare-id-links.js";
+import { initiativeDomain } from "./steps/initiative-domain.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -56,6 +57,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   changelogs,
   untypedFiles,
   bareIdLinks,
+  initiativeDomain,
 ];
 
 export interface MigrationReport {

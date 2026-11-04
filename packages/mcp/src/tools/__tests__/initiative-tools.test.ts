@@ -33,7 +33,12 @@ describe("recover_initiative tool", () => {
     rmSync(manifestPath(ws, "legacy")); // make it manifest-less
     ws.reset();
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", prefix: "LEG", execute: false });
+    const r = await recoverInitiativeTool(ws.engine).handler({
+      slug: "legacy",
+      domain: "d",
+      prefix: "LEG",
+      execute: false,
+    });
     const out = text(r);
 
     expect(r.isError).toBeFalsy();
@@ -49,7 +54,12 @@ describe("recover_initiative tool", () => {
     rmSync(manifestPath(ws, "legacy"));
     ws.reset();
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "legacy", prefix: "LEG", execute: true });
+    const r = await recoverInitiativeTool(ws.engine).handler({
+      slug: "legacy",
+      domain: "d",
+      prefix: "LEG",
+      execute: true,
+    });
     expect(r.isError).toBeFalsy();
     expect(text(r)).toContain("Wrote");
     expect(existsSync(manifestPath(ws, "legacy"))).toBe(true);
@@ -59,7 +69,7 @@ describe("recover_initiative tool", () => {
     ws = new TempWorkspace();
     ws.addInitiative("healthy", { prefix: "OK", tags: ["topic/x"] });
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "healthy", execute: false });
+    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "healthy", domain: "d", execute: false });
     expect(r.isError).toBe(true);
     expect(text(r)).toMatch(/already valid/);
   });
@@ -68,7 +78,7 @@ describe("recover_initiative tool", () => {
     ws = new TempWorkspace();
     ws.addInitiative("healthy");
 
-    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "ghost", execute: false });
+    const r = await recoverInitiativeTool(ws.engine).handler({ slug: "ghost", domain: "d", execute: false });
     expect(r.isError).toBe(true);
     expect(text(r)).toMatch(/Unknown initiative/);
   });

@@ -38,18 +38,18 @@ describe("recoverInitiativeManifest", () => {
     // Precondition: the loader agrees the manifest is valid.
     expect(ws.engine.manifest("my-initiative").state).toBe("valid");
 
-    await expect(recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false })).rejects.toThrow(
-      /never overwrites a valid manifest/,
-    );
+    await expect(
+      recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", execute: false }),
+    ).rejects.toThrow(/never overwrites a valid manifest/);
   });
 
   // 2 ── unknown slug ─────────────────────────────────────────────────────────
   it("throws for an unknown slug", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    await expect(recoverInitiativeManifest(ws.engine, { slug: "ghost-initiative", execute: false })).rejects.toThrow(
-      /Unknown initiative "ghost-initiative"/,
-    );
+    await expect(
+      recoverInitiativeManifest(ws.engine, { slug: "ghost-initiative", domain: "d", execute: false }),
+    ).rejects.toThrow(/Unknown initiative "ghost-initiative"/);
   });
 
   // 3 ── absent manifest, dry-run ──────────────────────────────────────────────
@@ -57,7 +57,12 @@ describe("recoverInitiativeManifest", () => {
     makeAbsent("my-initiative");
     expect(ws.engine.manifest("my-initiative").state).toBe("absent");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
 
     expect(res.priorState).toBe("absent");
     expect(res.executed).toBe(false);
@@ -74,7 +79,12 @@ describe("recoverInitiativeManifest", () => {
   it("execute:true on an absent manifest writes the file and the loader then reports it valid", async () => {
     makeAbsent("my-initiative");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: true,
+    });
 
     expect(res.executed).toBe(true);
     expect(existsSync(manifestPath("my-initiative"))).toBe(true);
@@ -142,7 +152,12 @@ describe("recoverInitiativeManifest", () => {
       "# body",
     );
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
 
     // Union of {beta,alpha} ∪ {alpha,x} ∪ {gamma,beta} ∪ {} → deduped + sorted.
     expect(res.inferredTags).toEqual(["kind/x", "topic/alpha", "topic/beta", "topic/gamma"]);
@@ -167,7 +182,7 @@ describe("recoverInitiativeManifest", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", execute: false });
 
     expect(res.prefix).toBe("RECOV");
     expect(res.prefixSource).toBe("charter");
@@ -178,10 +193,15 @@ describe("recoverInitiativeManifest", () => {
   it("refuses without a prefix from any source, and takes one from the argument", async () => {
     makeAbsent("my-initiative"); // no charter written
 
-    await expect(recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false })).rejects.toThrow(
-      /No ID prefix for "my-initiative"/,
-    );
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "ARG", execute: false });
+    await expect(
+      recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", execute: false }),
+    ).rejects.toThrow(/No ID prefix for "my-initiative"/);
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "ARG",
+      execute: false,
+    });
     expect(res.prefixSource).toBe("argument");
     expect(JSON.parse(res.content).prefix).toBe("ARG");
   });
@@ -194,10 +214,20 @@ describe("recoverInitiativeManifest", () => {
     ws.reset();
     expect(ws.engine.manifest("my-initiative").state).toBe("invalid");
 
-    const dry = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const dry = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
     expect(dry.priorState).toBe("invalid");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: true,
+    });
     expect(res.executed).toBe(true);
 
     ws.reset();
@@ -232,7 +262,7 @@ describe("recoverInitiativeManifest", () => {
     );
     ws.reset();
 
-    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
+    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", prefix: "PROJ", execute: true });
     ws.reset();
 
     const result = await validate(ws.engine, "initiative");

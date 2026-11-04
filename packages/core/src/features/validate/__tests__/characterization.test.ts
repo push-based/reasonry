@@ -1094,8 +1094,8 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     ws.reset();
   }
 
-  const KNOWN_LIST = "name, prefix, tags, recommends, hooks";
-  const BASE = { prefix: "PROJ", tags: [], recommends: [] };
+  const KNOWN_LIST = "name, prefix, domain, tags, recommends, hooks";
+  const BASE = { prefix: "PROJ", domain: "d", tags: [], recommends: [] };
 
   it("lists every known key in the unknown-key error and omits the suggestion when nothing is close", async () => {
     writeManifest(INIT, JSON.stringify({ ...BASE, description: "a prose blurb" }));
@@ -1140,13 +1140,18 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
     expect(result.issues[0].errors[0]).toMatch(/^invalid JSON: /);
   });
 
-  it("treats an empty object manifest as invalid: prefix, tags, and recommends are required", async () => {
+  it("treats an empty object manifest as invalid: prefix, domain, tags, and recommends are required", async () => {
     writeManifest(INIT, "{}");
 
     const result = await validateInitiativeCore(ws.engine);
 
     expect(result.totalInitiatives).toBe(1);
-    expect(result.issues[0].errors.map(e => e.split(":")[0]).sort()).toEqual(["prefix", "recommends", "tags"]);
+    expect(result.issues[0].errors.map(e => e.split(":")[0]).sort()).toEqual([
+      "domain",
+      "prefix",
+      "recommends",
+      "tags",
+    ]);
   });
 
   it("accepts an authored `slug` key without suggesting anything for it", async () => {

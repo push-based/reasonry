@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { getConfigTool } from "../get-config.js";
+import { getActivationTool } from "../get-activation.js";
 import { createTools, createExternalTools } from "../index.js";
 
 let ws: TempWorkspace;
@@ -33,5 +34,27 @@ describe("get_config tool", () => {
     ws = new TempWorkspace();
     expect(createTools(ws.engine).map(t => t.name)).toContain("get_config");
     expect(createExternalTools(ws.engine).map(t => t.name)).toContain("get_config");
+  });
+});
+
+describe("get_activation tool", () => {
+  it("gives KB-01 with the domain of each named initiative and the pointer to corpus-navigation", async () => {
+    ws = new TempWorkspace();
+    ws.addInitiative("trams", { prefix: "VT", domain: "Planning the tram network." });
+    ws.addInitiative("buses", { prefix: "BS", domain: "Running the bus fleet." });
+    const one = (await getActivationTool(ws.engine).handler({ initiatives: ["trams"] })).content[0].text;
+    expect(one).toContain("- `trams`: Planning the tram network.");
+    expect(one).not.toContain("buses");
+    expect(one).toContain("`corpus-navigation`");
+    const all = (await getActivationTool(ws.engine).handler({})).content[0].text;
+    expect(all).toContain("- `buses`: Running the bus fleet.");
+    const bad = await getActivationTool(ws.engine).handler({ initiatives: ["nope"] });
+    expect(bad.isError).toBe(true);
+  });
+
+  it("is on the external server only", () => {
+    ws = new TempWorkspace();
+    expect(createExternalTools(ws.engine).map(t => t.name)).toContain("get_activation");
+    expect(createTools(ws.engine).map(t => t.name)).not.toContain("get_activation");
   });
 });

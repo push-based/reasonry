@@ -18,6 +18,11 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
         .describe(
           'The initiative\'s ID prefix, such as "VT" for ADR-VT-0001, when neither the manifest nor the charter holds one',
         ),
+      domain: z
+        .string()
+        .min(1)
+        .optional()
+        .describe("One phrase on which work needs this knowledge base, when the manifest doesn't hold one"),
       execute: z
         .boolean()
         .optional()
@@ -29,6 +34,7 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
         const result = await recoverInitiativeManifest(engine, {
           slug: args.slug,
           prefix: args.prefix,
+          domain: args.domain,
           execute: args.execute,
         });
 

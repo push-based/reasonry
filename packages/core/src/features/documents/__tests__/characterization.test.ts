@@ -1246,7 +1246,12 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
 
     expect(res.inferredTags).toEqual(["topic/alpha", "topic/charter-only", "topic/plan-only"]);
     expect(res.documentsScanned).toBe(3);
@@ -1284,7 +1289,12 @@ describe("recoverInitiativeManifest inference scope", () => {
     ws.writeRaw(join(ws.sourceRoot, "my-initiative", "evidence", "plain.md"), "# Just prose, no frontmatter\n");
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
 
     expect(res.inferredTags).toEqual(["topic/alpha", "topic/template-placeholder"]);
     expect(res.documentsScanned).toBe(2);
@@ -1307,7 +1317,12 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
     expect(res.inferredTags).toEqual(["topic/alpha"]);
   });
 
@@ -1338,10 +1353,10 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     ws.reset();
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", execute: false });
 
     expect(res.content).toBe(
-      '{\n  "prefix": "RECOV",\n  "tags": [\n    "topic/alpha",\n    "topic/beta"\n  ],\n  "recommends": []\n}\n',
+      '{\n  "prefix": "RECOV",\n  "domain": "d",\n  "tags": [\n    "topic/alpha",\n    "topic/beta"\n  ],\n  "recommends": []\n}\n',
     );
     expect(res.path).toBe(join("source", "initiatives", "my-initiative", "initiative.json"));
   });
@@ -1349,9 +1364,14 @@ describe("recoverInitiativeManifest inference scope", () => {
   it("serializes an empty vocabulary as `tags: []`", async () => {
     makeAbsent("my-initiative");
 
-    const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
+    const res = await recoverInitiativeManifest(ws.engine, {
+      slug: "my-initiative",
+      domain: "d",
+      prefix: "PROJ",
+      execute: false,
+    });
 
-    expect(res.content).toBe('{\n  "prefix": "PROJ",\n  "tags": [],\n  "recommends": []\n}\n');
+    expect(res.content).toBe('{\n  "prefix": "PROJ",\n  "domain": "d",\n  "tags": [],\n  "recommends": []\n}\n');
     expect(res.prefixSource).toBe("argument");
     expect(res.documentsScanned).toBe(0);
   });
@@ -1360,7 +1380,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     ws.addInitiative("alpha-initiative");
     ws.addInitiative("beta-initiative");
 
-    await expect(recoverInitiativeManifest(ws.engine, { slug: "ghost", execute: false })).rejects.toThrow(
+    await expect(recoverInitiativeManifest(ws.engine, { slug: "ghost", domain: "d", execute: false })).rejects.toThrow(
       'Unknown initiative "ghost". Known: alpha-initiative, beta-initiative',
     );
   });
@@ -1383,7 +1403,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     );
     expect((await getAllDocuments(ws.engine)).map(d => d.id)).toEqual([]); // still the stale cache
 
-    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: true });
+    await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", domain: "d", prefix: "PROJ", execute: true });
 
     expect((await getAllDocuments(ws.engine)).map(d => d.id)).toEqual(["ADR-PROJ-0001"]);
   });

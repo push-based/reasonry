@@ -18,6 +18,8 @@ import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 export interface InitiativeSpec {
   /** The initiative's ID prefix: "PROJ" in ADR-PROJ-0001. Default "PROJ". */
   prefix?: string;
+  /** The work the initiative governs. Default "Work the test corpus governs." */
+  domain?: string;
   tags?: string[];
   recommends?: string[];
   name?: string;
@@ -128,6 +130,7 @@ export class TempWorkspace {
     }
     const manifest: Record<string, unknown> = {
       prefix: spec.prefix ?? "PROJ",
+      domain: spec.domain ?? "Work the test corpus governs.",
       tags: spec.tags ?? [],
       recommends: spec.recommends ?? [],
     };
