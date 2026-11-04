@@ -30,8 +30,11 @@ server restarts. This skill uses the command line until then.
 2. **Check git.** The workspace must be a git checkout with no uncommitted changes: `--execute`
    writes in place, and git is the only undo. If the tree isn't clean, say so and stop until the
    person commits or stashes their work.
-3. **Copy an older initiative in.** For an initiative from an older workspace, copy its folder into
-   `source/initiatives/` of the current workspace, and commit the copy as is, on its own. Don't list
+3. **Copy an older initiative in.** For an initiative from an older workspace, first call
+   `get_config` and check that no initiative in the current workspace has the folder's slug or the
+   prefix its document IDs use. If one does, say so and stop until the person picks another slug or
+   prefix. Then copy the folder into `source/initiatives/` of the current workspace, and commit the
+   copy as is, on its own. Don't list
    that commit in `.git-blame-ignore-revs`: it records when the documents arrived. The migration
    works by file, so running it on the workspace root migrates the copied initiative too.
 
@@ -71,8 +74,9 @@ A manifest that isn't a JSON object (`initiative-prefix`) is the one repair with
 that parses as JSON goes through the migration, which keeps its tags and `recommends`; never call
 `recover_initiative` on it. For one that doesn't parse:
 
-- In a workspace the server reads, call `recover_initiative` with `slug` and `domain`, dry run
-  first. The tool replaces the tag vocabulary with the tags the documents use and empties
+- In a workspace the server reads, call `get_skill` with `corpus-maintenance` first. Then call
+  `recover_initiative` with `slug` and `domain`, dry run first. The tool replaces the tag
+  vocabulary with the tags the documents use and empties
   `recommends`, so review its proposal with the person before you call it with `execute`.
 - In an older workspace, the server isn't running: repair the file by hand.
 

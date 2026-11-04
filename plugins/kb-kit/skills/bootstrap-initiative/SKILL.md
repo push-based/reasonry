@@ -22,9 +22,11 @@ documents arrive later through `maintain-source`, from real material rather than
 
 ## 1. Read the workspace
 
-1. Call `get_config`. Its answer lists the initiatives. Call it again with each `initiative` for
-   its name, prefix, `domain`, and tags.
-2. If an existing initiative already covers the domain the person describes, say so and ask whether
+1. Call `get_skill` with `corpus-maintenance`. It holds the rules for every change to the corpus.
+2. Call `get_config`. Its answer lists the initiatives. Call it again with each `initiative` for
+   its name, prefix, `domain`, and tags. Where a `domain` looks close to the person's, read that
+   initiative's `context/charter.md` Scope section: it draws the boundary more exactly.
+3. If an existing initiative already covers the domain the person describes, say so and ask whether
    they want a new initiative or `maintain-source` on the existing one. Two initiatives with
    overlapping scope split one subject's decisions across two ID ranges.
 
@@ -59,10 +61,16 @@ so it shapes retrieval for the initiative's life:
   and material, and let the person cut, merge, or rename them.
 - `kind/*`: what kind of knowledge a document records, such as `kind/decision`, `kind/process`,
   `kind/reference`, and `kind/evidence`.
+- Optional `provenance/*`: only when the person needs to separate owner-validated knowledge from
+  unvetted input. `search` filters on it, and `validate` then warns about a document without one.
 - Lowercase `facet/value` form with hyphenated values. Adding a tag later needs a manifest edit, so
   aim for coverage now.
 
-Don't ask about what the engine decides: folders, frontmatter fields, statuses, and ID forms.
+The vocabulary needs at least one `topic/*` and one `kind/*` value. Without tags, `validate` doesn't
+check the initiative's tags at all.
+
+Don't ask about what the engine decides: folders, frontmatter fields, statuses, ID forms, and
+`recommends`, which comes from the workspace's initiative template.
 
 ## 4. Agree
 
@@ -87,8 +95,9 @@ Wait for the answer. Apply corrections and show only what changed.
 
 ## 6. Hand off
 
-Report the initiative's folder, its prefix, and the ID shapes. If the person has material, propose
-`maintain-source` intake on it as the next step.
+Report the initiative's folder, its prefix, and the ID shapes. Don't commit: tell the person the
+initiative is ready to commit, and that `graph.json` changed too. If the person has material,
+propose `maintain-source` intake on it as the next step.
 
 ## Returns
 
