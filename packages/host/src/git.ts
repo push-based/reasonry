@@ -202,3 +202,20 @@ export function gitLastChanged(root: string, paths: () => string[]): (relPath: s
     return history.get(relPath)?.modified;
   };
 }
+
+/**
+ * Whether a file has changes git hasn't committed: modified, staged, or untracked, the
+ * last also through an untracked folder that holds it. Read with one `git status` and
+ * kept for 30 seconds, like `gitLastChanged`. Outside a work tree every answer is false.
+ */
+export function gitUncommitted(root: string): (relPath: string) => boolean {
+  let readAt = -Infinity;
+  let entries: string[] = [];
+  return relPath => {
+    if (Date.now() - readAt > 30_000) {
+      entries = uncommittedFiles(root).files;
+      readAt = Date.now();
+    }
+    return entries.some(e => e === relPath || (e.endsWith("/") && relPath.startsWith(e)));
+  };
+}

@@ -23,6 +23,20 @@ export function listDocumentsTool(engine: Engine): ToolDef {
         ),
       initiative: z.string().optional().describe("Filter by initiative slug"),
       tags: z.array(z.string()).optional().describe("Filter by tags (match any)"),
+      date_since: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD")
+        .optional()
+        .describe(
+          "Keep documents whose frontmatter `date` is on or after this day (YYYY-MM-DD). The date records creation or the last status change, not edits.",
+        ),
+      changed_since: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD")
+        .optional()
+        .describe(
+          "Keep documents last committed on or after this day (YYYY-MM-DD, UTC), plus documents with uncommitted changes. Commits in .git-blame-ignore-revs don't count.",
+        ),
       group_by: z
         .enum(["doc_type", "status", "initiative", "none"])
         .optional()
@@ -38,6 +52,13 @@ export function listDocumentsTool(engine: Engine): ToolDef {
       if (args.exclude_status?.length) docs = docs.filter(d => !args.exclude_status!.includes(d.status));
       if (args.initiative) docs = docs.filter(d => d.initiative === args.initiative);
       if (args.tags?.length) docs = docs.filter(d => d.tags.some(t => args.tags!.includes(t)));
+      if (args.date_since) docs = docs.filter(d => d.date !== "" && d.date >= args.date_since!);
+      if (args.changed_since) {
+        const since = Date.parse(`${args.changed_since}T00:00:00Z`);
+        docs = docs.filter(
+          d => engine.uncommitted(d.relativePath) || Date.parse(engine.lastChanged(d.relativePath) ?? "") >= since,
+        );
+      }
 
       if (!docs.length) {
         return { content: [{ type: "text", text: "No documents match the given filters." }] };

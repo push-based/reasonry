@@ -154,13 +154,15 @@ Two halves:
   a finding. For `links`, take the `stale_ref` and `self_superseded_ref` warnings from `validate`:
   they cover a `live` document's links to every document that isn't `live`. Report each finding
   with its file, the cited ID, and its status.
-- **Claims.** Pick the EVIDs whose figures can disagree with older claims. Run
-  `git log --since=DATE --name-only --format= -- source/` for the files committed since the previous
-  pass, and `git status --porcelain -- source/` for uncommitted ones. Replace `DATE` with the date of
-  the previous pass. An EVID's filename starts with its ID. Match the IDs against `list_documents`
-  with `doc_type: evidence`, which gives each status: `superseded` ones go in `superseded_evids`, and
-  binding ones, created or changed, in `changed_evids`. With no previous pass, put every binding EVID
-  in `changed_evids`. If the workspace isn't in git, say so under Not checked and do the same. Run
+- **Claims.** Pick the EVIDs whose figures can disagree with older claims, with `list_documents`
+  and `doc_type: evidence`. Replace `DATE` with the date of the previous pass:
+  - `superseded_evids`: `status: superseded` and `date_since: DATE`. A status change writes the
+    `date` field. A document a migration superseded keeps its old date and doesn't show here.
+  - `changed_evids`: `changed_since: DATE`, and `exclude_status` set to the statuses that aren't `live`. It counts
+    each document's last commit, and documents with uncommitted changes.
+
+  With no previous pass, put every binding EVID in `changed_evids`. If the workspace isn't in git,
+  `changed_since` finds nothing: say so under Not checked and do the same. Run
   [brief-corpus-claim-auditor.md](./references/brief-corpus-claim-auditor.md) with both lists. It
   returns every place in `source/` and `output/` that asserts a figure other than the current one.
 

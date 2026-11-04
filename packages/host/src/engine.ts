@@ -6,7 +6,7 @@
 import { createEngine, type Engine } from "@docs-mcp/core/kernel/engine.js";
 import type { HookRegistry } from "@docs-mcp/core/features/hooks/contract.js";
 import { discoverConfig } from "./config.js";
-import { gitLastChanged } from "./git.js";
+import { gitLastChanged, gitUncommitted } from "./git.js";
 
 export interface EngineFromDirOptions {
   /** Explicit config file (the `--config=` value), resolved against `root`. */
@@ -27,6 +27,7 @@ export function createEngineFromDir(root: string, opts: EngineFromDirOptions = {
     lastChanged: gitLastChanged(root, () =>
       [engine.sourceRoot, engine.config.roots.wiki].map(p => engine.relativePath(p) || "."),
     ),
+    uncommitted: gitUncommitted(root),
   });
   return engine;
 }

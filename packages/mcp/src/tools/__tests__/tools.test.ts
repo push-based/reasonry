@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { createEngine } from "@docs-mcp/core/kernel/engine.js";
 import { getAllDocuments } from "@docs-mcp/core/features/documents/store.js";
 import { readDocumentTool } from "../read-document.js";
 import { listDocumentsTool } from "../list-documents.js";
@@ -606,5 +607,34 @@ describe("validate tool", () => {
 
     const t = text(await validateTool(ws.engine).handler({ target: "wiki", strict: false }));
     expect(t).toContain('index.md must declare okf_version: "0.2" in its frontmatter');
+  });
+});
+
+describe("list_documents date filters", () => {
+  // setup() dates: ADR 2026-01-01, RFC 2026-01-02, EVID 2026-01-03, charter 2026-01-01.
+  it("date_since keeps documents whose date is on or after the day", async () => {
+    ws = setup();
+    const t = text(await listDocumentsTool(ws.engine).handler({ date_since: "2026-01-02" }));
+    expect(t).toContain("Found 2 documents.");
+    expect(t).toContain("RFC-PROJ-0001");
+    expect(t).toContain("EVID-PROJ-0001");
+  });
+
+  it("changed_since keeps documents committed on or after the day, and uncommitted ones", async () => {
+    ws = setup();
+    const committed: Record<string, string> = {
+      "source/initiatives/my-initiative/decisions/ADR-PROJ-0001-caching.md": "2026-03-01T10:00:00+02:00",
+      "source/initiatives/my-initiative/evidence/EVID-PROJ-0001-bench.md": "2026-01-15T10:00:00Z",
+    };
+    const engine = createEngine({
+      root: ws.root,
+      config: presetConfig(),
+      lastChanged: rel => committed[rel],
+      uncommitted: rel => rel.includes("/proposals/"),
+    });
+    const t = text(await listDocumentsTool(engine).handler({ changed_since: "2026-02-01" }));
+    expect(t).toContain("Found 2 documents.");
+    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("RFC-PROJ-0001");
   });
 });

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gitLastChanged } from "../git.js";
+import { gitLastChanged, gitUncommitted } from "../git.js";
 
 const dirs: string[] = [];
 afterAll(() => dirs.forEach(d => rmSync(d, { recursive: true, force: true })));
@@ -66,5 +66,26 @@ describe("gitLastChanged", () => {
 
   it("knows nothing outside a work tree", () => {
     expect(gitLastChanged(tmp(), () => ["."])("a.md")).toBeUndefined();
+  });
+});
+
+describe("gitUncommitted", () => {
+  it("is true for a modified file and for a file in an untracked folder, false for a clean one", () => {
+    const root = tmp();
+    mkdirSync(join(root, "source"));
+    writeFileSync(join(root, "source", "clean.md"), "a\n");
+    writeFileSync(join(root, "source", "edited.md"), "a\n");
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "ignore" });
+    git("init", "-q");
+    git("add", ".");
+    git("-c", "user.name=Example", "-c", "user.email=example@example.com", "commit", "-qm", "a");
+    writeFileSync(join(root, "source", "edited.md"), "b\n");
+    mkdirSync(join(root, "source", "new"));
+    writeFileSync(join(root, "source", "new", "x.md"), "x\n");
+
+    const uncommitted = gitUncommitted(root);
+    expect(uncommitted(join("source", "clean.md"))).toBe(false);
+    expect(uncommitted(join("source", "edited.md"))).toBe(true);
+    expect(uncommitted(join("source", "new", "x.md"))).toBe(true);
   });
 });
