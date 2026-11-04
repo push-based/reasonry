@@ -3,7 +3,7 @@
  * serves foreign repositories (scripts/__tests__/boundary.test.ts asserts the closure).
  */
 
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createExternalServer } from "./server/external.js";
@@ -20,7 +20,6 @@ export async function serveExternal({ cwd, argv }: ServeOptions): Promise<void> 
   console.error(`[docs-mcp-external] Workspace: ${cwd}`);
   console.error(`[docs-mcp-external] ${pkg.name} v${pkg.version}`);
 
-  const server = createExternalServer({ engine, pkg });
-  await server.connect(new StdioServerTransport());
+  serveStdio(() => createExternalServer({ engine, pkg }));
   console.error(`docs-mcp-external server started (${pkg.name} v${pkg.version})`);
 }

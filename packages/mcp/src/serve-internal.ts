@@ -4,7 +4,7 @@
  * (server-internal.ts) and the CLI's `serve` command.
  */
 
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { parseConfigFlag, readPackageInfo } from "@docs-mcp/host/config.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import { createInternalServer } from "./server/internal.js";
@@ -27,7 +27,6 @@ export async function serveInternal({ cwd, argv }: ServeOptions): Promise<void> 
   console.error(`[docs-mcp] Wiki root: ${config.roots.wiki}`);
   console.error(`[docs-mcp] Document types: ${typeNames(config).join(", ")}`);
 
-  const server = createInternalServer({ engine, pkg });
-  await server.connect(new StdioServerTransport());
+  serveStdio(() => createInternalServer({ engine, pkg }));
   console.error(`docs-mcp server started (${pkg.name} v${pkg.version})`);
 }
