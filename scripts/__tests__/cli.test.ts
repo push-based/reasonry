@@ -232,8 +232,21 @@ describe("docs-mcp compile", () => {
   it("prints the validated configuration as JSON", async () => {
     expect(await main(["compile"], io())).toBe(0);
     const printed = JSON.parse(logs.join(""));
-    expect(printed.version).toBe(1);
-    expect(printed.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
+    expect(printed.config.version).toBe(1);
+    expect(printed.config.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
+    expect(Object.keys(printed.config)).toEqual(
+      Object.keys(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8"))),
+    );
+  });
+
+  it("adds one initiative's manifest, and refuses an unknown initiative", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    expect(await main(["compile", "--initiative=my-initiative"], io())).toBe(0);
+    const printed = JSON.parse(logs.join(""));
+    expect(printed.initiatives).toEqual(["my-initiative"]);
+    expect(printed.manifest.prefix).toBe("PROJ");
+    expect(await main(["compile", "--initiative=nope"], io())).toBe(1);
+    expect(errs.join("")).toContain('No initiative "nope"');
   });
 
   it("refuses a configuration the engine refuses, with the message and no stack", async () => {

@@ -24,6 +24,7 @@ export function createExternalServer({ engine, pkg }: ExternalServerOptions): Mc
 
 Use these tools to find architecture rules, implementation patterns, and decision context:
 - 'get_skill' — load procedural guidance on how to reason about this corpus (call with no args to list skills; start here when new)
+- 'get_config' — the document types, their statuses and ID rules, and the initiatives
 - 'search' — find documents by content (fuzzy full-text search)
 - 'read_document' — read a document by ID (returns frontmatter + body)
 - 'list_documents' — browse documents by type, status, or tags

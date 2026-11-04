@@ -10,6 +10,7 @@ import { auditValuesTool } from "./audit-values.js";
 import { queryGraphTool } from "./query-graph.js";
 import { validateTool } from "./validate.js";
 import { getSkillTool } from "./get-skill.js";
+import { getConfigTool } from "./get-config.js";
 
 // Mutation tools
 import { scaffoldDocumentTool } from "./scaffold-document.js";
@@ -32,6 +33,7 @@ export function createTools(engine: Engine): ToolDef[] {
     queryGraphTool(engine),
     validateTool(engine),
     getSkillTool(engine),
+    getConfigTool(engine),
     scaffoldDocumentTool(engine),
     // Create or update from structured input, validated before the write; the
     // scaffold stays as the bare "give me a numbered template" path.

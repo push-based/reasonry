@@ -8,7 +8,7 @@
  *   docs-mcp upsert --spec=<file> [--execute]
  *   docs-mcp viz [--port=<n>]
  *   docs-mcp migrate [PATH] [--execute] [--answers=<file>]
- *   docs-mcp compile [--config=<path>]
+ *   docs-mcp compile [--initiative=<slug>] [--config=<path>]
  *
  * Every command returns an exit code and never calls process.exit, so a piped stdout
  * always flushes: 0 success, 1 findings or failure, 2 usage, 3 a migration question waits
@@ -36,7 +36,8 @@ export const USAGE = [
   "  viz [--port=<n>]                          serve the graph view and status board on 127.0.0.1 (default port 3000)",
   "  migrate [PATH] [--execute] [--answers=<file>]",
   "                                            bring a workspace up to this engine's contract; dry run unless --execute",
-  "  compile [--config=<path>]                 print the validated workspace configuration as JSON",
+  "  compile [--initiative=<slug>] [--config=<path>]",
+  "                                            print the workspace configuration as JSON, with one initiative's manifest",
   "",
 ].join("\n");
 

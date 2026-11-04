@@ -6,7 +6,6 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { getInitiativeSlugs } from "@docs-mcp/core/kernel/fs/walk.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
 import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
@@ -19,14 +18,6 @@ export interface ServerOptions {
 export function createInternalServer({ engine, pkg }: ServerOptions): McpServer {
   const config = engine.config;
 
-  // Tag vocabularies are declared per-initiative (source/initiatives/<slug>/initiative.json).
-  const tagVocabLines = getInitiativeSlugs(engine)
-    .map(s => {
-      const tags = engine.manifestConfig(s)?.tags ?? [];
-      return `  - ${s}: ${tags.length ? tags.join(", ") : "(none defined)"}`;
-    })
-    .join("\n");
-
   const server = new McpServer(
     {
       name: pkg.name,
@@ -38,8 +29,8 @@ This workspace uses YAML-frontmatter-driven markdown documents organized into in
 
 Available document types: ${typeNames(config).join(", ")}
 
-Tag vocabularies are per-initiative (declared in source/initiatives/<slug>/initiative.json):
-${tagVocabLines}
+Call 'get_config' for the types, their statuses and ID rules, and the initiatives; pass an
+initiative to get its manifest, including its tag vocabulary.
 
 Workflow tips:
 - Use 'search' to find documents by content, then 'read_document' for full details.
