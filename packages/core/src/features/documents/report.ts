@@ -11,6 +11,7 @@ import { findFileById } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { yamlString } from "../../kernel/md/yaml.js";
 import { invalidateCache } from "./store.js";
+import { RESOLUTION_PLACEHOLDER } from "./transition.js";
 import { invalidateIndex } from "../search/search.js";
 import { MAX_MINT_ATTEMPTS, withMintLock, isEexist, scanForHighestId } from "./mint.js";
 import { initialStatus } from "../../kernel/config/types.js";
@@ -116,7 +117,7 @@ ${description}
 ${contextSection}
 ## Resolution
 
-<Pending — to be filled when this report is resolved.>
+${RESOLUTION_PLACEHOLDER}
 `;
     return { report_id: reportId, path: engine.relativePath(absPath), content, executed: false, num, absPath };
   }

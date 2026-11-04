@@ -185,7 +185,7 @@ function rejectedReport(content: string, fm: string, fmLength: number): string {
   const resolution = [
     "resolution:",
     `  resolved_by: ${JSON.stringify(block.rejected_by ?? "unknown")}`,
-    `  resolved_date: ${block.rejected_date ?? field(fm, "date") ?? ""}`,
+    `  resolved_date: ${JSON.stringify(block.rejected_date ?? field(fm, "date") ?? "")}`,
     "  action: no-action-needed",
     `  note: ${JSON.stringify(block.reason ?? "Declined.")}`,
   ];

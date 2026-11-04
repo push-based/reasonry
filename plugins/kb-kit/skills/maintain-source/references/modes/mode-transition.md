@@ -44,7 +44,7 @@ Then finish what the tool doesn't write:
 | Reject an ADR | State the reason in Context |
 | Resolve an RFC | Add `resolves: [<RFC>]` to the ADR if it isn't there. That field is the only record of the resolution: the RFC gets no field and no banner. Make sure the ADR's Decision answers the question. If the ADR answers only part of the RFC, keep the RFC open and update its body instead |
 | Reject an RFC | State the reason at the top of the body. For a duplicate, name the RFC that holds the question |
-| Close a report | Add the `resolution` block, and replace the `## Resolution` placeholder with what was done, or why nothing was ([statuses.md](../lifecycle/statuses.md) § Closing a report). Do the work the report asks for first, in the mode that does it |
+| Close a report | Call `transition_status` with `to_status: resolved` and `resolution` ([statuses.md](../lifecycle/statuses.md) § Closing a report). Do the work the report asks for first, in the mode that does it |
 
 ## 5. Clean up
 

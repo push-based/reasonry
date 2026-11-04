@@ -1162,3 +1162,80 @@ describe("transitionStatus — superseded with no successor", () => {
     expect(result.issues.flatMap(i => i.errors)).toEqual([]);
   });
 });
+
+describe("transitionStatus — closing a report", () => {
+  async function openReport(): Promise<string> {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+    ws.writeSource(
+      "my-initiative/decisions/ADR-PROJ-0001-x.md",
+      {
+        doc_type: "adr",
+        id: "ADR-PROJ-0001",
+        title: "X",
+        status: "accepted",
+        initiative: "my-initiative",
+        date: "2026-01-01",
+        links: [],
+      },
+      "# body",
+    );
+    const res = await reportIssue(ws.engine, {
+      type: "drift",
+      related_sources: ["ADR-PROJ-0001"],
+      description: "Docs drifted.",
+      execute: true,
+    });
+    ws.reset();
+    return join(ws.root, res.path);
+  }
+
+  it("writes the resolution block and replaces the placeholder with the note, and the report validates", async () => {
+    const path = await openReport();
+    await transitionStatus(ws.engine, {
+      id: "RPT-0001",
+      toStatus: "resolved",
+      resolution: {
+        action: "source-updated",
+        note: "ADR-PROJ-0001 now matches the code.",
+        resultingDocs: ["ADR-PROJ-0001"],
+      },
+      execute: true,
+    });
+    const text = readFileSync(path, "utf-8");
+    const fm = parseFrontmatter(text)!;
+    expect(fm.status).toBe("resolved");
+    expect(fm.resolution).toMatchObject({
+      resolved_by: "maintainer",
+      action: "source-updated",
+      resulting_docs: ["ADR-PROJ-0001"],
+      note: "ADR-PROJ-0001 now matches the code.",
+    });
+    expect(text).toContain("## Resolution\n\nADR-PROJ-0001 now matches the code.\n");
+    expect(text).not.toContain("<Pending");
+    ws.reset();
+    const result = await validateSourceCore(ws.engine);
+    expect(result.issues.filter(i => i.file.includes("RPT-0001")).flatMap(i => i.errors)).toEqual([]);
+  });
+
+  it("refuses to resolve a report without a note, and a resolution on anything but a report", async () => {
+    await openReport();
+    await expect(transitionStatus(ws.engine, { id: "RPT-0001", toStatus: "resolved" })).rejects.toThrow(
+      /needs resolution/,
+    );
+    await expect(
+      transitionStatus(ws.engine, {
+        id: "RPT-0001",
+        toStatus: "resolved",
+        resolution: { action: "made-up", note: "x" },
+      }),
+    ).rejects.toThrow(/Invalid resolution action/);
+    await expect(
+      transitionStatus(ws.engine, {
+        id: "ADR-PROJ-0001",
+        toStatus: "superseded",
+        reason: "gone",
+        resolution: { action: "source-updated", note: "x" },
+      }),
+    ).rejects.toThrow(/only when a report moves to resolved/);
+  });
+});

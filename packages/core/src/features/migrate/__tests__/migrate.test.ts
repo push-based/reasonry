@@ -367,7 +367,7 @@ describe("status-sets", () => {
     const text = readFileSync(join(dir, "source/reports/RPT-0001.md"), "utf-8");
     expect(text).toContain("status: resolved");
     expect(text).toContain(
-      'resolution:\n  resolved_by: "ops"\n  resolved_date: 2026-05-02\n  action: no-action-needed\n  note: "Not a defect"',
+      'resolution:\n  resolved_by: "ops"\n  resolved_date: "2026-05-02"\n  action: no-action-needed\n  note: "Not a defect"',
     );
     expect(text).not.toContain("rejection:");
   });

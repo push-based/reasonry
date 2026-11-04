@@ -10,6 +10,7 @@ import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
 import { allStatusNames, statusNames } from "../../kernel/config/types.js";
+import { RESOLUTION_ACTIONS } from "../../kernel/doc/constants.js";
 
 export interface TransitionOptions {
   id: string;
@@ -25,8 +26,25 @@ export interface TransitionOptions {
    * banner; required when `toStatus` is "superseded" and `succeededBy` is empty.
    */
   reason?: string;
+  /**
+   * How a report was closed. Required when a report moves to its fixed `resolved` status:
+   * written as the frontmatter `resolution` block, and `note` replaces the placeholder
+   * under the body's `## Resolution` heading.
+   */
+  resolution?: ReportResolutionInput;
   execute?: boolean;
 }
+
+export interface ReportResolutionInput {
+  action: string;
+  note: string;
+  resultingDocs?: string[];
+  /** Who resolved it; defaults to "maintainer". */
+  resolvedBy?: string;
+}
+
+/** The body line report_issue writes under `## Resolution`. */
+export const RESOLUTION_PLACEHOLDER = "<Pending — to be filled when this report is resolved.>";
 
 export interface TransitionAction {
   description: string;
@@ -159,6 +177,37 @@ function addDeprecationNotice(content: string, succeededByIds: string[], dateStr
   return addBanner(content, `> ⚠️ **Superseded by ${succeededByIds.join(", ")}** on ${dateStr}.`);
 }
 
+/**
+ * Write the `resolution` block into the frontmatter, replacing one already there, and put
+ * the note under the body's `## Resolution` heading: in place of the placeholder, or as a
+ * new section when the body has no such heading.
+ */
+function addResolution(content: string, r: ReportResolutionInput, dateStr: string): string {
+  const lines = content.split("\n");
+  const bounds = frontmatterLineBounds(lines);
+  if (!bounds) return content;
+  const [fmStart, fmEnd] = bounds;
+  const block = [
+    "resolution:",
+    `  resolved_by: ${JSON.stringify(r.resolvedBy?.trim() || "maintainer")}`,
+    `  resolved_date: ${JSON.stringify(dateStr)}`,
+    `  action: ${r.action}`,
+    ...(r.resultingDocs?.length ? [`  resulting_docs: ${JSON.stringify(r.resultingDocs)}`] : []),
+    `  note: ${JSON.stringify(r.note.trim())}`,
+  ];
+  const start = lines.slice(fmStart, fmEnd).findIndex(l => /^resolution:\s*$/.test(l));
+  if (start === -1) lines.splice(fmEnd, 0, ...block);
+  else {
+    let end = fmStart + start + 1;
+    while (end < fmEnd && /^\s+\S/.test(lines[end])) end++;
+    lines.splice(fmStart + start, end - fmStart - start, ...block);
+  }
+  let out = lines.join("\n");
+  if (out.includes(RESOLUTION_PLACEHOLDER)) out = out.replace(RESOLUTION_PLACEHOLDER, r.note.trim());
+  else if (!/^## Resolution\s*$/m.test(out)) out = `${out.replace(/\n*$/, "")}\n\n## Resolution\n\n${r.note.trim()}\n`;
+  return out;
+}
+
 /** Insert a one-line banner right after the frontmatter. */
 function addBanner(content: string, line: string): string {
   const fmEnd = content.indexOf("\n---\n", 3);
@@ -191,6 +240,19 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
     throw new Error(`Invalid to_status "${toStatus}" for a ${docType} document. Must be one of: ${allowed.join(", ")}`);
   }
 
+  const closesReport = docType === "report" && toStatus === "resolved";
+  if (opts.resolution && !closesReport) {
+    throw new Error("resolution applies only when a report moves to resolved");
+  }
+  if (closesReport) {
+    const r = opts.resolution;
+    if (!r?.note?.trim())
+      throw new Error("Resolving a report needs resolution: an action and a note on what was done, or why nothing was");
+    if (!RESOLUTION_ACTIONS.includes(r.action as (typeof RESOLUTION_ACTIONS)[number])) {
+      throw new Error(`Invalid resolution action "${r.action}". Must be one of: ${RESOLUTION_ACTIONS.join(", ")}`);
+    }
+  }
+
   const fromStatus = (doc.frontmatter.status as string) || "unknown";
   const dateStr = today();
   const actions: TransitionAction[] = [];
@@ -217,6 +279,12 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
       newContent = addDeprecationNotice(newContent, recorded, dateStr);
       actions.push({ description: `Add deprecation notice after frontmatter` });
     }
+  }
+  if (closesReport && opts.resolution) {
+    newContent = addResolution(newContent, opts.resolution, dateStr);
+    actions.push({
+      description: `Write the resolution block (${opts.resolution.action}) and the note under ## Resolution`,
+    });
   }
   if (toStatus === "superseded" && successors.length === 0) {
     newContent = addBanner(newContent, `> ⚠️ **Superseded** on ${dateStr}: ${reason}`);

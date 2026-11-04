@@ -72,18 +72,11 @@ this document still governs. No tool writes this case: edit the frontmatter, the
 
 ## Closing a report
 
-A report closes as `resolved` with a `resolution` block:
-
-```yaml
-resolution:
-  resolved_by: "<team name>"
-  resolved_date: YYYY-MM-DD
-  action: source-updated | wiki-refreshed | evidence-added | no-action-needed
-  resulting_docs: ["<ID>"]   # optional
-  note: "<what was done, or why nothing was>"
-```
-
-Then replace the placeholder under the report's `## Resolution` heading with what was done, or why
-nothing was. A declined report is `resolved` with `action: no-action-needed` and the reason in `note`. `severity`
+A report closes as `resolved` through `transition_status` with `to_status: resolved` and a
+`resolution`: `action` (`source-updated`, `wiki-refreshed`, `evidence-added`, or
+`no-action-needed`), `note` (what was done, or why nothing was), and optionally `resulting_docs`
+(the IDs the fix created or changed) and `resolved_by` (a role; the default is `maintainer`). The
+tool writes the frontmatter `resolution` block with today's date and puts the note under the
+report's `## Resolution` heading in place of the placeholder. A declined report is `resolved` with `action: no-action-needed` and the reason in `note`. `severity`
 on an open report marks that a person has read it. A report that is real but not yet fixed stays
 `open` with its severity.

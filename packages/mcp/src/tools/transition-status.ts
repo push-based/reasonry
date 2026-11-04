@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { transitionStatus } from "@docs-mcp/core/features/documents/transition.js";
+import { RESOLUTION_ACTIONS } from "@docs-mcp/core/kernel/doc/constants.js";
 
 export function transitionStatusTool(engine: Engine): ToolDef {
   return defineTool({
@@ -24,6 +25,15 @@ export function transitionStatusTool(engine: Engine): ToolDef {
         .string()
         .optional()
         .describe("Why the document is retired when no document replaces it. Written into a banner in the body."),
+      resolution: z
+        .object({
+          action: z.enum(RESOLUTION_ACTIONS as [string, ...string[]]).describe("What closing the report took"),
+          note: z.string().describe("What was done, or why nothing was. Replaces the placeholder under ## Resolution."),
+          resulting_docs: z.array(z.string()).optional().describe("IDs of documents created or changed to resolve it"),
+          resolved_by: z.string().optional().describe("Who resolved it, as a role (default: maintainer)"),
+        })
+        .optional()
+        .describe("Required when a report moves to resolved: written as the frontmatter `resolution` block."),
       execute: z.boolean().optional().default(false).describe("Apply changes (default: dry run / preview)"),
     },
     handler: async args => {
@@ -33,6 +43,12 @@ export function transitionStatusTool(engine: Engine): ToolDef {
           toStatus: args.to_status,
           succeededBy: typeof args.succeeded_by === "string" ? [args.succeeded_by] : args.succeeded_by,
           reason: args.reason,
+          resolution: args.resolution && {
+            action: args.resolution.action,
+            note: args.resolution.note,
+            resultingDocs: args.resolution.resulting_docs,
+            resolvedBy: args.resolution.resolved_by,
+          },
           execute: args.execute,
         });
 
