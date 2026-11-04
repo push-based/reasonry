@@ -11,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, posix, relative } from "node:path";
 import { presetDir } from "../../../kernel/config/preset.js";
 import type { MigrationStep } from "../run.js";
 
@@ -20,6 +20,7 @@ const CONFIG = "docs-mcp.config.json";
 /** sha256 of the README files workspace templates shipped before version 1. */
 const SHIPPED_READMES = new Set([
   "d5369a3506a393c9d35de350b85ef033b2d2c2d5158532f63d1c538835263f25", // wiki/README.md
+  "a9d059f2d9e05019075ec8aefecbc965748ffd75e552259d231546be67739299", // wiki/README.md, last kb-template version
   "73dd46cf29f066e6ab691ed7bd7495e2f092212175901ebe96ff9698f838d15f", // output/README.md
 ]);
 
@@ -56,8 +57,12 @@ export const workspaceFiles: MigrationStep = {
       ),
     ];
 
+    // The engine reads every Markdown file in the reports folder as a report, so a README
+    // there can't stay: it is deleted or moved, never kept.
+    const reportsReadme = posix.normalize(`${sourceRoot}/../reports/README.md`);
     const readmes = [
       `${sourceRoot.split("/")[0]}/README.md`,
+      reportsReadme,
       `${config.roots?.wiki ?? "wiki"}/README.md`,
       "output/README.md",
       ...initiatives.map(slug => `${sourceRoot}/${slug}/README.md`),
@@ -71,7 +76,12 @@ export const workspaceFiles: MigrationStep = {
       }
       const answer = ctx.answer(path);
       if (answer === "delete") files.remove(path, "removed on request; the root README describes the layers");
-      else if (answer !== "keep") {
+      else if (path === reportsReadme) {
+        ctx.ask(
+          path,
+          `${path} would be read as a report. Answer "delete" to remove it, or move it out of the folder by hand and run the migration again.`,
+        );
+      } else if (answer !== "keep") {
         ctx.ask(path, `${path} differs from any README a template shipped. Answer "delete" to remove it or "keep".`);
       }
     }

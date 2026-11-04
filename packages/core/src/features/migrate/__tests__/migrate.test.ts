@@ -415,6 +415,21 @@ describe("workspace-files", () => {
     });
     expect(existsSync(join(deleted, "source/initiatives/a/README.md"))).toBe(false);
   });
+
+  it("deletes a README in the reports folder on request, and never keeps it", () => {
+    const files = { "source/reports/README.md": "# Reports\n" };
+    const kept = legacy(files);
+    const step = runMigration(kept, {
+      execute: true,
+      answers: { "workspace-files": { "source/reports/README.md": "keep" } },
+    }).steps.find(s => s.id === "workspace-files")!;
+    expect(step.questions.map(q => q.key)).toEqual(["source/reports/README.md"]);
+    expect(existsSync(join(kept, "source/reports/README.md"))).toBe(true);
+
+    const deleted = legacy(files);
+    runMigration(deleted, { execute: true, answers: { "workspace-files": { "source/reports/README.md": "delete" } } });
+    expect(existsSync(join(deleted, "source/reports/README.md"))).toBe(false);
+  });
 });
 
 describe("okf-pages", () => {
