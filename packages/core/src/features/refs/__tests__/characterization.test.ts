@@ -15,15 +15,15 @@ import { TempWorkspace, doc } from "@docs-mcp/test-utils";
 //   * the byte arithmetic behind `lineNum` and `context` — computed from
 //     raw.length - body.length, so any change to how the frontmatter/body split is
 //     produced (remark/mdast, the yaml package) shifts every reported line number;
-//   * which files the scan never reaches (evidence/raw, SKIP_FILES) — the future
-//     tinyglobby walker must reproduce these exclusions exactly;
+//   * which files the scan reaches: every Markdown file with frontmatter in a type
+//     folder, nested ones included (decision 26) — the future tinyglobby walker must
+//     reproduce this exactly;
 //   * case sensitivity, duplicate entries, and unknown refType — the quiet
 //     zero-result paths, where a regression produces no error at all;
 //   * the RFC-KI-0011 invariant: the inline-id regex is rebuilt on every core call,
 //     so an initiative added after this module loaded is still detected.
 //
-// Two SUSPECTED BUG findings are characterized (not fixed) below: wiki pages are
-// dropped entirely when no initiative directory exists, and a non-string entry in a
+// One SUSPECTED BUG finding is characterized (not fixed) below: a non-string entry in a
 // wiki `sources` array throws instead of being skipped the way `links` entries are.
 
 /** Uppercased source ids that reference a target, sorted for order-independence. */
@@ -227,9 +227,8 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
   it("skips wiki/index.md but scans a wiki file named `_template-`", async () => {
     const { references } = await refsCore(ws.engine, ["ADR-PROJ-0001"], { refType: "frontmatter" });
     const ids = sourceIds(references["ADR-PROJ-0001"]);
-    // WIKI_SKIP_FILES (/^(SCHEMA|index|log|README)\./) replaces SKIP_FILES for the
-    // wiki walk: index.md drops out, `_template-page.md` — skipped under SKIP_FILES
-    // anywhere else in the corpus — is read.
+    // WIKI_SKIP_FILES skips only the OKF reserved files: index.md drops out,
+    // `_template-page.md` is read.
     expect(ids).not.toContain("WIKI/INDEX");
     expect(ids).toEqual(["WIKI/RULES/NAMING", "WIKI/_TEMPLATE-PAGE"]);
   });
@@ -309,14 +308,11 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
     expect(references["ADR-PROJ-0032"]).toEqual({ totalReferences: 0, referencingFiles: 0, sources: [] });
   });
 
-  it("never reaches documents under evidence/raw or files matched by SKIP_FILES", async () => {
+  it("reaches every file with frontmatter in a type folder, whatever its name or depth", async () => {
     const { references } = await refsCore(ws.engine, ["ADR-PROJ-0040"]);
-    const entry = references["ADR-PROJ-0040"];
-    // Three files on disk link to ADR-PROJ-0040. Only the ordinary one is scanned:
-    // evidence/raw/notes.md is dropped by the RAW_EVIDENCE_DIR path filter and
-    // decisions/README.md by SKIP_FILES.
-    expect(sourceIds(entry)).toEqual(["ADR-PROJ-0041"]);
-    expect(entry.totalReferences).toBe(2); // one frontmatter + one inline, same file
+    // Three files on disk link to ADR-PROJ-0040: the ordinary one, evidence/raw/notes.md,
+    // and decisions/README.md. All three are documents.
+    expect(sourceIds(references["ADR-PROJ-0040"])).toEqual(["ADR-PROJ-0041", "ADR-PROJ-0901", "EVID-PROJ-0900"]);
   });
 
   it("yields zero references for an unrecognized refType instead of raising", async () => {
@@ -331,7 +327,7 @@ describe("refsCore — wiki pages, inline geometry, and scan exclusions", () => 
     // ADR-PROJ-0031 references only 0030, ADR-PROJ-0041 only 0040 — each target gets
     // its own entry keyed by the id exactly as the caller spelled it.
     expect(sourceIds(references["ADR-PROJ-0030"])).toEqual(["ADR-PROJ-0031"]);
-    expect(sourceIds(references["ADR-PROJ-0040"])).toEqual(["ADR-PROJ-0041"]);
+    expect(sourceIds(references["ADR-PROJ-0040"])).toEqual(["ADR-PROJ-0041", "ADR-PROJ-0901", "EVID-PROJ-0900"]);
     expect(Object.keys(references).sort()).toEqual(["ADR-PROJ-0030", "ADR-PROJ-0040"]);
   });
 });
@@ -503,21 +499,9 @@ describe("refsCore/orphansCore — wiki pages when no initiative directory exist
 
   afterAll(() => ws.cleanup());
 
-  // SUSPECTED BUG: loadFiles() returns early (`if (!activeDirs.length) return []`)
-  // BEFORE it walks the wiki root, so with no initiative directory on disk the wiki
-  // is not scanned at all. The wiki walk does not depend on the initiative dirs —
-  // the early return should come after it, or be dropped (walkMarkdown already
-  // tolerates an empty dir list). Today a wiki-only workspace reports every source
-  // id as unreferenced and every wiki page as absent.
-  it("drops every wiki page, then finds them once an unrelated empty initiative appears", async () => {
-    const before = await refsCore(ws.engine, ["ADR-PROJ-0001"]);
-    expect(before.references["ADR-PROJ-0001"]).toEqual({ totalReferences: 0, referencingFiles: 0, sources: [] });
-    expect(await orphansCore(ws.engine)).toEqual({ totalDocuments: 0, orphans: [] });
-
-    // Adding an EMPTY initiative — no documents, nothing to do with the wiki — is
-    // enough to make the same wiki page visible.
-    ws.addInitiative("my-initiative", { prefix: "PROJ" });
-
+  // The wiki walk does not depend on the initiative folders: a wiki-only workspace still
+  // reports the wiki's references.
+  it("finds wiki pages with no initiative on disk", async () => {
     const after = await refsCore(ws.engine, ["ADR-PROJ-0001"]);
     expect(sourceIds(after.references["ADR-PROJ-0001"])).toEqual(["WIKI/RULES/NAMING"]);
     expect(after.references["ADR-PROJ-0001"].totalReferences).toBe(1);

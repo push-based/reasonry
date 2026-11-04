@@ -7,9 +7,8 @@
 import { readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { parseFrontmatter, extractBody } from "../../kernel/md/frontmatter.js";
-import { SKIP_FILES } from "../../kernel/doc/constants.js";
-import { RAW_EVIDENCE_DIR, initiativeDir } from "../../kernel/config/layout.js";
-import { getInitiativeSlugs, getDefaultScanDirs, dirExists, collectFiles } from "../../kernel/fs/walk.js";
+import { initiativeDir } from "../../kernel/config/layout.js";
+import { getInitiativeSlugs, getSourceDirs, dirExists, collectFiles } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { validateSourceFrontmatter } from "./source-schema.js";
 import { checkIntraDocument } from "../conformance/self-consistency.js";
@@ -121,8 +120,8 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
 
 /**
  * A document of an initiative sits directly in its type's folder (decision 27): the
- * status lives in the frontmatter, never in a subfolder. The raw-material folder is the
- * one exception, and the scan never reaches it.
+ * status lives in the frontmatter, never in a subfolder. Raw material lives outside the
+ * type folders, in `source/raw/` or the initiative's own folders.
  */
 function nestedFolderError(engine: Engine, filePath: string): string | null {
   const rel = relative(engine.sourceRoot, filePath).split(sep);
@@ -139,7 +138,7 @@ export async function validateSourceCore(
   const hooks = opts?.hooks ?? engine.hooks;
   const committable = opts?.committable ?? engine.committable;
   const VALID_INITIATIVES = getInitiativeSlugs(engine);
-  const scanDirs = opts?.dirs?.length ? opts.dirs : getDefaultScanDirs(engine);
+  const scanDirs = opts?.dirs?.length ? opts.dirs : getSourceDirs(engine);
   const activeDirs: string[] = [];
   for (const d of scanDirs) {
     if (await dirExists(d)) activeDirs.push(d);
@@ -148,9 +147,7 @@ export async function validateSourceCore(
 
   const allFiles: string[] = [];
   for (const dir of activeDirs) {
-    // Exclude evidence/raw the same way find_references does, so the two walkers agree:
-    // a raw capture that happens to carry frontmatter is not held to the document schema.
-    allFiles.push(...(await collectFiles(dir, SKIP_FILES)).filter(p => !p.includes(RAW_EVIDENCE_DIR)));
+    allFiles.push(...(await collectFiles(dir)));
   }
 
   const issues: SourceValidationIssue[] = [];

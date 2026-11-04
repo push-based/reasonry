@@ -6,12 +6,12 @@ import { parseFrontmatter } from "../md/frontmatter.js";
 import {
   getInitiativeSlugs,
   getInitiativeDirs,
-  getDefaultScanDirs,
+  getSourceDirs,
   collectFiles,
   walkMarkdown,
   findFileById,
 } from "../fs/walk.js";
-import { SKIP_FILES, WIKI_SKIP_FILES, REPORT_SEVERITIES } from "../doc/constants.js";
+import { WIKI_SKIP_FILES, REPORT_SEVERITIES } from "../doc/constants.js";
 import { initiativeDir } from "../config/layout.js";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 
@@ -120,8 +120,7 @@ describe("walk.ts — traversal edges", () => {
       { doc_type: "adr", id: "ADR-PROJ-0001", title: "Alpha", status: "accepted", initiative: "my-initiative" },
       "# Alpha",
     );
-    // A DIRECTORY whose name matches SKIP_FILES. The skip test runs on file entries
-    // only, so the recursion still descends and collects what is inside.
+    // A second nested directory: the walk descends into every directory.
     ws.writeSource(
       "my-initiative/decisions/README/ADR-PROJ-0002-beta.md",
       { doc_type: "adr", id: "ADR-PROJ-0002", title: "Beta", status: "accepted", initiative: "my-initiative" },
@@ -142,10 +141,10 @@ describe("walk.ts — traversal edges", () => {
 
   afterAll(() => ws.cleanup());
 
-  it("recurses into a directory whose name matches SKIP_FILES", async () => {
+  it("recurses into nested directories and keeps only .md files", async () => {
     const files = await collectFiles(decisionsDir);
-    // README/ is descended into; broken.md is collected (the skip is by name, the
-    // parse happens later); the three non-.md files are dropped.
+    // README/ is descended into; broken.md is collected (the parse happens later); the
+    // three non-.md files are dropped.
     expect(files.map(f => f.replace(decisionsDir + "/", "")).sort()).toEqual([
       "README/ADR-PROJ-0002-beta.md",
       "accepted/ADR-PROJ-0001-alpha.md",
@@ -197,9 +196,9 @@ describe("walk.ts — a source root that does not exist", () => {
   });
 
   it("still offers the shared reports directory as a scan dir", () => {
-    // getDefaultScanDirs derives the reports path from config, not from disk, so it
+    // getSourceDirs derives the reports path from config, not from disk, so it
     // survives a missing source root — with no per-initiative subdirs to go with it.
-    expect(getDefaultScanDirs(ws.engine)).toEqual([ws.engine.reportsRoot]);
+    expect(getSourceDirs(ws.engine)).toEqual([ws.engine.reportsRoot]);
   });
 });
 
@@ -243,30 +242,17 @@ describe("engine path helpers — every path is relative to the engine's root", 
 // ── constants.ts ────────────────────────────────────────────────────────────
 
 describe("constants.ts — skip patterns", () => {
-  it("SKIP_FILES matches a prefix, so a longer name starting with it is skipped too", () => {
-    expect(SKIP_FILES.test("README.md")).toBe(true);
-    expect(SKIP_FILES.test("READMEs-and-more.md")).toBe(true); // prefix only, no delimiter
-    expect(SKIP_FILES.test("_template-adr.md")).toBe(true);
-    expect(SKIP_FILES.test("AUDIT-2026.md")).toBe(true);
-    // Anchored at the start, and case-sensitive.
-    expect(SKIP_FILES.test("my-README.md")).toBe(false);
-    expect(SKIP_FILES.test("readme.md")).toBe(false);
-    expect(SKIP_FILES.test("ADR-PROJ-0001-readme.md")).toBe(false);
-  });
-
   it("WIKI_SKIP_FILES skips exactly the files OKF v0.2 reserves: index.md and log.md", () => {
     expect(WIKI_SKIP_FILES.test("index.md")).toBe(true);
     expect(WIKI_SKIP_FILES.test("log.md")).toBe(true);
     // Every other Markdown file in an OKF bundle is a concept page.
     expect(WIKI_SKIP_FILES.test("SCHEMA.md")).toBe(false);
     expect(WIKI_SKIP_FILES.test("README.md")).toBe(false);
-    // The `\.` is what separates it from SKIP_FILES' bare prefix match: a page whose
-    // name merely starts with one of these words is a real page and is kept.
+    // A page whose name merely starts with one of these words is a real page and is kept.
     expect(WIKI_SKIP_FILES.test("indexes.md")).toBe(false);
     expect(WIKI_SKIP_FILES.test("logging.md")).toBe(false);
     expect(WIKI_SKIP_FILES.test("Index.md")).toBe(false);
     expect(WIKI_SKIP_FILES.test("schema.md")).toBe(false);
-    // It does NOT inherit SKIP_FILES' entries — it replaces them at the call site.
     expect(WIKI_SKIP_FILES.test("_template-page.md")).toBe(false);
   });
 });

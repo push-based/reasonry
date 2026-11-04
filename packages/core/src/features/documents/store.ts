@@ -103,10 +103,8 @@ export async function getDocumentById(engine: Engine, id: string): Promise<Docum
   const found = docs.find(d => d.id === id) ?? docs.find(d => d.id.endsWith(`/${id}`));
   if (found) return found;
 
-  // Fallback: scan for the file if not in cache, over the SAME directories the cache builds
-  // (getDefaultScanDirs plus each initiative's context/ and plan/) — otherwise a fresh
-  // context or plan doc is invisible to the fallback though the cache would have held it.
-  const doc = await findFileById(engine, id, getSourceDirs(engine));
+  // Fallback: scan for the file if not in cache, over the same directories the cache builds.
+  const doc = await findFileById(engine, id);
   if (!doc) return null;
   return toEntry(engine, doc);
 }

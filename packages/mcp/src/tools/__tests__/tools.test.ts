@@ -98,7 +98,7 @@ function setup(): TempWorkspace {
       date: "2026-01-01",
       links: [],
     },
-    "# Charter\n\nMission statement.",
+    "# My Initiative Charter\n\nMission statement.",
   );
 
   // Pick up freshly written files (30s cache + search index).

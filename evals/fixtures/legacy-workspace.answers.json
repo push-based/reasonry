@@ -8,5 +8,8 @@
   },
   "changelogs": {
     "source/initiatives/test-initiative/changelog.md": "delete"
+  },
+  "untyped-files": {
+    "source/initiatives/test-initiative/plan/roadmap.md": "2026-11-03"
   }
 }

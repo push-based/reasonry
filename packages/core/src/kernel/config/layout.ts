@@ -16,9 +16,6 @@ export const CHARTER_FILE = "charter.md";
 /** Filename for the per-initiative machine-config manifest */
 export const INITIATIVE_CONFIG_FILE = "initiative.json";
 
-/** Subdirectory for raw evidence (typically excluded from scans) */
-export const RAW_EVIDENCE_DIR = "evidence/raw";
-
 /** Directory for agent-created report documents (sibling to initiatives) */
 export const REPORTS_DIR = "source/reports";
 

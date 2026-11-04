@@ -4,8 +4,7 @@
 
 import { relative } from "node:path";
 import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
-import { RAW_EVIDENCE_DIR } from "../../kernel/config/layout.js";
-import { getInitiativeDirs, dirExists, walkMarkdown } from "../../kernel/fs/walk.js";
+import { getSourceDirs, walkMarkdown } from "../../kernel/fs/walk.js";
 import { extractBody } from "../../kernel/md/frontmatter.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -54,13 +53,7 @@ export interface RefsOptions {
 }
 
 async function loadFiles(engine: Engine, extraDirs: string[]): Promise<FileData[]> {
-  const scanDirsArr = [...getInitiativeDirs(engine), ...extraDirs];
-  const activeDirs: string[] = [];
-  for (const d of scanDirsArr) {
-    if (await dirExists(d)) activeDirs.push(d);
-  }
-  if (!activeDirs.length) return [];
-  const allDocs = await walkMarkdown(activeDirs, path => !path.includes(RAW_EVIDENCE_DIR));
+  const allDocs = await walkMarkdown([...getSourceDirs(engine), ...extraDirs]);
 
   // Include wiki pages if wiki root exists
   const wikiRoot = engine.wikiRoot();

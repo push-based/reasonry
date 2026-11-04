@@ -3,7 +3,6 @@
  */
 
 import { getSourceDirs, dirExists, walkMarkdown } from "../../kernel/fs/walk.js";
-import { SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
 
 export interface DocResult {
@@ -36,7 +35,7 @@ export async function lookupCore(engine: Engine, ids: string[], opts?: LookupOpt
 
   if (!activeDirs.length) return { found: [], notFound: [...ids] };
 
-  const docs = await walkMarkdown(activeDirs, undefined, SKIP_FILES);
+  const docs = await walkMarkdown(activeDirs);
   const seen = new Set<string>();
   const index = new Map<string, DocResult[]>();
 

@@ -5,7 +5,7 @@
 
 import { writeFile } from "node:fs/promises";
 import { today } from "../../kernel/utils.js";
-import { getDefaultScanDirs, findFileById } from "../../kernel/fs/walk.js";
+import { getSourceDirs, findFileById } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { invalidateCache } from "./store.js";
 import { invalidateIndex } from "../search/search.js";
@@ -183,7 +183,7 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
 
   const doc = await findFileById(engine, id);
   if (!doc) {
-    throw new Error(`Document not found: ${id}. Searched: ${getDefaultScanDirs(engine).join(", ")}`);
+    throw new Error(`Document not found: ${id}. Searched: ${getSourceDirs(engine).join(", ")}`);
   }
   const docType = String(doc.frontmatter.doc_type ?? "");
   const allowed = statusNames(engine.config, docType);

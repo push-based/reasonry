@@ -8,6 +8,7 @@ import { formatMigrationReport, runMigration, type MigrationStep } from "../run.
 import { explicitLegacyConfig } from "../steps/explicit-config.js";
 import { typeBlocksFrom } from "../steps/type-blocks.js";
 import { changelogs } from "../steps/changelogs.js";
+import { untypedFiles } from "../steps/untyped-files.js";
 import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -260,7 +261,7 @@ describe("flat-decisions", () => {
     return dir;
   }
 
-  it("moves documents out of status folders and leaves the raw folder alone", () => {
+  it("moves documents out of status folders, raw ones included", () => {
     const dir = legacy({
       [`${SRC}/decisions/accepted/ADR-AA-0001-a.md`]: adr("ADR-AA-0001"),
       [`${SRC}/evidence/raw/capture.md`]: "raw\n",
@@ -268,7 +269,7 @@ describe("flat-decisions", () => {
     runMigration(dir, { execute: true });
     expect(existsSync(join(dir, SRC, "decisions/ADR-AA-0001-a.md"))).toBe(true);
     expect(existsSync(join(dir, SRC, "decisions/accepted"))).toBe(false);
-    expect(existsSync(join(dir, SRC, "evidence/raw/capture.md"))).toBe(true);
+    expect(existsSync(join(dir, SRC, "evidence/capture.md"))).toBe(true);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
@@ -495,5 +496,45 @@ describe("changelogs", () => {
     expect(existsSync(join(dir, "src/a/changelog.md"))).toBe(false);
     expect(existsSync(join(dir, "src/b/changelog.md"))).toBe(true);
     expect(runMigration(dir, { steps: [changelogs], answers }).steps[0]).toMatchObject({ changes: [], questions: [] });
+  });
+});
+
+describe("untyped-files", () => {
+  function ws(): string {
+    const dir = workspace({ "docs-mcp.config.json": JSON.stringify(presetConfig()) });
+    const init = join(dir, "source/initiatives/a");
+    for (const sub of ["plan", "decisions"]) mkdirSync(join(init, sub), { recursive: true });
+    writeFileSync(join(init, "initiative.json"), "{}");
+    writeFileSync(join(init, "plan/roadmap.md"), "# Our roadmap\n\nSteps.\n");
+    writeFileSync(join(init, "decisions/notes.md"), "Loose notes.\n");
+    writeFileSync(join(init, "plan/PLAN-X.md"), "---\nid: PLAN-X\n---\n");
+    return dir;
+  }
+
+  it("asks about each Markdown file without frontmatter in a type folder", () => {
+    const step = runMigration(ws(), { steps: [untypedFiles] }).steps[0];
+    expect(step.questions.map(q => [q.key, q.question.includes("YYYY-MM-DD")])).toEqual([
+      ["source/initiatives/a/decisions/notes.md", false],
+      ["source/initiatives/a/plan/roadmap.md", true],
+    ]);
+  });
+
+  it("adds the named type's frontmatter for a date and moves the file out for move", () => {
+    const dir = ws();
+    const answers = {
+      "untyped-files": {
+        "source/initiatives/a/plan/roadmap.md": "2026-11-03",
+        "source/initiatives/a/decisions/notes.md": "move",
+      },
+    };
+    runMigration(dir, { steps: [untypedFiles], execute: true, answers });
+    expect(readFileSync(join(dir, "source/initiatives/a/plan/roadmap.md"), "utf-8")).toBe(
+      '---\ndoc_type: plan\nid: PLAN-ROADMAP\ntitle: "Our roadmap"\nstatus: active\ninitiative: "a"\ndate: 2026-11-03\nlinks: []\n---\n\n# Our roadmap\n\nSteps.\n',
+    );
+    expect(existsSync(join(dir, "source/initiatives/a/notes.md"))).toBe(true);
+    expect(runMigration(dir, { steps: [untypedFiles], answers }).steps[0]).toMatchObject({
+      changes: [],
+      questions: [],
+    });
   });
 });

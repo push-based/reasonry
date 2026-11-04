@@ -2,9 +2,8 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { parseFrontmatter, extractBody } from "../md/frontmatter.js";
-import { SKIP_FILES } from "../doc/constants.js";
 import { initiativeDir, listInitiativeSlugs } from "../config/layout.js";
-import { otherTypeFolders, roleFolders } from "../config/types.js";
+import { allTypeFolders } from "../config/types.js";
 import type { Engine } from "../engine.js";
 import type { ParsedDocument } from "../types.js";
 
@@ -19,26 +18,16 @@ export function getInitiativeDirs(engine: Engine): string[] {
 }
 
 /**
- * Get default scan directories: each initiative's decision, question, and evidence
- * folders (from the type blocks), plus the shared reports directory.
- */
-export function getDefaultScanDirs(engine: Engine): string[] {
-  const folders = roleFolders(engine.config);
-  const dirs = getInitiativeSlugs(engine).flatMap(s => folders.map(f => join(initiativeDir(engine.sourceRoot, s), f)));
-  // Include the shared reports directory (source/reports/)
-  dirs.push(engine.reportsRoot);
-  return dirs;
-}
-
-/**
- * Every source directory: the default scan directories, then each initiative's folders
- * for the workspace's other types (charter, context, plan). The document store, the
- * graph, lookup, and validation all read this one list.
+ * Every source directory: each initiative's type folders, decisions, questions, and
+ * evidence first, then the shared reports directory. A document is a Markdown file in one
+ * of these folders (decision 26). The document store, the graph, lookup, transitions, and
+ * validation all read this one list.
  */
 export function getSourceDirs(engine: Engine): string[] {
-  const folders = otherTypeFolders(engine.config);
-  const extra = getInitiativeSlugs(engine).flatMap(s => folders.map(f => join(initiativeDir(engine.sourceRoot, s), f)));
-  return [...getDefaultScanDirs(engine), ...extra];
+  const folders = allTypeFolders(engine.config);
+  const dirs = getInitiativeSlugs(engine).flatMap(s => folders.map(f => join(initiativeDir(engine.sourceRoot, s), f)));
+  dirs.push(engine.reportsRoot);
+  return dirs;
 }
 
 /** Code-unit order by name, so a walk is the same on every filesystem. */
@@ -64,11 +53,8 @@ export async function fileExists(path: string): Promise<boolean> {
   }
 }
 
-/**
- * Recursively collect markdown file paths from a directory.
- * Skips files matching SKIP_FILES pattern by default.
- */
-export async function collectFiles(dir: string, skip: RegExp = SKIP_FILES): Promise<string[]> {
+/** Recursively collect Markdown file paths from a directory, except the names `skip` matches. */
+export async function collectFiles(dir: string, skip?: RegExp): Promise<string[]> {
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
@@ -84,7 +70,7 @@ export async function collectFiles(dir: string, skip: RegExp = SKIP_FILES): Prom
       results.push(...(await collectFiles(full, skip)));
       continue;
     }
-    if (!entry.name.endsWith(".md") || skip.test(entry.name)) continue;
+    if (!entry.name.endsWith(".md") || skip?.test(entry.name)) continue;
     results.push(full);
   }
   return results;
@@ -97,7 +83,7 @@ export async function collectFiles(dir: string, skip: RegExp = SKIP_FILES): Prom
 export async function walkMarkdown(
   dirs: string[],
   filter?: (path: string) => boolean,
-  skip: RegExp = SKIP_FILES,
+  skip?: RegExp,
 ): Promise<ParsedDocument[]> {
   const results: ParsedDocument[] = [];
 
@@ -121,11 +107,9 @@ export async function walkMarkdown(
   return results;
 }
 
-/**
- * Find a document by its ID across given directories (or default scan dirs).
- */
+/** Find a document by its ID across the given directories, or every source directory. */
 export async function findFileById(engine: Engine, targetId: string, dirs?: string[]): Promise<ParsedDocument | null> {
-  const scanDirs = dirs ?? getDefaultScanDirs(engine);
+  const scanDirs = dirs ?? getSourceDirs(engine);
 
   for (const dir of scanDirs) {
     if (!(await dirExists(dir))) continue;

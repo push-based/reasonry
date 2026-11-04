@@ -13,8 +13,6 @@ import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
 const CONFIG = "docs-mcp.config.json";
-/** The raw-material folder inside an initiative, the one nested folder that stays. */
-const RAW = "evidence/raw";
 const LINK = /\[([^[\]\n]*)\]\(([^()\s]+)\)/g;
 const BARE_ID = /^[A-Z][A-Z0-9]*-[A-Z][A-Z0-9]*-\d{3,5}$/;
 
@@ -39,7 +37,6 @@ export const flatDecisions: MigrationStep = {
       if (!path.endsWith(".md")) continue;
       const parts = path.slice(sourceRoot.length + 1).split("/");
       if (parts.length <= 3 || !folders.has(parts[1])) continue;
-      if (`${parts[1]}/${parts[2]}` === RAW) continue;
       const target = `${sourceRoot}/${parts[0]}/${parts[1]}/${parts[parts.length - 1]}`;
       if (taken.has(target) && ctx.answer(path) === undefined) {
         ctx.ask(path, `${target} already exists. Rename one of the two files, then run the migration again.`);

@@ -20,10 +20,6 @@ export const ID_PATTERNS: { rfc: RegExp; evidence: RegExp } = {
   evidence: /^EVID-\d{4}$/,
 };
 
-/** Regex for files to skip during scanning */
-export const SKIP_FILES =
-  /^(_template-|AUDIT-|TAGGING-SYSTEM|README|frontmatter-values|people-and-teams|decisions-extracted|decisions-backlog)/;
-
 // ── Report-specific constants ───────────────────────────────────────────────
 
 export const REPORT_TYPES: readonly ReportType[] = ["drift", "contradiction", "missing-evidence"] as const;

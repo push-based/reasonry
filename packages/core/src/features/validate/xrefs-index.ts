@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { parseFrontmatter, extractBody } from "../../kernel/md/frontmatter.js";
 import type { Engine } from "../../kernel/engine.js";
-import { SKIP_FILES, WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
+import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import { assertGraphSchemaVersion } from "../graph/version.js";
 import type { Frontmatter, GraphFile } from "../../kernel/types.js";
 
@@ -110,7 +110,7 @@ export function buildXrefIndex(
         scan(full);
         continue;
       }
-      if (!entry.name.endsWith(".md") || SKIP_FILES.test(entry.name)) continue;
+      if (!entry.name.endsWith(".md")) continue;
       try {
         const content = readFileSync(full, "utf-8");
         const fm = parseFrontmatter(content);

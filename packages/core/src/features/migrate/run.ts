@@ -17,6 +17,7 @@ import { workspaceFiles } from "./steps/workspace-files.js";
 import { okfPages } from "./steps/okf-pages.js";
 import { okfReservedFiles } from "./steps/okf-reserved-files.js";
 import { changelogs } from "./steps/changelogs.js";
+import { untypedFiles } from "./steps/untyped-files.js";
 
 export interface MigrationQuestion {
   step: string;
@@ -52,6 +53,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   okfPages,
   okfReservedFiles,
   changelogs,
+  untypedFiles,
 ];
 
 export interface MigrationReport {

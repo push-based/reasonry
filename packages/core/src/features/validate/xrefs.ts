@@ -81,10 +81,6 @@ function checkableMdPath(target: string): string | null {
   }
 }
 
-// getDefaultScanDirs() covers decisions/proposals/evidence only, but documents legitimately
-// cite charter/context/plan ids (CHARTER, PLAN-ROADMAP, CONTEXT-PROFESSIONAL) — the graph
-// builder indexes those dirs for exactly that reason. Without them every such citation
-// resolves to nothing and reads as a broken reference.
 function xrefScanDirs(engine: Engine): string[] {
   return getSourceDirs(engine);
 }

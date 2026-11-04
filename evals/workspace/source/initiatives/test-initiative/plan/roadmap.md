@@ -1,3 +1,13 @@
+---
+doc_type: plan
+id: PLAN-ROADMAP
+title: "Veltmark Tramways roadmap"
+status: active
+initiative: "test-initiative"
+date: 2026-11-03
+links: []
+---
+
 # Veltmark Tramways roadmap
 
 Near-term sequence for the tram network, in dependency order. The Operations Board reviews it

@@ -248,10 +248,9 @@ describe("isEexist", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("minting through scaffoldDocument", () => {
-  // scanForHighestId now honours SKIP_FILES like every other walker: a `_template-*.md`
-  // holding a placeholder id is invisible to the store, the index and validate, and no
-  // longer sets the ID floor either.
-  it("skips a _template- file the document store also skips", async () => {
+  // Every Markdown file in a type folder is a document (decision 26): a `_template-*.md`
+  // holding an id is seen by the store and sets the ID floor like any other.
+  it("counts a _template- file like any document", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
       "my-initiative/decisions/_template-adr.md",
@@ -267,16 +266,14 @@ describe("minting through scaffoldDocument", () => {
       { conform: false },
     );
 
-    // The store cannot see it (SKIP_FILES) …
     const docs = await getAllDocuments(ws.engine, true);
-    expect(docs.map(d => d.id)).toEqual([]);
-    // … and the mint scan skips it too, so the sequence starts fresh.
+    expect(docs.map(d => d.id)).toEqual(["ADR-PROJ-0099"]);
     const res = await scaffoldDocument(ws.engine, {
       type: "adr",
       initiative: "my-initiative",
       title: "After Template",
     });
-    expect(res.id).toBe("ADR-PROJ-0001");
+    expect(res.id).toBe("ADR-PROJ-0100");
   });
 
   it("overflows the 4-digit pad rather than wrapping when the sequence passes 9999", async () => {
@@ -563,7 +560,7 @@ describe("DocumentEntry fields not covered by store.test.ts", () => {
   });
 });
 
-describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
+describe("wiki scanning skips only the OKF reserved files", () => {
   it("skips the OKF reserved index.md and log.md, and keeps every other page", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     for (const name of ["SCHEMA.md", "index.md", "log.md", "README.md"]) {
@@ -577,7 +574,7 @@ describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
     expect(ids).toEqual(["wiki/README", "wiki/SCHEMA", "wiki/indexes", "wiki/rules/naming"]);
   });
 
-  it("keeps a wiki _template- page, which the same name under source/ would have skipped", async () => {
+  it("keeps a _template- file in the wiki and under source/ alike", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeWiki("_template-page.md", { title: "Template", summary: "s", initiative: "my-initiative" }, "# t");
     ws.writeSource(
@@ -595,7 +592,7 @@ describe("wiki scanning uses WIKI_SKIP_FILES, not SKIP_FILES", () => {
     );
 
     const ids = (await getAllDocuments(ws.engine, true)).map(d => d.id);
-    expect(ids).toEqual(["wiki/_template-page"]);
+    expect(ids).toEqual(["ADR-PROJ-0001", "wiki/_template-page"]);
   });
 });
 
@@ -756,7 +753,7 @@ describe("lookupCore scan surface", () => {
     expect(res.found[0].file).toBe(join("source", "initiatives", "my-initiative", "decisions", "ADR-PROJ-0001-x.md"));
   });
 
-  it("never resolves an id that lives in a SKIP_FILES-matching file", async () => {
+  it("resolves an id whatever the name of the file that holds it", async () => {
     ws.writeSource(
       "my-initiative/decisions/_template-adr.md",
       {
@@ -785,8 +782,8 @@ describe("lookupCore scan surface", () => {
     );
 
     const res = await lookupCore(ws.engine, ["TPL-0001", "AUD-0001", "ADR-PROJ-0001"]);
-    expect(res.found.map(d => d.id)).toEqual(["ADR-PROJ-0001"]);
-    expect(res.notFound).toEqual(["TPL-0001", "AUD-0001"]);
+    expect(res.found.map(d => d.id)).toEqual(["TPL-0001", "AUD-0001", "ADR-PROJ-0001"]);
+    expect(res.notFound).toEqual([]);
   });
 
   it("emits one result per REQUESTED id, so a repeated id is returned twice", async () => {
@@ -1255,7 +1252,7 @@ describe("recoverInitiativeManifest inference scope", () => {
     expect(res.documentsScanned).toBe(3);
   });
 
-  it("skips SKIP_FILES documents and files with no frontmatter", async () => {
+  it("counts every document and skips files with no frontmatter", async () => {
     makeAbsent("my-initiative");
     ws.writeSource(
       "my-initiative/decisions/ADR-PROJ-0001-a.md",
@@ -1289,8 +1286,8 @@ describe("recoverInitiativeManifest inference scope", () => {
 
     const res = await recoverInitiativeManifest(ws.engine, { slug: "my-initiative", prefix: "PROJ", execute: false });
 
-    expect(res.inferredTags).toEqual(["topic/alpha"]);
-    expect(res.documentsScanned).toBe(1);
+    expect(res.inferredTags).toEqual(["topic/alpha", "topic/template-placeholder"]);
+    expect(res.documentsScanned).toBe(2);
   });
 
   it("drops non-string entries from a tags array", async () => {

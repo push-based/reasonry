@@ -796,7 +796,7 @@ describe("buildGraphCore scan surface", () => {
 
   afterAll(() => buildWs.cleanup());
 
-  it("scans five per-initiative subdirs plus shared reports plus the wiki, in that order", async () => {
+  it("scans five per-initiative type folders, then shared reports, then the wiki", async () => {
     // The order is load-bearing for checkStatus, which subtracts the wiki root from this
     // list by string equality and re-walks the rest. Paths are workspace-relative.
     const graph = await buildGraphCore(buildWs.engine);
@@ -804,9 +804,9 @@ describe("buildGraphCore scan surface", () => {
       "source/initiatives/my-initiative/decisions",
       "source/initiatives/my-initiative/proposals",
       "source/initiatives/my-initiative/evidence",
-      "source/reports",
       "source/initiatives/my-initiative/context",
       "source/initiatives/my-initiative/plan",
+      "source/reports",
       "wiki",
     ]);
   });

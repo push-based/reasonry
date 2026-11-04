@@ -23,7 +23,6 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SKIP_FILES } from "../../kernel/doc/constants.js";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
 
 export const MAX_MINT_ATTEMPTS = 5;
@@ -61,7 +60,7 @@ export async function scanForHighestId(dir: string, pattern: RegExp): Promise<nu
         await scan(fullPath);
         continue;
       }
-      if (!entry.name.endsWith(".md") || SKIP_FILES.test(entry.name)) continue;
+      if (!entry.name.endsWith(".md")) continue;
       const fnMatch = entry.name.match(pattern);
       if (fnMatch) highest = Math.max(highest, parseInt(fnMatch[1], 10));
       try {

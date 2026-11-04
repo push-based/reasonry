@@ -2,11 +2,11 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
 import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 import { initiativeDir } from "../../config/layout.js";
-import { roleFolders } from "../../config/types.js";
+import { allTypeFolders } from "../../config/types.js";
 import {
   getInitiativeSlugs,
   getInitiativeDirs,
-  getDefaultScanDirs,
+  getSourceDirs,
   dirExists,
   fileExists,
   collectFiles,
@@ -15,7 +15,7 @@ import {
 } from "../walk.js";
 
 // walk.ts mixes two flavors of function: engine-driven ones (getInitiativeSlugs /
-// getInitiativeDirs / getDefaultScanDirs read the engine's roots) and explicit-path
+// getInitiativeDirs / getSourceDirs read the engine's roots) and explicit-path
 // ones (collectFiles / walkMarkdown take dirs). We build one read-only fixture
 // workspace and exercise both against it.
 
@@ -66,15 +66,6 @@ beforeAll(() => {
     },
     "Decision body beta",
   );
-  // Files that must be skipped by SKIP_FILES (matched by filename).
-  ws.writeRaw(
-    join(decisionsRoot(), "README.md"),
-    "---\ndoc_type: adr\nid: SHOULD-SKIP-README\ntitle: nope\n---\n\nbody\n",
-  );
-  ws.writeRaw(
-    join(decisionsRoot(), "_template-adr.md"),
-    "---\ndoc_type: adr\nid: SHOULD-SKIP-TEMPLATE\ntitle: nope\n---\n\nbody\n",
-  );
 
   // Proposal (RFC) + a markdown file with NO frontmatter (must be skipped by walkMarkdown).
   ws.writeSource(
@@ -92,7 +83,7 @@ beforeAll(() => {
   );
   ws.writeRaw(join(proposalsRoot(), "notes.md"), "Just plain notes, no frontmatter here.\n");
 
-  // Context doc — deliberately in context/, which is NOT a default scan subdir.
+  // Context doc in context/, a type folder like any other.
   ws.writeSource(
     "my-initiative/context/glossary.md",
     {
@@ -164,22 +155,18 @@ describe("getInitiativeDirs", () => {
   });
 });
 
-describe("getDefaultScanDirs", () => {
-  it("yields the role folders of the type blocks for every initiative plus the shared reports dir", () => {
-    const dirs = getDefaultScanDirs(ws.engine);
-    const folders = roleFolders(ws.engine.config);
-    expect(folders).toEqual(["decisions", "proposals", "evidence"]);
-    // 2 initiatives * 3 role folders + 1 reports dir
+describe("getSourceDirs", () => {
+  it("yields every type folder for every initiative plus the shared reports dir", () => {
+    const dirs = getSourceDirs(ws.engine);
+    const folders = allTypeFolders(ws.engine.config);
+    expect(folders).toEqual(["decisions", "proposals", "evidence", "context", "plan"]);
+    // 2 initiatives * 5 type folders + 1 reports dir
     expect(dirs.length).toBe(2 * folders.length + 1);
     for (const sub of folders) {
       expect(dirs).toContain(join(initiativeDir(ws.sourceRoot, "my-initiative"), sub));
       expect(dirs).toContain(join(initiativeDir(ws.sourceRoot, "other-initiative"), sub));
     }
     expect(dirs).toContain(ws.engine.reportsRoot);
-  });
-
-  it("does not include the non-scanned context subdir", () => {
-    expect(getDefaultScanDirs(ws.engine)).not.toContain(join(initiativeDir(ws.sourceRoot, "my-initiative"), "context"));
   });
 });
 
@@ -209,29 +196,22 @@ describe("fileExists", () => {
 });
 
 describe("collectFiles", () => {
-  it("recursively collects markdown, skipping SKIP_FILES matches", async () => {
+  it("recursively collects markdown", async () => {
     const files = await collectFiles(decisionsDir);
-    // README.md and _template-adr.md are skipped; the two nested ADRs remain.
     expect(files.length).toBe(2);
     expect(files.some(f => f.endsWith("ADR-PROJ-0001-alpha.md"))).toBe(true);
     expect(files.some(f => f.endsWith("ADR-PROJ-0002-beta.md"))).toBe(true);
-    expect(files.some(f => f.endsWith("README.md"))).toBe(false);
-    expect(files.some(f => f.endsWith("_template-adr.md"))).toBe(false);
   });
 
   it("returns an empty array for a non-existent directory", async () => {
     expect(await collectFiles(join(ws.sourceRoot, "nope"))).toEqual([]);
   });
 
-  it("honors a custom skip pattern that REPLACES the default", async () => {
-    // A custom skip overrides SKIP_FILES entirely: /alpha/ drops the alpha ADR,
-    // but README.md / _template-adr.md (default-skipped) now reappear.
+  it("honors a skip pattern", async () => {
     const files = await collectFiles(decisionsDir, /alpha/);
     expect(files.some(f => f.endsWith("ADR-PROJ-0001-alpha.md"))).toBe(false);
     expect(files.some(f => f.endsWith("ADR-PROJ-0002-beta.md"))).toBe(true);
-    expect(files.some(f => f.endsWith("README.md"))).toBe(true);
-    expect(files.some(f => f.endsWith("_template-adr.md"))).toBe(true);
-    expect(files.length).toBe(3);
+    expect(files.length).toBe(1);
   });
 });
 
@@ -293,8 +273,8 @@ describe("findFileById", () => {
     expect(await findFileById(ws.engine, "ADR-PROJ-9999")).toBeNull();
   });
 
-  it("does not find a context doc via the default scan dirs (context is not scanned)", async () => {
-    expect(await findFileById(ws.engine, "CONTEXT-GLOSSARY")).toBeNull();
+  it("finds a context doc, because context/ is a type folder", async () => {
+    expect((await findFileById(ws.engine, "CONTEXT-GLOSSARY"))?.frontmatter.id).toBe("CONTEXT-GLOSSARY");
   });
 
   it("honors explicit scan dirs", async () => {
@@ -319,7 +299,7 @@ describe("type folders come from the configuration", () => {
       local.writeRaw(join(local.root, "docs-mcp.config.json"), JSON.stringify(config));
       local.reloadConfig();
       local.addInitiative("my-initiative");
-      const dirs = getDefaultScanDirs(local.engine);
+      const dirs = getSourceDirs(local.engine);
       expect(dirs).toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "adrs"));
       expect(dirs).not.toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "decisions"));
     } finally {

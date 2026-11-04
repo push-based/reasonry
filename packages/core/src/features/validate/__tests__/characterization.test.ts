@@ -83,8 +83,8 @@ function srcRel(...parts: string[]): string {
 }
 
 // ── 1. Which files the source walk actually reaches ──────────────────────────
-// getDefaultScanDirs + collectFiles + SKIP_FILES together decide the corpus. A
-// glob library swap re-decides all three at once, so pin the boundary explicitly.
+// getSourceDirs + collectFiles decide the corpus: every Markdown file in a type folder is
+// a document (decision 26). A glob library swap re-decides both, so pin the boundary.
 
 describe("validateSourceCore — corpus walk boundaries", () => {
   let ws: TempWorkspace;
@@ -95,7 +95,7 @@ describe("validateSourceCore — corpus walk boundaries", () => {
 
   afterEach(() => ws.cleanup());
 
-  it("scans decisions/proposals/evidence recursively, reports a nested folder, and skips template/audit/readme names", async () => {
+  it("scans type folders recursively, reports a nested folder, and holds every Markdown file to the schema", async () => {
     ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
     ws.writeSource(`${INIT}/decisions/nested/deeper/ADR-PROJ-0002-b.md`, adr({ id: "ADR-PROJ-0002" }));
     ws.writeSource(
@@ -103,27 +103,20 @@ describe("validateSourceCore — corpus walk boundaries", () => {
       adr({ doc_type: "rfc", id: "RFC-PROJ-0001", status: "open" }),
     );
 
-    // Skipped by SKIP_FILES — each would raise "No YAML frontmatter found" if read.
-    for (const name of [
-      "_template-adr.md",
-      "AUDIT-2026.md",
-      "TAGGING-SYSTEM.md",
-      "README.md",
-      "frontmatter-values.md",
-    ]) {
+    // Names the engine used to skip are documents like any other.
+    for (const name of ["_template-adr.md", "README.md"]) {
       ws.writeRaw(join(ws.sourceRoot, INIT, "decisions", name), "# junk, no frontmatter\n");
     }
     // Not markdown at all.
     ws.writeRaw(join(ws.sourceRoot, INIT, "decisions", "notes.txt"), "not markdown");
-    // SKIP_FILES is case-sensitive: the same prefix in lowercase is NOT skipped.
-    ws.writeRaw(join(ws.sourceRoot, INIT, "decisions", "audit-log.md"), "# junk, no frontmatter\n");
 
     const result = await validateSourceCore(ws.engine);
 
-    expect(result.totalFiles).toBe(4);
-    expect(result.totalErrors).toBe(2);
+    expect(result.totalFiles).toBe(5);
+    expect(result.totalErrors).toBe(3);
     expect(result.issues.map(i => [i.file, i.errors])).toEqual([
-      [srcRel(INIT, "decisions", "audit-log.md"), ["No YAML frontmatter found"]],
+      [srcRel(INIT, "decisions", "README.md"), ["No YAML frontmatter found"]],
+      [srcRel(INIT, "decisions", "_template-adr.md"), ["No YAML frontmatter found"]],
       [
         srcRel(INIT, "decisions", "nested", "deeper", "ADR-PROJ-0002-b.md"),
         [
@@ -133,7 +126,7 @@ describe("validateSourceCore — corpus walk boundaries", () => {
     ]);
   });
 
-  it("never reaches context/ or plan/ — those dirs are outside the default scan set", async () => {
+  it("reaches context/ and plan/ like every other type folder", async () => {
     ws.writeSource(
       `${INIT}/context/CONTEXT-GLOSSARY.md`,
       adr({ doc_type: "context", id: "CONTEXT-GLOSSARY", status: "bogus-status" }),
@@ -142,22 +135,16 @@ describe("validateSourceCore — corpus walk boundaries", () => {
       `${INIT}/plan/PLAN-ROLLOUT.md`,
       adr({ doc_type: "plan", id: "PLAN-ROLLOUT", status: "bogus-status" }),
     );
-    // Control, so that "0 findings" cannot also mean "the walk reached nothing at all":
-    // a sibling under decisions/ IS read, and its identical invalid status IS reported.
     ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ status: "bogus-status" }));
 
     const result = await validateSourceCore(ws.engine);
 
-    // Three documents carry an invalid status; only the one under decisions/ is read.
-    expect(result.totalFiles).toBe(1);
-    expect(result.totalErrors).toBe(1);
-    expect(result.issues.map(i => i.id)).toEqual(["ADR-PROJ-0001"]);
+    expect(result.totalFiles).toBe(3);
+    expect(result.issues.map(i => i.id)).toEqual(["ADR-PROJ-0001", "CONTEXT-GLOSSARY", "PLAN-ROLLOUT"]);
   });
 
-  // The source validator excludes evidence/raw the same way find_references does, so the
-  // two walkers agree: a raw capture that happens to carry frontmatter is not held to the
-  // full document schema.
-  it("skips documents under evidence/raw/, like find_references", async () => {
+  // Raw material lives outside the type folders; evidence/raw is a nested folder like any other.
+  it("reports a document under evidence/raw/ as a nested folder", async () => {
     ws.writeSource(
       `${INIT}/evidence/raw/EVID-PROJ-0001-capture.md`,
       adr({
@@ -169,8 +156,8 @@ describe("validateSourceCore — corpus walk boundaries", () => {
 
     const result = await validateSourceCore(ws.engine);
 
-    expect(result.totalFiles).toBe(0);
-    expect(result.issues).toEqual([]);
+    expect(result.totalFiles).toBe(1);
+    expect(result.issues[0].errors.some(e => e.startsWith("Nested folder"))).toBe(true);
   });
 
   it("includes source/reports/ in the same walk as the initiative dirs", async () => {
@@ -961,7 +948,7 @@ describe("buildXrefIndex — document identity rules", () => {
     expect(validateXrefsCore(ws.engine).totalDocuments).toBe(1);
   });
 
-  it("does not index a skipped filename, so links to its id dangle", () => {
+  it("indexes a document whatever its filename, so links to its id resolve", () => {
     ws.writeRaw(
       join(ws.sourceRoot, INIT, "decisions", "_template-adr.md"),
       "---\nid: ADR-PROJ-0002\ndoc_type: adr\ntitle: Template\nstatus: accepted\n---\nBody\n",
@@ -972,8 +959,8 @@ describe("buildXrefIndex — document identity rules", () => {
 
     const result = validateXrefsCore(ws.engine);
 
-    expect(result.totalDocuments).toBe(1);
-    expect(result.issues.map(i => i.message)).toEqual(["links references unknown ID: ADR-PROJ-0002"]);
+    expect(result.totalDocuments).toBe(2);
+    expect(result.issues).toEqual([]);
   });
 
   it("ignores a document with frontmatter but no id — its own links are never checked", () => {
