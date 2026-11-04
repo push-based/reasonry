@@ -10,8 +10,9 @@ This repository holds three parts that work together:
   `evals/workspace/` is the workspace the evals run in.
 
 This document describes how the three parts divide the work and why. It replaces the decision log
-of the decoupling refactor that ended on November 4, 2026. The log, its numbered decisions, and the
-refactor's state document are in the git history before the commit that added this file.
+of the decoupling refactor that ended on November 4, 2026. The log and the
+refactor's state document aren't in this repository's history: a rewrite on November 4, 2026,
+removed them with the rest of the repository's Russian text.
 
 ## Principles
 
@@ -276,59 +277,6 @@ bays.
 
 For how to run each, see [Run the evals](CONTRIBUTING.md#run-the-evals).
 
-## Open items
+## Open work
 
-These items are known and not done:
-
-- **Releases.** The engine and the plugin release through Nx release, the plugin in its own release
-  group, with a step that copies the plugin's version into `plugin.json`. Until `@docs-mcp/cli` is
-  on npm, the plugin's server starts only where the project installed the engine, and the `$schema`
-  URL in the preset doesn't resolve.
-- **Two Markdown parsers.** `gray-matter` reads frontmatter and `mdast-util-from-markdown` parses
-  bodies; decide whether to keep one, and what `kernel/md/yaml.ts` is for.
-- **`docs-mcp viz`** loads d3, marked, DOMPurify, and Google Fonts from a CDN and doesn't work
-  offline.
-- **The server's name and version** come from the `package.json` in the workspace folder
-  (`readPackageInfo` in `packages/host/src/config.ts`), not from the engine.
-- **`find_references`** uppercases frontmatter values but compares them with the target ID as
-  given, so a namespaced ID such as `test-initiative/CHARTER` never matches (`refs.ts`).
-- **`--help` on a command.** Only `docs-mcp --help` and `docs-mcp init --help` print usage.
-  `check`, `graph`, `compile`, and `viz` exit with an uncaught `ERR_PARSE_ARGS_UNKNOWN_OPTION`
-  stack trace; `validate`, `migrate`, and `upsert` report an unknown option; `serve` ignores the
-  flag and starts.
-- **MCP TypeScript SDK v2 enhancements.** The engine moved to `@modelcontextprotocol/server` 2.4
-  and serves both protocol revisions through `serveStdio`, but adopts none of the optional
-  features in the "Enhancements" section of the SDK's upgrade guide.
-- **Reading briefs outside the project.** The skills read their briefs from the plugin's folder,
-  outside the workspace. A headless `claude -p` run can't read them without `--add-dir`; an
-  interactive session asks for permission.
-- **Engine checks the skills lean on but the engine lacks:** `validate` checks links to
-  `superseded` documents but not to other statuses that aren't `live`; `list_documents` has no date
-  filter; `scaffold_document` creates only ADRs, RFCs, and evidence.
-- **Low findings of the skill review** (November 4, 2026), left as they were:
-  - `maintain-source`: a first intake run has no tracking-file entry to copy; a second gate run
-    after a deferral has no recording rule; the stakeholders row asks for a name, not a role;
-    stale step numbers in the intake triager brief; the scaffold step doesn't name the values or
-    explain `evid` against `evidence`; the ADR guide says `validate` wants a 3-sentence summary;
-    the self-consistency brief lost its rule for recovering after context compaction.
-  - `maintain-knowledge`: refresh doesn't set `generated.by`; removal goes in a batch though
-    `conversation.md` lists removing as one question; guidance on `title` and `summary` was lost;
-    export has no rule for a failing check, no spec-version check, and lost three small sourcing
-    rules.
-  - `sweep-corpus`: report actions don't name the mode that applies them; the old list of rows
-    that reverse a recommendation is gone; the triager's `notes` field isn't declared; the
-    group-reader method never calls `query_graph status` for `graph_fresh`; two consolidation rules
-    and two pairwise drift rows have no home; the claim-auditor hand-off reads as if the caller
-    extracts figures; `(<doc_type>, <status>)` citation qualifiers aren't checked; the claim
-    auditor names `accepted` and lost "latest by `date`"; two artifact sourcing rules are gone; the
-    cross-initiative pair search has no bound.
-  - `research-topic`: Phase 7 lists only part of create mode; the brief template's example puts a
-    superseded EVID in the inventory; `tension-test.md` still says "the auditor"; a report lookup
-    names `open`.
-  - `bootstrap-initiative` and `migrate-initiative`: `bootstrap-initiative` doesn't load
-    `corpus-maintenance` first, doesn't check that the tag vocabulary has a `topic/*` and a `kind/*`
-    value, sets `recommends` to `[]` where the old skill used `["summary"]`, dropped the
-    `provenance/*` facet, and doesn't tell the person that `graph.json` changed; a copied
-    initiative isn't checked for a taken slug or prefix; nothing tells a maintainer how a consumer
-    gets the activation stanza; and with `author-output-document` gone, the preset's `AGENTS.md`
-    lets a deliverable cite a draft ADR, a plan, or a report.
+[BACKLOG.md](BACKLOG.md) lists what is known and not done, in priority order.
