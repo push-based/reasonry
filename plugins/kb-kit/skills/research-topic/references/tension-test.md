@@ -48,7 +48,7 @@ These are the cases that most often get mislabelled. None of them is a tension.
 | One document sharpens another | A refinement — `refined_by` on the older one where it was formalised. Both hold; there is no choice to make. |
 | One document replaced another | `succeeded_by` plus a retired status. Cite the successor — walk the chain to the live tip — and move on. |
 | One document was *partly* overtaken | `succeeded_by` with the older document still live. Both govern, and the older one's body banner says which part each owns. Not an axis. The exception worth looking for: a banner that never assigns the part actually in dispute — then nothing has settled it, and it is a real axis with the framing already half-written. |
-| Both restate the same decision | Redundancy — a consolidation candidate, not a decision input. Dispatch `corpus-redundancy-scanner` and route it to `maintain-source`. |
+| Both restate the same decision | Redundancy — a consolidation candidate, not a decision input. Route it to `sweep-corpus`. |
 | Differently-scoped guidance that co-exists | Scoped overlap. Real, worth noting in the inventory, but nobody has to choose. |
 | A difference you cannot trace to a decision someone has to make | A difference. Not every difference is a decision. |
 
@@ -56,7 +56,7 @@ These are the cases that most often get mislabelled. None of them is a tension.
 
 ## Classifying with the auditor's vocabulary
 
-`corpus-contradiction-auditor` already returns a classification per finding, and the brief should
+The group-reading brief already returns a classification per finding, and the brief should
 reuse it rather than invent a parallel scheme:
 
 | Auditor classification | Means | Brief treatment |

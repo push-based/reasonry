@@ -1,6 +1,6 @@
 # Phase 7: Elicit
 
-Turn the brief's axes into a set of settled positions, one axis at a time, so `maintain-source` create mode can write the document without re-deriving the decisions.
+Turn the brief's axes into settled positions, one axis at a time, then write the ADRs in `draft` that record them.
 
 This phase presents axes and their costs. It leaves the settling to the human: every axis ends at a human answer.
 
@@ -33,7 +33,7 @@ Where an axis's answer depends on the current state of the repository or corpus,
 
 An axis argued in the abstract that live state has already settled is not a question; it is a retirement (Step 4).
 
-Useful groundings: `list_documents` for how many records hold a position, `query_graph` with `command: "centrality"` for whether a cited document is load-bearing, filesystem reads for real sizes and counts. Record what you read and the value you found, so the answer's grounding survives into the decision set.
+Useful groundings: `list_documents` for how many records hold a position, `query_graph` with `command: "centrality"` for whether a cited document is load-bearing, filesystem reads for real sizes and counts. Record what you read and the value you found, so the answer's grounding survives into the ADR.
 
 ## Step 3: Ask One Axis
 
@@ -67,7 +67,7 @@ Rules that make the presentation honest:
 - **Mark invented options.** Any option not traceable to an admissible source is labelled **invented**. An RFC establishes only that an open question exists — never what is true.
 - **A recommendation must carry its own cost.** A recommendation stated without what it costs is the framing failure this phase exists to gate.
 
-Then **STOP and wait for an answer.** Do not proceed to the next axis, and do not answer on the human's behalf if the reply is ambiguous — ask again.
+Then **wait for the answer** ([conversation.md](../../maintain-source/references/conversation.md)). Don't move to the next axis, and don't answer on the human's behalf if the reply is ambiguous — ask again.
 
 ## Step 4: Record, Then Re-derive
 
@@ -77,19 +77,29 @@ After each answer:
 2. Re-derive the remaining axes. An answer may have made a later axis moot, narrowed its branches, or created a new axis the brief did not contain.
 3. **Retirement rule.** Retire an axis without asking it only when live state or an already-settled answer makes every branch inapplicable — not when one branch merely looks better. Retirement needs a stated reason and the evidence behind it; it is a recorded outcome, not a skip. Where "inapplicable" is a judgement call rather than a fact you read, ask the axis instead of retiring it.
 
-## Step 5: Emit the Decision Set
+## Step 5: Decide How Many ADRs
 
-Fill [decision-set-template.md](../assets/decision-set-template.md) and write it to `source/raw/YYYY-MM-DD-<topic-slug>-decisions.md`, alongside the brief.
+The settled positions decide the count: one ADR per decision a reader could adopt or reverse on its
+own. Positions that only make sense together are one ADR. Propose the cut, with each ADR's title and
+the axes it carries, as one question, and wait for the answer.
 
-`source/raw/` is staging and is not scanned into the graph, so writing there publishes nothing. **The decision set is an input to create mode, never a record of the decision.** Only the ADR/RFC is the record. Do not link it from any document's frontmatter or body — a created artifact stands alone and never links back to the staging material it came from.
+## Step 6: Write the ADRs in `draft`
 
-## Step 6: Hand Off to Create Mode
+Write each ADR with `maintain-source` create mode: its type check, its preflight against existing
+documents, `scaffold_document`, and the ADR body guide. Two rules come from this phase:
 
-Present the settled set and route to `maintain-source` create mode, which consumes it directly. Do not write the document here.
+- **Context** records the axes the ADR settles, the branch taken on each, and what the corpus held
+  on each side, with IDs. A position with no admissible source behind it is marked 💡 **Invented.**
+  in the Decision point that states it.
+- Retired and deferred axes go into Alternatives Considered or Open Questions, never dropped.
+
+Set `links` to the sources each ADR rests on, and `resolves` when it answers an open RFC. The ADRs
+stay in `draft`. Tell the person that each one is accepted through the challenge gate in
+`maintain-source` transition.
 
 ## Exit criteria
 
-Every axis is settled, retired with a stated reason, or explicitly deferred. The decision set is written to `source/raw/`, and the handoff names how many documents it calls for.
+Every axis is settled, retired with a stated reason, or explicitly deferred. The ADRs are written in `draft`, and `validate` reports no errors for them.
 
 ## Stopping Rules
 
@@ -102,14 +112,13 @@ Every axis is settled, retired with a stated reason, or explicitly deferred. The
 | Not this | Why |
 | --- | --- |
 | Settle an axis on the human's behalf | Every axis ends at a human answer. The phase presents and asks. |
-| Write the ADR/RFC/EVID | `maintain-source` create mode. The decision set is its input. |
-| Produce a document of record | The decision set lives in `source/raw/` and is never published or linked. |
-| Write graph links | Link vocabulary is a schema decision, not an elicitation output. |
+| Accept the ADRs | The challenge gate in `maintain-source` transition. |
+| Write an RFC or EVID | `maintain-source` create mode. |
 | Re-run the research | No brief and no axis map ⇒ run Phases 1–6. |
 
 ## Cost, Stated Plainly
 
-This phase STOPs once per axis. A seven-axis brief STOPs seven times. That is the price of the sequencing benefit — answering one axis reshapes the next — and it is deliberate. If the human wants the axes batched, the sequencing benefit is what they are trading away; say so and let them choose.
+This phase stops once per axis. A seven-axis brief stops seven times. That is the price of the sequencing benefit — answering one axis reshapes the next — and it is deliberate. If the human wants the axes batched, the sequencing benefit is what they are trading away; say so and let them choose.
 
 ## Quality Checklist
 
@@ -123,14 +132,14 @@ This phase STOPs once per axis. A seven-axis brief STOPs seven times. That is th
 - [ ] One axis per question; scope restated before each
 - [ ] Remaining axes re-derived after every answer
 - [ ] Retirements carry a stated reason and its evidence
-- [ ] Decision set written to `source/raw/`, unlinked from the graph
+- [ ] ADR count agreed with the person
+- [ ] ADRs written in `draft` through create mode, with invented positions marked and retired axes kept
 
 ## Returns
 
 | Field | Value |
 | --- | --- |
-| Decision set | the path written under `source/raw/` |
+| ADRs | the IDs written, each in `draft` |
 | Axes | settled, retired with a reason, or deferred — counted and listed |
-| Document count | how many ADRs/RFCs/EVIDs the handoff calls for |
 | Grounding split | how many settled positions are inherited, and how many invented |
-| Next step | `maintain-source` create mode, or "nothing to decide" |
+| Next step | the challenge gate for each ADR, or "nothing to decide" |

@@ -54,7 +54,7 @@ Three top-level fields do carry a claim, and they are followed at any depth, bef
 Reverse links are never authored — the graph synthesizes them — so the inbound side of each of these
 comes from `find_references` or `query_graph`, never from reading the newer document's frontmatter.
 
-One case to read carefully: `succeeded_by` present with a **live** status (`accepted` / `documented`)
+One case to read carefully: `succeeded_by` present with a **live** status (`live: true` in `get_config`)
 is a *partial* supersession. Both documents govern, and only the older one's body banner says where
 the line falls. Take both into the working set and take the banner with them.
 
@@ -101,8 +101,8 @@ Prune reasons worth naming:
 | `hub` | High degree; read as context, not expanded through |
 | `off-boundary` | Outside the decision boundary set in Phase 1 |
 | `saturated` | Reached, but its claims already appear in the working set |
-| `inadmissible` | Non-accepted ADR, plan, or report — cannot ground a claim |
-| `stale` | Superseded or archived, and its `succeeded_by` chain was walked — the live tip is in the set instead |
+| `inadmissible` | An ADR in its first status, a plan, or a report — cannot ground a claim |
+| `stale` | In a status that isn't `live`, and its `succeeded_by` chain was walked — the live tip is in the set instead |
 
 Note that `stale` is a prune of the *document*, never of the edge that reaches it: rule 0 still
 applies, and the successor must be in the set before the original can be dropped.
