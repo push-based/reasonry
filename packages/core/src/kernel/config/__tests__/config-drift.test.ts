@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DOC_TYPES } from "../../doc/constants.js";
 import { DocumentsSchema, SearchConfigSchema, TemplatesSchema } from "../schema.js";
+import { presetDir } from "../preset.js";
 
 // Guards config ↔ code drift for the GLOBAL vocabularies (doc types, statuses)
 // AND the search field set + governance knobs (statusPenalties, minScore).
@@ -18,9 +19,12 @@ interface SearchBlock {
   wholeQueryWeight?: number;
 }
 
-const rawConfig = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, "../../../../../..", "evals/workspace/docs-mcp.config.json"), "utf-8"),
-) as {
+// The preset holds the shipped configuration; the eval workspace is a copy of it.
+const readConfig = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
+const presetConfigPath = resolve(presetDir(), "docs-mcp.config.json");
+const evalConfigPath = resolve(import.meta.dirname, "../../../../../..", "evals/workspace/docs-mcp.config.json");
+
+const rawConfig = readConfig(presetConfigPath) as {
   documents: { types: string[]; validStatuses: string[]; links?: string[] };
   search: SearchBlock;
   templates?: Record<string, unknown>;
@@ -36,6 +40,9 @@ const sorted = (a: readonly string[]) => [...a].sort();
 const byField = (fs: SearchBlock["fields"]) => [...fs].sort((a, b) => a.field.localeCompare(b.field));
 
 describe("config ↔ code drift guard", () => {
+  it("the eval workspace carries the preset's configuration", () => {
+    expect(readConfig(evalConfigPath)).toEqual(readConfig(presetConfigPath));
+  });
   it("runtime config types == DOC_TYPES", () => {
     expect(sorted(runtime.types)).toEqual(sorted(DOC_TYPES));
   });

@@ -6,10 +6,11 @@
 //
 // NOTE: not a `*.test.ts` file, so vitest does not collect it as a suite.
 
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { TemplatesSchema } from "@docs-mcp/core/kernel/config/schema.js";
+import { presetDir } from "@docs-mcp/core/kernel/config/preset.js";
+import type { DocsMcpConfig } from "@docs-mcp/core/kernel/config/schema.js";
 import { createEngineFromDir } from "@docs-mcp/host/engine.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 
@@ -47,9 +48,14 @@ export function doc(frontmatter: Record<string, unknown>, body = ""): string {
   return `---\n${toYaml(frontmatter)}\n---\n\n${body}\n`;
 }
 
-/** Body-template contracts, read from the Zod defaults — a TempWorkspace writes a
- *  config carrying only `roots`, so `templates` always falls through to these. */
-const TEMPLATE_CONTRACTS = TemplatesSchema.parse(undefined);
+/** The configuration of the engine's workspace preset, parsed fresh on each call. */
+export function presetConfig(): DocsMcpConfig {
+  return JSON.parse(readFileSync(join(presetDir(), "docs-mcp.config.json"), "utf-8")) as DocsMcpConfig;
+}
+
+/** Body-template contracts, read from the preset — a TempWorkspace writes the preset's
+ *  configuration, so these are the templates its engine enforces. */
+const TEMPLATE_CONTRACTS = presetConfig().templates;
 
 /**
  * Append any required H2 section the body does not already carry.
@@ -89,11 +95,8 @@ export class TempWorkspace {
     mkdirSync(this.sourceRoot, { recursive: true });
     mkdirSync(join(this.root, "source", "reports"), { recursive: true });
     mkdirSync(this.wikiRoot, { recursive: true });
-    // Roots are relative → resolved against the workspace root by the engine.
-    writeFileSync(
-      join(this.root, "docs-mcp.config.json"),
-      JSON.stringify({ roots: { source: "source/initiatives", wiki: "wiki" } }, null, 2),
-    );
+    // The preset's configuration, whose roots are relative to the workspace root.
+    writeFileSync(join(this.root, "docs-mcp.config.json"), JSON.stringify(presetConfig(), null, 2));
 
     this.engine = createEngineFromDir(this.root);
   }

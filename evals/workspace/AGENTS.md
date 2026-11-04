@@ -101,7 +101,6 @@ session's related changes into one entry.
   reasoning it held is usually still worth reading.
 - **`execute: true` on a mutation the request did not clearly call for.** Mutation tools default to
   dry-run; keep it that way until the change is agreed.
-- **Editing `plugins/kb-kit/`.** That is operating procedure, not corpus content.
 - **Adding a tag outside an initiative's vocabulary.** It needs a manifest change first.
 
 ## When a rule here does not fit

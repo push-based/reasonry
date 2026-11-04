@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkTemplateConformance, countSentences, extractH2 } from "../template.js";
-import { TemplatesSchema } from "../../../kernel/config/schema.js";
+import { presetConfig } from "@docs-mcp/test-utils";
 
-const CONTRACTS = TemplatesSchema.parse(undefined);
+const CONTRACTS = presetConfig().templates;
 
 /** Build an ADR body carrying exactly the sections named. */
 function adrBody(sections: string[], filler = "Prose."): string {

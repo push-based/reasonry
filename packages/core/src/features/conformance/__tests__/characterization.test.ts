@@ -18,13 +18,12 @@ import { join } from "node:path";
 import { numericCell, plainInline, totalRowIndex, type NumericCell } from "../markdown.js";
 import { checkTableTotals, checkStatedCounts } from "../self-consistency.js";
 import { checkTemplateConformance, extractH2 } from "../template.js";
-import { TemplatesSchema } from "../../../kernel/config/schema.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 
 const md = (...lines: string[]) => lines.join("\n");
 
-/** The shipped contracts, read from the schema so no test depends on the ambient cwd. */
-const CONTRACTS = TemplatesSchema.parse(undefined);
+/** The shipped contracts, read from the preset so no test depends on the ambient cwd. */
+const CONTRACTS = presetConfig().templates;
 
 describe("plainInline — markup stripped to bare text", () => {
   it("unwraps emphasis, code, strikethrough and inline links", () => {
