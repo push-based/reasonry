@@ -16,7 +16,7 @@ import { TempWorkspace, doc } from "@docs-mcp/test-utils";
 //     raw.length - body.length, so any change to how the frontmatter/body split is
 //     produced (remark/mdast, the yaml package) shifts every reported line number;
 //   * which files the scan reaches: every Markdown file with frontmatter in a type
-//     folder, nested ones included (decision 26) — the future tinyglobby walker must
+//     folder, nested ones included — the future tinyglobby walker must
 //     reproduce this exactly;
 //   * case sensitivity, duplicate entries, and unknown refType — the quiet
 //     zero-result paths, where a regression produces no error at all;

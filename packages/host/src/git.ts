@@ -186,7 +186,7 @@ export function ignoredRevisions(root: string): Set<string> {
 
 /**
  * When each file under `paths` last changed in git, as an ISO date-time, by path relative
- * to `root` (decision 21). Commits in `.git-blame-ignore-revs` don't count, so a
+ * to `root`. Commits in `.git-blame-ignore-revs` don't count, so a
  * migration commit doesn't make every document look changed. The history is read with
  * one `git log` and kept for 30 seconds, as long as the document store keeps its cache.
  * Outside a work tree every answer is undefined.

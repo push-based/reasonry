@@ -1,5 +1,5 @@
 /**
- * Step `changelogs`: initiative changelogs go (decision 20). `transition_status` no longer
+ * Step `changelogs`: initiative changelogs go. `transition_status` no longer
  * writes them, and git records what changed. A changelog holds history someone wrote by
  * hand, so each one asks, keyed by its path: answer `delete` to remove it or `keep` to
  * leave it (the engine doesn't read it).

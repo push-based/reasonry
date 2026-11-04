@@ -1,13 +1,13 @@
 /**
- * The eval workspace and the migration agree (stage 2 of refactor-state.md).
+ * The eval workspace and the migration agree.
  *
  * 1. evals/workspace/ is the engine's preset plus the test initiative and its raw
  *    material: no other file differs.
  * 2. Migrating the frozen legacy workspace with the recorded answers reproduces
  *    evals/workspace/, except for the files evals/fixtures/legacy-workspace.manual-edits.md
  *    lists, and a second run changes nothing.
- * 3. A legacy initiative copied into a migrated workspace migrates the same way (decision 28,
- *    deviation O12): `migrate` on the workspace root covers it, with no initiative mode.
+ * 3. A legacy initiative copied into a migrated workspace migrates the same way:
+ *    `migrate` on the workspace root covers it, with no initiative mode.
  */
 import { describe, it, expect, afterAll } from "vitest";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";

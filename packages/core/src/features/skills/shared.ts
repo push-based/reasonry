@@ -1,7 +1,7 @@
 /**
  * Shared sourcing-integrity rules, interpolated into every skill body so that an agent
  * receives them no matter which skill it loads first. They are the engine's copy of the
- * rule against false absence (decisions 12 and 57): the workspace's AGENTS.md holds only
+ * rule against false absence: the workspace's AGENTS.md holds only
  * local rules.
  *
  * Single source of truth: edit here, not in the individual skill bodies.

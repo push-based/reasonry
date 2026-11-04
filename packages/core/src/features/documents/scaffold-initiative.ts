@@ -1,5 +1,5 @@
 /**
- * Initiative scaffolding (decision 16): copy the workspace's own `templates/initiative/`
+ * Initiative scaffolding: copy the workspace's own `templates/initiative/`
  * into `<source>/<slug>/` and fill its placeholders: `{{name}}`, `{{prefix}}`, `{{slug}}`,
  * `{{domain}}`, and `{{date}}`. A value inside a double-quoted JSON or YAML string is
  * escaped for it. Type folders are not created: `scaffold_document` creates a folder when

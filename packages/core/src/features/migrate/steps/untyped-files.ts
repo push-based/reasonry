@@ -1,5 +1,5 @@
 /**
- * Step `untyped-files`: every Markdown file in a type folder is a document (decision 26),
+ * Step `untyped-files`: every Markdown file in a type folder is a document,
  * so a file there without frontmatter asks, keyed by its path:
  *
  * - a date `YYYY-MM-DD` gives the file the frontmatter of the folder's named type, such as

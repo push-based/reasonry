@@ -5,7 +5,7 @@ import { SKILLS, listSkillNames, getSkillByName, skillsFor } from "../index.js";
 // ── Registry ────────────────────────────────────────────────────────────────
 
 describe("skill registry", () => {
-  it("ships three skills, and the external server serves two of them (decision 61)", () => {
+  it("ships three skills, and the external server serves two of them", () => {
     expect(listSkillNames()).toEqual(["corpus-navigation", "reporting-issues", "corpus-maintenance"]);
     expect(skillsFor("external").map(s => s.name)).toEqual(["corpus-navigation", "reporting-issues"]);
     expect(skillsFor("internal").map(s => s.name)).toEqual(listSkillNames());
@@ -25,7 +25,7 @@ describe("skill registry", () => {
   });
 });
 
-// ── Bodies come from the configuration (decision 60) ────────────────────────
+// ── Bodies come from the configuration ────────────────────────
 
 describe("skill bodies", () => {
   it("list the workspace's own statuses, and only those", () => {

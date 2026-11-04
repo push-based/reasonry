@@ -1,6 +1,6 @@
 /**
  * Step `okf-pages`: store the wiki's pages as Open Knowledge Format v0.2 concepts
- * (decisions 54, 22, and 23).
+ *.
  *
  * The configuration gains a `wiki` block that lists the page types the engine had built in,
  * with their folders and default intents. Each page then changes like this:

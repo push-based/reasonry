@@ -139,7 +139,7 @@ export const IdRuleSchema = z.strictObject({
 });
 
 /**
- * One document type (decision 82). The roles in ROLES carry engine behaviour and must be
+ * One document type. The roles in ROLES carry engine behaviour and must be
  * present; any other type is the workspace's own. `folder` is the type's folder inside an
  * initiative; a type without one lives outside initiatives (reports, in the reports root).
  * The first status is the one a new document starts in.
@@ -198,7 +198,7 @@ export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((ty
 });
 
 /**
- * One type of wiki page (decision 54). A page of the type lives in `folder` under the
+ * One type of wiki page. A page of the type lives in `folder` under the
  * wiki root, or is named `file` inside an initiative's folder, and its `intent` is the
  * default the page's own `intent` is checked against.
  */
@@ -234,7 +234,7 @@ export type DocsMcpConfig = z.infer<typeof DocsMcpConfigSchema>;
 export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 
 /**
- * Per-initiative manifest: source/initiatives/<slug>/initiative.json (decision 9). Holds
+ * Per-initiative manifest: source/initiatives/<slug>/initiative.json. Holds
  * what varies by initiative: its name, its ID prefix, the work it governs, its tag
  * vocabulary, recommended frontmatter fields, and its hook module. A folder under the source root is an
  * initiative exactly when it holds this file. `slug` is injected by the loader from the
@@ -246,7 +246,7 @@ export const InitiativeConfigSchema = z.strictObject({
   // The initiative's part of every numbered ID: "VT" in ADR-VT-0001 and RFC-VT-0003.
   prefix: z.string().regex(/^[A-Z][A-Z0-9]*$/, "Expected upper-case letters and digits, such as VT"),
   // One phrase on which work needs the knowledge base: the domain of the KB-01 rule that
-  // get_activation hands to consumers (decision 58).
+  // get_activation hands to consumers.
   domain: z.string().min(1),
   tags: z.array(z.string()),
   recommends: z.array(z.string()),

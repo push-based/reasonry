@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { DocsMcpConfigSchema } from "../schema.js";
 import { presetDir } from "../preset.js";
 
-// The preset is the only place configuration values live (decision 7). These checks keep
+// The preset is the only place configuration values live. These checks keep
 // the preset valid against the schema, keep the code's fixed vocabularies in step with
 // it, and keep the eval workspace a copy of it. Tag vocabularies are per-initiative and
 // covered by tag-vocab.test.ts.

@@ -21,7 +21,7 @@ export interface TransitionOptions {
    */
   succeededBy?: string[];
   /**
-   * Why a document is superseded with no successor (decision 45). Written into the body's
+   * Why a document is superseded with no successor. Written into the body's
    * banner; required when `toStatus` is "superseded" and `succeededBy` is empty.
    */
   reason?: string;
@@ -223,7 +223,7 @@ async function transitionCore(engine: Engine, opts: TransitionOptions): Promise<
     actions.push({ description: `Add superseded notice with the reason after frontmatter` });
   }
 
-  // The status lives in the frontmatter only (decision 27): the file stays where it is.
+  // The status lives in the frontmatter only: the file stays where it is.
   const newPath = doc.path;
 
   if (execute) {

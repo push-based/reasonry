@@ -99,7 +99,7 @@ export async function graphCore(engine: Engine, command: string, opts?: GraphQue
       };
     case "clusters": {
       const result = louvainClusters(graph.nodes, graph.edges, initiativeFilter);
-      // Clusters without a decision (decision 44): documents of one type, in live statuses,
+      // Clusters without a decision: documents of one type, in live statuses,
       // that no document of another type in the given statuses joins.
       const { type, withoutType } = opts ?? {};
       if (withoutType && !type) throw new Error('"type" is required with "without_type"');

@@ -85,7 +85,7 @@ function srcRel(...parts: string[]): string {
 
 // ── 1. Which files the source walk actually reaches ──────────────────────────
 // getSourceDirs + collectFiles decide the corpus: every Markdown file in a type folder is
-// a document (decision 26). A glob library swap re-decides both, so pin the boundary.
+// a document. A glob library swap re-decides both, so pin the boundary.
 
 describe("validateSourceCore — corpus walk boundaries", () => {
   let ws: TempWorkspace;
@@ -1210,7 +1210,7 @@ describe("validateInitiativeCore — manifest diagnostics", () => {
   });
 });
 
-// ── wiki_page_stale (decision 53) ────────────────────────────────────────────
+// ── wiki_page_stale ────────────────────────────────────────────
 
 describe("validateXrefsCore — wiki_page_stale", () => {
   let ws: TempWorkspace;

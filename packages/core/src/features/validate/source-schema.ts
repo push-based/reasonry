@@ -221,7 +221,7 @@ export function validateSourceFrontmatter(
   }
 
   // 7. Superseded names a successor in a non-empty `succeeded_by`, or explains in a body
-  // banner why nothing replaces it (decision 45). The banner half needs the body, so the
+  // banner why nothing replaces it. The banner half needs the body, so the
   // source core checks it; here a missing successor is only an error without the body.
   const succeededBy = fm.succeeded_by;
   const hasSucceededBy = Array.isArray(succeededBy) && succeededBy.length > 0;

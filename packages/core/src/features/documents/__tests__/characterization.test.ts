@@ -248,7 +248,7 @@ describe("isEexist", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("minting through scaffoldDocument", () => {
-  // Every Markdown file in a type folder is a document (decision 26): a `_template-*.md`
+  // Every Markdown file in a type folder is a document: a `_template-*.md`
   // holding an id is seen by the store and sets the ID floor like any other.
   it("counts a _template- file like any document", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });

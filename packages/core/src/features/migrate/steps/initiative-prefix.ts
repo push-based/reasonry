@@ -1,6 +1,6 @@
 /**
  * Step `initiative-prefix`: give every initiative a strict initiative.json with a `prefix`
- * (decisions 9 and 82).
+ *.
  *
  * Before version 1 a manifest carried `adr_prefix: "ADR-VT"`, could be missing (the
  * charter's `adr_prefix` stood in for it), tolerated unknown keys, and held an `agent`

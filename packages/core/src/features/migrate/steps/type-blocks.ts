@@ -1,6 +1,6 @@
 /**
  * Step `type-blocks`: replace `documents.types`, `documents.validStatuses`, `templates`,
- * and `search.statusPenalties` with one block per document type (decision 82).
+ * and `search.statusPenalties` with one block per document type.
  *
  * The old configuration held one status list for every type, and the engine checked
  * reports against a list of its own. Each block gets the list its type was checked

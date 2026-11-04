@@ -10,7 +10,8 @@ The repository has three parts:
 
 - `packages/`: the docs-mcp engine. Five packages (`core`, `host`, `mcp`, `cli`, and
   `test-utils`) built with Nx. The root `scripts/` folder belongs to the engine too.
-- `plugins/kb-kit/`: the kb-kit plugin. Skills, agents, the hook, and the `kb-kit` installer.
+- `plugins/kb-kit/`: the kb-kit plugin. Skills with their briefs, the `.mcp.json` that starts the
+  engine, and the `kb-kit` installer.
 - `evals/workspace/`: a knowledge-base workspace with the fictional `test-initiative` corpus. The
   answer key for its planted defects is `evals/fixtures/test-initiative-answer-key.md`, outside the
   workspace, so that no agent reads it during a run.
@@ -58,9 +59,7 @@ pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && n
 For the plugin's own checks, the eval workflow, and releases, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## The decoupling refactor
+## Architecture
 
-The decisions behind these rules are in
-[decoupling-decisions.md](decoupling-decisions.md). [refactor-state.md](refactor-state.md)
-tracks which decisions are implemented. Update `refactor-state.md` in the same commit as the code
-it describes.
+[ARCHITECTURE.md](ARCHITECTURE.md) describes how the engine, the plugin, and a workspace divide the
+work, and why. If a change alters what it describes, update it in the same commit.

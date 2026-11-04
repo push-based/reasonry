@@ -1,6 +1,6 @@
 // ── Zod schema and rules for wiki page frontmatter ──────────────────────────
 //
-// A wiki page is a concept of an Open Knowledge Format v0.2 bundle (decision 54): `type`
+// A wiki page is a concept of an Open Knowledge Format v0.2 bundle: `type`
 // names the kind of page, `sources` lists the documents it rests on as `{ id, resource }`
 // entries, and `generated` records when and by whom it was derived. OKF lets a page carry
 // further keys, so the schema passes them through.

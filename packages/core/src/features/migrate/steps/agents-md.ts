@@ -1,5 +1,5 @@
 /**
- * Step `agents-md`: the workspace's `AGENTS.md` holds only its own rules (decision 12).
+ * Step `agents-md`: the workspace's `AGENTS.md` holds only its own rules.
  * The general rules for reading and changing the corpus moved into the engine's
  * `corpus-navigation` and `corpus-maintenance` skills. An `AGENTS.md` byte-identical to a
  * version a workspace template shipped is replaced with the preset's; any other asks:

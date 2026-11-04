@@ -1,6 +1,6 @@
 /**
  * `compile [--initiative=<slug>] [--config=<path>]` — print the workspace configuration the
- * engine runs on, as JSON (decision 8): the same answer as the `get_config` tool. The engine
+ * engine runs on, as JSON: the same answer as the `get_config` tool. The engine
  * validates it first, so a printed configuration is one the engine accepts.
  */
 

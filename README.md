@@ -50,7 +50,8 @@ The repository has three parts:
 - `evals/workspace/`: a knowledge base with a fictional corpus that the evals run in.
 
 The marketplace file `.claude-plugin/marketplace.json` lists the plugin. To change the engine or
-the plugin, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+the plugin, see [`CONTRIBUTING.md`](CONTRIBUTING.md). For how the engine, the plugin, and a
+workspace divide the work, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## License
 

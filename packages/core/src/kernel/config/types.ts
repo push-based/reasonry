@@ -30,7 +30,7 @@ export function isLive(config: WithTypes, type: string, status: string): boolean
 }
 
 /**
- * The status groups the graph reads (decision 60), from the ADR and RFC blocks: work in
+ * The status groups the graph reads, from the ADR and RFC blocks: work in
  * progress is a decision or question in its initial status, a gate is an ADR in its initial
  * status, a settled decision is an ADR in a live later status, and a retired decision is an
  * ADR in a status that isn't live.

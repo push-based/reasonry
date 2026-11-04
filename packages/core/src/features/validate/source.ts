@@ -119,7 +119,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
 }
 
 /**
- * A document of an initiative sits directly in its type's folder (decision 27): the
+ * A document of an initiative sits directly in its type's folder: the
  * status lives in the frontmatter, never in a subfolder. Raw material lives outside the
  * type folders, in `source/raw/` or the initiative's own folders.
  */

@@ -1,7 +1,7 @@
 /**
  * Step `bare-id-links`: a Markdown link in a document body whose text is a bare document ID
- * and whose target is that document's file becomes the bare ID (decision 28, the rule of
- * the former `scripts/depath-body-links.mjs`). The engine resolves a bare ID without a
+ * and whose target is that document's file becomes the bare ID (the rule of the
+ * former `scripts/depath-body-links.mjs`). The engine resolves a bare ID without a
  * path, and a path breaks when the file moves.
  *
  * `[ADR-PROJ-0034](../decisions/ADR-PROJ-0034-example.md)` → `ADR-PROJ-0034`

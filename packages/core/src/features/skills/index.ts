@@ -6,7 +6,7 @@ import { reportingIssues } from "./reporting-issues.js";
 export type { Skill, SkillConfig } from "./types.js";
 
 /**
- * The baked-in skill registry (decision 61). Order matters: it is the recommended reading
+ * The baked-in skill registry. Order matters: it is the recommended reading
  * order, with corpus-navigation as the entry point. The external server serves the skills
  * that aren't internal-only.
  */

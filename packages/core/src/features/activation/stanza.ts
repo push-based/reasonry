@@ -1,6 +1,6 @@
 /**
  * The short, standing stanza a consumer keeps in its harness's always-loaded instructions
- * file (decisions 57 and 58): KB-01 with the domain of each initiative it consumes, and the
+ * file: KB-01 with the domain of each initiative it consumes, and the
  * pointer to `corpus-navigation`, which holds the rest of the rules. The engine names no
  * harness and no file: the consumer's agent decides where the stanza goes.
  */

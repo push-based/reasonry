@@ -1,5 +1,5 @@
 /**
- * The workspace configuration as the engine runs on it (decisions 8, 10, 18, and 29): the
+ * The workspace configuration as the engine runs on it: the
  * validated `docs-mcp.config.json` with its roots relative to the workspace, the list of
  * initiatives, and, for one initiative, its manifest. `docs-mcp compile` prints it and the
  * `get_config` tool returns it, so the two answers are the same.

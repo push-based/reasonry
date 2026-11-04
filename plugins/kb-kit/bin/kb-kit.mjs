@@ -32,7 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── The engine ───────────────────────────────────────────────────────────────
 
-/** The docs-mcp major version this kb-kit release works with (decision 33). */
+/** The docs-mcp major version this kb-kit release works with. */
 export const ENGINE_MAJOR = 3;
 const ENGINE = `@docs-mcp/cli@${ENGINE_MAJOR}`;
 

@@ -1,6 +1,6 @@
 /**
  * Step `okf-reserved-files`: make the wiki a valid Open Knowledge Format v0.2 bundle
- * (decisions 3, 5, and 19, as clarified for OKF).
+ *.
  *
  * - `index.md` holds `okf_version: "0.2"` and nothing else: the page catalog it used to
  *   keep is derivable, and the engine no longer checks pages against it.

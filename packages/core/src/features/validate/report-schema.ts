@@ -28,7 +28,7 @@ export const ReportFrontmatterSchema = z
     severity: z.enum(toEnumTuple(REPORT_SEVERITIES)).optional(),
     resolution: ReportResolutionSchema.optional(),
     // A declined report is `resolved` with action `no-action-needed` and the reason in
-    // `note` (decision 48); the old `rejection` block is an error, not ignored.
+    // `note`; the old `rejection` block is an error, not ignored.
     rejection: z.undefined({
       error: "retired — resolve the report with action no-action-needed and the reason in note",
     }),

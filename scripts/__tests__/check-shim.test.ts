@@ -1,6 +1,6 @@
 /**
- * The pre-commit path end to end: `tsx scripts/check.ts` in a workspace, as
- * .githooks/pre-commit runs it through `pnpm run check`. The only test that proves the
+ * The `pnpm check` path end to end: `tsx scripts/check.ts` in a workspace, as
+ * `pnpm run check` runs it before a commit. The only test that proves the
  * shim, the dispatcher, and the exit status together in a real process.
  */
 import { describe, it, expect, afterAll, beforeAll } from "vitest";

@@ -1,6 +1,6 @@
 /**
  * The JSON Schema of docs-mcp.config.json, generated from the Zod schema so the two can
- * never disagree (decision 86). scripts/gen-schema.ts writes it to
+ * never disagree. scripts/gen-schema.ts writes it to
  * packages/core/schema/docs-mcp.config.schema.json, and a test fails when that file is
  * stale. Editors pick it up through the `$schema` field of a workspace's configuration.
  */

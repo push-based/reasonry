@@ -6,7 +6,7 @@
  * synthesized knowledge (that lives in the wiki). A skill tells an agent how to navigate
  * the corpus, how far to trust what it finds, how to report issues, and how to change the
  * corpus. The types, ID rules, and statuses in a body come from the workspace
- * configuration when the skill is loaded (decision 60), so a body never names a status
+ * configuration when the skill is loaded, so a body never names a status
  * the workspace doesn't have.
  */
 import type { DocsMcpConfig } from "../../kernel/config/schema.js";

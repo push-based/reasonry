@@ -1,6 +1,6 @@
 /**
  * Step `flat-decisions`: move every document out of a subfolder of its type's folder,
- * such as `decisions/accepted/`, into the type's folder itself (decision 27). The status
+ * such as `decisions/accepted/`, into the type's folder itself. The status
  * already lives in the frontmatter; the folder only repeated it.
  *
  * Relative Markdown links follow the move, in every Markdown file of the workspace: a link

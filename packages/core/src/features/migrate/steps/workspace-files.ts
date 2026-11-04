@@ -1,6 +1,6 @@
 /**
  * Step `workspace-files`: bring the workspace's own files to the preset's layout
- * (decisions 1, 15, 17, and 18).
+ *.
  *
  * - The READMEs in `source/`, `wiki/`, `output/`, and each initiative go: the preset's one
  *   README at the root describes the layers, and the list of initiatives comes from the

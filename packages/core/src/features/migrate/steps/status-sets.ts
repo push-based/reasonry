@@ -1,5 +1,5 @@
 /**
- * Step `status-sets`: narrow each built-in type to its own statuses (decisions 45–48, 55)
+ * Step `status-sets`: narrow each built-in type to its own statuses
  * and move every document onto them.
  *
  * | Type | Statuses (live first) | Old status → new |

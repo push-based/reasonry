@@ -1,6 +1,6 @@
 /**
  * Step `initiative-domain`: every initiative manifest names the work its knowledge base
- * governs, in one phrase (decision 58). `get_activation` hands it to consumers as the
+ * governs, in one phrase. `get_activation` hands it to consumers as the
  * domain of the KB-01 rule. Each manifest without `domain` asks, keyed by the initiative
  * slug: the answer is the phrase. The initiative template gains a `{{domain}}` placeholder.
  */

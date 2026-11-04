@@ -20,7 +20,7 @@ export function getInitiativeDirs(engine: Engine): string[] {
 /**
  * Every source directory: each initiative's type folders, decisions, questions, and
  * evidence first, then the shared reports directory. A document is a Markdown file in one
- * of these folders (decision 26). The document store, the graph, lookup, transitions, and
+ * of these folders. The document store, the graph, lookup, transitions, and
  * validation all read this one list.
  */
 export function getSourceDirs(engine: Engine): string[] {

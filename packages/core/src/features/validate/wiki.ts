@@ -43,7 +43,7 @@ async function buildSourceIdIndex(engine: Engine): Promise<Set<string>> {
 }
 
 /**
- * The wiki is an Open Knowledge Format v0.2 bundle (decision 54), so its root `index.md`
+ * The wiki is an Open Knowledge Format v0.2 bundle, so its root `index.md`
  * declares the version: `okf_version: "0.2"` and nothing else in the frontmatter.
  */
 async function checkBundleIndex(wikiDir: string): Promise<string | null> {

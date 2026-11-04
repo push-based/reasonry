@@ -1,5 +1,5 @@
 /**
- * `init [PATH]` — start a workspace as a copy of the engine's preset (decisions 1 and 7).
+ * `init [PATH]` — start a workspace as a copy of the engine's preset.
  * Refuses a folder that already has `docs-mcp.config.json`: that workspace exists, and
  * `migrate` brings it up to date. A file the folder already has, such as a project's own
  * `AGENTS.md`, stays as it is and is listed as kept.

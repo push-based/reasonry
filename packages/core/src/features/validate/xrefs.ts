@@ -224,7 +224,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
       for (const src of sources) {
         const target = index.get(src);
         if (!target) continue; // existence handled by wiki validation; drift-only here
-        // Stale page (decision 53): the source changed after the page was generated, by
+        // Stale page: the source changed after the page was generated, by
         // its status date or its last change in git.
         if (!Number.isNaN(generatedAt)) {
           const date = typeof target.fm.date === "string" ? Date.parse(`${target.fm.date}T00:00:00Z`) : NaN;
