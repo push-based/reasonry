@@ -5,9 +5,9 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/server";
-import { z } from "zod";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { createExternalTools } from "../tools/external.js";
+import { registerTools } from "./register-tools.js";
 
 export interface ExternalServerOptions {
   engine: Engine;
@@ -42,17 +42,7 @@ Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documen
     },
   );
 
-  for (const tool of createExternalTools(engine)) {
-    server.registerTool(
-      tool.name,
-      {
-        description: tool.description,
-        inputSchema: z.object(tool.schema),
-        annotations: tool.annotations,
-      },
-      tool.handler,
-    );
-  }
+  registerTools(server, createExternalTools(engine));
 
   return server;
 }

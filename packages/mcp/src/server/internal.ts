@@ -5,10 +5,10 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/server";
-import { z } from "zod";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
+import { registerTools } from "./register-tools.js";
 import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
 
 export interface ServerOptions {
@@ -46,17 +46,7 @@ Workflow tips:
     },
   );
 
-  for (const tool of createTools(engine)) {
-    server.registerTool(
-      tool.name,
-      {
-        description: tool.description,
-        inputSchema: z.object(tool.schema),
-        annotations: tool.annotations,
-      },
-      tool.handler,
-    );
-  }
+  registerTools(server, createTools(engine));
 
   registerPrompts(server, engine);
   return server;

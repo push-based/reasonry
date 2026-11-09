@@ -159,7 +159,15 @@ tools), `cli` (the `docs-mcp` command), and `test-utils`. The packages share one
 
 There are two MCP servers. The internal server, `docs-mcp serve`, serves a workspace's maintainers
 with 16 tools, including the mutations. The external server, `docs-mcp serve --external`, serves
-consumers read-only. Both serve `get_config`. The servers have no MCP resources and log no calls.
+consumers read-only. Both serve `get_config`. The servers log no calls, and their only MCP resources are the widgets.
+
+`validate` (internal server) and `query_graph` (both servers) link an MCP Apps widget through
+`_meta.ui.resourceUri`: a `ui://` resource holding one self-contained HTML page, in
+`packages/mcp/src/ui/`. A host without MCP Apps support ignores the link, so the text result stays
+complete. A widget reads and selects only: it calls no mutating tool, and a change goes back to
+the agent as a message. `query_graph` carries its documents and links for the widget in the
+result's `_meta`, not in `structuredContent`, because a host can give the model
+`structuredContent` in place of the text.
 
 The engine ships three built-in skills through `get_skill`: `corpus-navigation` (how to find and
 weigh documents, on both servers), `reporting-issues` (on both servers), and `corpus-maintenance`

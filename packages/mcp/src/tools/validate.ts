@@ -3,6 +3,7 @@ import { defineTool, type ToolDef } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { validate, type ValidationResult } from "@docs-mcp/core/features/validate/run.js";
 import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
+import { validateWidget } from "../ui/validate-widget.js";
 
 /**
  * The validation report as markdown. Shared by the `validate` tool and the CLI's
@@ -71,6 +72,7 @@ export function validateTool(engine: Engine): ToolDef {
     description:
       "Run validation checks on source documents, wiki pages, or cross-references. Returns structured errors and warnings.",
     annotations: { readOnlyHint: true, idempotentHint: true },
+    ui: { resourceUri: "ui://docs-mcp/validate", html: validateWidget },
     schema: {
       target: z
         .enum(["source", "wiki", "xrefs", "initiative", "all"])

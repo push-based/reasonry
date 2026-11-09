@@ -1,11 +1,16 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { createInternalServer } from "../internal.js";
 import { createExternalServer } from "../external.js";
 import { createTools, createExternalTools } from "../../tools/index.js";
+import { rebuildGraphTool } from "../../tools/rebuild-graph.js";
+import { formatValidationReport } from "../../tools/validate.js";
 import { ENGINE_INFO } from "../../engine-info.js";
+import { validate } from "@docs-mcp/core/features/validate/run.js";
+import { queryGraph } from "@docs-mcp/core/features/graph/query.js";
 
 // Drives both servers through the MCP protocol, so a schema or prompt the SDK fails to
 // register shows up here and not first in a client. Both transport halves come from the
@@ -62,6 +67,100 @@ describe("the external server over MCP", () => {
         .map(t => t.name)
         .sort(),
     );
+  });
+});
+
+describe("tools with a widget", () => {
+  function linkedWorkspace(): TempWorkspace {
+    const w = new TempWorkspace();
+    w.addInitiative("my-initiative", { prefix: "PROJ" });
+    const common = { initiative: "my-initiative", tags: ["kind/decision"], date: "2026-01-01" };
+    w.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
+      ...common,
+      doc_type: "adr",
+      id: "ADR-PROJ-0001",
+      title: "A decision",
+      summary: "A decision that rests on evidence.",
+      status: "accepted",
+      links: ["EVID-PROJ-0001"],
+    });
+    w.writeSource("my-initiative/evidence/EVID-PROJ-0001-b.md", {
+      ...common,
+      doc_type: "evidence",
+      id: "EVID-PROJ-0001",
+      title: "Some evidence",
+      summary: "Evidence the decision rests on.",
+      status: "active",
+      links: [],
+    });
+    return w;
+  }
+
+  it.each([
+    ["validate", "ui://docs-mcp/validate"],
+    ["query_graph", "ui://docs-mcp/query-graph"],
+  ])("%s links a readable widget that names no mutating tool", async (name, uri) => {
+    ws = new TempWorkspace();
+    client = await connect(createInternalServer({ engine: ws.engine, pkg }));
+
+    const { tools } = await client.listTools();
+    // oxlint-disable-next-line no-underscore-dangle -- the name of the MCP field
+    expect(tools.find(t => t.name === name)?._meta?.ui).toEqual({ resourceUri: uri });
+
+    const { contents } = await client.readResource({ uri });
+    expect(contents[0]).toMatchObject({ uri, mimeType: "text/html;profile=mcp-app" });
+    const html = (contents[0] as { text: string }).text;
+    const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1] ?? "";
+    expect(() => new Script(script)).not.toThrow();
+    // The SVG namespace is an identifier, not a request.
+    expect(html.replaceAll("http://www.w3.org/2000/svg", "")).not.toMatch(/https?:\/\//);
+    for (const tool of createTools(ws.engine).filter(t => !t.annotations?.readOnlyHint)) {
+      expect(html).not.toContain(tool.name);
+    }
+  });
+
+  it("leaves a tool without a widget with no _meta", async () => {
+    ws = new TempWorkspace();
+    client = await connect(createInternalServer({ engine: ws.engine, pkg }));
+    const { tools } = await client.listTools();
+    // oxlint-disable-next-line no-underscore-dangle -- the name of the MCP field
+    expect(tools.find(t => t.name === "search")?._meta).toBeUndefined();
+  });
+
+  it("serves the graph widget on the external server", async () => {
+    ws = new TempWorkspace();
+    client = await connect(createExternalServer({ engine: ws.engine, pkg }));
+    const { contents } = await client.readResource({ uri: "ui://docs-mcp/query-graph" });
+    expect(contents[0].mimeType).toBe("text/html;profile=mcp-app");
+  });
+
+  it("keeps the validate text as the report and adds nothing to the result", async () => {
+    ws = linkedWorkspace();
+    client = await connect(createInternalServer({ engine: ws.engine, pkg }));
+    const res = await client.callTool({ name: "validate", arguments: { target: "source" } });
+    const report = formatValidationReport("source", await validate(ws.engine, "source"));
+    expect(res.content).toEqual([{ type: "text", text: report }]);
+    expect(res).not.toHaveProperty("structuredContent");
+  });
+
+  it("keeps the query_graph text and puts the documents and links in _meta", async () => {
+    ws = linkedWorkspace();
+    await rebuildGraphTool(ws.engine).handler({});
+    client = await connect(createInternalServer({ engine: ws.engine, pkg }));
+    const res = await client.callTool({
+      name: "query_graph",
+      arguments: { command: "ancestors", id: "ADR-PROJ-0001" },
+    });
+    const expected = JSON.stringify(await queryGraph(ws.engine, "ancestors", { id: "ADR-PROJ-0001" }), null, 2);
+    expect(res.content).toEqual([{ type: "text", text: expected }]);
+    expect(res).not.toHaveProperty("structuredContent");
+    // oxlint-disable-next-line no-underscore-dangle -- the name of the MCP field
+    const view = res._meta?.["docs-mcp/graph-view"] as {
+      nodes: { id: string }[];
+      edges: { source: string; target: string }[];
+    };
+    expect(view.nodes.map(n => n.id).sort()).toEqual(["ADR-PROJ-0001", "EVID-PROJ-0001"]);
+    expect(view.edges).toContainEqual(expect.objectContaining({ source: "ADR-PROJ-0001", target: "EVID-PROJ-0001" }));
   });
 });
 

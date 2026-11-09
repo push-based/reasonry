@@ -2,6 +2,40 @@ import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { queryGraph } from "@docs-mcp/core/features/graph/query.js";
+import { loadGraph } from "@docs-mcp/core/features/graph/store.js";
+import { graphWidget } from "../ui/graph-widget.js";
+
+/**
+ * The documents a result names and the edges between them, for the widget. The text result holds
+ * no edges, and the widget gets them in the result's `_meta`, not `structuredContent`: a host can
+ * show the model `structuredContent` in place of the text, and the text must stay what it is.
+ */
+function graphView(
+  engine: Engine,
+  result: unknown,
+  args: { command: string; id?: string; target?: string; edgeType?: string },
+) {
+  const graph = loadGraph(engine.graphPath);
+  const ids = new Set<string>();
+  const note = (value: unknown) => {
+    if (typeof value === "string" && Object.hasOwn(graph.nodes, value)) ids.add(value);
+  };
+  JSON.stringify(result, (_key, value: unknown) => (note(value), value));
+  note(args.id);
+  note(args.target);
+  // Same rule as the traversals: derived edges only when asked for or when the command reports them.
+  const withDerived = args.command === "blocked" || args.command === "gating";
+  return {
+    nodes: [...ids].map(id => {
+      const { doc_type, title, status, initiative, summary, tags, path } = graph.nodes[id];
+      return { id, doc_type, title, status, initiative, summary, tags, path };
+    }),
+    edges: graph.edges
+      .filter(e => ids.has(e.source) && ids.has(e.target))
+      .filter(e => (args.edgeType ? e.type === args.edgeType : withDerived || !e.derived))
+      .map(({ source, target, type }) => ({ source, target, type })),
+  };
+}
 
 export function queryGraphTool(engine: Engine): ToolDef {
   return defineTool({
@@ -9,6 +43,7 @@ export function queryGraphTool(engine: Engine): ToolDef {
     description:
       "Query the knowledge graph. Commands: ancestors (what a doc builds on), descendants (everything that builds on it, transitively), impact (what builds on it within a bounded depth), blocked (documents in their initial status gated on an ADR still in its initial status), gating (which unsettled ADRs unblock the most work once settled, ranked by fan-out), orphans (source docs with no inbound edges; each flagged isolated if it also has no outbound), coverage, clusters (Louvain sub-communities of ≥3 source docs, with a modularity score and trustworthy flag; with type, only clusters holding ≥2 docs of that type in a live status, and with without_type, only those holding no doc of that type in without_status — evidence that converges without a decision), components (raw connected components of ≥3 docs), centrality (source docs ranked by PageRank — keystone decisions/evidence), path (shortest path between id and target), contradictions, status. Optional edgeType narrows traversal to one link type (e.g. succeeded_by, resolves, refined_by). Note: machine-synthesized edges (the heuristic blocked_by class) are excluded from every command above except blocked/gating, which exist to report them — so an absent path or dependency may be synthesized rather than nonexistent. Pass edgeType to bring them into a traversal.",
     annotations: { readOnlyHint: true, idempotentHint: true },
+    ui: { resourceUri: "ui://docs-mcp/query-graph", html: graphWidget },
     schema: {
       command: z
         .enum([
@@ -62,7 +97,10 @@ export function queryGraphTool(engine: Engine): ToolDef {
           withoutType: args.without_type,
           withoutStatus: args.without_status,
         });
-        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+          _meta: { "docs-mcp/graph-view": graphView(engine, result, args) },
+        };
       } catch (err) {
         return { content: [{ type: "text", text: `Graph query error: ${(err as Error).message}` }], isError: true };
       }
