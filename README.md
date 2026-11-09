@@ -6,6 +6,37 @@ draft the documents and look for problems in them. A person decides which decisi
 The record answers three questions: what did you decide, on what evidence, and does that decision
 still hold?
 
+## Get started
+
+To start using kb-kit, install the plugin and create a knowledge base.
+
+### Install kb-kit
+
+Claude Code installs kb-kit as a plugin. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and
+Kiro install it with the `kb-kit` command.
+
+To install kb-kit for one project in Claude Code, add this repository as a marketplace and install
+the plugin with project scope:
+
+```bash
+claude plugin marketplace add push-based/kb-kit
+```
+
+```bash
+claude plugin install kb-kit@kb-kit --scope project
+```
+
+For other harnesses, see the [kb-kit plugin README](plugins/kb-kit/README.md).
+
+### Create a knowledge base
+
+After you install kb-kit, follow these steps to create a knowledge base:
+
+1. In an empty folder, run `docs-mcp init`.
+2. In your AI coding tool, run `/kb-kit:bootstrap-initiative`. The skill interviews you and creates
+   an initiative, a folder for one project or topic.
+3. To add your first material, run `/kb-kit:maintain-source`.
+
 ## The problem
 
 Agents make a wiki cheap to write. They don't tell you whether the wiki is still true.
@@ -49,50 +80,6 @@ A typical cycle looks like this:
 7. Periodically, you run a review pass. The agent looks for contradictions, gaps, and conclusions
    whose evidence has changed, and proposes fixes for you to approve.
 
-## How kb-kit differs from other tools
-
-Many tools help AI agents keep knowledge, and they answer different questions. The following table
-compares the main kinds:
-
-| Kind of tool   | The question it answers                           | Who decides what's true                    |
-| -------------- | ------------------------------------------------- | ------------------------------------------ |
-| LLM wiki       | What do my sources say?                           | The agent                                  |
-| Agent memory   | What did this user or session say?                | An LLM or the agent                        |
-| Company search | Where is that in the company?                     | A person who marks a page as verified      |
-| kb-kit         | What did the team decide, and does it still hold? | A person, before the decision takes effect |
-
-To answer its question, kb-kit keeps evidence, open questions, and problem reports as documents of
-their own, next to the decisions. A person answers each challenge point by point, and the answers
-stay in the decision. When evidence changes, a review pass rechecks the conclusions built on it. A
-wiki sits on top for reading, and kb-kit flags a page when its sources change.
-
-## Install
-
-Claude Code installs kb-kit as a plugin. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and
-Kiro install it with the `kb-kit` command.
-
-To install kb-kit for one project in Claude Code, add this repository as a marketplace and install
-the plugin with project scope:
-
-```bash
-claude plugin marketplace add push-based/kb-kit
-```
-
-```bash
-claude plugin install kb-kit@kb-kit --scope project
-```
-
-For other harnesses, see the [kb-kit plugin README](plugins/kb-kit/README.md).
-
-## Get started
-
-After you install kb-kit, set up a knowledge base:
-
-1. In an empty folder, run `docs-mcp init`.
-2. In your AI coding tool, run `/kb-kit:bootstrap-initiative`. The skill interviews you and creates
-   an initiative, a folder for one project or topic.
-3. To add your first material, run `/kb-kit:maintain-source`.
-
 ## Skills
 
 Each skill runs as `/kb-kit:SKILL_NAME`. The skills cover the life of a knowledge base:
@@ -109,6 +96,23 @@ Each skill runs as `/kb-kit:SKILL_NAME`. The skills cover the life of a knowledg
   Knowledge Format bundle.
 - `migrate-initiative`: Bring a workspace or an older initiative up to the engine's contract with
   `docs-mcp migrate`.
+
+## How kb-kit differs from other tools
+
+Many tools help AI agents keep knowledge, and they answer different questions. The following table
+compares the main kinds:
+
+| Kind of tool   | The question it answers                           | Who decides what's true                    |
+| -------------- | ------------------------------------------------- | ------------------------------------------ |
+| LLM wiki       | What do my sources say?                           | The agent                                  |
+| Agent memory   | What did this user or session say?                | An LLM or the agent                        |
+| Company search | Where is that in the company?                     | A person who marks a page as verified      |
+| kb-kit         | What did the team decide, and does it still hold? | A person, before the decision takes effect |
+
+To answer its question, kb-kit keeps evidence, open questions, and problem reports as documents of
+their own, next to the decisions. A person answers each challenge point by point, and the answers
+stay in the decision. When evidence changes, a review pass rechecks the conclusions built on it. A
+wiki sits on top for reading, and kb-kit flags a page when its sources change.
 
 ## Why kb-kit is built this way
 
