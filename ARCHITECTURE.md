@@ -296,6 +296,10 @@ reader reports a defect when every reading of a term makes the document wrong, a
 checks whether a later decision overrode the blocker it holds a document on. A rerun of the drift
 case on the same day ($1.61) found SC2 along with SC1, SC3, and SC4.
 
+The full eval on November 9, 2026 ($8.45) found 23 of the key's 25 planted defects and S12 in part,
+and called no held tension a defect. It missed T5 until the blocker check became a required step
+of the triager's method; a rerun of that case ($1.68) then found T5.
+
 For how to run each, see [Run the evals](CONTRIBUTING.md#run-the-evals).
 
 ## Open work

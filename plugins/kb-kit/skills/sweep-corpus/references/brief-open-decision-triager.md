@@ -99,11 +99,6 @@ These rules sharpen the tables:
 - **A row that reverses an earlier call.** When the document's `## Challenge` section records a
   deferral (`deferred: <until what>`), or a dated note records an earlier outcome, and your outcome
   goes the other way, quote that call in `reverses` and say why it no longer holds.
-- **A blocker that a later decision overrode.** Before you hold a document on an accepted ADR,
-  such as an RFC whose option conflicts with it, check for a later binding ADR on the same subject.
-  If one overrides the blocker, even with no `succeeded_by` recorded, say so in the row: the
-  question changes once the pair is reconciled. Name the pair in `notes` for the contradictions
-  step.
 - **A document in another batch** that answers this one is evidence. Name it, and the calling skill
   reconciles the pair.
 
@@ -117,19 +112,27 @@ Work through the batch one document at a time:
    material outside the index. Use `search` and `query_graph` for documents on the same subject
    that don't cite it. Read every accepted ADR, open RFC, EVID, and raw file that cites the document
    or governs its subject, and read the documents it cites.
-3. **Find the last activity:** the latest of a dated note in its body, a newer document citing it, a
+3. **Check every ADR the document is held on.** When an option, a risk, or a condition in the
+   document rests on an accepted ADR, call `list_documents` with `doc_type: adr`, that ADR's
+   `topic/*` tags, and each binding ADR status, and read the Decision of every result dated later
+   than that ADR. Leave `kind/*` tags out: they match nearly every ADR. Then `search` on the rule's
+   subject. Record the result in `blockers`, and never call an ADR unchallenged without this check.
+   A later binding ADR that decides the subject differently overrides the earlier one, even with
+   no `succeeded_by`: say in the row that the question changes once the pair is reconciled, and
+   name the pair in `notes` for the contradictions step.
+4. **Find the last activity:** the latest of a dated note in its body, a newer document citing it, a
    raw file naming it, and its `Last changed` line. The frontmatter `date` records the last status
    change, so it isn't activity. A bulk edit, such as a migration, also moves `Last changed`: when
    that date and the dated notes disagree, give both.
-4. **Pick the outcome** from [Outcomes](#outcomes), and check its move against
+5. **Pick the outcome** from [Outcomes](#outcomes), and check its move against
    [Statuses and legal moves](#statuses-and-legal-moves).
-5. **For `accept` and `accept after`,** give the [pre-verdict](#pre-verdict) and list the
+6. **For `accept` and `accept after`,** give the [pre-verdict](#pre-verdict) and list the
    [amendments](#amendments).
-6. **For every ADR row,** list the [load-bearing citations](#load-bearing-citations).
-7. **Check that each gap you report is still open.** Before you report a risk, a missing step, or a
+7. **For every ADR row,** list the [load-bearing citations](#load-bearing-citations).
+8. **Check that each gap you report is still open.** Before you report a risk, a missing step, or a
    stale claim, search for a newer document or dated note that closed it. A gap that a later record
    closed is a stale claim in the document, not an open risk.
-8. **Quote the deciding line.** Copy it verbatim, with its source document ID and section. If no
+9. **Quote the deciding line.** Copy it verbatim, with its source document ID and section. If no
    line decides the question, the row is a `keep`.
 
 For an `accepted` ADR in the batch, run steps 1 and 2 only, then check its condition: does anything
@@ -202,6 +205,8 @@ rows:
     amendments: [<edit>]
     load_bearing: [<accepted ID> <section>: <how it depends on this ADR>]   # ADR rows, [] when none
     resolves: [<RFC ID>]                      # ADR rows that would resolve an RFC on acceptance
+    blockers:                                 # one per ADR the document is held on, [] when none
+      - { adr: <ID>, later_adrs_read: [<ID>], overridden_by: <ID> | null }
     reverses: { call: "<verbatim>", source: <ID § section>, why: <one line> }   # only when it reverses an earlier call
     reason: <one line>                        # keep only
     next_step: <one line, with its actor as a role>   # keep only
