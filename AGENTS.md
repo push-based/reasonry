@@ -63,6 +63,3 @@ For the plugin's own checks, the eval workflow, and releases, see
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes how the engine, the plugin, and a workspace divide the
 work, and why. If a change alters what it describes, update it in the same commit.
-
-Known open work is in [BACKLOG.md](BACKLOG.md). If you finish or defer an item, update it in the same
-commit.

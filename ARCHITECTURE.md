@@ -301,7 +301,3 @@ and called no held tension a defect. It missed T5 until the blocker check became
 of the triager's method; a rerun of that case ($1.68) then found T5.
 
 For how to run each, see [Run the evals](CONTRIBUTING.md#run-the-evals).
-
-## Open work
-
-[BACKLOG.md](BACKLOG.md) lists what is known and not done, in priority order.
