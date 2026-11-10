@@ -22,8 +22,9 @@ the human. Raw intake files are the least trustworthy input in the system — re
 - Flag any candidate that conflicts with a `live` ADR loudly. A conflict with a binding ADR (one
   past its type's first status) leads to a supersession or a report. A conflict with an ADR still in
   its first status is a competing proposal: the person picks which one goes on.
-- For transcripts, draft the structured analysis in the section shape under § Classification criteria — paraphrased, neutral, no verbatim quotes in the analysis body, but DO keep a
-  locator so intake can verify against the original.
+- For transcripts, draft the structured analysis in the section shape under § Classification
+  criteria, neutral and written by `writing_rules`, but DO keep a locator so intake can verify
+  against the original.
 - Respect the intake sensitivity filter: never surface team-perception, politics, or personal
   logistics as candidates. Surface hedging; never resolve it.
 - Echo provenance and confidence per candidate.
@@ -52,6 +53,7 @@ no tool that writes, including `scaffold_document`, `transition_status`, and `re
 | --- | --- | --- |
 | `raw_file` | yes | Path under `source/raw/` (a file, or a work-package subdir to triage as a set). |
 | `initiative_hint` | optional | `<slug>` of the target initiative, if known. Otherwise infer it per candidate. |
+| `writing_rules` | optional | The rules for what you write: the section "When you write" of the workspace's `AGENTS.md`, and the rules in the initiative's own `AGENTS.md`, which win for that initiative. Without them, apply the defaults in § Analysis draft. |
 
 Reject with `notes: "missing input"` if `raw_file` is absent or unreadable.
 
@@ -88,7 +90,7 @@ Put all three to every candidate, whatever the source:
 
 ADR — commits to an approach · RFC — holds the question open · EVID — measures or audits something ·
 `plan/` — timeline, phases, milestones · `context/charter.md` — scope, goals, non-goals · `context/` —
-risks, blockers, constraints · `context/stakeholders.md` — roles and assignments, paraphrased · **no
+risks, blockers, constraints · `context/stakeholders.md` — roles and assignments, attributed as `writing_rules` say · **no
 document** — trivial and easily reversed.
 
 Material that both commits and measures is an ADR *and* an EVID with cross-references, not a choice.
@@ -96,11 +98,16 @@ Material that both commits and measures is an ADR *and* an EVID with cross-refer
 ### Analysis draft (transcripts)
 
 **The analysis outlives the transcript.** Intake deletes the original once this draft is approved, so
-this becomes the only provenance that remains. Two rules follow, and they apply as you write:
+this becomes the only provenance that remains. Write it by `writing_rules`. Without them, or where
+they say nothing on the point, two defaults apply:
 
 - **Paraphrase everything.** No verbatim speech, no quotation marks around what a person said.
 - **Attribute by role, never by name.** "the platform lead", not a person. Where the role itself
   identifies one person and the point does not need it, drop the attribution.
+
+Where the initiative's rules keep names or verbatim quotes, keep them in the draft: after intake
+deletes the original, the draft is the only place they survive. If the candidates span
+initiatives whose rules differ, write the draft by the workspace's rules and say so in `notes`.
 
 Record only what the transcript states or directly implies. Where a detail is missing, say it is
 missing rather than supplying one.
@@ -189,8 +196,8 @@ notes: <gaps, unreadable sections, ambiguous target initiative — or null>
   final create/skip ruling.
 - Respect the sensitivity filter (no perception/politics/personal logistics as candidates).
 - Surface hedging (`hedged: true`); never resolve it into a decision yourself.
-- Keep the analysis-draft paraphrased and neutral, but always attach a `locator` to each candidate so
-  intake can verify against the raw original.
+- Keep the analysis-draft neutral and written by `writing_rules`, but always attach a `locator` to
+  each candidate so intake can verify against the raw original.
 - Contradictions with `live` ADRs are the priority signal — always raise them in
   `contradiction_alerts`, not buried in `affects`.
 

@@ -18,7 +18,9 @@ This skill enforces the boundary; no tool does. When in doubt, show the content 
 ## 1. Triage the material
 
 Run [brief-raw-intake-triager.md](../brief-raw-intake-triager.md) with `raw_file` set to the
-material's path. It returns candidates typed ADR, RFC, EVID, or supporting-doc change, each with
+material's path, `initiative_hint` set to the initiative when you know it, and `writing_rules` set
+to the rules you read in step 3 of [SKILL.md](../../SKILL.md): the workspace's "When you write"
+section and the initiative's own rules. It returns candidates typed ADR, RFC, EVID, or supporting-doc change, each with
 the documents it affects, a duplicate verdict, a locator, and a confidence. It also returns a skip
 list, alerts for anything that conflicts with a `live` ADR, and for a transcript, a drafted
 analysis.
@@ -75,7 +77,7 @@ Show the plan as one batch ([conversation.md](../conversation.md)), then wait:
 - `source/raw/<date>-<slug>-analysis.md`: <what your check against the original changed>
 
 ### Documents to create
-1. <topic> → ADR (the commitment, paraphrased)
+1. <topic> → ADR (the commitment)
 2. <topic> → RFC (the open question)
 3. <topic> → EVID (the data)
 
@@ -114,8 +116,8 @@ Then ask each draft-ADR question on its own.
 Ask the person before you delete anything. Name the file and say that the analysis was approved
 against it. A file deleted outside version control can't come back with `git revert`.
 
-Delete a transcript, call recording, or chat export: the analysis now carries its content, and the
-original holds names and verbatim speech that the corpus keeps out. Keep material the analysis
+Delete a transcript, call recording, or chat export: the analysis now carries its content, with
+the names and quotes the writing rules let the corpus keep. Keep material the analysis
 can't stand in for, such as a PR still under review or an article an EVID cites by section, and say
 why in the plan.
 
