@@ -6,69 +6,26 @@ draft the documents and look for problems in them. A person decides which decisi
 The record answers three questions: what did you decide, on what evidence, and does that decision
 still hold?
 
-## Get started
+## Start here
 
-To start using kb-kit, install the plugin and create a knowledge base.
+Choose the path that fits you. If you aren't sure, take the first one.
 
-### Install kb-kit
+- **You're new to kb-kit.** Read [How kb-kit works](#how-kb-kit-works) on this page. Then follow
+  the tutorial, [Build your first knowledge base](docs/tutorials/first-knowledge-base.md), which
+  takes you from an empty folder to an accepted decision.
+- **You have a knowledge base from before kb-kit.** Follow
+  [Migrate a knowledge base to docs-mcp 3](docs/how-to/migrate-a-knowledge-base.md). The
+  `/kb-kit:migrate-initiative` skill converts the knowledge base and asks you what it can't
+  settle.
+- **You joined a team that has a knowledge base.** [Install kb-kit](#install-kb-kit), and then
+  pick your task in [Do a task](#do-a-task).
+- **You want an agent in another repository to use the knowledge base.** Follow
+  [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
+- **You want to change kb-kit itself.** Read [Contributing to kb-kit](CONTRIBUTING.md).
 
-Claude Code installs kb-kit as a plugin. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and
-Kiro install it with the `kb-kit` command.
+For every guide and reference page, see the [documentation index](docs/README.md).
 
-To install kb-kit for one project in Claude Code, add this repository as a marketplace and install
-the plugin with project scope:
-
-```bash
-claude plugin marketplace add push-based/kb-kit
-```
-
-```bash
-claude plugin install kb-kit@kb-kit --scope project
-```
-
-For other harnesses, see the [kb-kit plugin README](plugins/kb-kit/README.md).
-
-The plugin starts the docs-mcp engine with npx. Before the first release of `@docs-mcp/cli` on npm,
-npx can't fetch the engine. To run the engine from a clone of this repository, see
-[Make the engine available](docs/how-to/install-kb-kit.md#make-the-engine-available).
-
-### Create a knowledge base
-
-After you install kb-kit, follow these steps to create a knowledge base:
-
-1. In an empty folder, run `npx -y @docs-mcp/cli@3 init`.
-2. In your AI coding tool, run `/kb-kit:bootstrap-initiative`. The skill interviews you and creates
-   an initiative, a folder for one project or topic.
-3. To add your first material, run `/kb-kit:maintain-source`.
-
-For the same steps as a lesson with an example, see
-[Build your first knowledge base](docs/tutorials/first-knowledge-base.md).
-
-### Migrate an earlier knowledge base
-
-A knowledge base created for an engine before docs-mcp 3 keeps its documents and needs the
-contract that docs-mcp 3 reads. To migrate it, open a git checkout with no uncommitted changes and
-run `/kb-kit:migrate-initiative`. The skill shows what `docs-mcp migrate` plans to change, asks you
-the questions that the command can't settle, applies the migration, and commits it.
-
-The migration doesn't remove the engine copy, the skills, and the hooks that an earlier knowledge
-base carried. For the full steps and that cleanup, see
-[Migrate a knowledge base to docs-mcp 3](docs/how-to/migrate-a-knowledge-base.md).
-
-## Documentation
-
-This README introduces kb-kit. The working documentation is in [`docs/`](docs/README.md), in four
-parts:
-
-- [Tutorial](docs/tutorials/first-knowledge-base.md): A lesson that takes you from an empty folder
-  to an accepted decision.
-- [How-to guides](docs/README.md#how-to-guides): The steps for each task, such as adding material,
-  accepting a decision, running a review pass, and connecting another repository.
-- [Reference](docs/README.md#reference): The skills, the `docs-mcp` command, the MCP tools, and the
-  workspace layout.
-- [Explanation](docs/README.md#explanation): The reasoning behind the design.
-
-## The problem
+## How kb-kit works
 
 Agents make a wiki cheap to write. They don't tell you whether the wiki is still true.
 
@@ -76,7 +33,9 @@ Automatic checks can't tell you either, because they look at the form of a docum
 it says. During the development of kb-kit, one changed decision left 7 other documents out of date
 for a week, and the validator reported all of them as clean.
 
-## What's in a knowledge base
+kb-kit addresses that problem with a record that a person rules on and that agents keep in order.
+
+### What's in a knowledge base
 
 A kb-kit knowledge base is a folder of Markdown files in git, so you can read, compare, and search
 the files without kb-kit. Each file is one of these kinds of document:
@@ -92,7 +51,7 @@ Everything except a wiki page has a status, such as `draft`, `accepted`, or `sup
 decision is replaced, the old one stays in the knowledge base, marked as superseded, and names its
 replacement, so you can trace why something changed.
 
-## How you work with it
+### The working cycle
 
 kb-kit has two parts. The docs-mcp engine checks the files and serves them to AI tools through the
 Model Context Protocol (MCP), a standard way for AI tools to call outside programs. The kb-kit
@@ -111,12 +70,50 @@ A typical cycle looks like this:
 7. Periodically, you run a review pass. The agent looks for contradictions, gaps, and conclusions
    whose evidence has changed, and proposes fixes for you to approve.
 
-## Skills
+## Install kb-kit
 
-kb-kit has 6 skills, and each one runs as `/kb-kit:SKILL_NAME`: `bootstrap-initiative`,
-`maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and
-`migrate-initiative`. For what each skill does and what it asks you, see
-[Skills](docs/reference/skills.md).
+Claude Code installs kb-kit as a plugin. To install kb-kit for one knowledge base, add this
+repository as a marketplace, and then install the plugin with project scope in the knowledge
+base's folder:
+
+```bash
+claude plugin marketplace add push-based/kb-kit
+```
+
+```bash
+claude plugin install kb-kit@kb-kit --scope project
+```
+
+The plugin starts the docs-mcp engine with npx. Before the first release of `@docs-mcp/cli` on npm,
+npx can't fetch the engine. To run the engine from a clone of this repository, see
+[Make the engine available](docs/how-to/install-kb-kit.md#make-the-engine-available).
+
+To create a knowledge base after the install, run `npx -y @docs-mcp/cli@3 init` in an empty folder,
+and then run `/kb-kit:bootstrap-initiative` in your AI coding tool. The tutorial walks you through
+both steps.
+
+For Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro, and for updating and removing
+kb-kit, see the [installation guide](docs/how-to/install-kb-kit.md).
+
+## Do a task
+
+Each task in a knowledge base has a skill, which runs as `/kb-kit:SKILL_NAME`, and a guide that
+describes the task from your side. The following table lists the tasks that come up most often:
+
+| What you want to do                                    | Skill or command               | Guide                                                                      |
+| ------------------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------- |
+| Start a project or topic                               | `/kb-kit:bootstrap-initiative` | [Start an initiative](docs/how-to/start-an-initiative.md)                  |
+| Turn notes, a transcript, or an article into documents | `/kb-kit:maintain-source`      | [Add raw material](docs/how-to/add-raw-material.md)                        |
+| Write, accept, replace, or remove a decision           | `/kb-kit:maintain-source`      | [Record and accept a decision](docs/how-to/record-and-accept-a-decision.md) |
+| Map what a topic needs you to decide                   | `/kb-kit:research-topic`       | [Research a topic](docs/how-to/research-a-topic.md)                        |
+| Find contradictions, gaps, and outdated conclusions    | `/kb-kit:sweep-corpus`         | [Run a review pass](docs/how-to/run-a-review-pass.md)                      |
+| Write or refresh the wiki pages                        | `/kb-kit:maintain-knowledge`   | [Maintain the wiki](docs/how-to/maintain-the-wiki.md)                      |
+| Check the files before a commit                        | `docs-mcp check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)            |
+
+When something doesn't work, see [Troubleshoot kb-kit](docs/how-to/troubleshoot.md). For the other
+guides, such as team work, scheduled runs, and workspace customization, and for the reference
+pages on the skills, the commands, and the file layout, see the
+[documentation index](docs/README.md).
 
 ## Why kb-kit is built this way
 
