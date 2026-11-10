@@ -12,6 +12,7 @@ export function reportIssueTool(engine: Engine): ToolDef {
       "or missing-evidence (a decision lacks backing evidence). " +
       "Creates a report file in source/reports/. Dry-run by default.",
     annotations: { idempotentHint: false },
+    // The external server offers this tool to agents outside the workspace, so every text field has a cap.
     schema: {
       type: z
         .enum(["drift", "contradiction", "missing-evidence"])
@@ -21,15 +22,24 @@ export function reportIssueTool(engine: Engine): ToolDef {
       related_sources: z
         .array(z.string())
         .min(1)
+        .max(50)
         .describe(
           "IDs of canonical documents involved (e.g. ['ADR-PROJ-0043', 'EVID-PROJ-0010']). Each must resolve to an existing document.",
         ),
-      description: z.string().describe("What the agent observed. Be specific: what was expected vs. what was found."),
+      description: z
+        .string()
+        .max(20_000)
+        .describe("What the agent observed. Be specific: what was expected vs. what was found."),
       context: z
         .string()
+        .max(20_000)
         .optional()
         .describe("Optional supporting detail: code snippet, file path, runtime observation, or error message."),
-      reporter: z.string().optional().describe("Agent identity (e.g. 'agent/consumer-repo'). Falls back to 'unknown'."),
+      reporter: z
+        .string()
+        .max(200)
+        .optional()
+        .describe("Agent identity (e.g. 'agent/consumer-repo'). Falls back to 'unknown'."),
       execute: z.boolean().optional().default(false).describe("Actually create the file (default: dry run / preview)."),
     },
     handler: async args => {

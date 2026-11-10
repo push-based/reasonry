@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # Builds the packages too: the root "prepare" script runs the build.
+      - run: pnpm install --frozen-lockfile
+      # The same commands as "Before you commit" in AGENTS.md.
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm check
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: node plugins/kb-kit/bin/kb-kit.mjs --self-test

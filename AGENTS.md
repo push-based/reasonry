@@ -46,7 +46,8 @@ it. The engine packages share one version. A change to the workspace configurati
 
 kb-kit starts the engine by major version. When the engine's major version changes, update
 `ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs`, the command in `plugins/kb-kit/.mcp.json`, and
-every `@docs-mcp/cli@N` in the skills; the plugin's self-test fails while they disagree.
+every `@docs-mcp/cli@N` in the skills and in `README.md`; the plugin's self-test fails while they
+disagree.
 
 ## Before you commit
 
@@ -55,6 +56,9 @@ Run the full check suite from the repository root:
 ```bash
 pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/kb-kit/bin/kb-kit.mjs --self-test
 ```
+
+The CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and on
+every push to `main`. If you change the suite, change both.
 
 For the plugin's own checks, the eval workflow, and releases, see
 [CONTRIBUTING.md](CONTRIBUTING.md).

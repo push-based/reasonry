@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * External Documentation MCP Server — read-only surface for consuming agents.
+ * External Documentation MCP Server — the surface for consuming agents: read-only tools plus report_issue.
  *
  * Path contract: packages/mcp/dist/server-external.js is the `docs-mcp-external` bin and what a
  * consumer registers against; this file stays here and stays a shim over

@@ -2,14 +2,26 @@
   "name": "@docs-mcp/cli",
   "version": "3.0.0",
   "description": "The docs-mcp command: serve, check, validate, graph, upsert, viz",
+  "keywords": [
+    "adr",
+    "knowledge-base",
+    "markdown",
+    "mcp"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/push-based/kb-kit.git",
+    "directory": "packages/cli"
+  },
   "bin": {
     "docs-mcp": "./bin/docs-mcp.js"
   },
   "files": [
     "bin",
     "dist",
-    "viz"
+    "viz",
+    "!dist/*.tsbuildinfo"
   ],
   "type": "module",
   "exports": {
@@ -22,6 +34,9 @@
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -b tsconfig.lib.json"

@@ -32,7 +32,7 @@ For other harnesses, see the [kb-kit plugin README](plugins/kb-kit/README.md).
 
 After you install kb-kit, follow these steps to create a knowledge base:
 
-1. In an empty folder, run `docs-mcp init`.
+1. In an empty folder, run `npx -y @docs-mcp/cli@3 init`.
 2. In your AI coding tool, run `/kb-kit:bootstrap-initiative`. The skill interviews you and creates
    an initiative, a folder for one project or topic.
 3. To add your first material, run `/kb-kit:maintain-source`.

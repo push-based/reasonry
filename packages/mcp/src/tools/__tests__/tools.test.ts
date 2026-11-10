@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
 import { createEngine } from "@docs-mcp/core/kernel/engine.js";
 import { getAllDocuments } from "@docs-mcp/core/features/documents/store.js";
@@ -459,6 +460,16 @@ describe("report_issue tool", () => {
     expect(t).toContain("Report error:");
     expect(t).toContain("INVALID_SOURCE_ID");
     expect(t).toContain("ADR-PROJ-9999");
+  });
+
+  it("caps the size of every text field in its schema", () => {
+    ws = setup();
+    const schema = z.object(reportIssueTool(ws.engine).schema);
+    const args = { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "x" };
+    expect(schema.safeParse(args).success).toBe(true);
+    expect(schema.safeParse({ ...args, description: "x".repeat(20_001) }).success).toBe(false);
+    expect(schema.safeParse({ ...args, context: "x".repeat(20_001) }).success).toBe(false);
+    expect(schema.safeParse({ ...args, reporter: "x".repeat(201) }).success).toBe(false);
   });
 });
 

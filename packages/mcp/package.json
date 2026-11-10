@@ -3,12 +3,18 @@
   "version": "3.0.0",
   "description": "The docs-mcp MCP servers: internal and external server factories, tools, resources, and prompts",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/push-based/kb-kit.git",
+    "directory": "packages/mcp"
+  },
   "bin": {
     "docs-mcp-external": "./bin/docs-mcp-external.js"
   },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "!dist/*.tsbuildinfo"
   ],
   "type": "module",
   "exports": {
@@ -21,6 +27,9 @@
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -b tsconfig.lib.json"

@@ -10,6 +10,7 @@
  *   docs-mcp viz [--port=<n>]
  *   docs-mcp migrate [PATH] [--execute] [--answers=<file>]
  *   docs-mcp compile [--initiative=<slug>] [--config=<path>]
+ *   docs-mcp --version
  *
  * Every command returns an exit code and never calls process.exit, so a piped stdout
  * always flushes: 0 success, 1 findings or failure, 2 usage, 3 a migration question waits
@@ -28,7 +29,7 @@ export const USAGE = [
   "usage: docs-mcp <command> [options]",
   "",
   "  init [PATH]                               start a workspace as a copy of the engine's preset",
-  "  serve [--external] [--config=<path>]     start the MCP server over stdio (maintainer surface, or the read-only external one)",
+  "  serve [--external] [--config=<path>]     start the MCP server over stdio (the maintainer server, or the external one for consumers)",
   "  check [--strict]                          the one command to run before committing; --strict fails on warnings too",
   "  validate [--target=<t>] [--strict] [--dirs=<d>]...",
   "                                            run the validation cores (target: source | wiki | xrefs | initiative | all)",
@@ -40,6 +41,7 @@ export const USAGE = [
   "                                            bring a workspace up to this engine's contract; dry run unless --execute",
   "  compile [--initiative=<slug>] [--config=<path>]",
   "                                            print the workspace configuration as JSON, with one initiative's manifest",
+  "  --version                                 print the engine's version",
   "",
 ].join("\n");
 
@@ -102,6 +104,10 @@ async function dispatch(argv: string[], io: CliIo): Promise<number> {
       return (await import("./commands/migrate.js")).run(rest, io);
     case "compile":
       return (await import("./commands/compile.js")).run(rest, io);
+    case "--version":
+    case "-v":
+      process.stdout.write(`${(await import("@docs-mcp/mcp/engine-info.js")).ENGINE_INFO.version}\n`);
+      return 0;
     case "--help":
     case "-h":
     case "help":

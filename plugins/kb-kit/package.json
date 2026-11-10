@@ -24,5 +24,8 @@
     "url": "git+https://github.com/push-based/kb-kit.git",
     "directory": "plugins/kb-kit"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -205,9 +205,9 @@ to `CASE.changes`, which stays empty for a correct run. Score the answers by han
 step or brief its prompt names. The answer key sits outside the workspace so that no agent reads
 it during a run.
 
-## Release a change
+## Release the plugin
 
-To release a change, follow these steps:
+To release a change to the plugin, follow these steps:
 
 1. Raise `version` in both `plugins/kb-kit/.claude-plugin/plugin.json` and
    `plugins/kb-kit/package.json`. The self-test fails when the 2 values differ. Claude Code keeps a
@@ -222,3 +222,24 @@ To release a change, follow these steps:
 Consumers pick up the release with their own tools. In Claude Code, run
 `claude plugin marketplace update kb-kit`, and then run `claude plugin update kb-kit@kb-kit`. In
 other harnesses, run `kb-kit install` again.
+
+## Release the engine
+
+The published engine packages, `@docs-mcp/core`, `@docs-mcp/host`, `@docs-mcp/mcp`, and
+`@docs-mcp/cli`, share one version with the root `package.json` file. To release the engine,
+follow these steps:
+
+1. Set the same `version` in the root `package.json` file and in each `packages/*/package.json`
+   file. To choose the version after a contract change, see
+   [Contract changes](AGENTS.md#contract-changes).
+2. Run the check suite in [Before you commit](AGENTS.md#before-you-commit).
+3. Merge to `main`.
+4. Build and publish the packages from the repository root. pnpm replaces each `workspace:*` range
+   with the version and publishes the packages in dependency order. Don't publish the engine with
+   `npm publish`, which leaves the `workspace:*` ranges in place:
+
+   ```bash
+   pnpm build && pnpm -r publish
+   ```
+
+5. Optional: Tag the commit as `docs-mcp-vX.Y.Z` and push the tag.

@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "kb-kit",
-  "description": "The kb-kit plugin for docs-mcp knowledge bases built from kb-template.",
+  "description": "The kb-kit plugin for docs-mcp knowledge bases.",
   "owner": {
     "name": "Kirill Karnaukhov"
   },
   "plugins": [
     {
       "name": "kb-kit",
-      "description": "Knowledge-base skills, read-only corpus audit agents, and the write-time validation hook.",
+      "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces.",
       "source": "./plugins/kb-kit",
       "category": "productivity"
     }

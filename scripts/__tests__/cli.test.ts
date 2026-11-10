@@ -227,6 +227,11 @@ describe("dispatcher", () => {
     expect(await main([], io())).toBe(2);
   });
 
+  it("prints the engine's version for --version", async () => {
+    expect(await main(["--version"], io())).toBe(0);
+    expect(logs.join("")).toMatch(/^\d+\.\d+\.\d+\n$/);
+  });
+
   it("prints a command's own usage for --help or -h, before the command runs", async () => {
     for (const command of ["init", "serve", "check", "validate", "graph", "upsert", "viz", "migrate", "compile"]) {
       logs = [];

@@ -28,12 +28,13 @@ own rules in its own `AGENTS.md`.
 ## Connect a consumer repository
 
 To let an agent in another repository consult this knowledge base, add the external server to that
-repository's MCP configuration. The server runs `docs-mcp serve --external` in this folder and
-serves the knowledge base read only. Then have that agent call `get_activation` with the
-initiatives the repository consumes, and save the stanza it returns in the repository's
-`AGENTS.md` file.
+repository's MCP configuration. The server runs `docs-mcp serve --external` in this folder. Through
+it, the agent can search and read the knowledge base, and the only change it can make is to file a
+report. Then have that agent call `get_activation` with the initiatives the repository consumes,
+and save the stanza it returns in the repository's `AGENTS.md` file.
 
 ## Checks
 
-To check the workspace, run `docs-mcp check`. To upgrade a workspace written for an older
-version of the engine, run `docs-mcp migrate`.
+To check the workspace, run `docs-mcp check`. To keep a failing document out of a commit, run
+`docs-mcp check --strict` from a pre-commit hook: `--strict` fails on warnings too. To upgrade a
+workspace written for an older version of the engine, run `docs-mcp migrate`.

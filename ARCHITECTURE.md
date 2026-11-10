@@ -159,7 +159,8 @@ tools), `cli` (the `docs-mcp` command), and `test-utils`. The packages share one
 
 There are two MCP servers. The internal server, `docs-mcp serve`, serves a workspace's maintainers
 with 16 tools, including the mutations. The external server, `docs-mcp serve --external`, serves
-consumers read-only. Both serve `get_config`. The servers have no MCP resources and log no calls.
+consumers: they can search and read, and the only change they can make is to file a report with
+`report_issue`. Both serve `get_config`. The servers have no MCP resources and log no calls.
 
 The engine ships three built-in skills through `get_skill`: `corpus-navigation` (how to find and
 weigh documents, on both servers), `reporting-issues` (on both servers), and `corpus-maintenance`
