@@ -67,16 +67,8 @@ To prepare a workspace for the check, follow these steps:
 
 1. Create an empty folder outside this repository and initialize git in it.
 2. Optional: Before the first release of `@docs-mcp/cli`, `npx` can't fetch the engine. To give
-   the folder this repository's engine, run these commands in it. Replace `KB_KIT_DIR` with the
-   path to this repository:
-
-   ```bash
-   mkdir -p node_modules/@docs-mcp node_modules/.bin
-   ln -s KB_KIT_DIR/packages/cli node_modules/@docs-mcp/cli
-   ln -s ../@docs-mcp/cli/bin/docs-mcp.js node_modules/.bin/docs-mcp
-   echo '{ "private": true, "dependencies": { "@docs-mcp/cli": "3" } }' > package.json
-   ```
-
+   the folder this repository's engine, follow
+   [Make the engine available](docs/how-to/install-kb-kit.md#make-the-engine-available).
 3. Install kb-kit for the harness. Replace `TARGET` with `codex`, `copilot`, `cursor`, `gemini`,
    `opencode`, or `kiro`, and `PROJECT_DIR` with the folder:
 

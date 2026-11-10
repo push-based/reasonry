@@ -1,0 +1,82 @@
+# kb-kit documentation
+
+This folder holds the documentation for people who use kb-kit. The pages follow the
+[Diátaxis](https://diataxis.fr/) framework, which sorts documentation into four kinds by what the
+reader needs: a lesson, the steps for a task, a description to look up, or the reasoning behind a
+design.
+
+For what kb-kit is and the problem it addresses, start with the [kb-kit README](../README.md).
+
+## Tutorials
+
+A tutorial is a lesson that takes you to a first result, one step at a time:
+
+- [Build your first knowledge base](tutorials/first-knowledge-base.md): Create a workspace, start
+  an initiative, add material, and accept a decision.
+
+## How-to guides
+
+A how-to guide gives the steps for one task. The guides are listed in the order a team usually
+needs them:
+
+- [Install kb-kit](how-to/install-kb-kit.md): Install the plugin, make the engine available, and
+  update both.
+- [Migrate a knowledge base to docs-mcp 3](how-to/migrate-a-knowledge-base.md): Bring a knowledge
+  base from an earlier engine up to the contract kb-kit reads, and clean up what the migration
+  leaves.
+- [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
+  prefix, tags, and rules.
+- [Add raw material](how-to/add-raw-material.md): Turn notes, a transcript, or an article into
+  documents.
+- [Record and accept a decision](how-to/record-and-accept-a-decision.md): Write one document,
+  accept a decision through the challenge gate, replace a decision, and remove a mistaken document.
+- [Research a topic](how-to/research-a-topic.md): Map where the knowledge base disagrees before
+  you decide.
+- [Run a review pass](how-to/run-a-review-pass.md): Find open decisions, contradictions, gaps, and
+  conclusions whose evidence changed.
+- [Maintain the wiki](how-to/maintain-the-wiki.md): Generate, refresh, and remove wiki pages, and
+  export a bundle.
+- [Write a deliverable from the knowledge base](how-to/write-a-deliverable.md): Write a document
+  for an audience, with each claim traced to its source, and keep it current.
+- [Connect a consumer repository](how-to/connect-a-consumer-repository.md): Let an agent in another
+  project search and read the knowledge base and report a problem.
+- [Check a knowledge base](how-to/check-a-knowledge-base.md): Run the checks before a commit, add a
+  pre-commit hook, and view the graph and the status board.
+- [Work on a knowledge base as a team](how-to/work-as-a-team.md): Use branches and pull requests,
+  resolve two documents with the same ID, and agree on the team's rules.
+- [Run skills on a schedule](how-to/run-skills-on-a-schedule.md): Start a review pass from a
+  scheduler with a headless run that reports and changes nothing.
+- [Customize a workspace](how-to/customize-a-workspace.md): Change the statuses, the required
+  sections, the document types, the wiki page types, the tags, and the rules for agents.
+- [Add a hook to an initiative](how-to/add-a-hook-to-an-initiative.md): Add one initiative's own
+  checks as a JavaScript module.
+- [Use kb-kit in another harness](how-to/use-kb-kit-in-another-harness.md): Run the skills in
+  Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, or Kiro.
+- [Troubleshoot kb-kit](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
+  doesn't load, and a check that fails.
+
+## Reference
+
+A reference page describes what exists, for you to look up while you work:
+
+- [Skills](reference/skills.md): The 6 skills, their modes, and what each one asks you.
+- [Commands and tools](reference/commands-and-tools.md): The `docs-mcp` command, the `kb-kit`
+  installer, the tools of the two MCP servers with their parameters, and the upsert request.
+- [Workspace](reference/workspace.md): The folder layout, the document types and statuses, and the
+  configuration files.
+- [Document fields](reference/document-fields.md): The frontmatter fields and the body sections of
+  source documents, reports, and wiki pages.
+
+## Explanation
+
+An explanation covers the reasoning behind kb-kit:
+
+- [Why kb-kit is built this way](explanation/why-kb-kit-is-built-this-way.md): What question
+  kb-kit answers, compared with a wiki, agent memory, and company search, and the reason for each
+  main design choice.
+- [Architecture](../ARCHITECTURE.md): How the engine, the plugin, and a workspace divide the work.
+
+## Contributor documentation
+
+To change the engine or the plugin, see [Contributing to kb-kit](../CONTRIBUTING.md) and the rules
+in [Working in this repository](../AGENTS.md).

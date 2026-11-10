@@ -46,8 +46,8 @@ it. The engine packages share one version. A change to the workspace configurati
 
 kb-kit starts the engine by major version. When the engine's major version changes, update
 `ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs`, the command in `plugins/kb-kit/.mcp.json`, and
-every `@docs-mcp/cli@N` in the skills and in `README.md`; the plugin's self-test fails while they
-disagree.
+every `@docs-mcp/cli@N` in the skills, in `README.md`, and in `docs/`; the plugin's self-test fails
+while the skills or `.mcp.json` disagree.
 
 ## Before you commit
 
@@ -62,6 +62,14 @@ every push to `main`. If you change the suite, change both.
 
 For the plugin's own checks, the eval workflow, and releases, see
 [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentation
+
+`docs/` holds the documentation for people who use kb-kit, sorted by the four Diátaxis kinds:
+tutorials, how-to guides, reference, and explanation. `README.md` introduces kb-kit and links
+there. A page in `docs/` describes a procedure from the person's side and links to the skill that
+owns it: it doesn't restate the skill. If a change alters what a page describes, such as a
+command, a tool, a skill's mode, or the preset, update the page in the same commit.
 
 ## Architecture
 
