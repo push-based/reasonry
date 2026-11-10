@@ -65,7 +65,7 @@ function layout(nodes, edges) {
   }
 }
 
-// When a host drops the result's _meta, the text still names the documents.
+// When a host passes neither structuredContent nor _meta, the text still names the documents.
 function nodesFromText(value, found) {
   if (Array.isArray(value)) value.forEach(v => nodesFromText(v, found));
   else if (value && typeof value === "object") {
@@ -95,7 +95,9 @@ function onToolResult(result) {
   const text = resultText(result);
   let parsed = null;
   try { parsed = result.isError ? null : JSON.parse(text); } catch { parsed = null; }
-  const view = result._meta && result._meta["docs-mcp/graph-view"];
+  // structuredContent first; the _meta key is the earlier channel, which Claude Code drops.
+  const view = (result.structuredContent && result.structuredContent.graph_view) ||
+    (result._meta && result._meta["docs-mcp/graph-view"]);
   const nodes = view ? view.nodes : [...nodesFromText(parsed, new Map()).values()];
   const edges = view ? view.edges : [];
   if (!nodes.length) {
@@ -147,7 +149,7 @@ function onToolResult(result) {
     el("span", {}, el("span", { className: "swatch", style: "background:" + color(t) }), t)));
   const command = parsed && parsed.command ? parsed.command + ": " : "";
   const summary = command + nodes.length + " documents, " + edges.length + " links";
-  const note = view ? "" : " The host didn't pass the links in the result's _meta, so only the documents appear.";
+  const note = view ? "" : " The host passed no links with the result, so only the documents appear.";
   app.replaceChildren(el("strong", { textContent: summary }), el("span", { className: "muted", textContent: note }), legend, graph, panel);
 }
 `;

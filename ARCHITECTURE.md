@@ -165,9 +165,10 @@ consumers read-only. Both serve `get_config`. The servers log no calls, and thei
 `_meta.ui.resourceUri`: a `ui://` resource holding one self-contained HTML page, in
 `packages/mcp/src/ui/`. A host without MCP Apps support ignores the link, so the text result stays
 complete. A widget reads and selects only: it calls no mutating tool, and a change goes back to
-the agent as a message. `query_graph` carries its documents and links for the widget in the
-result's `_meta`, not in `structuredContent`, because a host can give the model
-`structuredContent` in place of the text.
+the agent as a message. `query_graph` returns its result in `structuredContent` too, with the
+widget's documents and links under `graph_view`; the text stays the same. A result's `_meta` doesn't
+reach a widget in Claude Code, so it can't carry the links. `validate` adds no `structuredContent`:
+a host can give the model `structuredContent` in place of the text, and its text is a report.
 
 The engine ships three built-in skills through `get_skill`: `corpus-navigation` (how to find and
 weigh documents, on both servers), `reporting-issues` (on both servers), and `corpus-maintenance`

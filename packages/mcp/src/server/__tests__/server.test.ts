@@ -143,7 +143,7 @@ describe("tools with a widget", () => {
     expect(res).not.toHaveProperty("structuredContent");
   });
 
-  it("keeps the query_graph text and puts the documents and links in _meta", async () => {
+  it("keeps the query_graph text and adds the result with the documents and links as structuredContent", async () => {
     ws = linkedWorkspace();
     await rebuildGraphTool(ws.engine).handler({});
     client = await connect(createInternalServer({ engine: ws.engine, pkg }));
@@ -151,16 +151,16 @@ describe("tools with a widget", () => {
       name: "query_graph",
       arguments: { command: "ancestors", id: "ADR-PROJ-0001" },
     });
-    const expected = JSON.stringify(await queryGraph(ws.engine, "ancestors", { id: "ADR-PROJ-0001" }), null, 2);
-    expect(res.content).toEqual([{ type: "text", text: expected }]);
-    expect(res).not.toHaveProperty("structuredContent");
-    // oxlint-disable-next-line no-underscore-dangle -- the name of the MCP field
-    const view = res._meta?.["docs-mcp/graph-view"] as {
-      nodes: { id: string }[];
-      edges: { source: string; target: string }[];
+    const result = await queryGraph(ws.engine, "ancestors", { id: "ADR-PROJ-0001" });
+    expect(res.content).toEqual([{ type: "text", text: JSON.stringify(result, null, 2) }]);
+    const { graph_view: view, ...rest } = res.structuredContent as {
+      graph_view: { nodes: { id: string }[]; edges: { source: string; target: string }[] };
     };
+    expect(rest).toEqual(result);
     expect(view.nodes.map(n => n.id).sort()).toEqual(["ADR-PROJ-0001", "EVID-PROJ-0001"]);
     expect(view.edges).toContainEqual(expect.objectContaining({ source: "ADR-PROJ-0001", target: "EVID-PROJ-0001" }));
+    const { tools } = await client.listTools();
+    expect(tools.find(t => t.name === "query_graph")).not.toHaveProperty("outputSchema");
   });
 });
 

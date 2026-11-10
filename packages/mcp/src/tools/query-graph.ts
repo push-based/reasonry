@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineTool, type ToolDef } from "../tool-types.js";
+import { defineTool, type ToolDef, type ToolResult } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { queryGraph } from "@docs-mcp/core/features/graph/query.js";
 import { loadGraph } from "@docs-mcp/core/features/graph/store.js";
@@ -7,8 +7,8 @@ import { graphWidget } from "../ui/graph-widget.js";
 
 /**
  * The documents a result names and the edges between them, for the widget. The text result holds
- * no edges, and the widget gets them in the result's `_meta`, not `structuredContent`: a host can
- * show the model `structuredContent` in place of the text, and the text must stay what it is.
+ * no edges. Claude Code drops a result's `_meta` before a widget sees it, so the view rides in
+ * `structuredContent` next to the result the text serializes.
  */
 function graphView(
   engine: Engine,
@@ -97,10 +97,13 @@ export function queryGraphTool(engine: Engine): ToolDef {
           withoutType: args.without_type,
           withoutStatus: args.without_status,
         });
-        return {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-          _meta: { "docs-mcp/graph-view": graphView(engine, result, args) },
-        };
+        const text: ToolResult = { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+        // The view is for the widget only: if it fails, the query still answers with its text.
+        try {
+          return { ...text, structuredContent: { ...result, graph_view: graphView(engine, result, args) } };
+        } catch {
+          return text;
+        }
       } catch (err) {
         return { content: [{ type: "text", text: `Graph query error: ${(err as Error).message}` }], isError: true };
       }
