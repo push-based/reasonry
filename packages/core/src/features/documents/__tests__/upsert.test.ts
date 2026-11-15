@@ -4,12 +4,13 @@
  * with a parse round trip, and refuse every write that fails the source rules.
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { loadHookRegistry } from "@docs-mcp/host/hooks-loader.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { upsertDocument } from "../upsert.js";
+import { getDocumentById } from "../store.js";
 
 const INIT = "my-initiative";
 let ws: TempWorkspace;
@@ -183,6 +184,23 @@ describe("update", () => {
       expect(after).toContain(line);
     expect(after.slice(after.indexOf("# ADR-PROJ-0001"))).toBe(before.slice(before.indexOf("# ADR-PROJ-0001")));
     expect(r.warnings.some(w => w.includes("parcel"))).toBe(true);
+  });
+
+  it("patches the file as it is on disk, keeping an edit made after the documents were cached", async () => {
+    const path = seed();
+    await getDocumentById(ws.engine, "ADR-PROJ-0001");
+    writeFileSync(path, readFileSync(path, "utf-8").replace("Old context.", "Edited outside the engine."));
+
+    const r = await upsertDocument(ws.engine, {
+      id: "ADR-PROJ-0001",
+      frontmatter: { summary: "A new summary." },
+      execute: true,
+    });
+
+    expect(r.executed).toBe(true);
+    const after = readFileSync(path, "utf-8");
+    expect(after).toContain("Edited outside the engine.");
+    expect(after).toContain("A new summary.");
   });
 
   it("is a no-op when the document already matches the request", async () => {

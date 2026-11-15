@@ -406,6 +406,10 @@ export async function upsertDocument(engine: Engine, opts: UpsertOptions): Promi
   if (opts.id) {
     if (opts.type || opts.initiative)
       throw new Error("type and initiative apply to create only; drop id to create a document");
+    // An update patches the file as it is on disk. The document cache can be up to
+    // 30 seconds older than an edit made outside the engine, and patching the cached
+    // text would write that edit away.
+    invalidateCache(engine);
     const entry = await getDocumentById(engine, opts.id);
     if (!entry) throw new Error(`Document not found: ${opts.id}`);
     const c = buildCandidate(engine, entry.raw, entry.path, opts, hooks, committable);
