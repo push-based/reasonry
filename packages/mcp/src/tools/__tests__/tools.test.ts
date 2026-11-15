@@ -128,6 +128,37 @@ describe("read_document tool", () => {
     expect(t).toContain("We decided to add a caching layer for performance.");
   });
 
+  it("prints every frontmatter field, including the ones the engine doesn't model", async () => {
+    ws = setup();
+    ws.writeSource(
+      "my-initiative/decisions/ADR-PROJ-0007-review.md",
+      {
+        doc_type: "adr",
+        id: "ADR-PROJ-0007",
+        title: "Review cadence",
+        summary: "Reviews happen monthly.",
+        status: "accepted",
+        initiative: "my-initiative",
+        tags: ["kind/decision"],
+        owners: ["Team Alpha"],
+        reviewers: ["Team Beta", "Team Gamma"],
+        date: "2026-01-01",
+        links: ["ADR-PROJ-0001"],
+        review_after: "2026-06-01",
+      },
+      "# ADR-PROJ-0007: Review cadence\n\nMonthly.",
+    );
+    const t = text(await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-0007" }));
+
+    expect(t).toContain("- **owners:** Team Alpha");
+    expect(t).toContain("- **reviewers:** Team Beta, Team Gamma");
+    expect(t).toContain("- **links:** ADR-PROJ-0001");
+    expect(t).toContain("- **review_after:** 2026-06-01");
+    // Fields with a rendered line of their own aren't repeated under their raw key.
+    expect(t).not.toContain("- **status:**");
+    expect(t).not.toContain("- **doc_type:**");
+  });
+
   it("resolves a bare id to a namespaced per-initiative doc via suffix match", async () => {
     ws = setup();
     const r = await readDocumentTool(ws.engine).handler({ id: "CHARTER" });

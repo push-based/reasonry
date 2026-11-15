@@ -2,6 +2,35 @@ import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
 import type { Engine } from "@docs-mcp/core/kernel/engine.js";
 import { getDocumentById } from "@docs-mcp/core/features/documents/store.js";
+import { parseFrontmatter } from "@docs-mcp/core/kernel/md/frontmatter.js";
+
+/** Frontmatter fields that already have a rendered line or sit in the heading. */
+const RENDERED = new Set([
+  "id",
+  "title",
+  "doc_type",
+  "status",
+  "succeeded_by",
+  "initiative",
+  "date",
+  "tags",
+  "summary",
+]);
+
+function show(value: unknown): string {
+  if (Array.isArray(value)) return value.map(show).join(", ");
+  if (typeof value === "string") return value;
+  return value == null ? "" : JSON.stringify(value);
+}
+
+/** Every other frontmatter field under its own key, in file order; empty values are left out. */
+function otherFields(raw: string): string[] {
+  return Object.entries(parseFrontmatter(raw) ?? {})
+    .filter(([key]) => !RENDERED.has(key))
+    .map(([key, value]) => [key, show(value)])
+    .filter(([, shown]) => shown)
+    .map(([key, shown]) => `- **${key}:** ${shown}`);
+}
 
 export function readDocumentTool(engine: Engine): ToolDef {
   return defineTool({
@@ -30,6 +59,7 @@ export function readDocumentTool(engine: Engine): ToolDef {
         lastChanged ? `- **Last changed:** ${lastChanged}` : null,
         doc.tags.length ? `- **Tags:** ${doc.tags.join(", ")}` : null,
         doc.summary ? `- **Summary:** ${doc.summary}` : null,
+        ...otherFields(doc.raw),
         `- **Path:** ${doc.relativePath}`,
         "",
         "---",
