@@ -102,8 +102,14 @@ Then ask each draft-ADR question on its own.
 ## 5. Write
 
 - Each approved document: [create mode](./mode-create.md). Create the EVIDs before a draft ADR
-  from evidence that cites them: the ADR needs their IDs. A status change the material settles,
-  such as an RFC it answers: [transition mode](./mode-transition.md), one question each.
+  from evidence that cites them: the ADR needs their IDs. A new ADR stays in `draft`: create mode
+  doesn't run the challenge gate.
+- Status changes, after every document in the plan exists: a status change the material settles,
+  such as an RFC it answers, goes through [transition mode](./mode-transition.md), one question
+  each. If the change accepts an ADR, transition mode runs the
+  [challenge gate](../lifecycle/challenge-gate.md) in full. A gate that runs before the plan's
+  other documents exist can't find them, and the duplicate verdicts from step 2 don't stand in for
+  the gate's checks.
 - Supporting files: [supporting-docs.md](../body-guides/supporting-docs.md). Done means every file
   the plan names was updated, or skipped with a reason.
 - Tracking: add an entry to `source/raw/decisions-extracted.md` with the source file, each

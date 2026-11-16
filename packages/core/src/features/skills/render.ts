@@ -11,7 +11,9 @@ const ROLE_NOTES: Record<string, string> = {
   report: "An agent-filed issue about source documents",
 };
 
-function idForm(start: string, form: string): string {
+/** A type without a folder (reports) lives outside initiatives, so its IDs carry no prefix. */
+function idForm(start: string, form: string, inInitiative: boolean): string {
+  if (form === "numbered" && !inInitiative) return `\`${start}-NNNN\`, such as \`${start}-0001\``;
   if (form === "numbered") return `\`${start}-<PREFIX>-NNNN\`, such as \`${start}-VT-0001\``;
   if (form === "fixed") return `\`${start}\`, one per initiative`;
   return `\`${start}-<NAME>\`, such as \`${start}-ROADMAP\``;
@@ -22,7 +24,7 @@ export function typesTable(config: SkillConfig): string {
   const rows = Object.entries(config.types).map(([name, b]) => {
     const what = ROLE_NOTES[name] ?? b.label;
     const folder = b.folder ? `\`${b.folder}/\`` : "`source/reports/`";
-    return `| \`${name}\` | ${what} | ${idForm(b.id.start, b.id.form)} | ${folder} |`;
+    return `| \`${name}\` | ${what} | ${idForm(b.id.start, b.id.form, b.folder !== undefined)} | ${folder} |`;
   });
   return ["| Type | What it is | ID | Folder |", "| --- | --- | --- | --- |", ...rows].join("\n");
 }

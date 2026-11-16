@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 import { TempWorkspace } from "@docs-mcp/test-utils";
 import { auditValuesTool } from "../audit-values.js";
 import { findReferencesTool } from "../find-references.js";
@@ -253,6 +254,16 @@ describe("rebuild_graph tool", () => {
 // ── query_graph ────────────────────────────────────────────────────────────────
 
 describe("query_graph tool", () => {
+  it("gives supersedes, the edge type the graph holds, as an edgeType example", () => {
+    ws = setup();
+    const tool = queryGraphTool(ws.engine);
+    for (const description of [tool.description, z.globalRegistry.get(tool.schema.edgeType)?.description]) {
+      expect(description).toContain("e.g. supersedes,");
+      // `succeeded_by` is the frontmatter field, not an edge type: it matches no edge.
+      expect(description).not.toContain("succeeded_by");
+    }
+  });
+
   it("errors when the graph has not been built yet", async () => {
     ws = setup();
     // No rebuild_graph call → graph.json is absent.
