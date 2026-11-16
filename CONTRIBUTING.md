@@ -204,6 +204,8 @@ files in `docs/` in place. The site has no content of its own:
 
 - The sidebar follows the order of the pages in `docs/README.md`.
 - A link from a page to a file outside `docs/`, such as a skill, points to that file on GitHub.
+- The look follows the PushBased design system. `website/src/css/custom.css` holds its colors,
+  type, and radius, and maps them to the theme's variables.
 
 The site installs apart from the engine's workspace, with its own lockfile. To preview the site
 while you edit a page, run these commands:
