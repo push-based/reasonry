@@ -62,5 +62,5 @@ the engine's preset. A knowledge base can rename them.
 - **Check:** The engine's validation of the files, which you run with `docs-mcp check`.
 
 For the folder layout and the full list of document types, see [Workspace](workspace.md). For what
-the agent does during intake, the challenge gate, and research, see
+the agent does during each task, see
 [What the agent does during a task](../explanation/what-the-agent-does.md).

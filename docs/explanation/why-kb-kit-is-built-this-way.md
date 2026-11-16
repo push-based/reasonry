@@ -1,8 +1,9 @@
 # Why kb-kit is built this way
 
 This page explains what question kb-kit answers, how that differs from other tools that help AI
-agents keep knowledge, and the reasoning behind each main design choice. For how the engine, the
-plugin, and a workspace divide the work, see [Architecture](../../ARCHITECTURE.md).
+agents keep knowledge, and the reasoning behind each main design choice. For what the agent does
+during each task, see [What the agent does during a task](what-the-agent-does.md). For how the
+engine, the plugin, and a workspace divide the work, see [Architecture](../../ARCHITECTURE.md).
 
 ## How kb-kit differs from other tools
 

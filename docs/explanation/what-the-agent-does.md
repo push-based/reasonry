@@ -1,7 +1,7 @@
 # What the agent does during a task
 
 The how-to guides describe each task from your side: what you ask for, and what you approve. This
-page describes the agent's side of three tasks, and the reason for each step. Read it to judge how
+page describes the agent's side of five tasks, and the reason for each step. Read it to judge how
 far to trust a result, or to compare kb-kit with a tool that summarizes your notes.
 
 Each section ends with a link to the skill, which is the procedure that the agent follows.
@@ -126,3 +126,66 @@ A brief with no choices is a valid result. It means that the documents agree.
 
 The procedure is in the
 [`research-topic` skill](../../plugins/kb-kit/skills/research-topic/SKILL.md).
+
+## The review pass: what an automatic check misses
+
+The engine's check reads the form of a document: a missing field, or a link to an ID that doesn't
+exist. It can't tell that two accepted decisions contradict each other. If the two decisions don't
+link to each other, the graph doesn't show the contradiction either. Someone has to read both. The
+review pass does that reading in seven steps, and proposes what to change:
+
+- **Open decisions.** The agent lists every open question and every draft decision, and groups the
+  ones that cite each other. A group holds 6 documents at most, because a reader of a larger group
+  starts to skim. For each document, the agent proposes one outcome, with a quote from the document
+  that supports it. For an accepted decision that waits on an outside condition, the agent checks
+  whether the condition was met.
+- **Open reports.** The agent reads each report and the documents that it names. A report about a
+  document that was retired since might no longer apply.
+- **Contradictions and redundancy.** The agent builds its reading groups from tags and from
+  search, not from links, so that a document with no links still gets read. It turns the findings
+  into a plan with one outcome for each document: keep, update, merge, supersede, or retire.
+- **Gaps in the graph.** The agent looks for a subject that no document governs, such as evidence
+  that agrees on an approach with no decision, and for related documents that don't link to each
+  other. It tests one sampled proposal of each kind, and if the sample fails, it drops every
+  proposal of that kind.
+- **Drift in conclusions.** The agent resolves every citation in `output/`, and reports a citation
+  of a document that is no longer in force. It also takes the evidence and the decisions that
+  changed after the previous pass, and looks for every place that still states the earlier figure
+  or follows the earlier rule.
+- **Stale wiki pages.** The agent lists the pages that the engine warns about, with the sources
+  that changed.
+- **Artifact candidates.** The agent proposes rules, skills, subagents, or hooks that could enforce
+  a decision. You write each one with your own tool.
+
+The questions that change a status come first, because a status change can make a line of the
+plan unnecessary. The pass itself changes nothing: the `maintain-source` and `maintain-knowledge`
+skills apply what you approve.
+
+The procedure is in the
+[`sweep-corpus` skill](../../plugins/kb-kit/skills/sweep-corpus/SKILL.md).
+
+## The wiki: pages that the agent derives from the documents
+
+A generated summary loses information, so the documents settle what is true, and the wiki helps a
+reader find it. For the measurement behind that choice, see
+[Sources first, wiki second](why-kb-kit-is-built-this-way.md#sources-first-wiki-second).
+
+The agent keeps the wiki honest about its sources in these ways:
+
+- **Only documents in force feed a page.** A retired or rejected document never does. An accepted
+  decision carries the page's main point, and evidence supports it. A draft decision or an open
+  question can add to a page, always marked as provisional.
+- **A plan comes first.** The agent groups the documents by subject and proposes the pages, each
+  with a type: a rule, a guide, a context page, or the initiative's overview. It writes nothing
+  before you answer.
+- **Each page names its sources.** The `sources` field at the top of a page lists every document
+  that the page cites, and the engine checks that each one exists.
+- **The wiki changes only when you ask.** A change to a document doesn't touch the wiki. The engine
+  warns about a page whose source changed after the page was written, and about a page that cites a
+  superseded or rejected document.
+- **A refresh derives the page again.** The agent reads the current sources, follows a superseded
+  document to its replacement, and checks whether the page's main point still holds. It doesn't
+  only swap one ID for another.
+
+The procedure is in the
+[`maintain-knowledge` skill](../../plugins/kb-kit/skills/maintain-knowledge/SKILL.md).

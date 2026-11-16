@@ -76,7 +76,8 @@ An explanation covers the reasoning behind kb-kit:
   kb-kit answers, compared with a wiki, agent memory, and company search, and the reason for each
   main design choice.
 - [What the agent does during a task](explanation/what-the-agent-does.md): The agent's side of
-  intake, the challenge gate, and research, and the reason for each step.
+  intake, the challenge gate, research, the review pass, and the wiki, and the reason for each
+  step.
 - [Architecture](../ARCHITECTURE.md): How the engine, the plugin, and a workspace divide the work.
 
 ## Contributor documentation
