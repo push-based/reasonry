@@ -48,7 +48,7 @@ remain.
 
 Show the person the dry-run report as one batch
 ([conversation.md](../maintain-source/references/conversation.md)), grouped by step: the planned
-changes, with a count per step and every `remove` and `move` line, then the questions, each with the
+changes, with a count per step and every `delete` and `move` line, then the questions, each with the
 step's question text, your recommendation, and why. An answer that changes a document's status (the
 `status-sets` questions) is a one-at-a-time question: ask those first. Typical questions, by step ID,
 with the answers the engine accepts:
