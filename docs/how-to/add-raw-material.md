@@ -57,14 +57,12 @@ documents, and the engine doesn't index them.
 
 ## Review the result
 
-The agent ends with a list of what it wrote. For the tutorial's notes, with the decision accepted in
-step 4, the list looks like this:
+The agent ends with a list of what it wrote. For the tutorial's notes, the list looks like this:
 
 ```markdown
-**Documents created:**
-- `EVID-TT-0001` — Review turnaround time, December 2025 (active)
-- `ADR-TT-0001` — First review within 1 working day (draft → accepted, through the challenge gate — no findings)
-- `RFC-TT-0001` — Reviewer-on-duty rotation (open)
+- **EVID-TT-0001** — December 2025 PR first-review wait times (median 26h, 9/40 over 3 days)
+- **ADR-TT-0001** (draft) — First review within 1 working day, enforced by the owning team's daily check, links to the EVID
+- **RFC-TT-0001** (open) — Reviewer-on-duty weekly rotation, the unresolved question, links to the ADR
 ```
 
 Check these points when you review the documents:
@@ -75,7 +73,15 @@ Check these points when you review the documents:
   not people. To change these writing rules, edit the "When you write" section of the knowledge
   base's `AGENTS.md` file.
 - The agent adds an entry for the file to `source/raw/decisions-extracted.md`, so that you can see
-  later which material produced which document.
+  later which material produced which document. The entry for the tutorial's notes looks like this:
+
+  ```markdown
+  ## source/raw/2026-01-19-review-turnaround-notes.md (2026-11-16)
+
+  - December 2025 PR first-review wait measurement → EVID-TT-0001
+  - First review within 1 working day, enforced by an owning-team daily check → ADR-TT-0001 (draft)
+  - Reviewer-on-duty weekly rotation → RFC-TT-0001 (open)
+  ```
 - The wiki doesn't change. To update the pages that the new documents affect, see
   [Maintain the wiki](maintain-the-wiki.md).
 
