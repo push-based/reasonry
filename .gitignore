@@ -29,3 +29,7 @@ graph.json
 
 # Answers of evals/run-skills.sh
 evals/results/
+
+# Documentation site
+website/build/
+website/.docusaurus/
