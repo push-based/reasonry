@@ -69,8 +69,10 @@ For the plugin's own checks, the eval workflow, and releases, see
 `docs/` holds the documentation for people who use kb-kit, sorted by the four Diátaxis kinds:
 tutorials, how-to guides, reference, and explanation. `README.md` introduces kb-kit and links
 there. A page in `docs/` describes a procedure from the person's side and links to the skill that
-owns it: it doesn't restate the skill. If a change alters what a page describes, such as a
-command, a tool, a skill's mode, or the preset, update the page in the same commit.
+owns it: it doesn't restate the skill. The exception is
+`docs/explanation/what-the-agent-does.md`, which explains the agent's side of a skill and the
+reason for each step. If a change alters what a page describes, such as a command, a tool, a
+skill's mode or steps, or the preset, update the page in the same commit.
 
 ## Architecture
 

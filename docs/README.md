@@ -66,6 +66,7 @@ A reference page describes what exists, for you to look up while you work:
   configuration files.
 - [Document fields](reference/document-fields.md): The frontmatter fields and the body sections of
   source documents, reports, and wiki pages.
+- [Glossary](reference/glossary.md): The terms that this documentation uses, each in one sentence.
 
 ## Explanation
 
@@ -74,6 +75,8 @@ An explanation covers the reasoning behind kb-kit:
 - [Why kb-kit is built this way](explanation/why-kb-kit-is-built-this-way.md): What question
   kb-kit answers, compared with a wiki, agent memory, and company search, and the reason for each
   main design choice.
+- [What the agent does during a task](explanation/what-the-agent-does.md): The agent's side of
+  intake, the challenge gate, and research, and the reason for each step.
 - [Architecture](../ARCHITECTURE.md): How the engine, the plugin, and a workspace divide the work.
 
 ## Contributor documentation
