@@ -45,6 +45,15 @@ describe("skill bodies", () => {
     expect(nav).toContain("| `adr` | `proposal` | yes | A proposed answer, not yet binding.");
   });
 
+  it("give a report's ID without an initiative prefix, as report_issue creates it", () => {
+    const nav = getSkillByName("corpus-navigation")!.body(presetConfig());
+    expect(nav).toContain(
+      "| `report` | An agent-filed issue about source documents | `RPT-NNNN`, such as `RPT-0001` |",
+    );
+    expect(nav).toContain("`ADR-<PREFIX>-NNNN`, such as `ADR-VT-0001`");
+    expect(nav).not.toContain("RPT-<PREFIX>");
+  });
+
   it("carry the consumer rules into corpus-navigation and the mutation rules into corpus-maintenance", () => {
     const nav = getSkillByName("corpus-navigation")!.body(presetConfig());
     expect(nav).toContain("## When you consult the knowledge base from another project");
