@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "main",
+  "pluginsConfig": {
+    "@nx/js": { "analyzeSourceFiles": false }
+  },
   "namedInputs": {
     "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/pnpm-lock.yaml"],
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
