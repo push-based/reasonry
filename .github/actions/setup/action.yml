@@ -1,0 +1,21 @@
+name: Setup
+description: Set up pnpm and Node.js, and install dependencies
+runs:
+  using: composite
+  steps:
+    # Reads the pnpm version from "packageManager" in package.json.
+    - name: Use pnpm
+      uses: pnpm/action-setup@v6
+
+    - name: Use Node.js
+      uses: actions/setup-node@v7
+      with:
+        # npm trusted publishing needs npm 11.5.1 or later, which Node.js 24 bundles.
+        node-version: 24
+        cache: pnpm
+        registry-url: https://registry.npmjs.org
+
+    # Builds the packages too: the root "prepare" script runs the build.
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

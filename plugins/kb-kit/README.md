@@ -67,5 +67,5 @@ itself. Read-only behavior rests on the brief's text.
 
 ## Release a change
 
-For the release steps, see [Release the plugin](../../CONTRIBUTING.md#release-the-plugin) in
+For the release steps, see [Release the engine and the plugin](../../CONTRIBUTING.md#release-the-engine-and-the-plugin) in
 `CONTRIBUTING.md`.

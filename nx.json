@@ -13,7 +13,68 @@
       "inputs": ["production", "^production"],
       "outputs": ["{projectRoot}/dist"]
     },
-    "typecheck": { "cache": true, "inputs": ["default", "^default"] },
-    "test": { "cache": true, "inputs": ["default", "^default"] }
+    "typecheck": {
+      "cache": true,
+      "inputs": ["default", "^default"]
+    },
+    "test": {
+      "cache": true,
+      "inputs": ["default", "^default"]
+    },
+    "nx-release-publish": {
+      "dependsOn": ["build"]
+    }
+  },
+  "release": {
+    "groups": {
+      "engine": {
+        "projects": ["packages/*", "!@docs-mcp/test-utils"],
+        "projectsRelationship": "fixed"
+      },
+      "plugin": {
+        "projects": ["plugins/kb-kit"],
+        "projectsRelationship": "fixed",
+        "version": {
+          "versionActions": "./tools/plugin-version-actions.cjs"
+        },
+        "releaseTag": {
+          "pattern": "kb-kit--v{version}"
+        }
+      }
+    },
+    "conventionalCommits": {
+      "types": {
+        "docs": {
+          "semverBump": "none",
+          "changelog": {
+            "title": "Documentation Changes"
+          }
+        },
+        "chore": {
+          "semverBump": "none",
+          "changelog": false
+        }
+      }
+    },
+    "version": {
+      "conventionalCommits": true
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}",
+      "requireSemver": true,
+      "strictPreid": true,
+      "checkAllBranchesWhen": "main"
+    },
+    "git": {
+      "commit": true,
+      "tag": true
+    },
+    "changelog": {
+      "projectChangelogs": {
+        "createRelease": "github",
+        "file": false
+      },
+      "workspaceChangelog": false
+    }
   }
 }

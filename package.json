@@ -1,6 +1,5 @@
 {
   "name": "kb-kit-workspace",
-  "version": "3.0.0",
   "private": true,
   "description": "The docs-mcp engine, the kb-kit plugin, and the workspace their evals run in",
   "license": "MIT",
@@ -33,6 +32,7 @@
   },
   "devDependencies": {
     "@docs-mcp/test-utils": "workspace:*",
+    "@nx/js": "23.2.1",
     "@types/node": "^22.19.17",
     "@vitest/coverage-v8": "^4.1.10",
     "fast-check": "^4.0.0",

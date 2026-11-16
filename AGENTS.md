@@ -39,10 +39,11 @@ the violation.
 ## Contract changes
 
 If you change the contract of an MCP tool, the `docs-mcp` command, or the workspace
-configuration, the engine packages need a major version above the last release. Raise it once
-per release, not once per change: while the version already sits above the last release, leave
-it. The engine packages share one version. A change to the workspace configuration also needs a
-`docs-mcp migrate` step that brings an older workspace up to date.
+configuration, mark the commit as a breaking change: `feat(mcp)!: ...`, or a `BREAKING CHANGE:`
+footer. The release raises the engine's major version from that commit, once per release however
+many breaking commits the release holds. Don't edit a `version` field by hand. The engine packages
+share one version. A change to the workspace configuration also needs a `docs-mcp migrate` step
+that brings an older workspace up to date.
 
 kb-kit starts the engine by major version. When the engine's major version changes, update
 `ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs`, the command in `plugins/kb-kit/.mcp.json`, and

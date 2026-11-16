@@ -197,41 +197,48 @@ to `CASE.changes`, which stays empty for a correct run. Score the answers by han
 step or brief its prompt names. The answer key sits outside the workspace so that no agent reads
 it during a run.
 
-## Release the plugin
+## Release the engine and the plugin
 
-To release a change to the plugin, follow these steps:
+Two GitHub Actions workflows release the engine and the plugin with `nx release`. Nx derives each
+version from the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) since the
+last release tag, so don't edit a `version` field by hand. The following table lists the two
+release groups in `nx.json`:
 
-1. Raise `version` in both `plugins/kb-kit/.claude-plugin/plugin.json` and
-   `plugins/kb-kit/package.json`. The self-test fails when the 2 values differ. Claude Code keeps a
-   cached copy of each installed version, so a consumer doesn't receive a change that keeps the
-   old version.
-2. Run the checks in [Run the checks](#run-the-checks).
-3. Merge to `main`.
-4. Optional: To tag the release as `kb-kit--vX.Y.Z`, run `claude plugin tag plugins/kb-kit`.
-5. Optional: To publish the installer to npm, run `npm publish --access public` in
-   `plugins/kb-kit/`.
+| Group | Packages | Version | Tag |
+| --- | --- | --- | --- |
+| `engine` | `@docs-mcp/core`, `@docs-mcp/host`, `@docs-mcp/mcp`, and `@docs-mcp/cli` | One version that the 4 packages share | `PACKAGE_NAME@X.Y.Z` for each package |
+| `plugin` | `@push-based/kb-kit` | Its own version, in `plugins/kb-kit/package.json` and in `plugins/kb-kit/.claude-plugin/plugin.json` | `kb-kit--vX.Y.Z`, the tag that `claude plugin tag` creates |
 
-Consumers pick up the release with their own tools. In Claude Code, run
+A commit counts toward a group when the commit changes a file in one of the group's packages. A
+`feat` commit raises the minor version, a `fix` commit raises the patch version, and a breaking
+change raises the major version. `docs` and `chore` commits don't release anything: if consumers
+need a change to a skill, give the commit the type `fix` or `feat`.
+
+To release, follow these steps:
+
+1. Merge the changes to `main`.
+2. On the repository's **Actions** tab, run the **Release** workflow on `main`. The workflow
+   raises the versions, commits them as `chore(release): publish`, pushes the tags, and creates a
+   GitHub release with the changelog of each released package. A group without a `feat`, `fix`, or
+   breaking commit keeps its version.
+3. Run the **Publish** workflow on `main`. The workflow publishes each package whose version isn't
+   on npm.
+
+To preview a release without changing anything, run this command from the repository root:
+
+```bash
+pnpm nx release --skip-publish --dry-run
+```
+
+Both workflows run in the `release` environment of the repository. The **Release** workflow
+pushes as the PushBased Bot GitHub App and reads `GH_APP_ID` and `GH_APP_PRIVATE_KEY` from that
+environment. The **Publish** workflow needs no npm token: each package on npm names
+`publish.yml` and the `release` environment as its
+[trusted publisher](https://docs.npmjs.com/trusted-publishers).
+
+Consumers pick up a release with their own tools. The plugin starts the engine as
+`@docs-mcp/cli@3`, so an engine release within that major version needs no plugin release. Claude
+Code keeps a cached copy of each installed plugin version and replaces the copy only when the
+version changes. To pick up a plugin release in Claude Code, run
 `claude plugin marketplace update kb-kit`, and then run `claude plugin update kb-kit@kb-kit`. In
 other harnesses, run `kb-kit install` again.
-
-## Release the engine
-
-The published engine packages, `@docs-mcp/core`, `@docs-mcp/host`, `@docs-mcp/mcp`, and
-`@docs-mcp/cli`, share one version with the root `package.json` file. To release the engine,
-follow these steps:
-
-1. Set the same `version` in the root `package.json` file and in each `packages/*/package.json`
-   file. To choose the version after a contract change, see
-   [Contract changes](AGENTS.md#contract-changes).
-2. Run the check suite in [Before you commit](AGENTS.md#before-you-commit).
-3. Merge to `main`.
-4. Build and publish the packages from the repository root. pnpm replaces each `workspace:*` range
-   with the version and publishes the packages in dependency order. Don't publish the engine with
-   `npm publish`, which leaves the `workspace:*` ranges in place:
-
-   ```bash
-   pnpm build && pnpm -r publish
-   ```
-
-5. Optional: Tag the commit as `docs-mcp-vX.Y.Z` and push the tag.
