@@ -149,7 +149,7 @@ checks and keep the exact calls:
 | --- | --- | --- |
 | Reversals | `list_documents` with the ADR's tags and each ADR status that isn't `live`, plus `search` on the topic | A rejected or superseded ADR on the same ground |
 | Evidence currency | `read_document` on each EVID in the ADR's `links` | A linked EVID that is `superseded`, or one whose `Last changed` or measurement date makes it doubtful |
-| Open threads | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags. Reports carry no tags: `list_documents` with `doc_type: report`, the report type's first status, and the initiative, then keep those whose `related_sources` name the ADR or its sources | An open RFC this ADR answers or has to acknowledge, or an open report on the same ground |
+| Open threads | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags, plus `search` on the topic with the same `doc_type` and status. Reports carry no tags: `list_documents` with `doc_type: report`, the report type's first status, and the initiative, then keep those whose `related_sources` name the ADR or its sources | An open RFC this ADR answers or has to acknowledge, or an open report on the same ground |
 | Conflicts | `list_documents` with `doc_type: adr`, the tags, and each binding ADR status; read each result's Decision, as the group-reader brief reads with `find: [contradictions]` | A binding ADR that the draft contradicts or quietly narrows |
 
 Then read the ADR for applicability yourself: does each decision point name an actor, a time, and a
