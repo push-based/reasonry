@@ -46,7 +46,7 @@ person correct it. Confirm what the material already answers rather than asking 
 | --- | --- | --- |
 | **Name** | The initiative's name | Used in the manifest and the charter title |
 | **Slug** | The folder name | Lowercase kebab-case, from the name, not taken |
-| **Prefix** | The initiative's part of every numbered ID, such as `PAY` for `ADR-PAY-0001` | 2–4 uppercase letters, not equal to another initiative's prefix. Permanent after the first document |
+| **Prefix** | The initiative's part of every numbered ID, such as `PAY` for `ADR-PAY-0001` | Uppercase letters and digits, starting with a letter, and not equal to another initiative's prefix. Prefer 2 to 4 letters, to keep IDs short. Permanent after the first document |
 | **Domain** | One phrase on which work needs this knowledge base, such as "planning the tram network" | Consumers' agents read it to decide when to consult the base |
 | **Goal** | Why the initiative exists, and what goes wrong without it | Two short paragraphs at most |
 | **Scope** | In scope and out of scope | Out of scope names the neighboring initiatives it doesn't own |
