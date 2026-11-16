@@ -24,8 +24,10 @@ documents at this point: you add it as raw material after the initiative exists.
 3. Answer the agent's questions. The agent asks a few questions at a time, and proposes an answer
    where your material supports one. You settle these values:
    - **Name:** The initiative's name. The agent takes the folder name from it.
-   - **Prefix:** 2 to 4 uppercase letters that every numbered ID carries, such as `PAY` in
-     `ADR-PAY-0001`. You can't change the prefix after the first document.
+   - **Prefix:** The part of every numbered ID that names the initiative, such as `PAY` in
+     `ADR-PAY-0001`. A prefix consists of uppercase letters and digits, and starts with a letter.
+     Keep it to 2 to 4 letters, so that the IDs stay short. You can't change the prefix after the
+     first document.
    - **Domain:** One phrase that says which work needs this knowledge base, such as "planning the
      tram network". Agents in other repositories read the phrase to decide when to consult the
      knowledge base.
