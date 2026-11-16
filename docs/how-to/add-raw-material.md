@@ -45,8 +45,10 @@ documents, and the engine doesn't index them.
    agent's recommendation. The agent asks in these cases:
    - The material states something with little confidence. The agent asks you, and doesn't write a
      decision on its own.
-   - The material says that the team already decided. The agent can offer to accept the decision
-     right away. To keep the decision as a draft, answer Defer.
+   - The material says that the team already decided. The agent can offer to accept the decision.
+     If you agree, the agent first asks about each finding of the challenge gate: see
+     [Accept a decision](record-and-accept-a-decision.md#accept-a-decision). To keep the decision
+     as a draft, tell the agent so.
    - Several pieces of evidence agree on an approach that no decision covers. The agent proposes a
      draft decision.
 5. If the material is a transcript, a call recording, or a chat export, check the analysis file.

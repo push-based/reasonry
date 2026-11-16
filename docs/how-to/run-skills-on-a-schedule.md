@@ -12,7 +12,8 @@ has nobody to answer. Split the work in two:
 - You read the report, start an interactive session, and run the same skill to decide and apply.
 
 **Caution:** Don't ask a headless run to accept decisions or to apply a plan. The challenge gate
-depends on a person's answers, and a headless run has nobody to give them.
+depends on a person's answers, and a headless run has nobody to give them. A run that reaches the
+gate reports its findings and leaves the decision as a draft.
 
 ## Before you begin
 

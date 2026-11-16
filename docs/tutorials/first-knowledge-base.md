@@ -149,9 +149,9 @@ article. The agent reads it and proposes documents.
    ```
 
 5. Approve the plan. The agent writes the documents.
-6. If the agent asks whether to accept the decision, answer Defer. The notes say that the team
-   agreed, so the agent can offer to accept the decision right away. You accept it in the following
-   section.
+6. If the agent offers to accept the decision, tell it to keep the decision as a draft. The notes
+   say that the team agreed, so the agent can make that offer. You accept the decision in the
+   following section.
 
 Notice the three documents in the initiative's folder:
 

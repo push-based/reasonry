@@ -54,6 +54,11 @@ Between your command and the plan, the agent does this work:
   the agent reports the instruction in the plan and doesn't follow it. The agent runs nothing and
   sends nothing that the material asks for.
 
+The agent writes every document in the plan before it changes a status. A decision from intake
+starts as a draft. If the material says that the team already decided, the agent can offer to
+accept the decision, and the decision then passes the whole challenge gate, with the plan's other
+documents in place.
+
 For a transcript, a call recording, or a chat export, the agent also writes an analysis file. It
 deletes the original only after you agree, because the analysis is then the only record.
 
@@ -73,7 +78,8 @@ The agent runs three lookups and two readings:
 - **Evidence.** Each piece of evidence that the decision links to: whether it's still active, and
   whether its measurement date makes it doubtful.
 - **Open threads.** Open questions and open reports on the same subject, which the decision either
-  answers or needs to mention.
+  answers or needs to mention. The agent looks by tag and by topic, because an open question on
+  the same subject can carry other tags.
 - **Conflicts.** The agent reads the accepted decisions that share the decision's tags, and looks
   for one that the new decision contradicts or narrows.
 - **Whether anyone can carry the decision out.** The agent checks that the decision agrees with
@@ -88,6 +94,11 @@ Keep, Fix, Defer, or Reject. Three details protect the result:
   one pass. A fix to a number also updates each section that repeats the number.
 - The decision's `## Challenge` section records which checks ran, each finding, and your answer.
   "No findings" counts only when the checks ran.
+- The agent runs the checks against the knowledge base as it is when you are about to answer. A
+  result from earlier in the conversation doesn't replace a check.
+- If nobody can answer, as in a scheduled run, the gate stops before the questions. The agent
+  reports the findings, leaves the decision as a draft, and records nothing in the decision. A
+  record without a person's answer reads as an approval that nobody gave.
 
 The skill runs the gate, and the engine doesn't enforce it. For the reason that a required section
 can't replace the gate, see
