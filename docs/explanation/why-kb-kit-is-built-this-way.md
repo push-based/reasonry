@@ -80,7 +80,7 @@ date, and people overlook mechanical errors.
 
 ### A challenge before a decision counts
 
-A decision can contradict an earlier one or rest on stale evidence, and a later review finds that too
+A decision can contradict an earlier one or depend on stale evidence, and a later review finds that too
 late. The challenge happens before a decision is accepted, and the answers stay in the decision, so a
 later reader can see what was considered.
 

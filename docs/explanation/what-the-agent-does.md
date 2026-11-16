@@ -12,10 +12,12 @@ Every skill works in the same four moves:
 
 1. **Read the rules of your knowledge base.** The agent asks the engine for the document types, the
    statuses, and the tags, and reads the writing rules in `AGENTS.md`. It doesn't take those values
-   from memory, so a knowledge base with its own statuses needs no change to the skills.
+   from memory, so a knowledge base with its own statuses needs no change to the skills. The agent
+   also loads the engine's guide for changes, which names the tool for each kind of change.
 2. **Detect, and then verify.** For focused reading, the agent starts a second agent that can only
-   read. That reader returns findings, and the first agent checks each finding against the documents
-   before you see it.
+   read, and gives it a brief: a file in the skill's `references/` folder. That reader returns
+   findings, and the first agent checks each finding against the documents before you see it. In an
+   AI coding tool that can't start a second agent, the agent follows the brief itself.
 3. **Ask you.** An answer that changes a status arrives as its own question. Everything else
    arrives as one numbered plan that you can approve, shorten, or change.
 4. **Write, and then check.** The agent writes through the engine's tools, which show a preview

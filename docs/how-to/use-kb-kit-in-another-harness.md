@@ -1,22 +1,66 @@
 # Use kb-kit in another harness
 
 kb-kit runs in Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro as well as in Claude
-Code. The skills and the engine are the same. The installation and a few behaviors differ, and
-this guide lists them.
+Code. The `kb-kit` command calls each of these AI coding tools a harness, and this guide does the
+same. The skills and the engine are the same in every harness. The installation and a few
+behaviors differ.
 
-Claude Code is the only harness that the kb-kit team checks on every change. For the others, the
-installer's self-test proves that the files are written, and the check in this guide shows whether
-your harness reads them.
+Claude Code is the only harness that the kb-kit team checks on every change. For the others, run
+the check at the end of this guide to see whether your harness reads what the command wrote.
 
 ## Install kb-kit for the harness
 
-The `kb-kit install` command copies the skills into the project and registers the `docs-mcp`
-server in the harness's own file. For the command and the files that each harness gets, see
-[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses) in the
-plugin README. Then make the engine reachable from the folder: see
-[Make the engine available](install-kb-kit.md#make-the-engine-available).
+The `kb-kit` command runs from a clone of the kb-kit repository. In these steps, replace
+`KB_KIT_DIR` with the path of the clone.
 
-To update kb-kit, run `kb-kit install` again after you pull the clone.
+1. In the knowledge base's folder, make the engine available: see
+   [Make the engine available](install-kb-kit.md#make-the-engine-available). The first two steps
+   of that section create the clone.
+2. List the harnesses that the command supports. Each line starts with the name of a target, and
+   names the files that the target gets:
+
+   ```bash
+   node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs targets
+   ```
+
+   ```text
+   codex     skills in .agents/skills, server in .codex/config.toml
+   copilot   skills in .agents/skills, server in .vscode/mcp.json
+   cursor    skills in .agents/skills, server in .cursor/mcp.json
+   gemini    skills in .agents/skills, server in .gemini/settings.json
+   opencode  skills in .agents/skills, server in opencode.json
+   kiro      skills in .kiro/skills, server in .kiro/settings/mcp.json
+   ```
+
+3. In the knowledge base's folder, install kb-kit. Replace `TARGET` with the name of your target,
+   or with several names separated by commas:
+
+   ```bash
+   node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs install --target TARGET
+   ```
+
+   The command lists what it wrote. For the `codex` target, the list looks like this:
+
+   ```text
+   == codex → /path/to/team-kb
+      .agents/skills/bootstrap-initiative/
+      .agents/skills/maintain-knowledge/
+      .agents/skills/maintain-source/
+      .agents/skills/migrate-initiative/
+      .agents/skills/research-topic/
+      .agents/skills/sweep-corpus/
+      .codex/config.toml
+      Codex reads .codex/config.toml in trusted projects only.
+   ```
+
+If the folder isn't a knowledge base yet, the command creates one first with `docs-mcp init`. To
+see the list without writing a file, add `--dry-run`. For the entry that the command writes in
+each file, see
+[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses) in the
+plugin README.
+
+To update kb-kit, pull the clone and run the `install` command again. The command replaces the
+skills and the `docs-mcp` entry that it wrote earlier, and keeps every other entry in the file.
 
 ## Run a skill
 
@@ -32,29 +76,30 @@ Use the maintain-source skill: intake source/raw/2026-01-19-review-turnaround-no
 
 These behaviors depend on the harness:
 
-- **Workspace rules.** The skills read the writing rules from the workspace's `AGENTS.md` file.
-  Gemini CLI loads the file only when its `context.fileName` setting lists it, and GitHub Copilot
-  in VS Code only with the `chat.useAgentsMdFile` setting turned on.
-- **Server registration.** Codex reads the `docs-mcp` entry in `.codex/config.toml` only in a
-  project that you marked as trusted.
-- **Subagents.** A skill hands its focused reading to a subagent with a brief. In a harness
-  without subagents, the agent follows the brief itself in the same conversation, so a long pass
-  uses more of the conversation's context.
-- **Server instructions.** The `docs-mcp` server tells the agent to load the engine's
-  `corpus-maintenance` guide before it changes a document. Some harnesses drop a server's
-  instructions, so the descriptions of the tools that change documents carry the same pointer.
-- **Questions.** The skills ask one question at a time. In a harness without a tool for asking
-  questions, each question arrives as a chat message, and you answer in the chat.
+- **Rules for agents.** The skills read the writing rules from the knowledge base's `AGENTS.md`
+  file. Gemini CLI loads the file only when its `context.fileName` setting lists it, and GitHub
+  Copilot in VS Code only with the `chat.useAgentsMdFile` setting turned on.
+- **Trusted projects.** Codex reads the `docs-mcp` entry in `.codex/config.toml` only in a project
+  that you marked as trusted.
+- **Second agent.** In Claude Code, a skill hands focused reading to a second agent that can only
+  read. In a harness without such agents, the same agent does that reading in your conversation,
+  so a long task, such as a review pass, uses more of the conversation's context.
+- **Questions.** In a harness without a tool for asking questions, each question from a skill
+  arrives as a chat message, and you answer in the chat.
 
 ## Check that the harness reads kb-kit
 
-After the installation, open the harness in the knowledge base's folder and ask the agent for
-each of these:
+After the installation, open the harness in the knowledge base's folder, and follow these steps:
 
-1. The list of kb-kit skills. The agent names 6 skills.
-2. The tools of the `docs-mcp` server. The server is connected and has 16 tools.
-3. The workspace's writing rules. The agent quotes the section "When you write" of `AGENTS.md`.
-4. How to change a document. The agent calls `get_skill` with `corpus-maintenance`.
+1. Ask for the list of kb-kit skills. The agent names 6 skills: `bootstrap-initiative`,
+   `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and
+   `migrate-initiative`.
+2. Ask for the tools of the `docs-mcp` server. The agent lists 16 tools, such as `get_config`,
+   `search`, and `validate`.
+3. Ask for the knowledge base's writing rules. The agent quotes the "When you write" section of
+   the `AGENTS.md` file.
+4. Ask how to change a document. Before the agent answers, it loads the engine's
+   `corpus-maintenance` guide with the `get_skill` tool.
 
 If an item fails, see [Troubleshoot kb-kit](troubleshoot.md). For the full checklist that the
 kb-kit team uses, see [Check a harness](../../CONTRIBUTING.md#check-a-harness) in the contributor

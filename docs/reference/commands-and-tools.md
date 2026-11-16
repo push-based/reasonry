@@ -2,23 +2,45 @@
 
 This page lists the `docs-mcp` command of the engine, the `kb-kit` installer of the plugin, and the
 tools of the two MCP servers. The engine's own help is the authority for the commands:
-`npx -y @docs-mcp/cli@3 --help` prints every command with its options.
+`npx -y @docs-mcp/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
+one command.
 
 ## The docs-mcp command
 
 Run the command in the workspace's root as `npx -y @docs-mcp/cli@3 COMMAND`. The command needs
-Node.js 22.18 or later. The following table lists the commands:
+Node.js 22.18 or later. The following output is the help of version 3.0.0:
+
+```text
+usage: docs-mcp <command> [options]
+
+  init [PATH]                               start a workspace as a copy of the engine's preset
+  serve [--external] [--config=<path>]     start the MCP server over stdio (the maintainer server, or the external one for consumers)
+  check [--strict]                          the one command to run before committing; --strict fails on warnings too
+  validate [--target=<t>] [--strict] [--dirs=<d>]...
+                                            run the validation cores (target: source | wiki | xrefs | initiative | all)
+  validate --files [paths...]               the write-time guard: frontmatter and hooks for the given files, or every uncommitted corpus file
+  graph build                               rebuild graph.json
+  upsert --spec=<file> [--execute]          create or update one document from a JSON request, validated before the write
+  viz [--port=<n>]                          serve the graph view and status board on 127.0.0.1 (default port 3000)
+  migrate [PATH] [--execute] [--answers=<file>]
+                                            bring a workspace up to this engine's contract; dry run unless --execute
+  compile [--initiative=<slug>] [--config=<path>]
+                                            print the workspace configuration as JSON, with one initiative's manifest
+  --version                                 print the engine's version
+```
+
+The following table lists the commands:
 
 | Command | What it does | Changes files |
 | --- | --- | --- |
 | `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `docs-mcp.config.json` file | Yes |
 | `serve [--external] [--config=PATH]` | Starts an MCP server over stdio: the internal server for maintainers, or the external server for consumers with `--external` | No. The server's tools do |
-| `check [--strict]` | Runs every validation, and the freshness check for a tracked `graph.json` file. `--strict` fails on warnings too | No |
-| `validate [--target=TARGET] [--strict]` | Runs one area of the validation: `source`, `wiki`, `xrefs`, `initiative`, or `all` | No |
-| `validate --files [PATHS]` | Checks the frontmatter and the hooks of the named files, or of every uncommitted document | No |
+| `check [--strict]` | Runs every validation, and the freshness check for a `graph.json` file that is in git. Lists the errors and counts the warnings. `--strict` fails on warnings too | No |
+| `validate [--target=TARGET] [--strict] [--dirs=DIR]` | Runs one area of the validation, and lists each error and warning: `source`, `wiki`, `xrefs`, `initiative`, or `all`. `--dirs` narrows the `source`, `wiki`, or `xrefs` target to one folder, and can repeat | No |
+| `validate --files [PATHS]` | Checks the frontmatter and the hooks of the named files, or of every uncommitted document. Exits with `0` unless `--strict` is set | No |
 | `graph build` | Rebuilds `graph.json` | Yes |
 | `upsert --spec=FILE [--execute]` | Creates or updates one document from a JSON request, and validates it before the write | Only with `--execute` |
-| `viz [--port=PORT]` | Serves the graph view and the status board on `127.0.0.1`, port `3000` by default | No |
+| `viz [--port=PORT]` | Serves the graph view and the status board on `127.0.0.1`, port `3000` by default. Needs a git work tree | No |
 | `migrate [PATH] [--execute] [--answers=FILE]` | Brings a workspace up to the engine's contract | Only with `--execute` |
 | `compile [--initiative=SLUG] [--config=PATH]` | Prints the workspace's configuration as JSON, with one initiative's manifest when you name it | No |
 | `--version` | Prints the engine's version | No |
@@ -30,7 +52,8 @@ change the folder that the command reads.
 The command exits with one of these codes:
 
 - `0`: the command succeeded.
-- `1`: the check failed, or the engine refused the workspace's configuration.
+- `1`: the command found errors or failed. For example, the check failed, `upsert` refused a
+  document, or the engine refused the workspace's configuration.
 - `2`: the command line has a usage error.
 - `3`: `migrate` has questions that need your answers.
 
@@ -75,7 +98,7 @@ The following table lists the tools:
 | `get_activation` | Returns the stanza that tells a consumer's agent when to consult the knowledge base | External | No |
 | `validate` | Runs the validation and returns the errors and warnings | Internal | No |
 | `audit_values` | Lists the values that a frontmatter field takes across all documents | Internal | No |
-| `scaffold_document` | Creates an ADR, an RFC, or evidence with the next free ID and the type's template | Internal | Yes |
+| `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Internal | Yes |
 | `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Internal | Yes |
 | `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Internal | Yes |
 | `rebuild_graph` | Rebuilds `graph.json` | Internal | Yes |
@@ -98,13 +121,13 @@ document must pass every one:
 | `doc_type` | Both | Keeps the documents of one type. In `search`, `wiki` keeps the wiki pages |
 | `status` | Both | Keeps the documents in one status, or in any status of a list |
 | `exclude_status` | Both | Drops the documents in the listed statuses, such as the statuses that aren't live |
-| `tags` | Both | Keeps the documents that carry at least one of the listed tags |
-| `provenance` | `search` | Keeps the documents that carry one `provenance/` tag |
+| `tags` | Both | Keeps the documents that have at least one of the listed tags |
+| `provenance` | `search` | Keeps the documents that have one `provenance/` tag |
 | `limit` | `search` | The largest number of results. The default is 20 |
 | `suggest` | `search` | Returns suggestions when nothing matches. On by default |
 | `date_since` | `list_documents` | Keeps the documents whose `date` field is on or after a day. The field records the last status change |
-| `changed_since` | `list_documents` | Keeps the documents whose last commit is on or after a day, and the documents with uncommitted changes |
-| `waiting` | `list_documents` | With `true`, keeps the documents that have a `waits_on` condition |
+| `changed_since` | `list_documents` | Keeps the documents whose last commit is on or after a day, and the documents with uncommitted changes. The commits in `.git-blame-ignore-revs` don't count |
+| `waiting` | `list_documents` | With `true`, keeps the documents that have a `waits_on` condition. With `false`, keeps the documents without one |
 | `group_by` | `list_documents` | Groups the result by `doc_type`, `status`, or `initiative` |
 
 To read one document whose ID you have, use `read_document`: `search` matches text and doesn't
@@ -127,13 +150,18 @@ The `query_graph` tool takes a `command`, and for some commands the `id` of a do
 - `coverage`: The documents in a settled status, such as accepted decisions, that no wiki page
   cites.
 - `clusters`: Groups of 3 or more related source documents. With `type` and `without_type`, only
-  the groups that hold live documents of one type and none of another, such as evidence that
-  agrees with no decision.
+  the groups that hold at least 2 live documents of one type and no live document of another,
+  such as evidence that agrees with no decision. `without_status` names other statuses to exclude.
 - `components`: The connected groups of 3 or more documents.
 - `centrality`: The source documents ranked by PageRank, which shows the decisions and evidence
-  that the most other documents rest on.
+  that the most other documents depend on.
 - `contradictions`: Pairs of linked documents whose statuses conflict.
 - `status`: Whether `graph.json` matches the documents.
+
+The `edgeType` parameter limits `ancestors`, `descendants`, `impact`, and `orphans` to one kind of
+link: `related` for the `links` field, `supersedes` for the `succeeded_by` field, `resolves`,
+`refined_by`, `sources` for the sources of a wiki page, or `blocked_by` for the dependencies that
+the engine derives.
 
 ## The upsert request
 
@@ -142,7 +170,7 @@ request. The request has these fields:
 
 - `id`: The document to update. Leave it out to create a document.
 - `type`, `initiative`, and `title`: Required to create a document. `type` is any type in the
-  configuration except `report`.
+  configuration except `report`. In an update, `title` replaces the title.
 - `name`: To create a document of a type with named IDs, the name part of the ID.
 - `frontmatter`: Fields to set. A value of `null` removes a field. The request can't set `id`,
   `doc_type`, `initiative`, or `status`: a status changes through `transition_status`.
@@ -150,23 +178,25 @@ request. The request has these fields:
   section, and the sections that the request doesn't name stay as they are.
 - `data`: Structured content for the `format` hook of the initiative, in place of `sections`.
 
-This request creates a draft decision with the next free ID:
+This request creates a draft decision with the next free ID in the workspace of the
+[tutorial](../tutorials/first-knowledge-base.md). The tags come from that initiative's tag list:
 
 ```json
 {
   "type": "adr",
   "initiative": "team-tooling",
-  "title": "Review every pull request within 1 working day",
+  "title": "A reviewer on duty rotates each week",
   "frontmatter": {
-    "tags": ["topic/review", "kind/decision"],
-    "owners": ["platform-team"],
-    "summary": "Every pull request gets a first review within 1 working day."
+    "summary": "One reviewer on duty takes the first review of every pull request. The duty rotates each week.",
+    "tags": ["topic/code-review", "kind/decision"],
+    "owners": ["Platform team"],
+    "links": ["EVID-TT-0001"]
   },
   "sections": {
-    "Context": "The median wait for a first review was 26 hours.",
-    "Decision": "Every pull request gets a first review within 1 working day.",
-    "Consequences": "The owning team checks its open pull requests each morning.",
-    "Alternatives Considered": "A reviewer on duty who rotates each week."
+    "Context": "In December 2025, the median wait for a first review was 26 hours (EVID-TT-0001).",
+    "Decision": "One reviewer on duty takes the first review of every pull request. The duty rotates each Monday.",
+    "Consequences": "The reviewer on duty has less time for their own work during that week.",
+    "Alternatives Considered": "Each team checks its open pull requests each morning, with no reviewer on duty."
   }
 }
 ```
@@ -178,13 +208,38 @@ To preview the document, pass the request's file to the command. To write the do
 npx -y @docs-mcp/cli@3 upsert --spec=REQUEST_FILE
 ```
 
-The engine validates the result before the write, and refuses a document with errors. The command
-suits scripts that create documents from structured data. For documents that need judgment, use
-the `maintain-source` skill, which also checks for duplicates and applies the writing rules.
+For the preceding request, the preview starts with these lines, and the text of the document
+follows them:
+
+```text
+🔍 Preview (dry run)
+
+**ID:** ADR-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
+**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/ADR-TT-0002-a-reviewer-on-duty-rotates-each-week.md
+
+**Changes:**
+- create ADR-TT-0002
+- set frontmatter.summary
+- add frontmatter.tags
+- set frontmatter.owners
+- set frontmatter.links
+- replace section "Context"
+- replace section "Decision"
+- replace section "Consequences"
+- replace section "Alternatives Considered"
+```
+
+The engine validates the result before the write. If the document has errors, the engine lists
+them and writes nothing, and the command exits with `1`. The command doesn't rebuild the graph:
+after a write, run `graph build`.
+
+The command suits scripts that create documents from structured data. For documents that need
+judgment, use the `maintain-source` skill, which also checks for duplicates and applies the writing
+rules.
 
 ## Built-in guides
 
-The engine ships three guides, which an agent loads with the `get_skill` tool. The engine renders
+The engine has 3 guides, which an agent loads with the `get_skill` tool. The engine renders
 them from the workspace's configuration, so a guide names only the statuses that the workspace
 has:
 

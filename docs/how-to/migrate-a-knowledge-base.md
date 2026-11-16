@@ -1,13 +1,18 @@
 # Migrate a knowledge base to docs-mcp 3
 
-A knowledge base created for an earlier engine keeps its documents and needs the contract that
-docs-mcp 3 reads: the configuration file, the folder layout, the statuses, and the wiki format
-changed. The `docs-mcp migrate` command makes those changes, and the `migrate-initiative` skill
-runs the command with you.
+docs-mcp 3 reads a configuration file, a folder layout, statuses, and a wiki format that differ
+from those of earlier engines. The `docs-mcp migrate` command rewrites a knowledge base from an
+earlier engine to match, and keeps its documents. The `migrate-initiative` skill runs the command
+with you.
 
 Migrate when one of these applies:
 
-- The engine refuses the workspace and names `docs-mcp migrate` in its error.
+- The engine refuses the knowledge base, and its error names `docs-mcp migrate`:
+
+  ```text
+  docs-mcp: /path/to/team-kb/docs-mcp.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `docs-mcp migrate` to upgrade the workspace.
+  ```
+
 - The knowledge base carries its own copy of an engine, or skills from before kb-kit.
 - You want to move one initiative from an earlier knowledge base into a current one.
 
@@ -16,16 +21,16 @@ Migrate when one of these applies:
 Prepare the knowledge base and your machine:
 
 - Install the plugin and make the engine available: see [Install kb-kit](install-kb-kit.md).
-- Open a git checkout of the knowledge base that has no uncommitted changes. The migration writes
-  in place, and git is the only undo. Commit or stash your work first.
+- Commit or stash your work, so that the knowledge base's git checkout has no uncommitted changes.
+  The migration changes the files in place, and git is the only way to undo it.
 - Optional: Create a branch for the migration, so that you can review the result as a pull
   request.
 
 ## Migrate with the skill
 
-The skill is the recommended path, because it explains each question and checks the result. On an
-earlier workspace the `docs-mcp` server doesn't start, and the skill uses the command line until
-the migration is done.
+We recommend the skill, because the agent explains each question and checks the result. If the
+engine refuses the knowledge base, your AI coding tool shows the `docs-mcp` server as failed. The
+skill works without the server until the migration is done.
 
 1. In the knowledge base's folder, start your AI coding tool and run the skill:
 
@@ -33,27 +38,23 @@ the migration is done.
    /kb-kit:migrate-initiative
    ```
 
-2. Read the dry-run report. The agent shows each migration step with the changes it plans, and
-   every file the migration removes or moves. Nothing is written yet.
+2. Read the plan. The agent lists the changes for each step of the migration, with every file that
+   the migration deletes or moves. Nothing is written yet. The plan follows the report of the
+   `docs-mcp migrate` command: for an excerpt, see step 1 of
+   [Migrate from the command line](#migrate-from-the-command-line).
 3. Answer the questions. The command can't settle some changes without you, and the agent gives a
    recommendation with each one. Questions that change a document's status come first, one at a
-   time. Typical questions are:
-   - Whether to keep or replace a file that you customized, such as `AGENTS.md`, a README, or a
-     wiki index.
-   - Whether to delete a changelog. Git records the history, so the usual answer is to delete it.
-   - Which status a document takes when its earlier status no longer exists. For example, an ADR
-     that was `blocked` becomes `accepted` or `draft`.
-   - Which ID prefix a folder uses when it has none.
-   - What the initiative's `domain` is: one phrase on which work needs this knowledge base.
-4. Approve the plan. The agent applies the migration, runs it a second time to confirm that
-   nothing is left, rebuilds the graph, and runs `docs-mcp check`.
-5. Review the check result with the agent. The agent fixes the errors that the migration caused,
-   with your agreement, so that the fixes go into the migration commit.
-6. Let the agent commit. The agent commits the migration on its own, with your answers in the
-   commit message, and then adds the commit's hash to the `.git-blame-ignore-revs` file. The engine
-   skips the commits listed there when it reports when a document last changed.
-7. Restart the `docs-mcp` server in your harness. The server then reads the migrated workspace,
-   and the other skills work.
+   time. Expect questions about files that you customized, changelogs, statuses that no longer
+   exist, a folder with no ID prefix, and each initiative's `domain`.
+4. Approve the plan. The agent applies the migration, and shows the result of `docs-mcp check`.
+5. Go through the check result with the agent. Agree on a fix for each error that the migration
+   caused, so that the fixes go into the same commit as the migration.
+6. Look at the two commits that the agent makes. The first commit holds the migration, with your
+   answers in the commit message. The second commit adds the first commit's hash to the
+   `.git-blame-ignore-revs` file, so that the engine doesn't count the migration as the last change
+   to each document.
+7. Restart the `docs-mcp` server in your AI coding tool. The server then reads the migrated
+   knowledge base, and the other skills work.
 
 For the full list of questions and the answers that the engine accepts, see the
 [`migrate-initiative` skill](../../plugins/kb-kit/skills/migrate-initiative/SKILL.md).
@@ -63,16 +64,48 @@ For the full list of questions and the answers that the engine accepts, see the
 To run the migration without an agent, use the `docs-mcp migrate` command in the knowledge base's
 folder:
 
-1. Run the dry run. The command writes nothing, prints each step with its planned changes and its
-   questions, and exits with code `3` while questions remain:
+1. Run the dry run. The command writes nothing, and exits with code `3` while questions remain:
 
    ```bash
    npx -y @docs-mcp/cli@3 migrate .
    ```
 
-2. Write your answers to a JSON file outside the knowledge base. The file has the shape
-   `{ "STEP": { "KEY": "ANSWER" } }`, where `STEP` is the step's ID and `KEY` is the text that the
-   report prints after `ask`.
+   The report has one block for each step of the migration. A line that starts with `write`,
+   `move`, or `delete` is a planned change, and a line that starts with `ask` is a question. The
+   following excerpt comes from a run on kb-kit's test knowledge base in its earlier layout. The
+   excerpt is shortened:
+
+   ```text
+   Planned (dry run, nothing written; pass --execute to apply):
+
+   status-sets: Give each built-in type its own statuses and move documents onto them
+     write  source/initiatives/test-initiative/proposals/RFC-VT-0003-should-ticket-validators-move-onto-the-trams.md: status draft → open
+     ask    ADR-VT-0008: ADR-VT-0008 was blocked. An ADR that waits on a condition is accepted, with the condition in its body. Answer "accept" once the body states the condition, or "draft" to keep the decision unsettled.
+
+   workspace-files: Lay out the workspace's own files as the preset does
+     delete wiki/README.md: removed the README a workspace template shipped; the root README describes the layers
+
+   initiative-domain: Name the work each initiative governs
+     ask    test-initiative: Which work needs the "test-initiative" knowledge base? Answer with one phrase, such as "planning the tram network".
+
+   6 question(s) need a human decision. Record each answer in a JSON file, { "<step>": { "<key>": "<answer>" } }, and pass it with --answers. Until then those items stay unchanged.
+   ```
+
+2. Write your answers to a JSON file outside the knowledge base. The outer key is the step's ID,
+   and the inner key is the text between `ask` and the colon. The following lines come from the
+   answers file for the same knowledge base, and answer the two questions in the excerpt:
+
+   ```json
+   {
+     "status-sets": {
+       "ADR-VT-0008": "accept"
+     },
+     "initiative-domain": {
+       "test-initiative": "Planning, running, and funding the Veltmark tram network: routes, fleet, depots, fares, timetables, and accessibility."
+     }
+   }
+   ```
+
 3. Run the dry run again with the answers, until the command exits with code `0`. Replace
    `ANSWERS_FILE` with the path of your file:
 
@@ -86,24 +119,30 @@ folder:
    npx -y @docs-mcp/cli@3 migrate . --execute --answers ANSWERS_FILE
    ```
 
-5. Run the dry run one more time with the same answers. The command reports that there is nothing
-   to migrate. If the command still plans a change, stop and look at that step before you run
-   `--execute` again.
+5. Run the dry run one more time with the same answers. The command reports that nothing is left:
+
+   ```text
+   The workspace is up to date. Nothing to migrate.
+   ```
+
+   If the command still plans a change, stop and look at that step before you run `--execute`
+   again.
 6. Rebuild the graph:
 
    ```bash
    npx -y @docs-mcp/cli@3 graph build
    ```
 
-7. Check the workspace, and fix the errors that the migration caused:
+7. Check the knowledge base, and fix the errors that the migration caused:
 
    ```bash
    npx -y @docs-mcp/cli@3 check
    ```
 
-8. Commit the migration on its own. Put the content of the answers file in the commit message, so
-   that a later migration can reuse the answers.
-9. Add the commit's hash to the `.git-blame-ignore-revs` file, and commit that file:
+8. Commit the migration as a separate commit. Put the content of the answers file in the commit
+   message, so that a later migration can reuse the answers.
+9. Add the commit's hash to the `.git-blame-ignore-revs` file, and commit that file. The engine
+   then doesn't count the migration as the last change to each document:
 
    ```bash
    git rev-parse HEAD >> .git-blame-ignore-revs
@@ -111,14 +150,14 @@ folder:
 
 ## Move one initiative into a current knowledge base
 
-The migration works file by file, so an initiative from an earlier knowledge base migrates inside a
-current one:
+The migration works file by file, so you can migrate an initiative from an earlier knowledge base
+inside a current one:
 
 1. Check that no initiative in the current knowledge base uses the same folder name or the same ID
    prefix. If one does, choose another name or prefix first.
 2. Copy the initiative's folder into `source/initiatives/` of the current knowledge base.
-3. Commit the copy as it is, on its own. Don't list this commit in `.git-blame-ignore-revs`: the
-   commit records when the documents arrived.
+3. Commit the copy as it is, as a separate commit. Don't list this commit in
+   `.git-blame-ignore-revs`: the commit records when the documents arrived.
 4. Run the migration from the root of the current knowledge base, with the skill or from the
    command line.
 
@@ -139,16 +178,18 @@ migration commit:
 - **Pre-commit hook.** A hook that runs the earlier engine rejects the migrated documents. Point
   the hook at the current engine: see
   [Add a pre-commit hook](check-a-knowledge-base.md#add-a-pre-commit-hook).
-- **Edit hooks.** Remove harness hooks that call the earlier engine after each edit, such as an
-  entry in `.claude/settings.json` or `.codex/hooks.json`, together with the scripts they run.
+- **Edit hooks.** Remove the hooks of your AI coding tool that call the earlier engine after each
+  edit, such as an entry in `.claude/settings.json` or `.codex/hooks.json`, together with the
+  scripts they run.
 - **Server registrations.** Remove MCP server entries that start the earlier engine, such as an
   entry in the knowledge base's `.mcp.json` file. With the plugin installed, a second server gives
   the agent two sets of the same tools.
 - **Prose.** A migration doesn't rewrite sentences. After a status answer, read the document:
   for example, an ADR that moved from `blocked` to `accepted` can still call itself blocked in its
   summary.
-- **Wiki pages.** `docs-mcp check` warns with `wiki_page_stale` about each page whose sources
-  changed before the migration. To refresh those pages, see
-  [Refresh stale pages](maintain-the-wiki.md#refresh-stale-pages).
+- **Wiki pages.** After the migration, the check can count warnings in its `xrefs` line for pages
+  whose sources changed before the migration. To list those pages, see
+  [The check warns about stale wiki pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
+  To refresh them, see [Refresh stale pages](maintain-the-wiki.md#refresh-stale-pages).
 - **Other branches.** The migration changes the branch that you run it on. Merge long-lived
   branches before you migrate, or migrate each branch with the same answers file.

@@ -48,8 +48,11 @@ the engine's preset. A knowledge base can rename them.
   challenge gate.
 - **Superseded:** The status of a decision or a piece of evidence that was replaced, or that
   stopped applying. The document stays in the knowledge base and names its replacement.
+- **Live:** A status that a reader acts on, such as `draft`, `accepted`, `open`, or `active`.
+- **Retired:** A status that a reader doesn't act on: `rejected`, `superseded`, or `resolved`.
 - **Provisional:** A draft decision or an open question.
-- **Binding:** In force. An accepted decision and active evidence are binding.
+- **Binding:** In force. Every live document that isn't provisional is binding, such as an accepted
+  decision or active evidence.
 
 ## Procedures
 

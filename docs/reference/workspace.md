@@ -1,9 +1,9 @@
 # Workspace
 
-A workspace is one knowledge base: a folder in git that holds the configuration, the documents,
-and the workspace's own rules. This page describes the layout and the values of a workspace that
-`docs-mcp init` creates from the engine's preset. A workspace owns these values and can change
-them in its own files.
+A workspace is one knowledge base, seen as files: a folder in git that holds the configuration,
+the documents, and the workspace's own rules. This page describes the layout and the values of a
+workspace that `docs-mcp init` creates from the engine's preset. A workspace owns these values and
+can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
 `npx -y @docs-mcp/cli@3 compile`. To change them, see
@@ -16,7 +16,7 @@ The following listing shows the files and folders of a workspace with one initia
 the initiative's folder name:
 
 ```text
-docs-mcp.config.json       The workspace's contract: types, statuses, ID rules, search
+docs-mcp.config.json       The workspace's configuration: types, statuses, ID rules, search
 AGENTS.md                  The workspace's rules for agents
 CLAUDE.md                  Imports AGENTS.md for Claude Code
 README.md                  What the folder is, for a person who opens it
@@ -45,9 +45,14 @@ templates/
   initiative/              The skeleton that the engine copies for an initiative
 ```
 
+`docs-mcp init` creates the `docs-mcp.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
+`wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/` and
+`output/documents/` folders. Every other file and folder appears when the first initiative,
+document, report, or export needs it.
+
 A document is a Markdown file in a type's folder inside an initiative, or a report in
-`source/reports/`. The type folders are flat, and a document never moves when its status changes.
-Files in the `raw/` folders and files at an initiative's root aren't documents.
+`source/reports/`. The type folders are flat, and a document stays in its folder when its status
+changes. Files in the `raw/` folders and files at an initiative's root aren't documents.
 
 ## Document types
 
@@ -69,16 +74,28 @@ one initiative.
 ## Statuses
 
 A document starts in the first status of its type. Each status is either *live*, which means that
-a reader acts on the document, or retired. In the preset, `rejected`, `superseded`, and `resolved`
-are retired. The words that the skills and this documentation use follow from that:
+readers act on the document, or retired. The following table lists the statuses of the preset:
+
+| Status | Types | Live | What it means |
+| --- | --- | --- | --- |
+| `draft` | Decision | Yes | A proposal. Nobody has to follow it |
+| `accepted` | Decision | Yes | In force. A person accepted the decision after the challenge gate |
+| `rejected` | Decision, open question | No | The team declined the decision, or dropped the question |
+| `superseded` | Decision, evidence, charter, context, plan | No | Another document replaced the document, or the document stopped applying |
+| `open` | Open question, report | Yes | Nobody has settled the question, or closed the report |
+| `resolved` | Open question, report | No | An accepted decision answers the question, or the maintainers closed the report |
+| `active` | Evidence, charter, context, plan | Yes | Current |
+
+The skills and this documentation use two more words, which follow from the statuses:
 
 - A *provisional* document is a decision or an open question in its first status: a `draft` ADR or
-  an `open` RFC. It records a proposal or a question, and binds nobody.
+  an `open` RFC. It records a proposal or a question, and nobody has to follow it.
 - A *binding* document is any other live document, such as an `accepted` ADR or `active` evidence.
-- A superseded document names its successor in the `succeeded_by` field, or carries a banner with
-  the reason when nothing replaces it. Search ranks it lower, and a link to it draws a warning.
 
-A workspace can rename the statuses and add types. The engine requires two names: `superseded` for
+A superseded document names its successor in the `succeeded_by` field. If nothing replaces it, a
+banner in its body gives the reason. Search ranks every retired document lower.
+
+A workspace can rename the statuses and add types. The engine requires 2 names: `superseded` for
 decisions and evidence, and `resolved` for reports.
 
 ## Fields that connect documents
@@ -87,9 +104,9 @@ A document's frontmatter connects it to other documents with these fields:
 
 - `links`: A plain list of document IDs, for related documents and for the evidence behind a
   decision.
-- `succeeded_by`: On a superseded document, the ID of its successor.
-- `resolves`: On a decision, the open question that it answers.
-- `refined_by`: On a document, the ID of a document that refines it.
+- `succeeded_by`: On a superseded document, the IDs of its successors.
+- `resolves`: On a decision, the IDs of the open questions that it answers.
+- `refined_by`: On a document, the IDs of the documents that refine it.
 - `waits_on`: On an accepted decision, the outside condition that it waits on, such as a ruling or
   a purchase. A review pass checks each condition.
 
@@ -97,24 +114,126 @@ Each relation is written on one document only. The graph derives the other direc
 
 ## Configuration files
 
-The configuration has two levels. Loading is strict at both: an unknown field and a missing field
-are errors that name the file and the field, and the engine supplies no default values.
+The configuration has 2 levels. The engine loads both strictly: an unknown field and a missing
+field are errors that name the file and the field, and the engine supplies no default values.
 
-The `docs-mcp.config.json` file describes the whole workspace. It holds the contract `version`,
-the `roots` of the source documents and the wiki, the document `types` with their statuses and
-section templates, the `wiki` page types, and the `search` settings. To customize a workspace,
-edit this file.
+### The workspace's configuration
+
+The `docs-mcp.config.json` file describes the whole workspace. It has these fields:
+
+- `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
+- `version`: The version of the configuration's format. The engine reads version `1`, and
+  `docs-mcp migrate` brings an earlier workspace up to it.
+- `roots`: The folders of the source documents and of the wiki.
+- `types`: The document types.
+- `wiki`: The wiki page types, in `wiki.types`.
+- `search`: The settings of the keyword search.
+
+The following fragment of the preset shows one type. The fragment is shortened: the file continues
+with the other 6 types:
+
+```json
+  "types": {
+    "adr": {
+      "label": "ADR",
+      "id": {
+        "start": "ADR",
+        "form": "numbered"
+      },
+      "folder": "decisions",
+      "statuses": [
+        {
+          "name": "draft",
+          "live": true
+        },
+        {
+          "name": "accepted",
+          "live": true
+        },
+        {
+          "name": "rejected",
+          "live": false
+        },
+        {
+          "name": "superseded",
+          "live": false
+        }
+      ],
+      "template": {
+        "required": ["Context", "Decision", "Consequences", "Alternatives Considered"],
+        "optional": ["Open Questions", "Links", "Challenge"],
+        "aliases": {},
+        "flagUnknown": true,
+        "maxLines": 250,
+        "summaryMaxSentences": 6,
+        "noQuestionsIn": ["Decision"]
+      }
+    },
+```
+
+The following table lists the fields of a type:
+
+| Field | Required | What it holds |
+| --- | --- | --- |
+| `label` | Yes | The type's name for a reader |
+| `id.start` | Yes | The first part of every ID of the type: uppercase letters and digits |
+| `id.form` | Yes | `numbered` for `START-PREFIX-0001`, `named` for `START-NAME`, or `fixed` for `START` alone, one document for each initiative |
+| `folder` | Yes, except for `report` | The type's folder inside an initiative. The `report` type has none |
+| `statuses` | Yes | The statuses in order, each with a `name` and a `live` flag. A document starts in the first one |
+| `template` | No | The sections and the limits of the body |
+
+The following table lists the fields of a template. The validation reports every departure from a
+template as a warning:
+
+| Field | Required | What it holds |
+| --- | --- | --- |
+| `required` | Yes | The second-level headings that every document of the type must have |
+| `optional` | Yes | The second-level headings that a document can have |
+| `aliases` | Yes | Other spellings of a heading, each mapped to the name in `required` or `optional` |
+| `flagUnknown` | Yes | Whether a heading outside those lists is a warning |
+| `noQuestionsIn` | Yes | The sections that must not contain a question |
+| `maxLines` | No | The largest number of lines in a document's file |
+| `summaryMaxSentences` | No | The largest number of sentences in the `summary` field |
+| `summaryMaxWords` | No | The largest number of words in the `summary` field. The preset doesn't set it |
+
+### The initiative's manifest
 
 Each initiative's `initiative.json` file holds what differs between initiatives. The following
-table lists its fields:
+manifest comes from the workspace of the
+[tutorial](../tutorials/first-knowledge-base.md):
+
+```json
+{
+  "name": "Team tooling",
+  "prefix": "TT",
+  "domain": "choosing and changing the team's development tools and working agreements",
+  "tags": [
+    "topic/ide-editor",
+    "topic/version-control",
+    "topic/ci-cd",
+    "topic/code-review",
+    "topic/testing",
+    "topic/working-agreements",
+    "kind/decision",
+    "kind/process",
+    "kind/reference",
+    "kind/evidence"
+  ],
+  "recommends": [
+    "summary"
+  ]
+}
+```
+
+The following table lists the fields of the manifest:
 
 | Field | Required | What it holds |
 | --- | --- | --- |
 | `name` | No | The initiative's name |
 | `prefix` | Yes | The initiative's part of every numbered ID: uppercase letters and digits, such as `VT` |
-| `domain` | Yes | One phrase on which work needs this knowledge base. The activation stanza for consumers is built from it |
-| `tags` | Yes | The tag list. Every document takes its tags from this list |
-| `recommends` | Yes | Frontmatter fields that the validation recommends for each document |
+| `domain` | Yes | One phrase that says which work needs this knowledge base. The engine builds the activation stanza for consumers from it |
+| `tags` | Yes | The tag list. A decision, an open question, or a piece of evidence takes its tags from this list |
+| `recommends` | Yes | The frontmatter fields that the validation recommends for each decision, open question, and piece of evidence |
 | `hooks` | No | The path of a module, relative to the initiative's folder, that adds the initiative's own validation and parsing for a document type. See [Add a hook to an initiative](../how-to/add-a-hook-to-an-initiative.md) |
 
 ## Rules for agents
@@ -130,24 +249,36 @@ configuration, and last, the patterns in existing documents.
 ## Wiki pages
 
 A wiki page is a Markdown file in Open Knowledge Format version 0.2. Its frontmatter names the
-page's type, title, summary, initiative, the source documents that it rests on, and when it was
-generated. The following table lists the page types of the preset:
+page's type, title, summary, and initiative, the source documents that the page cites, and the
+time when the page was generated. The following table lists the page types of the preset:
 
-| Type | Location | What the page is for |
-| --- | --- | --- |
-| `rule` | `wiki/SLUG/rules/` | A hard constraint that a reader must follow |
-| `guide` | `wiki/SLUG/guides/` | The steps of a task |
-| `context` | `wiki/SLUG/context/` | Background: history, the team model, and the reasoning |
-| `initiative` | `wiki/SLUG/overview.md` | Where the initiative stands, and where to start |
+| Type | Location | Intent | What the page is for |
+| --- | --- | --- | --- |
+| `rule` | `wiki/SLUG/rules/` | `enforce` | A hard constraint that a reader must follow |
+| `guide` | `wiki/SLUG/guides/` | `execute` | The steps of a task |
+| `context` | `wiki/SLUG/context/` | `understand` | Background: history, the team model, and the reasoning |
+| `initiative` | `wiki/SLUG/overview.md` | `orient` | Where the initiative stands, and where to start |
 
 ## Warnings about stale content
 
-The validation reports content that fell behind with these warnings:
+The validation warns about content that is out of date. The skills and this documentation call
+each warning by a name:
 
 - `wiki_page_stale`: A page's source changed after the page was generated.
 - `wiki_source_drift`: A page cites a source that was superseded or rejected.
-- `stale_ref`: A live document links to a retired document.
-- `self_superseded_ref`: A document's links point to a document that it superseded.
+- `stale_ref`: The `links` field of a live document names a retired document.
+- `self_superseded_ref`: The `links` field of a document names a document that it superseded.
+
+The validation report prints a message for each warning, and doesn't print the name. The following
+messages, in the order of the preceding list, come from a workspace in which `ADR-TT-0002`
+superseded `ADR-TT-0001`:
+
+```text
+ADR-TT-0001 changed after this page was generated (2026-11-16T14:39:37.000Z) — refresh the page
+sources cites superseded ADR-TT-0001 (superseded by ADR-TT-0002) — refresh or re-source this wiki page
+links references superseded ADR-TT-0001 (superseded by ADR-TT-0002)
+links references ADR-TT-0001, which ADR-TT-0002 itself supersedes — drop it (the supersession record already captures the relationship)
+```
 
 To act on the first two, see [Refresh stale pages](../how-to/maintain-the-wiki.md#refresh-stale-pages).
 A review pass collects the other two: see [Run a review pass](../how-to/run-a-review-pass.md).

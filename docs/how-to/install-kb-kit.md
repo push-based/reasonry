@@ -1,8 +1,9 @@
 # Install kb-kit
 
-kb-kit has two parts, and a knowledge base needs both: the plugin, which gives your AI coding tool
-the skills, and the docs-mcp engine, which the plugin starts as an MCP server. This guide installs
-the plugin, makes the engine available, and updates both.
+kb-kit has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
+skills. The docs-mcp engine checks the files and serves them to the tool. The plugin starts the
+engine, and your tool lists it as the `docs-mcp` server. This guide installs the plugin, makes the
+engine available, and updates both.
 
 ## Before you begin
 
@@ -10,8 +11,8 @@ Make sure that you have the following:
 
 - Node.js 22.18 or later.
 - git.
-- Claude Code, or another harness that kb-kit supports: Codex, GitHub Copilot, Cursor, Gemini CLI,
-  OpenCode, or Kiro.
+- Claude Code, or another AI coding tool that kb-kit supports: Codex, GitHub Copilot, Cursor,
+  Gemini CLI, OpenCode, or Kiro.
 - Access to the `push-based/kb-kit` repository on GitHub. Claude Code reads the plugin from that
   repository with your git credentials.
 - pnpm 11, only if you build the engine from a clone.
@@ -24,14 +25,15 @@ the external server aren't tested in PowerShell or in the Windows command prompt
 
 To install kb-kit for one knowledge base, follow these steps:
 
-1. Add the kb-kit repository as a marketplace. You do this one time on each machine:
+1. Add the kb-kit repository as a marketplace. You do this once on each machine:
 
    ```bash
    claude plugin marketplace add push-based/kb-kit
    ```
 
-2. In the knowledge base's folder, install the plugin with project scope. The command writes
-   `enabledPlugins` to the `.claude/settings.json` file of that folder:
+2. In the knowledge base's folder, install the plugin with project scope. The command turns the
+   plugin on for that folder only, with an `enabledPlugins` entry in the folder's
+   `.claude/settings.json` file:
 
    ```bash
    claude plugin install kb-kit@kb-kit --scope project
@@ -40,19 +42,18 @@ To install kb-kit for one knowledge base, follow these steps:
 3. Start Claude Code in the folder. Each skill runs as `/kb-kit:SKILL_NAME`, such as
    `/kb-kit:maintain-source`.
 
-## Install kb-kit in another harness
+## Install kb-kit in another AI coding tool
 
-Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro install kb-kit with the `kb-kit`
-command, which copies the skills and registers the server in the harness's own file. For the
-command and the files it writes for each harness, see
-[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses) in the
-plugin README.
+The plugin is for Claude Code. For Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro,
+the `kb-kit` command copies the skills into the knowledge base's folder and registers the
+`docs-mcp` server in the tool's own configuration file. For the steps, see
+[Use kb-kit in another harness](use-kb-kit-in-another-harness.md).
 
 ## Make the engine available
 
 The plugin starts the engine with `npx -y @docs-mcp/cli@3 serve` in the knowledge base's folder.
-npx prefers an engine of major version 3 that the folder already has, and fetches the package from
-npm when the folder has none.
+If the folder already has an engine of major version 3, npx runs that engine. If the folder has
+none, npx fetches the package from npm.
 
 Before the first release of `@docs-mcp/cli` on npm, npx can't fetch the engine, and the command
 ends with a `404` error. To run the engine from a clone of the kb-kit repository, follow these
@@ -64,8 +65,7 @@ steps:
    git clone https://github.com/push-based/kb-kit.git
    ```
 
-2. In the clone, install the dependencies. The command also builds the engine into each package's
-   `dist/` folder:
+2. In the clone, install the dependencies. The command also builds the engine:
 
    ```bash
    pnpm install
@@ -97,19 +97,22 @@ steps 3 to 6 in each knowledge base.
 
 ## Check the installation
 
-To confirm that the folder reaches the engine, print the engine's version in the knowledge base's
-folder. The command prints a version that starts with `3`:
+Check the engine first, and then the connection from your AI coding tool:
 
-```bash
-npx -y @docs-mcp/cli@3 --version
-```
+1. In the knowledge base's folder, print the engine's version. The command prints a version that
+   starts with `3`, such as `3.0.0`:
 
-To confirm that the harness reaches the server, ask the agent which initiatives the knowledge base
-has. The agent calls the `get_config` tool of the `docs-mcp` server and lists them. If the folder
-isn't a knowledge base yet, create one first: see
-[Build your first knowledge base](../tutorials/first-knowledge-base.md).
+   ```bash
+   npx -y @docs-mcp/cli@3 --version
+   ```
 
-If either check fails, see [Troubleshoot kb-kit](troubleshoot.md).
+2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which
+   initiatives the knowledge base has. The agent lists them, or answers that there are none. Either
+   answer shows that the tool reaches the engine, and that the engine reads your folder.
+
+If the folder isn't a knowledge base yet, create one first: see
+[Build your first knowledge base](../tutorials/first-knowledge-base.md). If a check fails, see
+[Troubleshoot kb-kit](troubleshoot.md).
 
 ## Update kb-kit
 
@@ -125,19 +128,22 @@ claude plugin marketplace update kb-kit
 claude plugin update kb-kit@kb-kit
 ```
 
-To update the plugin in another harness, run `kb-kit install` again. The command replaces the
-skills and the server entry that it wrote earlier and keeps every other entry in a shared file.
+To update kb-kit in another AI coding tool, run `kb-kit install` again. The command replaces the
+skills and the server entry that it wrote earlier, and keeps every other entry in a shared file.
 
 To update an engine that you linked from a clone, pull the clone and build the engine again. Then
-restart the `docs-mcp` server in your harness, because a running server keeps the earlier build:
+restart the `docs-mcp` server in your AI coding tool, because a running server keeps the earlier
+build:
 
 ```bash
 git pull && pnpm install
 ```
 
-If the engine's major version changes, the workspace contract changed with it. Update the plugin
-too, and then follow [Migrate a knowledge base to docs-mcp 3](migrate-a-knowledge-base.md): the
-same steps apply to every later major version.
+If the engine's major version changes, update the plugin too, because the plugin starts the engine
+by its major version. A major version can also change the configuration that the engine reads, so
+run the migration afterward: see
+[Migrate a knowledge base to docs-mcp 3](migrate-a-knowledge-base.md). The same steps apply to
+every later major version.
 
 ## Remove kb-kit
 
@@ -157,10 +163,10 @@ To remove the marketplace from your machine too, remove it by name:
 claude plugin marketplace remove kb-kit
 ```
 
-In another harness, the `kb-kit` command has no uninstall form. Delete the 6 skill folders that it
-copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the `docs-mcp` entry from
-the harness's server file. For the file of each harness, see
-[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses).
+In another AI coding tool, the `kb-kit` command has no uninstall form. Delete the 6 skill folders
+that the command copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the
+`docs-mcp` entry from the tool's configuration file. For the file of each tool, see
+[Install kb-kit for the harness](use-kb-kit-in-another-harness.md#install-kb-kit-for-the-harness).
 
 To remove an engine that you linked from a clone, delete the two links in the knowledge base's
 folder:
