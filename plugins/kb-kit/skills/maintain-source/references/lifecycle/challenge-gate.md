@@ -8,6 +8,11 @@ The gate is required for `draft → accepted` on an ADR and for nothing else. It
 skill, not by the tool: a direct `transition_status` call skips it, so accept ADRs through
 `transition` mode.
 
+Run the gate against the corpus as it stands when the person is about to answer. If the same run
+writes other documents, such as an intake plan that holds an RFC next to the ADR, write all of them
+first. Make every call in step 1 again for this gate: a result from earlier in the run, such as
+intake's duplicate verdicts, never replaces a check.
+
 ## 1. Build the mechanical lists
 
 Run each check with the tools and keep the exact calls: the record names them. Use the candidate's
@@ -17,7 +22,7 @@ tags from its frontmatter.
 | --- | --- | --- |
 | **Reversals** | `list_documents` with the candidate's tags and each status that isn't `live` for ADRs (`get_config`), plus `search` on the topic | A retired or rejected ADR on the same ground. Read its banner or Context for why it ended |
 | **Evidence currency** | `read_document` on each EVID in the candidate's `links` | A linked EVID that is `superseded`, or one whose `Last changed` or measurement date makes it doubtful |
-| **Open threads** | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags. Then `list_documents` with `doc_type: report`, the report type's first status, and the initiative, with no tag filter: reports carry no tags. Keep the reports whose `related_sources` name the candidate, an ID in its `links`, or a binding ADR that shares its tags | An open RFC this ADR answers or should acknowledge, or an open report on the same ground |
+| **Open threads** | `list_documents` with `doc_type: rfc`, the RFC type's first status, and the tags, plus `search` on the topic with the same `doc_type` and status: an RFC on the same ground can share no tag with the candidate. Then `list_documents` with `doc_type: report`, the report type's first status, and the initiative, with no tag filter: reports carry no tags. Keep the reports whose `related_sources` name the candidate, an ID in its `links`, or a binding ADR that shares its tags | An open RFC this ADR answers or should acknowledge, or an open report on the same ground |
 
 ## 2. Read for conflicts and applicability
 
@@ -35,6 +40,11 @@ candidate's tags.
 Both briefs detect only. Check each finding against the documents before you take it to the person.
 
 ## 3. Interview
+
+If nobody can answer, as in an unattended run, the gate stops before this step. Report each finding
+with its sources and the checks that ran, and leave the ADR in its first status. Don't write a
+`## Challenge` entry and don't call `transition_status`: an entry without the person's answer reads
+as a pass that nobody gave. The gate runs again in full when a person can answer.
 
 Take each finding to the person as its own question, as
 [conversation.md](../conversation.md) describes. Give the finding, its sources, and four options
@@ -64,7 +74,8 @@ up, say which checks ran and ask that question directly.
 
 ## 4. Record the outcome
 
-Write the outcome into the ADR's `## Challenge` section before you call `transition_status`:
+After the person's last answer, write the outcome into the ADR's `## Challenge` section before you
+call `transition_status`:
 
 ```markdown
 ## Challenge
