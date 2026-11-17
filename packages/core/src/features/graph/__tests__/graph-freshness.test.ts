@@ -33,4 +33,21 @@ describe("graph freshness (status)", () => {
     const status = await graphCore(ws.engine, "status", { graphPath });
     expect(status).toMatchObject({ command: "status", fresh: true, changedFiles: [] });
   });
+
+  it("reports a document in an initiative that was added after the build", async () => {
+    const graphPath = join(ws.root, "graph.json");
+    writeFileSync(graphPath, JSON.stringify(await buildGraphCore(ws.engine)));
+    ws.addInitiative("second", { prefix: "SEC" });
+    const path = ws.writeSource("second/decisions/DEC-SEC-0001.md", {
+      doc_type: "decision",
+      id: "DEC-SEC-0001",
+      title: "Beta",
+      status: "accepted",
+      initiative: "second",
+      date: "2026-01-02",
+    });
+    ws.reset();
+    const status = await graphCore(ws.engine, "status", { graphPath });
+    expect(status).toMatchObject({ fresh: false, changedFiles: [ws.engine.relativePath(path)] });
+  });
 });
