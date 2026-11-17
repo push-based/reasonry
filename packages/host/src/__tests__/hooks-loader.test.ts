@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 import { loadHookRegistry, loadWorkspaceHooks } from "../hooks-loader.js";
 import { NOT_A_WORK_TREE_WARNING } from "../git.js";
 

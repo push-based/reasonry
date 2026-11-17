@@ -213,15 +213,15 @@ export const WikiConfigSchema = z.strictObject({
   types: z.record(z.string(), WikiTypeSchema),
 });
 
-/** The contract version this engine reads. `docs-mcp migrate` brings older workspaces up to it. */
+/** The contract version this engine reads. `wikiphant migrate` brings older workspaces up to it. */
 export const CONFIG_VERSION = 1;
 
 /**
- * The workspace configuration, docs-mcp.config.json. Every field is required and unknown
+ * The workspace configuration, wikiphant.config.json. Every field is required and unknown
  * fields are errors: the values live in the workspace (a copy of the preset in
  * examples/default/), never in this schema.
  */
-export const DocsMcpConfigSchema = z.strictObject({
+export const WikiphantConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
@@ -230,7 +230,7 @@ export const DocsMcpConfigSchema = z.strictObject({
   search: SearchConfigSchema,
 });
 
-export type DocsMcpConfig = z.infer<typeof DocsMcpConfigSchema>;
+export type WikiphantConfig = z.infer<typeof WikiphantConfigSchema>;
 export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 
 /**

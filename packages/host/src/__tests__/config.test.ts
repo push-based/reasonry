@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverConfig, parseConfigFlag, readPackageInfo } from "../config.js";
 import { createEngineFromDir } from "../engine.js";
-import { ConfigError, resolveConfig } from "@docs-mcp/core/kernel/config/resolve.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { ConfigError, resolveConfig } from "@wikiphant/core/kernel/config/resolve.js";
+import { presetConfig } from "@wikiphant/test-utils";
 
 // Discovery takes its inputs as values (a directory, an optional explicit path), so
 // every case is a pure function of a temp dir: no chdir, no argv, no reset.
@@ -30,20 +30,20 @@ describe("discoverConfig + resolveConfig", () => {
   it("refuses a workspace without a config file", () => {
     const dir = makeDir();
     expect(() => discoverConfig({ cwd: dir })).toThrow(ConfigError);
-    expect(() => discoverConfig({ cwd: dir })).toThrow(/No docs-mcp\.config\.json/);
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/No wikiphant\.config\.json/);
   });
 
   it("refuses a discovered file that is not valid JSON, naming the file", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "docs-mcp.config.json"), "{ not valid json");
-    expect(() => discoverConfig({ cwd: dir })).toThrow(/docs-mcp\.config\.json: not valid JSON/);
+    writeFileSync(join(dir, "wikiphant.config.json"), "{ not valid json");
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/wikiphant\.config\.json: not valid JSON/);
   });
 
   it("resolves roots against the root and keeps the file's key order", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "docs-mcp.config.json"), JSON.stringify(config()));
+    writeFileSync(join(dir, "wikiphant.config.json"), JSON.stringify(config()));
     const found = discoverConfig({ cwd: dir });
-    expect(found.path).toBe(join(dir, "docs-mcp.config.json"));
+    expect(found.path).toBe(join(dir, "wikiphant.config.json"));
     const cfg = resolveConfig(dir, found.fileConfig);
     expect(cfg.roots.source).toBe(join(dir, "source/initiatives"));
     expect(cfg.roots.wiki).toBe(join(dir, "wiki"));
@@ -87,10 +87,10 @@ describe("discoverConfig + resolveConfig", () => {
   it("checks the version before the schema: older means migrate, newer means upgrade", () => {
     const dir = makeDir();
     const { version: _version, ...unversioned } = config();
-    expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*docs-mcp migrate/);
+    expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*wikiphant migrate/);
     // An old shape with no version gets "migrate", not a list of unknown fields.
-    expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/docs-mcp migrate/);
-    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*Upgrade docs-mcp/);
+    expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/wikiphant migrate/);
+    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*Upgrade wikiphant/);
   });
 
   it("honors an explicit config path, resolved against the root, and ignores the root's own file", () => {
@@ -99,7 +99,7 @@ describe("discoverConfig + resolveConfig", () => {
     writeFileSync(cfgPath, JSON.stringify(config({ roots: { source: "explicit/src", wiki: "explicit/wiki" } })));
     const cwdDir = makeDir();
     writeFileSync(
-      join(cwdDir, "docs-mcp.config.json"),
+      join(cwdDir, "wikiphant.config.json"),
       JSON.stringify(config({ roots: { source: "ignored/src", wiki: "ignored/wiki" } })),
     );
 
@@ -115,18 +115,18 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => discoverConfig({ cwd: dir, configPath: join(dir, "nope.json") })).toThrow(/Config file not found/);
   });
 
-  it("falls back to .docs-mcp.json and prefers docs-mcp.config.json", () => {
+  it("falls back to .wikiphant.json and prefers wikiphant.config.json", () => {
     const dot = makeDir();
-    writeFileSync(join(dot, ".docs-mcp.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
+    writeFileSync(join(dot, ".wikiphant.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
     expect(resolveConfig(dot, discoverConfig({ cwd: dot }).fileConfig).roots.source).toBe(join(dot, "dot/src"));
 
     const both = makeDir();
     writeFileSync(
-      join(both, "docs-mcp.config.json"),
+      join(both, "wikiphant.config.json"),
       JSON.stringify(config({ roots: { source: "primary/src", wiki: "w" } })),
     );
     writeFileSync(
-      join(both, ".docs-mcp.json"),
+      join(both, ".wikiphant.json"),
       JSON.stringify(config({ roots: { source: "fallback/src", wiki: "w" } })),
     );
     expect(resolveConfig(both, discoverConfig({ cwd: both }).fileConfig).roots.source).toBe(join(both, "primary/src"));
@@ -134,7 +134,7 @@ describe("discoverConfig + resolveConfig", () => {
 
   it("an engine snapshots its config at creation; a rewritten file needs a new engine", () => {
     const dir = makeDir();
-    const file = join(dir, "docs-mcp.config.json");
+    const file = join(dir, "wikiphant.config.json");
     writeFileSync(file, JSON.stringify(config({ roots: { source: "first/src", wiki: "w" } })));
     const a = createEngineFromDir(dir);
     expect(a.config).toBe(a.config);
@@ -162,9 +162,9 @@ describe("parseConfigFlag", () => {
 describe("readPackageInfo", () => {
   it("reads name and version, with defaults for a missing file or missing fields", () => {
     const dir = makeDir();
-    expect(readPackageInfo(dir)).toEqual({ name: "docs-mcp", version: "0.0.0" });
+    expect(readPackageInfo(dir)).toEqual({ name: "wikiphant", version: "0.0.0" });
     writeFileSync(join(dir, "package.json"), JSON.stringify({ description: "no name or version here" }));
-    expect(readPackageInfo(dir)).toEqual({ name: "docs-mcp", version: "0.0.0" });
+    expect(readPackageInfo(dir)).toEqual({ name: "wikiphant", version: "0.0.0" });
     writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "my-pkg", version: "9.9.9" }));
     expect(readPackageInfo(dir)).toEqual({ name: "my-pkg", version: "9.9.9" });
   });

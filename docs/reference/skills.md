@@ -1,7 +1,7 @@
 # Skills
 
 Wikiphant has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
-knowledge base through the `docs-mcp` server, proposes changes, and applies what you approve.
+knowledge base through the `wikiphant-keeper` server, proposes changes, and applies what you approve.
 
 In Claude Code, a skill runs as `/wikiphant:SKILL_NAME`, followed by its argument in plain words. For
 example, the [tutorial](../tutorials/first-knowledge-base.md) starts intake with this command:
@@ -10,7 +10,7 @@ example, the [tutorial](../tutorials/first-knowledge-base.md) starts intake with
 /wikiphant:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
 ```
 
-In an AI coding tool that installs Wikiphant with the `wikiphant` command, the skills load by name from
+In an AI coding tool that installs Wikiphant with the `wikiphant-skills` command, the skills load by name from
 the tool's skills folder.
 
 ## Skill list
@@ -41,7 +41,7 @@ what you get.
 - `research-topic`: [Research a topic](../how-to/research-a-topic.md).
 - `sweep-corpus`: [Run a review pass](../how-to/run-a-review-pass.md).
 - `maintain-knowledge`: [Maintain the wiki](../how-to/maintain-the-wiki.md).
-- `migrate-initiative`: [Migrate a knowledge base to docs-mcp 3](../how-to/migrate-a-knowledge-base.md).
+- `migrate-initiative`: [Migrate a knowledge base to Wikiphant engine 3](../how-to/migrate-a-knowledge-base.md).
 
 ## How a skill asks for your decision
 

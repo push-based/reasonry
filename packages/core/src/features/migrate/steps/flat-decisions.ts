@@ -11,7 +11,7 @@
 import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 const LINK = /\[([^[\]\n]*)\]\(([^()\s]+)\)/g;
 
 type TypeBlock = { folder?: string };

@@ -1,5 +1,5 @@
 /**
- * `docs-mcp migrate`: bring a workspace written for an older contract up to the one this
+ * `wikiphant migrate`: bring a workspace written for an older contract up to the one this
  * engine reads. Steps run in order over one file view, so each sees what the
  * steps before it planned. A step decides for itself whether it has anything to do, which
  * makes a second run a no-op. Nothing is written unless `execute` is set.
@@ -8,6 +8,7 @@
  * The answers come back in a file (`--answers`), so a migration can be replayed.
  */
 import { MigrationFiles, type FileChange } from "./files.js";
+import { configFileName } from "./steps/config-file-name.js";
 import { explicitConfig } from "./steps/explicit-config.js";
 import { typeBlocks } from "./steps/type-blocks.js";
 import { initiativePrefix } from "./steps/initiative-prefix.js";
@@ -45,8 +46,12 @@ export interface MigrationStep {
   run(files: MigrationFiles, ctx: StepContext): void;
 }
 
-/** Every step, oldest contract change first. */
+/**
+ * Every step, oldest contract change first. The exception is `config-file-name`: it runs
+ * first, because every other step reads the configuration under its current name.
+ */
 export const MIGRATION_STEPS: readonly MigrationStep[] = [
+  configFileName,
   explicitConfig,
   typeBlocks,
   initiativePrefix,

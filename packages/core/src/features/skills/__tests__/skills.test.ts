@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@wikiphant/test-utils";
 import { SKILLS, listSkillNames, getSkillByName, skillsFor } from "../index.js";
 
 // ── Registry ────────────────────────────────────────────────────────────────
 
 describe("skill registry", () => {
-  it("ships three skills, and the external server serves two of them", () => {
+  it("ships three skills, and the Reader server serves two of them", () => {
     expect(listSkillNames()).toEqual(["corpus-navigation", "reporting-issues", "corpus-maintenance"]);
-    expect(skillsFor("external").map(s => s.name)).toEqual(["corpus-navigation", "reporting-issues"]);
-    expect(skillsFor("internal").map(s => s.name)).toEqual(listSkillNames());
+    expect(skillsFor("reader").map(s => s.name)).toEqual(["corpus-navigation", "reporting-issues"]);
+    expect(skillsFor("keeper").map(s => s.name)).toEqual(listSkillNames());
   });
 
   it("every skill has description, keywords, and a non-trivial body", () => {

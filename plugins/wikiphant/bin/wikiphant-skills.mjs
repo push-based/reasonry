@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// ── wikiphant.mjs ───────────────────────────────────────────────────────────────
+// ── wikiphant-skills.mjs ───────────────────────────────────────────────────────────────
 //
 // Installs Wikiphant into a project for an agent harness other than Claude Code.
 //
-// WHY: Claude Code installs the plugin natively, with the docs-mcp server from the
+// WHY: Claude Code installs the plugin natively, with the Wikiphant Keeper server from the
 // plugin's .mcp.json. The other harnesses read the same Agent Skills folders but
 // register MCP servers in their own files. This script copies the skills, registers
-// the docs-mcp server, and starts a workspace from the engine's preset when the
+// the Wikiphant Keeper server, and starts a workspace from the engine's preset when the
 // project has none.
 //
 // Rules:
 // - Writes only inside the project directory, in the target's own files.
-// - Replaces what it owns: skill folders of the same name and the `docs-mcp` server
+// - Replaces what it owns: skill folders of the same name and the `wikiphant-keeper` server
 //   entry. Every other entry in a shared config stays.
 // - The engine's major version lives in ENGINE_MAJOR alone. The plugin's .mcp.json
 //   repeats the command, and the self-test checks that the two agree.
 //
 // Usage:
-//   node wikiphant.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
-//   node wikiphant.mjs targets
-//   node wikiphant.mjs --self-test
+//   node wikiphant-skills.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
+//   node wikiphant-skills.mjs targets
+//   node wikiphant-skills.mjs --self-test
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -32,12 +32,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── The engine ───────────────────────────────────────────────────────────────
 
-/** The docs-mcp major version this Wikiphant release works with. */
+/** The Wikiphant engine major version this Wikiphant release works with. */
 export const ENGINE_MAJOR = 3;
-const ENGINE = `@docs-mcp/cli@${ENGINE_MAJOR}`;
+const ENGINE = `@wikiphant/cli@${ENGINE_MAJOR}`;
 
 /** The maintainer server. npx prefers a matching engine the project already installed. */
-export const SERVER = { name: "docs-mcp", command: "npx", args: ["-y", ENGINE, "serve"] };
+export const SERVER = { name: "wikiphant-keeper", command: "npx", args: ["-y", ENGINE, "serve"] };
 
 /** Starts a workspace from the engine's preset. */
 function runInit(project) {
@@ -96,8 +96,8 @@ export function install(name, project, { dryRun = false, init = runInit } = {}) 
   if (!t) throw new Error(`unknown target "${name}" (known: ${Object.keys(TARGETS).join(", ")})`);
   const written = [];
 
-  if (!existsSync(join(project, "docs-mcp.config.json"))) {
-    written.push("docs-mcp init: the engine's preset");
+  if (!existsSync(join(project, "wikiphant.config.json"))) {
+    written.push("wikiphant init: the engine's preset");
     if (!dryRun) init(project);
   }
 
@@ -132,12 +132,12 @@ function selfTest() {
   assert.deepEqual(mcp.mcpServers[SERVER.name], stdio, ".mcp.json starts the engine major ENGINE_MAJOR names");
   const skills = join(ROOT, "skills");
   for (const file of readdirSync(skills, { recursive: true }).filter(f => f.endsWith(".md"))) {
-    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@docs-mcp\/cli@(\d+)/g))
+    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@wikiphant\/cli@(\d+)/g))
       assert.equal(Number(major), ENGINE_MAJOR, `skills/${file} names ${ref}, not the engine major ENGINE_MAJOR names`);
   }
 
   const toml = tomlEntry(tomlEntry('model = "x"\n\n[mcp_servers.other]\ncommand = "o"\n'));
-  assert.equal(toml.match(/\[mcp_servers\.docs-mcp\]/g).length, 1, "toml: one entry after two runs");
+  assert.equal(toml.match(/\[mcp_servers\.wikiphant-keeper\]/g).length, 1, "toml: one entry after two runs");
   assert.match(toml, /\[mcp_servers\.other\]\ncommand = "o"/, "toml: other servers stay");
 
   const project = mkdtempSync(join(tmpdir(), "wikiphant-test-"));
@@ -147,7 +147,7 @@ function selfTest() {
     let inits = 0;
     const init = (dir) => {
       inits++;
-      writeFileSync(join(dir, "docs-mcp.config.json"), "{}");
+      writeFileSync(join(dir, "wikiphant.config.json"), "{}");
     };
     for (const name of Object.keys(TARGETS)) {
       install(name, project, { init });
@@ -176,7 +176,7 @@ function main(argv) {
     return;
   }
   if (argv[0] !== "install" || !opt("--target")) {
-    console.error("usage: wikiphant install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).");
+    console.error("usage: wikiphant-skills install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant-skills targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).");
     process.exitCode = 2;
     return;
   }

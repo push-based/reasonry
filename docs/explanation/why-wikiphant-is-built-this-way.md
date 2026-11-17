@@ -118,7 +118,7 @@ procedures and uses only the engine's public interface. A test fails if either s
 so the two can change at their own pace.
 
 An engine upgrade doesn't change your workspace silently. A change to the workspace format comes with
-a `docs-mcp migrate` step that shows what it would do before you run it.
+a `wikiphant migrate` step that shows what it would do before you run it.
 
 ### Tests with planted errors
 

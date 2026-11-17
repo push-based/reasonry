@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { upsertDocument, type UpsertResult } from "@docs-mcp/core/features/documents/upsert.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { upsertDocument, type UpsertResult } from "@wikiphant/core/features/documents/upsert.js";
+import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
 
 /**
  * The upsert report as markdown. Shared by the `upsert_document` tool and the CLI's

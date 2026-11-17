@@ -10,6 +10,6 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "customConditions": ["@docs-mcp/source"]
+    "customConditions": ["@wikiphant/source"]
   }
 }

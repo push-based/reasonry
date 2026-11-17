@@ -20,7 +20,7 @@ import { posix } from "node:path";
 import type { MigrationFiles } from "../files.js";
 import type { MigrationStep, StepContext } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 type Json = Record<string, unknown>;
 type Status = { name: string; live: boolean };
 

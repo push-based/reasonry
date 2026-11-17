@@ -1,6 +1,6 @@
 /**
  * Layering oracle. Walks the static import closure of every file and fails the suite
- * when a rule breaks. The first rule is the reason the file exists: the external
+ * when a rule breaks. The first rule is the reason the file exists: the reader
  * server, which serves foreign repositories, has no import path to the hook loader, so
  * it can never execute code from the workspace it reads. The rest keep the workspace
  * packages pointing one way: cli -> mcp -> host -> core.
@@ -28,16 +28,16 @@ export function specifiers(src: string): string[] {
 }
 
 /**
- * The .ts file a specifier names: a relative path, a package barrel (`@docs-mcp/core`),
- * a package subpath (`@docs-mcp/core/kernel/engine.js`), or the test helper. Null for
+ * The .ts file a specifier names: a relative path, a package barrel (`@wikiphant/core`),
+ * a package subpath (`@wikiphant/core/kernel/engine.js`), or the test helper. Null for
  * npm packages and Node.js built-ins.
  */
 function resolveSpec(from: string, spec: string): string | null {
   let candidate: string | null = null;
   if (spec.startsWith(".")) candidate = resolve(dirname(from), spec.replace(/\.js$/, ".ts"));
-  else if (spec === "@docs-mcp/test-utils") candidate = join(src("test-utils"), "workspace.ts");
+  else if (spec === "@wikiphant/test-utils") candidate = join(src("test-utils"), "workspace.ts");
   else {
-    const m = spec.match(/^@docs-mcp\/([^/]+)(?:\/(.+)\.js)?$/);
+    const m = spec.match(/^@wikiphant\/([^/]+)(?:\/(.+)\.js)?$/);
     if (m) candidate = join(src(m[1]), m[2] ? `${m[2]}.ts` : "index.ts");
   }
   return candidate && existsSync(candidate) ? candidate : null;
@@ -56,14 +56,14 @@ export function importClosure(entry: string, seen = new Set<string>()): Set<stri
 const rel = (abs: string) => relative(ROOT, abs).split("\\").join("/");
 const packageOf = (abs: string): string | null => rel(abs).match(/^packages\/([^/]+)\/src\//)?.[1] ?? null;
 const isBuiltin = (spec: string) => spec.startsWith("node:");
-const isBarrel = (spec: string) => /^@docs-mcp\/(core|host|mcp|cli)$/.test(spec);
+const isBarrel = (spec: string) => /^@wikiphant\/(core|host|mcp|cli)$/.test(spec);
 
 describe("boundaries", () => {
-  it("the external server never reaches the hook loader; the internal server does", () => {
-    const external = [...importClosure(join(src("mcp"), "server-external.ts"))].map(rel);
-    expect(external).not.toContain("packages/host/src/hooks-loader.ts");
-    const internal = [...importClosure(join(src("mcp"), "server-internal.ts"))].map(rel);
-    expect(internal).toContain("packages/host/src/hooks-loader.ts");
+  it("the Reader server never reaches the hook loader; the Keeper server does", () => {
+    const reader = [...importClosure(join(src("mcp"), "server-reader.ts"))].map(rel);
+    expect(reader).not.toContain("packages/host/src/hooks-loader.ts");
+    const keeper = [...importClosure(join(src("mcp"), "server-keeper.ts"))].map(rel);
+    expect(keeper).toContain("packages/host/src/hooks-loader.ts");
   });
 
   it("the hook contract and the document runner import nothing from the host", () => {
@@ -144,7 +144,7 @@ describe("package boundaries", () => {
     }
   });
 
-  it("shipped code crosses a package boundary only through a bare @docs-mcp specifier", () => {
+  it("shipped code crosses a package boundary only through a bare @wikiphant specifier", () => {
     const offenders: string[] = [];
     for (const file of packageFiles) {
       for (const spec of specifiers(stripComments(readFileSync(file, "utf-8")))) {
@@ -163,7 +163,7 @@ describe("package boundaries", () => {
     for (const file of packageFiles) {
       for (const spec of specifiers(stripComments(readFileSync(file, "utf-8")))) {
         const target = resolveSpec(file, spec);
-        if (spec === "@docs-mcp/test-utils" || (target && /^(packages\/test-utils|scripts\/eval)\//.test(rel(target))))
+        if (spec === "@wikiphant/test-utils" || (target && /^(packages\/test-utils|scripts\/eval)\//.test(rel(target))))
           offenders.push(`${rel(file)} imports ${spec}`);
       }
     }

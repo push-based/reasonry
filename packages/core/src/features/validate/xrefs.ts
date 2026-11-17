@@ -238,7 +238,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
   // document that has since been superseded is stale — it was synthesized
   // from a decision that has since been replaced. Mirrors the source-side stale_ref
   // check above. Detection only: regeneration stays a human/skill concern, and this runs
-  // under the internal-only `validate` tool. Source existence is validated separately
+  // under the Keeper-only `validate` tool. Source existence is validated separately
   // (validateWikiFrontmatter checkSources), so this reports drift, not missing ids.
   const wikiRoot = engine.wikiRoot();
   if (wikiRoot && dirExistsSync(wikiRoot)) {

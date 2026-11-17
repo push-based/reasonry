@@ -31,7 +31,7 @@
   "release": {
     "groups": {
       "engine": {
-        "projects": ["packages/*", "!@docs-mcp/test-utils"],
+        "projects": ["packages/*", "!@wikiphant/test-utils"],
         "projectsRelationship": "fixed"
       },
       "plugin": {

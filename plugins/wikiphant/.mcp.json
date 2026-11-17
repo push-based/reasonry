@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "docs-mcp": {
+    "wikiphant-keeper": {
       "command": "npx",
-      "args": ["-y", "@docs-mcp/cli@3", "serve"]
+      "args": ["-y", "@wikiphant/cli@3", "serve"]
     }
   }
 }

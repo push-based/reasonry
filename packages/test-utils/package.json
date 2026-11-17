@@ -1,5 +1,5 @@
 {
-  "name": "@docs-mcp/test-utils",
+  "name": "@wikiphant/test-utils",
   "version": "3.0.0",
   "private": true,
   "description": "TempWorkspace: a real workspace in a temp directory and an engine over it, for tests. Source-only, never built or shipped.",
@@ -7,11 +7,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@docs-mcp/source": "./src/workspace.ts"
+      "@wikiphant/source": "./src/workspace.ts"
     }
   },
   "dependencies": {
-    "@docs-mcp/core": "workspace:*",
-    "@docs-mcp/host": "workspace:*"
+    "@wikiphant/core": "workspace:*",
+    "@wikiphant/host": "workspace:*"
   }
 }

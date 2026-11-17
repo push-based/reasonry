@@ -23,7 +23,7 @@ needs them:
 
 - [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, make the engine available, and
   update both.
-- [Migrate a knowledge base to docs-mcp 3](how-to/migrate-a-knowledge-base.md): Bring a knowledge
+- [Migrate a knowledge base to Wikiphant engine 3](how-to/migrate-a-knowledge-base.md): Bring a knowledge
   base from an earlier engine up to the contract Wikiphant reads, and clean up what the migration
   leaves.
 - [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
@@ -62,7 +62,7 @@ needs them:
 A reference page describes what exists, for you to look up while you work:
 
 - [Skills](reference/skills.md): The 6 skills, their modes, and what each one asks you.
-- [Commands and tools](reference/commands-and-tools.md): The `docs-mcp` command, the `wikiphant`
+- [Commands and tools](reference/commands-and-tools.md): The `wikiphant` command, the `wikiphant`
   installer, the tools of the two MCP servers with their parameters, and the upsert request.
 - [Workspace](reference/workspace.md): The folder layout, the document types and statuses, and the
   configuration files.

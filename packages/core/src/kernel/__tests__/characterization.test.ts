@@ -13,7 +13,7 @@ import {
 } from "../fs/walk.js";
 import { WIKI_SKIP_FILES, REPORT_SEVERITIES } from "../doc/constants.js";
 import { initiativeDir } from "../config/layout.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 
 // ── Characterization: kernel primitives with no direct coverage ──────────────
 //

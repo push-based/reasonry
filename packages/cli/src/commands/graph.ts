@@ -3,12 +3,12 @@
  */
 
 import { parseArgs } from "node:util";
-import { rebuildGraph } from "@docs-mcp/core/features/graph/build.js";
-import { invalidateCache } from "@docs-mcp/core/features/documents/store.js";
-import { invalidateIndex } from "@docs-mcp/core/features/search/search.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { formatRebuildResult } from "@docs-mcp/mcp/tools/rebuild-graph.js";
+import { rebuildGraph } from "@wikiphant/core/features/graph/build.js";
+import { invalidateCache } from "@wikiphant/core/features/documents/store.js";
+import { invalidateIndex } from "@wikiphant/core/features/search/search.js";
+import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
+import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import { formatRebuildResult } from "@wikiphant/mcp/tools/rebuild-graph.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {
@@ -19,7 +19,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     allowPositionals: true,
   });
   if (positionals[0] !== "build" || positionals.length !== 1) {
-    console.error(`docs-mcp graph: expected "build" (got "${positionals.join(" ")}")`);
+    console.error(`wikiphant graph: expected "build" (got "${positionals.join(" ")}")`);
     return 2;
   }
   const engine = createEngineFromDir(io.cwd, { configPath: values.config });

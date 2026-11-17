@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
-import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
 import { initiativeDir } from "../../config/layout.js";
 import { allTypeFolders } from "../../config/types.js";
 import {
@@ -296,7 +296,7 @@ describe("type folders come from the configuration", () => {
     try {
       const config = presetConfig();
       config.types.adr.folder = "adrs";
-      local.writeRaw(join(local.root, "docs-mcp.config.json"), JSON.stringify(config));
+      local.writeRaw(join(local.root, "wikiphant.config.json"), JSON.stringify(config));
       local.reloadConfig();
       local.addInitiative("my-initiative");
       const dirs = getSourceDirs(local.engine);

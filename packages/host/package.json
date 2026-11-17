@@ -1,7 +1,7 @@
 {
-  "name": "@docs-mcp/host",
+  "name": "@wikiphant/host",
   "version": "3.0.0",
-  "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for docs-mcp",
+  "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for wikiphant",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,11 +15,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@docs-mcp/source": "./src/index.ts",
+      "@wikiphant/source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@docs-mcp/source": "./src/*.ts",
+      "@wikiphant/source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -31,7 +31,7 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@docs-mcp/core": "workspace:*"
+    "@wikiphant/core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

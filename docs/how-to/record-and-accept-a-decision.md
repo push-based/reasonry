@@ -5,7 +5,7 @@ skill: write a document, accept a decision, replace a decision, settle an open q
 report, and remove a document that was created in error.
 
 The status names in this guide are the ones in the engine's preset. If your knowledge base renamed
-them, its names are in the `docs-mcp.config.json` file.
+them, its names are in the `wikiphant.config.json` file.
 
 ## Record one document
 

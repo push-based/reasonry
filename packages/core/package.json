@@ -1,7 +1,7 @@
 {
-  "name": "@docs-mcp/core",
+  "name": "@wikiphant/core",
   "version": "3.0.0",
-  "description": "The docs-mcp engine: configuration, documents, validation, graph, search, references, hooks, and skills",
+  "description": "The Wikiphant engine: configuration, documents, validation, graph, search, references, hooks, and skills",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -17,11 +17,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@docs-mcp/source": "./src/index.ts",
+      "@wikiphant/source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@docs-mcp/source": "./src/*.ts",
+      "@wikiphant/source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"

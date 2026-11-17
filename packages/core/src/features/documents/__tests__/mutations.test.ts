@@ -6,7 +6,7 @@ import { transitionStatus, type TransitionResult } from "../transition.js";
 import { reportIssue } from "../report.js";
 import { checkTemplateConformance, extractH2 } from "../../conformance/template.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 import { validateSourceCore } from "../../validate/source.js";
 import { templateContracts } from "../../../kernel/config/types.js";
 

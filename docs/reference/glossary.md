@@ -6,8 +6,8 @@ the engine's preset. A knowledge base can rename them.
 ## Parts of Wikiphant
 
 - **Wikiphant plugin:** The part that you install in your AI coding tool. It holds the skills.
-- **docs-mcp engine:** The program that checks the files and serves them to AI coding tools. The
-  plugin starts it. On the command line, it's the `docs-mcp` command.
+- **Wikiphant engine:** The program that checks the files and serves them to AI coding tools. The
+  plugin starts it. On the command line, it's the `wikiphant` command.
 - **Skill:** A procedure that the agent follows with you, such as `maintain-source`. In Claude Code,
   a skill runs as `/wikiphant:SKILL_NAME`.
 - **Agent:** The AI coding tool at work on your request, such as Claude Code.
@@ -62,7 +62,7 @@ the engine's preset. A knowledge base can rename them.
   decision against the knowledge base, and you answer each finding.
 - **Review pass:** A regular pass in which the agent looks for contradictions, gaps, and
   conclusions whose evidence changed.
-- **Check:** The engine's validation of the files, which you run with `docs-mcp check`.
+- **Check:** The engine's validation of the files, which you run with `wikiphant check`.
 
 For the folder layout and the full list of document types, see [Workspace](workspace.md). For what
 the agent does during each task, see

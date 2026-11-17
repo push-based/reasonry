@@ -51,7 +51,7 @@ This example makes the check fail for a decision that names no reviewing team.
 3. Run the check:
 
    ```bash
-   npx -y @docs-mcp/cli@3 check
+   npx -y @wikiphant/cli@3 check
    ```
 
    Each document that breaks the rule appears as an error that contains `hook validate`. The
@@ -68,7 +68,7 @@ This example makes the check fail for a decision that names no reviewing team.
    the check reports the graph as `tracked, stale` until you rebuild it:
 
    ```bash
-   npx -y @docs-mcp/cli@3 graph build
+   npx -y @wikiphant/cli@3 graph build
    ```
 
    The command confirms that it loaded the module:
@@ -108,15 +108,15 @@ what the engine reads. The context object has the document's `docType`, `id`, `p
 A hook runs on the maintainers' side only, wherever the engine validates documents or builds the
 graph:
 
-- The `check`, `validate`, `graph build`, `upsert`, and `viz` commands of `docs-mcp`.
-- The `validate`, `rebuild_graph`, and `upsert_document` tools of the internal server.
+- The `check`, `validate`, `graph build`, `upsert`, and `viz` commands of `wikiphant`.
+- The `validate`, `rebuild_graph`, and `upsert_document` tools of the Keeper server.
 
 An error from a `validate` hook fails the check and stops the graph build until you fix the
 document.
 
-The external server never loads a hook, so a consumer's agent doesn't run the module.
+The Reader server never loads a hook, so a consumer's agent doesn't run the module.
 
-The internal server loads an edited module again without a restart. If the module imports helper
+The Keeper server loads an edited module again without a restart. If the module imports helper
 files of its own, restart the server after you edit a helper.
 
 ## Attach data to a document

@@ -1,22 +1,22 @@
 /**
  * The maintainer server (read + mutate), built over one engine. The entry file
- * server-internal.ts discovers the workspace and connects the transport; everything
+ * server-keeper.ts discovers the workspace and connects the transport; everything
  * between "load config" and "connect" lives here so a CLI can serve the same thing.
  */
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
-import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
+import { typeNames } from "@wikiphant/core/kernel/config/types.js";
 
 export interface ServerOptions {
   engine: Engine;
   pkg: { name: string; version: string };
 }
 
-export function createInternalServer({ engine, pkg }: ServerOptions): McpServer {
+export function createKeeperServer({ engine, pkg }: ServerOptions): McpServer {
   const config = engine.config;
 
   const server = new McpServer(

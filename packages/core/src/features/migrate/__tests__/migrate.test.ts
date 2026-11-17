@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@wikiphant/test-utils";
 import { MigrationFiles } from "../files.js";
 import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
 import { explicitLegacyConfig } from "../steps/explicit-config.js";
@@ -12,7 +12,7 @@ import { untypedFiles } from "../steps/untyped-files.js";
 import { bareIdLinks } from "../steps/bare-id-links.js";
 import { agentsMd } from "../steps/agents-md.js";
 import { presetDir } from "../../../kernel/config/preset.js";
-import { DocsMcpConfigSchema } from "../../../kernel/config/schema.js";
+import { WikiphantConfigSchema } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
 function workspace(files: Record<string, string> = {}): string {
@@ -35,21 +35,30 @@ const LEGACY_CONFIG = join(
 
 describe("runMigration", () => {
   it("plans without writing, then applies with execute, then has nothing left to do", () => {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
     const dry = runMigration(dir);
-    expect(dry.steps[0].changes.map(c => c.path)).toEqual(["docs-mcp.config.json"]);
-    expect(readJson(join(dir, "docs-mcp.config.json")).version).toBeUndefined();
+    expect(dry.steps[1].changes.map(c => c.path)).toEqual(["wikiphant.config.json"]);
+    expect(readJson(join(dir, "wikiphant.config.json")).version).toBeUndefined();
 
     expect(formatMigrationReport(dry)).not.toMatch(/git-blame-ignore-revs/);
     expect(formatMigrationReport(runMigration(dir, { execute: true }))).toMatch(/git-blame-ignore-revs/);
-    const migrated = readJson(join(dir, "docs-mcp.config.json"));
+    const migrated = readJson(join(dir, "wikiphant.config.json"));
     expect(migrated.version).toBe(1);
     expect(migrated.roots).toEqual({ source: "src", wiki: "w" });
-    expect(() => DocsMcpConfigSchema.parse(migrated)).not.toThrow();
+    expect(() => WikiphantConfigSchema.parse(migrated)).not.toThrow();
 
     const again = runMigration(dir, { execute: true });
     expect(again.steps.flatMap(s => s.changes)).toEqual([]);
     expect(formatMigrationReport(again)).toMatch(/up to date/);
+  });
+
+  it("renames the configuration of an earlier engine before any other step reads it", () => {
+    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
+    const report = runMigration(dir, { execute: true });
+    expect(report.steps[0].changes).toMatchObject([{ action: "move", to: "wikiphant.config.json" }]);
+    expect(existsSync(join(dir, "docs-mcp.config.json"))).toBe(false);
+    expect(readJson(join(dir, "wikiphant.config.json")).roots).toEqual({ source: "src", wiki: "w" });
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
   it("lets each step see the changes the steps before it planned", () => {
@@ -112,9 +121,9 @@ describe("explicit-config", () => {
     expect(explicitLegacyConfig(undefined)).toEqual(explicitLegacyConfig(legacy));
     expect(explicitLegacyConfig({})).toEqual(explicitLegacyConfig(legacy));
     // Followed by every later step, the legacy workspace's configuration is the preset's.
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify(legacy) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify(legacy) });
     runMigration(dir, { execute: true });
-    expect(readJson(join(dir, "docs-mcp.config.json"))).toEqual(presetConfig());
+    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(presetConfig());
   });
 
   it("merges blocks per field, replaces templates and penalties whole, and fills field defaults", () => {
@@ -143,7 +152,7 @@ describe("explicit-config", () => {
   });
 
   it("leaves a versioned configuration alone", () => {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ version: 1 }) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ version: 1 }) });
     expect(runMigration(dir).steps[0].changes).toEqual([]);
   });
 });
@@ -184,16 +193,16 @@ describe("type-blocks", () => {
   });
 
   it("runs after explicit-config in one pass and leaves type blocks alone", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     runMigration(dir, { execute: true });
-    expect(() => DocsMcpConfigSchema.parse(readJson(join(dir, "docs-mcp.config.json")))).not.toThrow();
+    expect(() => WikiphantConfigSchema.parse(readJson(join(dir, "wikiphant.config.json")))).not.toThrow();
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 });
 
 describe("initiative-prefix", () => {
   const legacyWorkspace = (files: Record<string, string>) => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     for (const [rel, content] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -256,7 +265,7 @@ describe("flat-decisions", () => {
   const SRC = "source/initiatives/a";
   const adr = (id: string, body = "") => `---\ndoc_type: adr\nid: ${id}\n---\n\n${body}\n`;
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -310,7 +319,7 @@ describe("flat-decisions", () => {
 describe("status-sets", () => {
   const SRC = "source/initiatives/a";
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -331,9 +340,9 @@ describe("status-sets", () => {
     expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0001.md`)).toBe("draft");
     expect(statusOf(dir, `${SRC}/proposals/RFC-AA-0001.md`)).toBe("open");
     expect(statusOf(dir, `${SRC}/evidence/EVID-AA-0001.md`)).toBe("active");
-    expect(readJson(join(dir, "docs-mcp.config.json")).types.adr.statuses.map((s: { name: string }) => s.name)).toEqual(
-      ["draft", "accepted", "rejected", "superseded"],
-    );
+    expect(
+      readJson(join(dir, "wikiphant.config.json")).types.adr.statuses.map((s: { name: string }) => s.name),
+    ).toEqual(["draft", "accepted", "rejected", "superseded"]);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
@@ -380,7 +389,7 @@ describe("workspace-files", () => {
     "evals/fixtures/legacy-workspace/wiki/README.md",
   );
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     const all = { "source/initiatives/a/initiative.json": '{"prefix":"AA"}', ...files };
     for (const [rel, content] of Object.entries(all)) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
@@ -434,7 +443,7 @@ describe("workspace-files", () => {
 
 describe("okf-pages", () => {
   it("adds the wiki types and moves a page to OKF fields, resolving each source to its file", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     const put = (rel: string, text: string) => {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), text);
@@ -448,7 +457,10 @@ describe("okf-pages", () => {
     );
     runMigration(dir, { execute: true });
 
-    expect(readJson(join(dir, "docs-mcp.config.json")).wiki.types.rule).toEqual({ folder: "rules", intent: "enforce" });
+    expect(readJson(join(dir, "wikiphant.config.json")).wiki.types.rule).toEqual({
+      folder: "rules",
+      intent: "enforce",
+    });
     const page = readFileSync(join(dir, "wiki/rules/naming.md"), "utf-8");
     expect(page).toContain("type: rule");
     expect(page).toContain("id: ADR-AA-0001");
@@ -461,7 +473,7 @@ describe("okf-pages", () => {
   });
 
   it("asks about a page that cites an ID no source document has", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     mkdirSync(join(dir, "wiki/rules"), { recursive: true });
     writeFileSync(
       join(dir, "wiki/rules/x.md"),
@@ -472,7 +484,7 @@ describe("okf-pages", () => {
   });
 
   it("writes a kept unresolved source with the ID as its resource", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     mkdirSync(join(dir, "wiki/rules"), { recursive: true });
     writeFileSync(
       join(dir, "wiki/rules/x.md"),
@@ -489,7 +501,7 @@ describe("okf-reserved-files", () => {
   const LEGACY_WIKI = join(import.meta.dirname, "../../../../../..", "evals/fixtures/legacy-workspace/wiki");
 
   it("reduces the shipped index.md to the OKF version and deletes the shipped log.md and SCHEMA.md", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     mkdirSync(join(dir, "wiki"), { recursive: true });
     for (const name of ["index.md", "log.md", "SCHEMA.md"]) {
       writeFileSync(join(dir, "wiki", name), readFileSync(join(LEGACY_WIKI, name), "utf-8"));
@@ -502,7 +514,7 @@ describe("okf-reserved-files", () => {
   });
 
   it("asks about an edited index.md or log.md instead of discarding it", () => {
-    const dir = workspace({ "docs-mcp.config.json": "{}" });
+    const dir = workspace({ "wikiphant.config.json": "{}" });
     mkdirSync(join(dir, "wiki"), { recursive: true });
     writeFileSync(join(dir, "wiki/index.md"), "# Our own index\n");
     writeFileSync(join(dir, "wiki/log.md"), "# 2026-01-01\n- did a thing\n");
@@ -513,7 +525,7 @@ describe("okf-reserved-files", () => {
 
 describe("changelogs", () => {
   it("asks about each changelog, then deletes or keeps it as answered", () => {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src" } }) });
     for (const slug of ["a", "b"]) {
       mkdirSync(join(dir, "src", slug), { recursive: true });
       writeFileSync(join(dir, "src", slug, "initiative.json"), "{}");
@@ -532,7 +544,7 @@ describe("changelogs", () => {
 
 describe("untyped-files", () => {
   function ws(): string {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify(presetConfig()) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify(presetConfig()) });
     const init = join(dir, "source/initiatives/a");
     for (const sub of ["plan", "decisions"]) mkdirSync(join(init, sub), { recursive: true });
     writeFileSync(join(init, "initiative.json"), "{}");
@@ -572,7 +584,7 @@ describe("untyped-files", () => {
 
 describe("bare-id-links", () => {
   it("writes a body link to a document as its bare ID and leaves every other link alone", () => {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src" } }) });
     mkdirSync(join(dir, "src/a/decisions"), { recursive: true });
     const doc = [
       "---",

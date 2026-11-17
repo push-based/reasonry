@@ -43,7 +43,7 @@ the human. Raw intake files are the least trustworthy input in the system — re
 ## Tools
 
 Read the raw file and its paired `*-analysis.md` with your file tools: `source/raw/` isn't in the
-docs-mcp index. Use `search` and `list_documents` for the duplicate check, `read_document` to verify
+Wikiphant index. Use `search` and `list_documents` for the duplicate check, `read_document` to verify
 a hit before you call anything "already captured", and `find_references` for the affects-map. Call
 no tool that writes, including `scaffold_document`, `transition_status`, and `rebuild_graph`.
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 import { upsertDocumentTool } from "../upsert-document.js";
 import type { ToolResult } from "../../tool-types.js";
 

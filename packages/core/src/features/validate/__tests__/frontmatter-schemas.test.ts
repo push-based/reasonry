@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { TempWorkspace, okfPage } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage } from "@wikiphant/test-utils";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { validateSourceFrontmatter } from "../source-schema.js";
 import { validateReportFrontmatter } from "../report-schema.js";

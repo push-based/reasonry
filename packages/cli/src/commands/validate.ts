@@ -15,13 +15,13 @@
 
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@docs-mcp/core/features/validate/source.js";
-import { validateWikiCore } from "@docs-mcp/core/features/validate/wiki.js";
-import { validate } from "@docs-mcp/core/features/validate/run.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { uncommittedFiles } from "@docs-mcp/host/git.js";
-import { formatValidationReport } from "@docs-mcp/mcp/tools/validate.js";
+import { validateSourceCore } from "@wikiphant/core/features/validate/source.js";
+import { validateWikiCore } from "@wikiphant/core/features/validate/wiki.js";
+import { validate } from "@wikiphant/core/features/validate/run.js";
+import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
+import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import { uncommittedFiles } from "@wikiphant/host/git.js";
+import { formatValidationReport } from "@wikiphant/mcp/tools/validate.js";
 import type { CliIo } from "../main.js";
 
 /** Corpus paths (workspace-relative, posix) the write-time guard covers: corpus markdown,
@@ -60,7 +60,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
       allowPositionals: true,
     });
   } catch (err) {
-    console.error(`docs-mcp validate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`wikiphant validate: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   const { values, positionals } = parsed;
@@ -70,13 +70,13 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   if (positionals.length) {
     console.error(
-      `docs-mcp validate: unexpected argument "${positionals[0]}" (pass --files to validate specific files)`,
+      `wikiphant validate: unexpected argument "${positionals[0]}" (pass --files to validate specific files)`,
     );
     return 2;
   }
   const target = (values.target ?? "all") as Target;
   if (!TARGETS.includes(target)) {
-    console.error(`docs-mcp validate: unknown target "${target}" (expected: ${TARGETS.join(", ")})`);
+    console.error(`wikiphant validate: unknown target "${target}" (expected: ${TARGETS.join(", ")})`);
     return 2;
   }
 
@@ -86,7 +86,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   try {
     result = await validate(engine, target, { strict, dirs: values.dirs, hooks: registry, committable });
   } catch (err) {
-    console.error(`docs-mcp validate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`wikiphant validate: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   console.log(formatValidationReport(target, result, warnings));
@@ -107,7 +107,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       if (error) {
         // Surface the failure rather than pretending the tree is clean.
         console.log(
-          `docs-mcp validate-file: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
+          `wikiphant validate-file: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
         );
         return 0;
       }
@@ -155,8 +155,8 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     }
 
     const out: string[] = hits.length
-      ? [`docs-mcp validate-file: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
-      : ["docs-mcp validate-file: hook module problems"];
+      ? [`wikiphant validate-file: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
+      : ["wikiphant validate-file: hook module problems"];
     if (preface.length) out.push("", ...preface);
     for (const h of hits) {
       out.push(`\n${h.file}`);
@@ -172,7 +172,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     return strict && (errorCount > 0 || warnCount > 0 || brokenHooks) ? 1 : 0;
   } catch (err) {
     // A guard must never wedge the editor: report and exit clean.
-    console.log(`docs-mcp validate-file: skipped (${err instanceof Error ? err.message : String(err)})`);
+    console.log(`wikiphant validate-file: skipped (${err instanceof Error ? err.message : String(err)})`);
     return 0;
   }
 }

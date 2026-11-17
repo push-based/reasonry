@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { getAllDocuments } from "@docs-mcp/core/features/documents/store.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { getAllDocuments } from "@wikiphant/core/features/documents/store.js";
 
 export function listDocumentsTool(engine: Engine): ToolDef {
   return defineTool({

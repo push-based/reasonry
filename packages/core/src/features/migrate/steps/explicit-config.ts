@@ -1,5 +1,5 @@
 /**
- * Step `explicit-config`: write every configuration value into docs-mcp.config.json, set
+ * Step `explicit-config`: write every configuration value into wikiphant.config.json, set
  * `version: 1`, and point `$schema` at the configuration's JSON Schema.
  *
  * Before version 1 the engine filled a missing file, block, or field from defaults in its
@@ -10,7 +10,7 @@
 import type { MigrationStep } from "../run.js";
 import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 
 type Json = Record<string, unknown>;
 

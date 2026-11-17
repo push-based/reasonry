@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { skillsFor, type Skill } from "@docs-mcp/core/features/skills/index.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { skillsFor, type Skill } from "@wikiphant/core/features/skills/index.js";
 
 function renderCatalog(skills: Skill[]): string {
   const lines = [
@@ -19,8 +19,8 @@ function renderCatalog(skills: Skill[]): string {
   return lines.join("\n").trimEnd();
 }
 
-/** `get_skill` for one server: the internal server serves every skill, the external one fewer. */
-export function getSkillTool(engine: Engine, server: "internal" | "external" = "internal"): ToolDef {
+/** `get_skill` for one server: the Keeper server serves every skill, the Reader one fewer. */
+export function getSkillTool(engine: Engine, server: "keeper" | "reader" = "keeper"): ToolDef {
   const skills = skillsFor(server);
   return defineTool({
     name: "get_skill",

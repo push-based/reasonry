@@ -48,7 +48,7 @@ To add one page, name its subject, or pass a page candidate from a review pass:
 
 A page is out of date in two cases: a source changed after the page was written, or the page cites
 a document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
-line. To list the warnings, run `npx -y @docs-mcp/cli@3 validate --target=xrefs`. For the wording
+line. To list the warnings, run `npx -y @wikiphant/cli@3 validate --target=xrefs`. For the wording
 of each warning, see
 [The check warns about stale wiki pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
 
@@ -75,7 +75,7 @@ to the page, proposes the cleanup as one plan, and deletes the page after you ap
 
 ## Export a bundle
 
-Export a bundle for a consumer that can't connect to the `docs-mcp` server, such as a tool that
+Export a bundle for a consumer that can't connect to the `wikiphant-keeper` server, such as a tool that
 reads Open Knowledge Format (OKF) files. A consumer that can connect needs no export: see
 [Connect a consumer repository](connect-a-consumer-repository.md).
 

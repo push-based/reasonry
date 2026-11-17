@@ -13,7 +13,7 @@
 import { createHash } from "node:crypto";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 const INDEX = '---\nokf_version: "0.2"\n---\n';
 
 /** sha256 of the wiki files workspace templates shipped before version 1. */

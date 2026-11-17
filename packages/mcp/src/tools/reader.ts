@@ -1,7 +1,7 @@
 /**
- * The external server's tool registry: the read-only subset plus report_issue.
+ * The Reader server's tool registry: the read-only subset plus report_issue.
  *
- * Kept in its own module, not as a second export of ./index.ts, so that the external
+ * Kept in its own module, not as a second export of ./index.ts, so that the reader
  * server's import graph never includes the maintainer-only tools. `validate` and
  * `rebuild_graph` import the hook loader, and a server that serves foreign
  * repositories must have no path, static or dynamic, to code that executes modules
@@ -9,7 +9,7 @@
  */
 
 import type { ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
 
 import { searchTool } from "./search.js";
 import { readDocumentTool } from "./read-document.js";
@@ -21,15 +21,15 @@ import { getConfigTool } from "./get-config.js";
 import { getActivationTool } from "./get-activation.js";
 import { reportIssueTool } from "./report-issue.js";
 
-/** External tools — read-only subset plus report_issue for consuming agents */
-export function createExternalTools(engine: Engine): ToolDef[] {
+/** Reader tools — read-only subset plus report_issue for consuming agents */
+export function createReaderTools(engine: Engine): ToolDef[] {
   return [
     searchTool(engine),
     readDocumentTool(engine),
     listDocumentsTool(engine),
     findReferencesTool(engine),
     queryGraphTool(engine),
-    getSkillTool(engine, "external"),
+    getSkillTool(engine, "reader"),
     getConfigTool(engine),
     getActivationTool(engine),
     reportIssueTool(engine),

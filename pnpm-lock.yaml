@@ -8,22 +8,19 @@ importers:
 
   .:
     dependencies:
-      '@docs-mcp/cli':
+      '@wikiphant/cli':
         specifier: workspace:*
         version: link:packages/cli
-      '@docs-mcp/core':
+      '@wikiphant/core':
         specifier: workspace:*
         version: link:packages/core
-      '@docs-mcp/host':
+      '@wikiphant/host':
         specifier: workspace:*
         version: link:packages/host
-      '@docs-mcp/mcp':
+      '@wikiphant/mcp':
         specifier: workspace:*
         version: link:packages/mcp
     devDependencies:
-      '@docs-mcp/test-utils':
-        specifier: workspace:*
-        version: link:packages/test-utils
       '@nx/js':
         specifier: 23.2.1
         version: 23.2.1(@babel/traverse@7.29.14(supports-color@7.2.0))(nx@23.2.1)(supports-color@7.2.0)
@@ -33,6 +30,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.10
         version: 4.1.10(vitest@4.1.10)
+      '@wikiphant/test-utils':
+        specifier: workspace:*
+        version: link:packages/test-utils
       fast-check:
         specifier: ^4.0.0
         version: 4.6.0
@@ -69,13 +69,13 @@ importers:
 
   packages/cli:
     dependencies:
-      '@docs-mcp/core':
+      '@wikiphant/core':
         specifier: workspace:*
         version: link:../core
-      '@docs-mcp/host':
+      '@wikiphant/host':
         specifier: workspace:*
         version: link:../host
-      '@docs-mcp/mcp':
+      '@wikiphant/mcp':
         specifier: workspace:*
         version: link:../mcp
 
@@ -132,21 +132,21 @@ importers:
 
   packages/host:
     dependencies:
-      '@docs-mcp/core':
+      '@wikiphant/core':
         specifier: workspace:*
         version: link:../core
 
   packages/mcp:
     dependencies:
-      '@docs-mcp/core':
-        specifier: workspace:*
-        version: link:../core
-      '@docs-mcp/host':
-        specifier: workspace:*
-        version: link:../host
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
+      '@wikiphant/core':
+        specifier: workspace:*
+        version: link:../core
+      '@wikiphant/host':
+        specifier: workspace:*
+        version: link:../host
       zod:
         specifier: ^4.3.6
         version: 4.3.6
@@ -157,10 +157,10 @@ importers:
 
   packages/test-utils:
     dependencies:
-      '@docs-mcp/core':
+      '@wikiphant/core':
         specifier: workspace:*
         version: link:../core
-      '@docs-mcp/host':
+      '@wikiphant/host':
         specifier: workspace:*
         version: link:../host
 
@@ -3530,8 +3530,8 @@ snapshots:
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
-      '@babel/parser': 7.29.7
-      '@babel/types': 7.29.7
+      '@babel/parser': 7.29.14
+      '@babel/types': 7.29.14
 
   '@babel/traverse@7.29.14(supports-color@7.2.0)':
     dependencies:

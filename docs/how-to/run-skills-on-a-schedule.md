@@ -51,7 +51,7 @@ In the knowledge base's folder, start the run with the prompt file as input and 
 output:
 
 ```bash
-claude -p --plugin-dir WIKIPHANT_DIR/plugins/wikiphant --add-dir WIKIPHANT_DIR/plugins/wikiphant --allowedTools mcp__plugin_wikiphant_docs-mcp --max-budget-usd 5 < PROMPT_FILE > REPORT_FILE
+claude -p --plugin-dir WIKIPHANT_DIR/plugins/wikiphant --add-dir WIKIPHANT_DIR/plugins/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > REPORT_FILE
 ```
 
 Replace `WIKIPHANT_DIR` with the path of the clone of the Wikiphant repository, `PROMPT_FILE` with the
@@ -63,7 +63,7 @@ The options do the following:
 - `--plugin-dir` loads Wikiphant from the clone. A headless run doesn't prompt to install a plugin.
 - `--add-dir` lets the run read the skills' own files, which are in the clone and not in the
   knowledge base.
-- `--allowedTools` approves the tools of the plugin's `docs-mcp` server, so that the run doesn't
+- `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run doesn't
   stop at a permission prompt.
 - `--max-budget-usd` caps what the run can spend, in US dollars.
 
@@ -87,7 +87,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @docs-mcp/cli@3 graph build
+  npx -y @wikiphant/cli@3 graph build
   ```
 
 ## Check what the run did

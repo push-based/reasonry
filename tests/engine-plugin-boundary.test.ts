@@ -1,5 +1,5 @@
 /**
- * The boundary between the docs-mcp engine (packages/) and the Wikiphant plugin
+ * The boundary between the Wikiphant engine (packages/) and the Wikiphant plugin
  * (plugins/wikiphant/). It belongs to neither side.
  *
  * Three rules:
@@ -14,8 +14,8 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { createTools, createExternalTools } from "@docs-mcp/mcp/tools/index.js";
+import { TempWorkspace } from "@wikiphant/test-utils";
+import { createTools, createReaderTools } from "@wikiphant/mcp/tools/index.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PLUGIN = join(ROOT, "plugins", "wikiphant");
@@ -68,7 +68,7 @@ function violations(): string[] {
       found.add(`engine-knows-plugin: ${rel(file)}: ${m[0]}`);
   }
 
-  const registry = new Set([...createTools(ws.engine), ...createExternalTools(ws.engine)].map(t => t.name));
+  const registry = new Set([...createTools(ws.engine), ...createReaderTools(ws.engine)].map(t => t.name));
   const verbs = new Set([...registry].map(name => name.split("_")[0]));
   const internals = /(?<![\w.-])(?:packages|src|scripts)\/|(?<![\w.-])tsx\b/g;
   // A tool reference is an mcp__<server>__<name> string, a backticked verb_noun name whose

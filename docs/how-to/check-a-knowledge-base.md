@@ -13,7 +13,7 @@ before a commit, and after you edit a file by hand.
 In the knowledge base's folder, run the check:
 
 ```bash
-npx -y @docs-mcp/cli@3 check
+npx -y @wikiphant/cli@3 check
 ```
 
 The command prints one line for each area and ends with `PASSED` or `FAILED`. The following output
@@ -43,7 +43,7 @@ A warning doesn't fail the check, and the output counts the warnings without lis
 the warnings, run `validate`:
 
 ```bash
-npx -y @docs-mcp/cli@3 validate
+npx -y @wikiphant/cli@3 validate
 ```
 
 The report names each file and its warning:
@@ -61,7 +61,7 @@ The report names each file and its warning:
 To make a warning fail the check too, add `--strict`:
 
 ```bash
-npx -y @docs-mcp/cli@3 check --strict
+npx -y @wikiphant/cli@3 check --strict
 ```
 
 The output for the same knowledge base then ends with
@@ -79,7 +79,7 @@ commit.
 
    ```sh
    #!/bin/sh
-   npx -y @docs-mcp/cli@3 check --strict
+   npx -y @wikiphant/cli@3 check --strict
    ```
 
 2. Make the file executable:
@@ -116,7 +116,7 @@ ways to handle the file:
   To fix the failure, rebuild the graph and commit the result:
 
   ```bash
-  npx -y @docs-mcp/cli@3 graph build
+  npx -y @wikiphant/cli@3 graph build
   ```
 
 - **Ignore the file.** Add `graph.json` to the `.gitignore` file. The skills rebuild the graph when
@@ -136,7 +136,7 @@ To run one area of the check, use `validate` with a target. The targets are `sou
 `xrefs`, `initiative`, and `all`:
 
 ```bash
-npx -y @docs-mcp/cli@3 validate --target=wiki
+npx -y @wikiphant/cli@3 validate --target=wiki
 ```
 
 To check only the files that you changed and haven't committed, use `--files`. This form runs the
@@ -144,7 +144,7 @@ To check only the files that you changed and haven't committed, use `--files`. T
 nothing when the files pass:
 
 ```bash
-npx -y @docs-mcp/cli@3 validate --files
+npx -y @wikiphant/cli@3 validate --files
 ```
 
 To check specific files, add their paths after `--files`. The command exits with `0` even when it
@@ -155,18 +155,18 @@ reports an error. To get a failing exit status, add `--strict`.
 To print the configuration as the engine reads it, run `compile`:
 
 ```bash
-npx -y @docs-mcp/cli@3 compile
+npx -y @wikiphant/cli@3 compile
 ```
 
 The command prints JSON with two keys: `config`, which holds the content of the
-`docs-mcp.config.json` file, and `initiatives`, which lists the initiatives. To add the content of
+`wikiphant.config.json` file, and `initiatives`, which lists the initiatives. To add the content of
 one initiative's `initiative.json` file under a third key, `manifest`, add `--initiative=SLUG`.
 Replace `SLUG` with the name of the initiative's folder.
 
 If the engine refuses the configuration, the command names the file and the field instead:
 
 ```text
-docs-mcp: /path/to/team-kb/docs-mcp.config.json is invalid:
+wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
   types.adr.folder: Invalid input: expected string, received number
 ```
 
@@ -175,14 +175,14 @@ docs-mcp: /path/to/team-kb/docs-mcp.config.json is invalid:
 To look at the knowledge base in a browser, start the viewer in the knowledge base's folder:
 
 ```bash
-npx -y @docs-mcp/cli@3 viz
+npx -y @wikiphant/cli@3 viz
 ```
 
 The command prints the address of each page, and runs until you press Ctrl+C:
 
 ```text
-docs-mcp viz: http://127.0.0.1:3000/ (graph) · http://127.0.0.1:3000/board.html (board)
-docs-mcp viz: serving 37 git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop
+wikiphant viz: http://127.0.0.1:3000/ (graph) · http://127.0.0.1:3000/board.html (board)
+wikiphant viz: serving 37 git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop
 ```
 
 The graph page shows the documents and the links between them. The board has a tab for each

@@ -6,7 +6,7 @@
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
 const TSX = join(REPO, "node_modules", ".bin", "tsx");
@@ -33,7 +33,7 @@ afterAll(() => ws.cleanup());
 
 describe("scripts/check.ts shim", () => {
   it("runs the check command against the cwd and exits with its status", () => {
-    const r = spawnSync(TSX, ["-C", "@docs-mcp/source", CHECK], { cwd: ws.root, encoding: "utf-8", timeout: 60_000 });
+    const r = spawnSync(TSX, ["-C", "@wikiphant/source", CHECK], { cwd: ws.root, encoding: "utf-8", timeout: 60_000 });
     expect(r.stdout).toContain("  [ ok ] source      0 error(s), 0 warning(s)");
     expect(r.stdout).toContain("PASSED — 0 error(s), 0 warning(s)");
     expect(r.status).toBe(0);
@@ -50,7 +50,11 @@ describe("scripts/check.ts shim", () => {
       reviewers: ["y"],
       links: [],
     });
-    const bad = spawnSync(TSX, ["-C", "@docs-mcp/source", CHECK], { cwd: ws.root, encoding: "utf-8", timeout: 60_000 });
+    const bad = spawnSync(TSX, ["-C", "@wikiphant/source", CHECK], {
+      cwd: ws.root,
+      encoding: "utf-8",
+      timeout: 60_000,
+    });
     expect(bad.stdout).toContain("FAILED — 1 error(s)");
     expect(bad.status).toBe(1);
   });

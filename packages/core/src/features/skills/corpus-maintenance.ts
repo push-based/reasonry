@@ -18,7 +18,7 @@ export const corpusMaintenance: Skill = {
     "rebuild_graph",
     "maintain",
   ],
-  internalOnly: true,
+  keeperOnly: true,
   body: config => `# Skill: Maintaining the corpus
 
 Read this before you create, change, or retire a document. The corpus is the product:

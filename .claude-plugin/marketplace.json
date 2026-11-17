@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wikiphant",
-  "description": "The Wikiphant plugin for docs-mcp knowledge bases.",
+  "description": "The Wikiphant plugin for Wikiphant knowledge bases.",
   "owner": {
     "name": "Kirill Karnaukhov"
   },
   "plugins": [
     {
       "name": "wikiphant",
-      "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces.",
+      "description": "Knowledge-base skills and the Wikiphant Keeper server for Wikiphant workspaces.",
       "source": "./plugins/wikiphant",
       "category": "productivity"
     }

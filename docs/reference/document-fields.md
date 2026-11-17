@@ -2,7 +2,7 @@
 
 This page lists the frontmatter fields and the body sections of each kind of document, as the
 engine's validation reads them. The section lists are the ones in the engine's preset. Your
-workspace's lists are in its `docs-mcp.config.json` file: see
+workspace's lists are in its `wikiphant.config.json` file: see
 [Customize a workspace](../how-to/customize-a-workspace.md).
 
 The agent writes these fields through the engine's tools. Use this page when you read a document,

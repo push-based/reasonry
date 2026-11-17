@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { configJsonSchema, CONFIG_SCHEMA_URL } from "../json-schema.js";
 import { presetDir } from "../preset.js";
 
-const shipped = join(import.meta.dirname, "..", "..", "..", "..", "schema", "docs-mcp.config.schema.json");
+const shipped = join(import.meta.dirname, "..", "..", "..", "..", "schema", "wikiphant.config.schema.json");
 
 describe("configuration JSON Schema", () => {
   it("the shipped file matches the Zod schema: run `pnpm gen-schema` after changing it", () => {
@@ -12,7 +12,7 @@ describe("configuration JSON Schema", () => {
   });
 
   it("the preset points its $schema at the published file", () => {
-    const preset = JSON.parse(readFileSync(join(presetDir(), "docs-mcp.config.json"), "utf-8"));
+    const preset = JSON.parse(readFileSync(join(presetDir(), "wikiphant.config.json"), "utf-8"));
     expect(preset.$schema).toBe(CONFIG_SCHEMA_URL);
   });
 });

@@ -13,12 +13,12 @@ Commit your work, so that git can undo a change that the engine refuses.
 
 ## Check each change
 
-After each change to the `docs-mcp.config.json` file, do the following:
+After each change to the `wikiphant.config.json` file, do the following:
 
 1. Confirm that the engine accepts the file:
 
    ```bash
-   npx -y @docs-mcp/cli@3 compile
+   npx -y @wikiphant/cli@3 compile
    ```
 
    The command prints the configuration as JSON. If the file has an error, the command prints the
@@ -26,7 +26,7 @@ After each change to the `docs-mcp.config.json` file, do the following:
    place of `live`:
 
    ```text
-   docs-mcp: /path/to/team-kb/docs-mcp.config.json is invalid:
+   wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
      types.adr.statuses.0.live: Invalid input: expected boolean, received undefined
      types.adr.statuses.0.lve: Unrecognized key: "lve"
    ```
@@ -34,10 +34,10 @@ After each change to the `docs-mcp.config.json` file, do the following:
 2. Run the check, because a change to the configuration can make existing documents invalid:
 
    ```bash
-   npx -y @docs-mcp/cli@3 check
+   npx -y @wikiphant/cli@3 check
    ```
 
-3. Restart the `docs-mcp` server in your AI coding tool. A server that is running keeps the
+3. Restart the `wikiphant-keeper` server in your AI coding tool. A server that is running keeps the
    configuration that it read at startup.
 
 A change to an `initiative.json` file or to the `templates/` folder needs no restart, because the
@@ -46,7 +46,7 @@ run the check.
 
 ## Change the statuses of a type
 
-Each type in the `types` object of `docs-mcp.config.json` has a `statuses` list. Each status has a
+Each type in the `types` object of `wikiphant.config.json` has a `statuses` list. Each status has a
 `name` and a `live` flag.
 
 1. Add, rename, or reorder the entries in the type's `statuses` list. For example, this entry adds
@@ -66,7 +66,7 @@ Each type in the `types` object of `docs-mcp.config.json` has a `statuses` list.
    and `resolved` for the `report` type. Without one of them, `compile` refuses the file:
 
    ```text
-   docs-mcp: /path/to/team-kb/docs-mcp.config.json is invalid:
+   wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
      types.adr.statuses: Expected a "superseded" status: the engine reads it for successors, banners, and stale links
    ```
 
@@ -117,7 +117,7 @@ warnings and doesn't list them. To list them after you add a required heading, v
 documents:
 
 ```bash
-npx -y @docs-mcp/cli@3 validate --target=source
+npx -y @wikiphant/cli@3 validate --target=source
 ```
 
 The following output, shortened, comes from a workspace that added `Rollback` to the required
@@ -233,10 +233,10 @@ hook module to the initiative: see [Add a hook to an initiative](add-a-hook-to-a
 ## Keep customizations through an engine upgrade
 
 Your values stay in your files, and an engine release doesn't change them. If a major version
-changes the shape of the configuration, `docs-mcp migrate` converts your file and asks about
+changes the shape of the configuration, `wikiphant migrate` converts your file and asks about
 anything that it can't convert: see
-[Migrate a knowledge base to docs-mcp 3](migrate-a-knowledge-base.md).
+[Migrate a knowledge base to Wikiphant engine 3](migrate-a-knowledge-base.md).
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with the preset. To get a copy of the preset, run
-`npx -y @docs-mcp/cli@3 init` in an empty folder.
+`npx -y @wikiphant/cli@3 init` in an empty folder.

@@ -1,7 +1,7 @@
 # Use Wikiphant in another harness
 
 Wikiphant runs in Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro as well as in Claude
-Code. The `wikiphant` command calls each of these AI coding tools a harness, and this guide does the
+Code. The `wikiphant-skills` command calls each of these AI coding tools a harness, and this guide does the
 same. The skills and the engine are the same in every harness. The installation and a few
 behaviors differ.
 
@@ -10,7 +10,7 @@ the check at the end of this guide to see whether your harness reads what the co
 
 ## Install Wikiphant for the harness
 
-The `wikiphant` command runs from a clone of the Wikiphant repository. In these steps, replace
+The `wikiphant-skills` command runs from a clone of the Wikiphant repository. In these steps, replace
 `WIKIPHANT_DIR` with the path of the clone.
 
 1. In the knowledge base's folder, make the engine available: see
@@ -20,7 +20,7 @@ The `wikiphant` command runs from a clone of the Wikiphant repository. In these 
    names the files that the target gets:
 
    ```bash
-   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs targets
+   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs targets
    ```
 
    ```text
@@ -36,7 +36,7 @@ The `wikiphant` command runs from a clone of the Wikiphant repository. In these 
    or with several names separated by commas:
 
    ```bash
-   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs install --target TARGET
+   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs install --target TARGET
    ```
 
    The command lists what it wrote. For the `codex` target, the list looks like this:
@@ -53,14 +53,14 @@ The `wikiphant` command runs from a clone of the Wikiphant repository. In these 
       Codex reads .codex/config.toml in trusted projects only.
    ```
 
-If the folder isn't a knowledge base yet, the command creates one first with `docs-mcp init`. To
+If the folder isn't a knowledge base yet, the command creates one first with `wikiphant init`. To
 see the list without writing a file, add `--dry-run`. For the entry that the command writes in
 each file, see
 [Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
 plugin README.
 
 To update Wikiphant, pull the clone and run the `install` command again. The command replaces the
-skills and the `docs-mcp` entry that it wrote earlier, and keeps every other entry in the file.
+skills and the `wikiphant` entry that it wrote earlier, and keeps every other entry in the file.
 
 ## Run a skill
 
@@ -79,7 +79,7 @@ These behaviors depend on the harness:
 - **Rules for agents.** The skills read the writing rules from the knowledge base's `AGENTS.md`
   file. Gemini CLI loads the file only when its `context.fileName` setting lists it, and GitHub
   Copilot in VS Code only with the `chat.useAgentsMdFile` setting turned on.
-- **Trusted projects.** Codex reads the `docs-mcp` entry in `.codex/config.toml` only in a project
+- **Trusted projects.** Codex reads the `wikiphant` entry in `.codex/config.toml` only in a project
   that you marked as trusted.
 - **Second agent.** In Claude Code, a skill hands focused reading to a second agent that can only
   read. In a harness without such agents, the same agent does that reading in your conversation,
@@ -94,7 +94,7 @@ After the installation, open the harness in the knowledge base's folder, and fol
 1. Ask for the list of Wikiphant skills. The agent names 6 skills: `bootstrap-initiative`,
    `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and
    `migrate-initiative`.
-2. Ask for the tools of the `docs-mcp` server. The agent lists 16 tools, such as `get_config`,
+2. Ask for the tools of the `wikiphant-keeper` server. The agent lists 16 tools, such as `get_config`,
    `search`, and `validate`.
 3. Ask for the knowledge base's writing rules. The agent quotes the "When you write" section of
    the `AGENTS.md` file.

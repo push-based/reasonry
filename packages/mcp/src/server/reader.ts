@@ -6,18 +6,18 @@
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { createExternalTools } from "../tools/external.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { createReaderTools } from "../tools/reader.js";
 
-export interface ExternalServerOptions {
+export interface ReaderServerOptions {
   engine: Engine;
   pkg: { name: string; version: string };
 }
 
-export function createExternalServer({ engine, pkg }: ExternalServerOptions): McpServer {
+export function createReaderServer({ engine, pkg }: ReaderServerOptions): McpServer {
   const server = new McpServer(
     {
-      name: `${pkg.name}-external`,
+      name: `${pkg.name}-reader`,
       version: pkg.version,
     },
     {
@@ -42,7 +42,7 @@ Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documen
     },
   );
 
-  for (const tool of createExternalTools(engine)) {
+  for (const tool of createReaderTools(engine)) {
     server.registerTool(
       tool.name,
       {

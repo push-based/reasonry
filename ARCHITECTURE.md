@@ -2,8 +2,8 @@
 
 This repository holds three parts that work together:
 
-- **The docs-mcp engine** (`packages/`) checks and serves a knowledge base: the MCP servers, the
-  `docs-mcp` command, the configuration schema, and the migrations between contract versions.
+- **The Wikiphant engine** (`packages/`) checks and serves a knowledge base: the MCP servers, the
+  `wikiphant` command, the configuration schema, and the migrations between contract versions.
 - **The Wikiphant plugin** (`plugins/wikiphant/`) holds the procedures that run a knowledge base: 6 skills
   and the briefs they hand to subagents.
 - **A workspace** is one knowledge base: its configuration, its documents, and its own rules.
@@ -19,9 +19,9 @@ removed them with the rest of the repository's Russian text.
 Every rule in this document follows from five principles:
 
 1. The engine doesn't know about the skills: it holds no skill names, brief names, or plugin paths.
-2. The skills use only the engine's public contract: the MCP tools, the `docs-mcp` command, the
+2. The skills use only the engine's public contract: the MCP tools, the `wikiphant` command, the
    configuration and manifest schema, and the workspace layout.
-3. Each fact has one owner. The engine owns the machine contract, Wikiphant owns procedures and
+3. Each fact has one owner. The engine owns the machine contract, the plugin owns procedures and
    editorial policy, and a workspace owns its own values.
 4. Keep moving parts and duplicates to a minimum. A file that derives entirely from other sources
    doesn't exist.
@@ -31,7 +31,7 @@ The following table names the owner of each kind of fact:
 
 | Fact | Owner | Where it lives |
 | --- | --- | --- |
-| Document types, ID forms, statuses and their `live` flag, required sections, wiki page types | The workspace, from the engine's preset | `docs-mcp.config.json` |
+| Document types, ID forms, statuses and their `live` flag, required sections, wiki page types | The workspace, from the engine's preset | `wikiphant.config.json` |
 | An initiative's prefix, domain, and tag vocabulary | The workspace | `source/initiatives/<slug>/initiative.json` |
 | Local rules, writing rules, and rule precedence | The workspace | `AGENTS.md` at the root and in each initiative |
 | Rules for reading and changing the corpus | The engine | The built-in skills `corpus-navigation`, `reporting-issues`, and `corpus-maintenance` |
@@ -43,22 +43,22 @@ The following table names the owner of each kind of fact:
 ### Configuration
 
 A workspace starts as a full copy of the engine's preset, `packages/core/examples/default/`, made
-by `docs-mcp init`. The preset is the only place default values live: the engine reads the
+by `wikiphant init`. The preset is the only place default values live: the engine reads the
 workspace's configuration and supplies nothing itself, so the schema has no `.default(...)` calls.
 A workspace customizes itself by editing its own files, and the engine checks what it reads.
 
-The configuration has two levels. `docs-mcp.config.json` describes the whole workspace.
+The configuration has two levels. `wikiphant.config.json` describes the whole workspace.
 `initiative.json` holds only what differs between initiatives or moves with an initiative's
 folder: `name`, `prefix`, `domain`, `tags`, `recommends`, and optional `hooks`.
 
 Loading is strict:
 
 - The schema is Zod, and the TypeScript type and the JSON Schema
-  (`packages/core/schema/docs-mcp.config.schema.json`) derive from it.
+  (`packages/core/schema/wikiphant.config.schema.json`) derive from it.
 - An unknown field and a missing field are errors that name the file and the field path.
-- `version` is checked before the schema. An older version tells you to run `docs-mcp migrate`; a
+- `version` is checked before the schema. An older version tells you to run `wikiphant migrate`; a
   newer one tells you to upgrade the engine.
-- `docs-mcp compile` and the `get_config` tool print the configuration as the engine runs on it,
+- `wikiphant compile` and the `get_config` tool print the configuration as the engine runs on it,
   with an initiative's manifest when you name the initiative.
 
 ### Document types and statuses
@@ -119,7 +119,7 @@ without one draws a `validate` warning. `scaffold_initiative` copies the workspa
 `templates/initiative/`, fills `{{name}}`, `{{prefix}}`, `{{slug}}`, `{{domain}}`, and `{{date}}`,
 and creates an empty `AGENTS.md`.
 
-`domain` is one phrase about which work needs the knowledge base. `get_activation` on the external
+`domain` is one phrase about which work needs the knowledge base. `get_activation` on the Reader
 server builds a short stanza from it for a consumer's own `AGENTS.md`: the consumer's agent records
 the stanza and calls `get_skill('corpus-navigation')` before it relies on the knowledge base.
 
@@ -155,37 +155,37 @@ selection of the same concepts in `output/okf/`.
 
 The engine has five packages, built with Nx: `core` (the contract, validation, the graph, search,
 and migration), `host` (configuration discovery, git, and the file system), `mcp` (the servers and
-tools), `cli` (the `docs-mcp` command), and `test-utils`. The packages share one version.
+tools), `cli` (the `wikiphant` command), and `test-utils`. The packages share one version.
 
-There are two MCP servers. The internal server, `docs-mcp serve`, serves a workspace's maintainers
-with 16 tools, including the mutations. The external server, `docs-mcp serve --external`, serves
+There are two MCP servers. The Keeper server, `wikiphant serve`, serves a workspace's maintainers
+with 16 tools, including the mutations. The Reader server, `wikiphant serve --reader`, serves
 consumers: they can search and read, and the only change they can make is to file a report with
 `report_issue`. Both serve `get_config`. The servers have no MCP resources and log no calls.
 
 The engine ships three built-in skills through `get_skill`: `corpus-navigation` (how to find and
 weigh documents, on both servers), `reporting-issues` (on both servers), and `corpus-maintenance`
-(the rules for changing the corpus, internal server only). The skill bodies are rendered from the
-configuration, so they never name a status the workspace doesn't have. The internal server's
+(the rules for changing the corpus, Keeper server only). The skill bodies are rendered from the
+configuration, so they never name a status the workspace doesn't have. The Keeper server's
 instructions and the descriptions of the mutation tools point to `corpus-maintenance`, because some
 harnesses drop server instructions.
 
 `query_graph` with `command: clusters` and the filters `type`, `without_type`, and
 `without_status` finds documents of one type that converge with no governing document of another,
-such as evidence with no `live` ADR. `docs-mcp viz` opens the graph and a status board in a
+such as evidence with no `live` ADR. `wikiphant viz` opens the graph and a status board in a
 browser.
 
 ### Versions and migration
 
-A change to an MCP tool's contract, to the `docs-mcp` command, or to the workspace configuration
+A change to an MCP tool's contract, to the `wikiphant` command, or to the workspace configuration
 needs an engine major version above the last release, raised once per release. A configuration
-change also needs a `docs-mcp migrate` step.
+change also needs a `wikiphant migrate` step.
 
 The contract is what the engine's own tools take and return, not how the MCP protocol answers
 around them. Moving to MCP TypeScript SDK 2, a call to a tool that doesn't exist started failing
 with protocol error `-32602` instead of returning a result with `isError: true`. That behavior
 belongs to the SDK, no skill depends on it, and it didn't raise the major version.
 
-`docs-mcp migrate` reads the workspace's files directly, so it works on a workspace the engine
+`wikiphant migrate` reads the workspace's files directly, so it works on a workspace the engine
 refuses. It's a dry run by default; `--execute` writes. Each step decides whether it applies, and a
 second run changes nothing. A step that needs a person asks a question; the answers come from
 `--answers <file.json>` shaped `{ "<step>": { "<key>": "<answer>" } }`, and the command exits with
@@ -198,16 +198,16 @@ are recognized by sha256, so the migration replaces them without asking.
 ### Delivery
 
 Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with
-`npx -y @docs-mcp/cli@3 serve`; npx prefers an engine of that major version the project already
-installed. `wikiphant install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
+`npx -y @wikiphant/cli@3 serve`; npx prefers an engine of that major version the project already
+installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
 OpenCode, and Kiro: it copies the skills and registers the server in each harness's own file, and
-starts a workspace with `docs-mcp init` in an empty folder. `ENGINE_MAJOR` in
-`plugins/wikiphant/bin/wikiphant.mjs` is the one place the major version lives; the self-test fails when
+starts a workspace with `wikiphant init` in an empty folder. `ENGINE_MAJOR` in
+`plugins/wikiphant/bin/wikiphant-skills.mjs` is the one place the major version lives; the self-test fails when
 `.mcp.json` or a skill names another.
 
 The unit of installation is the whole plugin, so a skill can link to another skill's files. The
 plugin has no agents and no hooks: the mutation tools, `validate` at the end of each skill, and
-`docs-mcp check` before a commit catch schema errors.
+`wikiphant check` before a commit catch schema errors.
 
 ### Skills and briefs
 
@@ -220,7 +220,7 @@ The six skills cover the life of a knowledge base:
 | `sweep-corpus` | The regular pass: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates |
 | `maintain-knowledge` | Generate, refresh, and remove wiki pages, and export an OKF bundle |
 | `bootstrap-initiative` | An interview, one approval, and `scaffold_initiative` |
-| `migrate-initiative` | `docs-mcp migrate` with the person answering its questions |
+| `migrate-initiative` | `wikiphant migrate` with the person answering its questions |
 
 A brief, `references/brief-<name>.md` in the skill that owns it, is the text of a focused
 read-only reader. The skill starts a subagent with it, or follows it itself in a harness without

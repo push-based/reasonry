@@ -1,11 +1,11 @@
-// Tests for `docs-mcp viz`: the page data and the /files/ gate. Both are pure over an
+// Tests for `wikiphant viz`: the page data and the /files/ gate. Both are pure over an
 // engine or an allow-set, so neither binds a port. The workspace is not a git work tree,
 // so dates fall back to the filesystem and the git-visible set is passed in by hand.
 
 import { describe, it, expect, afterEach } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
 import { buildVizData, servablePath } from "../commands/viz.js";
 
 let ws: TempWorkspace;
@@ -16,7 +16,7 @@ describe("buildVizData", () => {
     ws = new TempWorkspace();
     const preset = presetConfig();
     writeFileSync(
-      join(ws.root, "docs-mcp.config.json"),
+      join(ws.root, "wikiphant.config.json"),
       JSON.stringify({
         ...preset,
         types: {

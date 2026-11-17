@@ -68,14 +68,14 @@ graph when they need it. If your team tracks the file, rebuild the graph after e
 commit the result:
 
 ```bash
-npx -y @docs-mcp/cli@3 graph build
+npx -y @wikiphant/cli@3 graph build
 ```
 
 ## Run the check in pull requests
 
 A check in continuous integration keeps a failing document off the main branch. The following
 GitHub Actions workflow runs the check on every pull request, and on every push to the main
-branch. The workflow needs `@docs-mcp/cli` on npm, so it works only after that package's first
+branch. The workflow needs `@wikiphant/cli` on npm, so it works only after that package's first
 release:
 
 ```yaml
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npx -y @docs-mcp/cli@3 check --strict
+      - run: npx -y @wikiphant/cli@3 check --strict
 ```
 
 The workflow fetches the full history, because the check reads git to learn when each document

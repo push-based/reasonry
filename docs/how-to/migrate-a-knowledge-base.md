@@ -1,16 +1,16 @@
-# Migrate a knowledge base to docs-mcp 3
+# Migrate a knowledge base to Wikiphant engine 3
 
-docs-mcp 3 reads a configuration file, a folder layout, statuses, and a wiki format that differ
-from those of earlier engines. The `docs-mcp migrate` command rewrites a knowledge base from an
+Wikiphant engine 3 reads a configuration file, a folder layout, statuses, and a wiki format that differ
+from those of earlier engines. The `wikiphant migrate` command rewrites a knowledge base from an
 earlier engine to match, and keeps its documents. The `migrate-initiative` skill runs the command
 with you.
 
 Migrate when one of these applies:
 
-- The engine refuses the knowledge base, and its error names `docs-mcp migrate`:
+- The engine refuses the knowledge base, and its error names `wikiphant migrate`:
 
   ```text
-  docs-mcp: /path/to/team-kb/docs-mcp.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `docs-mcp migrate` to upgrade the workspace.
+  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `wikiphant migrate` to upgrade the workspace.
   ```
 
 - The knowledge base carries its own copy of an engine, or skills from before Wikiphant.
@@ -29,7 +29,7 @@ Prepare the knowledge base and your machine:
 ## Migrate with the skill
 
 We recommend the skill, because the agent explains each question and checks the result. If the
-engine refuses the knowledge base, your AI coding tool shows the `docs-mcp` server as failed. The
+engine refuses the knowledge base, your AI coding tool shows the `wikiphant-keeper` server as failed. The
 skill works without the server until the migration is done.
 
 1. In the knowledge base's folder, start your AI coding tool and run the skill:
@@ -40,20 +40,20 @@ skill works without the server until the migration is done.
 
 2. Read the plan. The agent lists the changes for each step of the migration, with every file that
    the migration deletes or moves. Nothing is written yet. The plan follows the report of the
-   `docs-mcp migrate` command: for an excerpt, see step 1 of
+   `wikiphant migrate` command: for an excerpt, see step 1 of
    [Migrate from the command line](#migrate-from-the-command-line).
 3. Answer the questions. The command can't settle some changes without you, and the agent gives a
    recommendation with each one. Questions that change a document's status come first, one at a
    time. Expect questions about files that you customized, changelogs, statuses that no longer
    exist, a folder with no ID prefix, and each initiative's `domain`.
-4. Approve the plan. The agent applies the migration, and shows the result of `docs-mcp check`.
+4. Approve the plan. The agent applies the migration, and shows the result of `wikiphant check`.
 5. Go through the check result with the agent. Agree on a fix for each error that the migration
    caused, so that the fixes go into the same commit as the migration.
 6. Look at the two commits that the agent makes. The first commit holds the migration, with your
    answers in the commit message. The second commit adds the first commit's hash to the
    `.git-blame-ignore-revs` file, so that the engine doesn't count the migration as the last change
    to each document.
-7. Restart the `docs-mcp` server in your AI coding tool. The server then reads the migrated
+7. Restart the `wikiphant-keeper` server in your AI coding tool. The server then reads the migrated
    knowledge base, and the other skills work.
 
 For the full list of questions and the answers that the engine accepts, see the
@@ -61,13 +61,13 @@ For the full list of questions and the answers that the engine accepts, see the
 
 ## Migrate from the command line
 
-To run the migration without an agent, use the `docs-mcp migrate` command in the knowledge base's
+To run the migration without an agent, use the `wikiphant migrate` command in the knowledge base's
 folder:
 
 1. Run the dry run. The command writes nothing, and exits with code `3` while questions remain:
 
    ```bash
-   npx -y @docs-mcp/cli@3 migrate .
+   npx -y @wikiphant/cli@3 migrate .
    ```
 
    The report has one block for each step of the migration. A line that starts with `write`,
@@ -110,13 +110,13 @@ folder:
    `ANSWERS_FILE` with the path of your file:
 
    ```bash
-   npx -y @docs-mcp/cli@3 migrate . --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@3 migrate . --answers ANSWERS_FILE
    ```
 
 4. Apply the migration:
 
    ```bash
-   npx -y @docs-mcp/cli@3 migrate . --execute --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@3 migrate . --execute --answers ANSWERS_FILE
    ```
 
 5. Run the dry run one more time with the same answers. The command reports that nothing is left:
@@ -130,13 +130,13 @@ folder:
 6. Rebuild the graph:
 
    ```bash
-   npx -y @docs-mcp/cli@3 graph build
+   npx -y @wikiphant/cli@3 graph build
    ```
 
 7. Check the knowledge base, and fix the errors that the migration caused:
 
    ```bash
-   npx -y @docs-mcp/cli@3 check
+   npx -y @wikiphant/cli@3 check
    ```
 
 8. Commit the migration as a separate commit. Put the content of the answers file in the commit

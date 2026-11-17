@@ -1,5 +1,5 @@
 /**
- * The public surface of the core — what `@docs-mcp/core` exports.
+ * The public surface of the core — what `@wikiphant/core` exports.
  *
  * One of the sanctioned barrels (with host, mcp, and cli); the house
  * rule everywhere else is to import the module you mean by its explicit path, and no
@@ -23,9 +23,9 @@ export {
 
 // Configuration
 export {
-  DocsMcpConfigSchema,
+  WikiphantConfigSchema,
   InitiativeConfigSchema,
-  type DocsMcpConfig,
+  type WikiphantConfig,
   type InitiativeConfig,
   type SearchConfig,
 } from "./kernel/config/schema.js";

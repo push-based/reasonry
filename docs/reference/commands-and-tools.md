@@ -1,20 +1,20 @@
 # Commands and tools
 
-This page lists the `docs-mcp` command of the engine, the `wikiphant` installer of the plugin, and the
+This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the plugin, and the
 tools of the two MCP servers. The engine's own help is the authority for the commands:
-`npx -y @docs-mcp/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
+`npx -y @wikiphant/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
 one command.
 
-## The docs-mcp command
+## The Wikiphant command
 
-Run the command in the workspace's root as `npx -y @docs-mcp/cli@3 COMMAND`. The command needs
+Run the command in the workspace's root as `npx -y @wikiphant/cli@3 COMMAND`. The command needs
 Node.js 22.18 or later. The following output is the help of version 3.0.0:
 
 ```text
-usage: docs-mcp <command> [options]
+usage: wikiphant <command> [options]
 
   init [PATH]                               start a workspace as a copy of the engine's preset
-  serve [--external] [--config=<path>]     start the MCP server over stdio (the maintainer server, or the external one for consumers)
+  serve [--reader] [--config=<path>]     start the MCP server over stdio (the Keeper server, or the Reader server for consumers)
   check [--strict]                          the one command to run before committing; --strict fails on warnings too
   validate [--target=<t>] [--strict] [--dirs=<d>]...
                                             run the validation cores (target: source | wiki | xrefs | initiative | all)
@@ -33,8 +33,8 @@ The following table lists the commands:
 
 | Command | What it does | Changes files |
 | --- | --- | --- |
-| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `docs-mcp.config.json` file | Yes |
-| `serve [--external] [--config=PATH]` | Starts an MCP server over stdio: the internal server for maintainers, or the external server for consumers with `--external` | No. The server's tools do |
+| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `wikiphant.config.json` file | Yes |
+| `serve [--reader] [--config=PATH]` | Starts an MCP server over stdio: the Keeper server for maintainers, or the Reader server for consumers with `--reader` | No. The server's tools do |
 | `check [--strict]` | Runs every validation, and the freshness check for a `graph.json` file that is in git. Lists the errors and counts the warnings. `--strict` fails on warnings too | No |
 | `validate [--target=TARGET] [--strict] [--dirs=DIR]` | Runs one area of the validation, and lists each error and warning: `source`, `wiki`, `xrefs`, `initiative`, or `all`. `--dirs` narrows the `source`, `wiki`, or `xrefs` target to one folder, and can repeat | No |
 | `validate --files [PATHS]` | Checks the frontmatter and the hooks of the named files, or of every uncommitted document. Exits with `0` unless `--strict` is set | No |
@@ -46,7 +46,7 @@ The following table lists the commands:
 | `--version` | Prints the engine's version | No |
 
 The command reads the workspace in the current folder: the folder with the
-`docs-mcp.config.json` file. The `--config` option names another configuration file. It doesn't
+`wikiphant.config.json` file. The `--config` option names another configuration file. It doesn't
 change the folder that the command reads.
 
 The command exits with one of these codes:
@@ -57,16 +57,16 @@ The command exits with one of these codes:
 - `2`: the command line has a usage error.
 - `3`: `migrate` has questions that need your answers.
 
-## The wikiphant command
+## The wikiphant-skills command
 
-The `wikiphant` command installs the skills and registers the server for a harness other than Claude
+The `wikiphant-skills` command installs the skills and registers the server for a harness other than Claude
 Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the Wikiphant
-repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs`. It has these forms:
+repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs`. It has these forms:
 
-- `wikiphant install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
-  the project, registers the `docs-mcp` server in the harness's own file, and starts a workspace
+- `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
+  the project, registers the `wikiphant-keeper` server in the harness's own file, and starts a workspace
   if the project has none. `--dry-run` shows the files without writing them.
-- `wikiphant targets`: Lists the harnesses that the command supports.
+- `wikiphant-skills targets`: Lists the harnesses that the command supports.
 - `wikiphant --self-test`: Installs every target two times into a temporary folder and checks the
   result.
 
@@ -78,9 +78,9 @@ plugin README.
 
 The engine has two MCP servers, so that a consumer can't reach a tool that changes documents:
 
-- The internal server, `docs-mcp serve`, is for the people and agents that maintain the knowledge
+- The Keeper server, `wikiphant serve`, is for the people and agents that maintain the knowledge
   base. The Wikiphant plugin starts it. It has 16 tools.
-- The external server, `docs-mcp serve --external`, is for agents in other repositories. It has 9
+- The Reader server, `wikiphant serve --reader`, is for agents in other repositories. It has 9
   tools, and the only change that it can make is to file a report.
 
 The following table lists the tools:
@@ -95,15 +95,15 @@ The following table lists the tools:
 | `find_references` | Finds every reference to a document ID, or lists documents that nothing references | Both | No |
 | `query_graph` | Queries the graph: what a document builds on, what builds on it, clusters, orphans, contradictions between linked documents, and whether the graph is current | Both | No |
 | `report_issue` | Files a report in `source/reports/` about drift, a contradiction, or missing evidence | Both | Yes |
-| `get_activation` | Returns the stanza that tells a consumer's agent when to consult the knowledge base | External | No |
-| `validate` | Runs the validation and returns the errors and warnings | Internal | No |
-| `audit_values` | Lists the values that a frontmatter field takes across all documents | Internal | No |
-| `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Internal | Yes |
-| `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Internal | Yes |
-| `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Internal | Yes |
-| `rebuild_graph` | Rebuilds `graph.json` | Internal | Yes |
-| `scaffold_initiative` | Creates an initiative from the workspace's template | Internal | Yes |
-| `recover_initiative` | Builds an `initiative.json` manifest again when it is missing or corrupt | Internal | Yes |
+| `get_activation` | Returns the stanza that tells a consumer's agent when to consult the knowledge base | Reader | No |
+| `validate` | Runs the validation and returns the errors and warnings | Keeper | No |
+| `audit_values` | Lists the values that a frontmatter field takes across all documents | Keeper | No |
+| `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Keeper | Yes |
+| `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Keeper | Yes |
+| `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Keeper | Yes |
+| `rebuild_graph` | Rebuilds `graph.json` | Keeper | Yes |
+| `scaffold_initiative` | Creates an initiative from the workspace's template | Keeper | Yes |
+| `recover_initiative` | Builds an `initiative.json` manifest again when it is missing or corrupt | Keeper | Yes |
 
 Every tool that changes files, except `rebuild_graph`, is a dry run by default: it returns a
 preview and writes only when the call sets `execute` to `true`. The engine has no tool that
@@ -205,7 +205,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @docs-mcp/cli@3 upsert --spec=REQUEST_FILE
+npx -y @wikiphant/cli@3 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document
@@ -245,6 +245,6 @@ has:
 
 - `corpus-navigation`: How to find documents and how far to trust each kind. Both servers.
 - `reporting-issues`: When and how to file a report. Both servers.
-- `corpus-maintenance`: The rules for every change to the documents. Internal server only.
+- `corpus-maintenance`: The rules for every change to the documents. Keeper server only.
 
 The Wikiphant skills build on these guides. A consumer's agent needs only the first two.

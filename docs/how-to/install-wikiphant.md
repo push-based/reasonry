@@ -1,8 +1,8 @@
 # Install Wikiphant
 
 Wikiphant has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
-skills. The docs-mcp engine checks the files and serves them to the tool. The plugin starts the
-engine, and your tool lists it as the `docs-mcp` server. This guide installs the plugin, makes the
+skills. The Wikiphant engine checks the files and serves them to the tool. The plugin starts the
+engine, and your tool lists it as the `wikiphant-keeper` server. This guide installs the plugin, makes the
 engine available, and updates both.
 
 ## Before you begin
@@ -19,7 +19,7 @@ Make sure that you have the following:
 
 The commands in this documentation use a POSIX shell, and they are tested on macOS. On Windows,
 run Wikiphant in Windows Subsystem for Linux (WSL). The steps that link the engine and that register
-the external server aren't tested in PowerShell or in the Windows command prompt.
+the Reader server aren't tested in PowerShell or in the Windows command prompt.
 
 ## Install the plugin in Claude Code
 
@@ -45,17 +45,17 @@ To install Wikiphant for one knowledge base, follow these steps:
 ## Install Wikiphant in another AI coding tool
 
 The plugin is for Claude Code. For Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro,
-the `wikiphant` command copies the skills into the knowledge base's folder and registers the
-`docs-mcp` server in the tool's own configuration file. For the steps, see
+the `wikiphant-skills` command copies the skills into the knowledge base's folder and registers the
+`wikiphant-keeper` server in the tool's own configuration file. For the steps, see
 [Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
 
 ## Make the engine available
 
-The plugin starts the engine with `npx -y @docs-mcp/cli@3 serve` in the knowledge base's folder.
+The plugin starts the engine with `npx -y @wikiphant/cli@3 serve` in the knowledge base's folder.
 If the folder already has an engine of major version 3, npx runs that engine. If the folder has
 none, npx fetches the package from npm.
 
-Before the first release of `@docs-mcp/cli` on npm, npx can't fetch the engine, and the command
+Before the first release of `@wikiphant/cli` on npm, npx can't fetch the engine, and the command
 ends with a `404` error. To run the engine from a clone of the Wikiphant repository, follow these
 steps:
 
@@ -74,19 +74,19 @@ steps:
 3. In the knowledge base's folder, create the folders that npx reads:
 
    ```bash
-   mkdir -p node_modules/@docs-mcp node_modules/.bin
+   mkdir -p node_modules/@wikiphant node_modules/.bin
    ```
 
 4. Link the engine package. Replace `WIKIPHANT_DIR` with the absolute path of the clone:
 
    ```bash
-   ln -s WIKIPHANT_DIR/packages/cli node_modules/@docs-mcp/cli
+   ln -s WIKIPHANT_DIR/packages/cli node_modules/@wikiphant/cli
    ```
 
-5. Link the `docs-mcp` command:
+5. Link the `wikiphant` command:
 
    ```bash
-   ln -s ../@docs-mcp/cli/bin/docs-mcp.js node_modules/.bin/docs-mcp
+   ln -s ../@wikiphant/cli/bin/wikiphant.js node_modules/.bin/wikiphant
    ```
 
 6. Add `node_modules/` to the knowledge base's `.gitignore` file, so that git doesn't track the
@@ -103,7 +103,7 @@ Check the engine first, and then the connection from your AI coding tool:
    starts with `3`, such as `3.0.0`:
 
    ```bash
-   npx -y @docs-mcp/cli@3 --version
+   npx -y @wikiphant/cli@3 --version
    ```
 
 2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which
@@ -128,11 +128,11 @@ claude plugin marketplace update wikiphant
 claude plugin update wikiphant@wikiphant
 ```
 
-To update Wikiphant in another AI coding tool, run `wikiphant install` again. The command replaces the
+To update Wikiphant in another AI coding tool, run `wikiphant-skills install` again. The command replaces the
 skills and the server entry that it wrote earlier, and keeps every other entry in a shared file.
 
 To update an engine that you linked from a clone, pull the clone and build the engine again. Then
-restart the `docs-mcp` server in your AI coding tool, because a running server keeps the earlier
+restart the `wikiphant-keeper` server in your AI coding tool, because a running server keeps the earlier
 build:
 
 ```bash
@@ -142,7 +142,7 @@ git pull && pnpm install
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
 by its major version. A major version can also change the configuration that the engine reads, so
 run the migration afterward: see
-[Migrate a knowledge base to docs-mcp 3](migrate-a-knowledge-base.md). The same steps apply to
+[Migrate a knowledge base to Wikiphant engine 3](migrate-a-knowledge-base.md). The same steps apply to
 every later major version.
 
 ## Remove Wikiphant
@@ -163,14 +163,14 @@ To remove the marketplace from your machine too, remove it by name:
 claude plugin marketplace remove wikiphant
 ```
 
-In another AI coding tool, the `wikiphant` command has no uninstall form. Delete the 6 skill folders
+In another AI coding tool, the `wikiphant-skills` command has no uninstall form. Delete the 6 skill folders
 that the command copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the
-`docs-mcp` entry from the tool's configuration file. For the file of each tool, see
+`wikiphant` entry from the tool's configuration file. For the file of each tool, see
 [Install Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant-for-the-harness).
 
 To remove an engine that you linked from a clone, delete the two links in the knowledge base's
 folder:
 
 ```bash
-rm node_modules/@docs-mcp/cli node_modules/.bin/docs-mcp
+rm node_modules/@wikiphant/cli node_modules/.bin/wikiphant
 ```

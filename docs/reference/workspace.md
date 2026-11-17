@@ -2,11 +2,11 @@
 
 A workspace is one knowledge base, seen as files: a folder in git that holds the configuration,
 the documents, and the workspace's own rules. This page describes the layout and the values of a
-workspace that `docs-mcp init` creates from the engine's preset. A workspace owns these values and
+workspace that `wikiphant init` creates from the engine's preset. A workspace owns these values and
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @docs-mcp/cli@3 compile`. To change them, see
+`npx -y @wikiphant/cli@3 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
@@ -16,7 +16,7 @@ The following listing shows the files and folders of a workspace with one initia
 the initiative's folder name:
 
 ```text
-docs-mcp.config.json       The workspace's configuration: types, statuses, ID rules, search
+wikiphant.config.json       The workspace's configuration: types, statuses, ID rules, search
 AGENTS.md                  The workspace's rules for agents
 CLAUDE.md                  Imports AGENTS.md for Claude Code
 README.md                  What the folder is, for a person who opens it
@@ -45,7 +45,7 @@ templates/
   initiative/              The skeleton that the engine copies for an initiative
 ```
 
-`docs-mcp init` creates the `docs-mcp.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
+`wikiphant init` creates the `wikiphant.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
 `wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/` and
 `output/documents/` folders. Every other file and folder appears when the first initiative,
 document, report, or export needs it.
@@ -119,11 +119,11 @@ field are errors that name the file and the field, and the engine supplies no de
 
 ### The workspace's configuration
 
-The `docs-mcp.config.json` file describes the whole workspace. It has these fields:
+The `wikiphant.config.json` file describes the whole workspace. It has these fields:
 
 - `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
 - `version`: The version of the configuration's format. The engine reads version `1`, and
-  `docs-mcp migrate` brings an earlier workspace up to it.
+  `wikiphant migrate` brings an earlier workspace up to it.
 - `roots`: The folders of the source documents and of the wiki.
 - `types`: The document types.
 - `wiki`: The wiki page types, in `wiki.types`.

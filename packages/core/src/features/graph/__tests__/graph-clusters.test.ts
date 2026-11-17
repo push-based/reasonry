@@ -6,7 +6,7 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@wikiphant/test-utils";
 
 // Covers the graphology-backed commodity commands added in RFC-KI-0014:
 // clusters (Louvain), components (connected components), centrality (PageRank),

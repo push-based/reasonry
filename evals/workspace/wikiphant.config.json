@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/@docs-mcp/core@3/schema/docs-mcp.config.schema.json",
+  "$schema": "https://unpkg.com/@wikiphant/core@3/schema/wikiphant.config.schema.json",
   "version": 1,
   "roots": {
     "source": "source/initiatives",

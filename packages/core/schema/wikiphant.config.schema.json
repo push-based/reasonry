@@ -1,6 +1,6 @@
 {
-  "$id": "https://unpkg.com/@docs-mcp/core@3/schema/docs-mcp.config.schema.json",
-  "title": "docs-mcp workspace configuration",
+  "$id": "https://unpkg.com/@wikiphant/core@3/schema/wikiphant.config.schema.json",
+  "title": "Wikiphant workspace configuration",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

@@ -1,7 +1,7 @@
 {
   "name": "wikiphant-workspace",
   "private": true,
-  "description": "The docs-mcp engine, the Wikiphant plugin, and the workspace their evals run in",
+  "description": "The Wikiphant engine, the Wikiphant plugin, and the workspace their evals run in",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -14,27 +14,27 @@
     "lint:fix": "oxlint --type-aware --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "cd evals/workspace && tsx -C @docs-mcp/source ../../scripts/check.ts",
-    "mcp": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve",
-    "mcp:internal": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve",
-    "mcp:external": "cd evals/workspace && tsx -C @docs-mcp/source ../../packages/cli/src/bin.ts serve --external",
-    "docs-mcp": "tsx -C @docs-mcp/source packages/cli/src/bin.ts",
-    "gen-schema": "tsx -C @docs-mcp/source scripts/gen-schema.ts",
-    "eval": "cd evals/workspace && tsx -C @docs-mcp/source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
+    "check": "cd evals/workspace && tsx -C @wikiphant/source ../../scripts/check.ts",
+    "mcp": "cd evals/workspace && tsx -C @wikiphant/source ../../packages/cli/src/bin.ts serve",
+    "mcp:keeper": "cd evals/workspace && tsx -C @wikiphant/source ../../packages/cli/src/bin.ts serve",
+    "mcp:reader": "cd evals/workspace && tsx -C @wikiphant/source ../../packages/cli/src/bin.ts serve --reader",
+    "wikiphant": "tsx -C @wikiphant/source packages/cli/src/bin.ts",
+    "gen-schema": "tsx -C @wikiphant/source scripts/gen-schema.ts",
+    "eval": "cd evals/workspace && tsx -C @wikiphant/source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
     "eval:skills": "evals/run-skills.sh",
     "prepare": "pnpm run build"
   },
   "dependencies": {
-    "@docs-mcp/cli": "workspace:*",
-    "@docs-mcp/core": "workspace:*",
-    "@docs-mcp/host": "workspace:*",
-    "@docs-mcp/mcp": "workspace:*"
+    "@wikiphant/cli": "workspace:*",
+    "@wikiphant/core": "workspace:*",
+    "@wikiphant/host": "workspace:*",
+    "@wikiphant/mcp": "workspace:*"
   },
   "devDependencies": {
-    "@docs-mcp/test-utils": "workspace:*",
     "@nx/js": "23.2.1",
     "@types/node": "^22.19.17",
     "@vitest/coverage-v8": "^4.1.10",
+    "@wikiphant/test-utils": "workspace:*",
     "fast-check": "^4.0.0",
     "gray-matter": "^4.0.3",
     "nx": "23.2.1",

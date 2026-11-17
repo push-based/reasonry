@@ -1,4 +1,4 @@
-/* Status board — the second view over the page data `docs-mcp viz` builds (data.json), next
+/* Status board — the second view over the page data `wikiphant viz` builds (data.json), next
  * to the force graph in graph-viz.js. Columns are lifecycle statuses, cards are source
  * documents, and the drawer fetches the document's markdown from the server's /files/ route
  * so a card can be read in place.
@@ -106,8 +106,8 @@
     boardEl.innerHTML =
       `<div class="error-box"><h3>Could not load the page data</h3>` +
       `<p>${escapeHtml(err.message)}</p>` +
-      `<p>The board reads <code>data.json</code> from the server that <code>docs-mcp viz</code> starts. ` +
-      `Run <code>docs-mcp viz</code> in the workspace and open the URL it prints.</p></div>`;
+      `<p>The board reads <code>data.json</code> from the server that <code>wikiphant viz</code> starts. ` +
+      `Run <code>wikiphant viz</code> in the workspace and open the URL it prints.</p></div>`;
     return;
   }
 
@@ -817,7 +817,7 @@
       $("doc-summary").hidden = true;
       $("doc-meta").innerHTML = "";
       $("doc-relations-body").innerHTML = "";
-      bodyEl.innerHTML = `<div class="error-box"><h3>Unknown document</h3><p><code>${escapeHtml(id)}</code> is not in the page data. Restart <code>docs-mcp viz</code> if the document was created after it started.</p></div>`;
+      bodyEl.innerHTML = `<div class="error-box"><h3>Unknown document</h3><p><code>${escapeHtml(id)}</code> is not in the page data. Restart <code>wikiphant viz</code> if the document was created after it started.</p></div>`;
       return;
     }
     currentNode = node;
@@ -834,7 +834,7 @@
       renderBody(node, body);
     } catch (err) {
       if (currentNode !== node) return;
-      bodyEl.innerHTML = `<div class="error-box"><h3>Could not load the document</h3><p>${escapeHtml(err.message)}</p><p>The reader fetches <code>${escapeHtml(node.path)}</code> from the server <code>docs-mcp viz</code> starts, which serves only files git would commit, as listed when it started: an ignored or excluded document, or one created since, does not open.</p></div>`;
+      bodyEl.innerHTML = `<div class="error-box"><h3>Could not load the document</h3><p>${escapeHtml(err.message)}</p><p>The reader fetches <code>${escapeHtml(node.path)}</code> from the server <code>wikiphant viz</code> starts, which serves only files git would commit, as listed when it started: an ignored or excluded document, or one created since, does not open.</p></div>`;
     }
   }
 

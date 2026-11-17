@@ -1,5 +1,5 @@
 /**
- * The `docs-mcp` dispatcher, driven in-process against a temp workspace. What the
+ * The `wikiphant` dispatcher, driven in-process against a temp workspace. What the
  * commands print is what a person or an agent reads after a run, so the assertions are
  * on the text as well as the exit code.
  */
@@ -7,8 +7,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { main, USAGE } from "@docs-mcp/cli/main.js";
+import { TempWorkspace } from "@wikiphant/test-utils";
+import { main, USAGE } from "@wikiphant/cli/main.js";
 
 let ws: TempWorkspace;
 let logs: string[];
@@ -53,7 +53,7 @@ afterEach(() => {
 
 const io = () => ({ cwd: ws.root });
 
-describe("docs-mcp check", () => {
+describe("wikiphant check", () => {
   it("passes a clean workspace and prints the tally", async () => {
     expect(await main(["check"], io())).toBe(0);
     const text = logs.join("\n");
@@ -103,7 +103,7 @@ describe("docs-mcp check", () => {
   });
 });
 
-describe("docs-mcp check and graph.json", () => {
+describe("wikiphant check and graph.json", () => {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: ws.root, stdio: "ignore" });
   const addDoc = () =>
     ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
@@ -141,7 +141,7 @@ describe("docs-mcp check and graph.json", () => {
     const text = logs.join("\n");
     expect(text).toContain("  [FAIL] graph       tracked, stale: 1 file(s) changed since it was built");
     expect(text).toContain("graph errors:");
-    expect(text).toContain("run `docs-mcp graph build` and commit the result");
+    expect(text).toContain("run `wikiphant graph build` and commit the result");
     expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/ADR-PROJ-0002.md");
     expect(text).toContain("FAILED — 0 error(s), 0 warning(s)");
 
@@ -152,7 +152,7 @@ describe("docs-mcp check and graph.json", () => {
   });
 });
 
-describe("docs-mcp validate", () => {
+describe("wikiphant validate", () => {
   it("prints the same report the validate tool prints", async () => {
     expect(await main(["validate", "--target=source"], io())).toBe(0);
     const text = logs.join("\n");
@@ -184,7 +184,7 @@ describe("docs-mcp validate", () => {
     });
     expect(await main(["validate", "--files", rel], io())).toBe(0);
     const text = logs.join("\n");
-    expect(text).toContain("docs-mcp validate-file: 1 error(s), 0 warning(s) in 1 file(s)");
+    expect(text).toContain("wikiphant validate-file: 1 error(s), 0 warning(s) in 1 file(s)");
     expect(text).toContain(`\n${rel}`);
     expect(text).toContain('  ❌ Invalid status "not-a-status"');
     expect(text).toContain(
@@ -203,7 +203,7 @@ describe("docs-mcp validate", () => {
   });
 });
 
-describe("docs-mcp graph build", () => {
+describe("wikiphant graph build", () => {
   it("writes graph.json under the workspace root and prints the rebuilt line", async () => {
     expect(await main(["graph", "build"], io())).toBe(0);
     expect(logs.join("\n")).toMatch(/✅ Graph rebuilt: 1 nodes, 0 edges\. Graph schema v\d+\./);
@@ -223,7 +223,7 @@ describe("dispatcher", () => {
     expect(await main(["--help"], io())).toBe(0);
     expect(logs.join("")).toBe(USAGE);
     expect(await main(["nope"], io())).toBe(2);
-    expect(errs.join("")).toContain('docs-mcp: unknown command "nope"');
+    expect(errs.join("")).toContain('wikiphant: unknown command "nope"');
     expect(await main([], io())).toBe(2);
   });
 
@@ -236,7 +236,7 @@ describe("dispatcher", () => {
     for (const command of ["init", "serve", "check", "validate", "graph", "upsert", "viz", "migrate", "compile"]) {
       logs = [];
       expect(await main([command, "--help"], io())).toBe(0);
-      expect(logs.join("")).toMatch(new RegExp(`^usage: docs-mcp\\n  ${command}\\b`));
+      expect(logs.join("")).toMatch(new RegExp(`^usage: wikiphant\\n  ${command}\\b`));
     }
     logs = [];
     expect(await main(["validate", "-h"], io())).toBe(0);
@@ -246,19 +246,19 @@ describe("dispatcher", () => {
   it("reports an unknown flag as a usage error with the command's usage, not a stack trace", async () => {
     expect(await main(["check", "--nope"], io())).toBe(2);
     const text = errs.join("");
-    expect(text).toContain("docs-mcp check: Unknown option '--nope'");
+    expect(text).toContain("wikiphant check: Unknown option '--nope'");
     expect(text).toContain("  check [--strict]");
   });
 });
 
-describe("docs-mcp compile", () => {
+describe("wikiphant compile", () => {
   it("prints the validated configuration as JSON", async () => {
     expect(await main(["compile"], io())).toBe(0);
     const printed = JSON.parse(logs.join(""));
     expect(printed.config.version).toBe(1);
     expect(printed.config.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
     expect(Object.keys(printed.config)).toEqual(
-      Object.keys(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8"))),
+      Object.keys(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8"))),
     );
   });
 
@@ -273,24 +273,24 @@ describe("docs-mcp compile", () => {
   });
 
   it("refuses a configuration the engine refuses, with the message and no stack", async () => {
-    writeFileSync(join(ws.root, "docs-mcp.config.json"), JSON.stringify({ roots: { source: "s", wiki: "w" } }));
+    writeFileSync(join(ws.root, "wikiphant.config.json"), JSON.stringify({ roots: { source: "s", wiki: "w" } }));
     expect(await main(["compile"], io())).toBe(1);
-    expect(errs.join("")).toMatch(/^docs-mcp: .*docs-mcp\.config\.json: .*Run `docs-mcp migrate`/);
+    expect(errs.join("")).toMatch(/^wikiphant: .*wikiphant\.config\.json: .*Run `wikiphant migrate`/);
   });
 });
 
-describe("docs-mcp migrate", () => {
+describe("wikiphant migrate", () => {
   it("plans by default, applies with --execute, and then finds nothing to do", async () => {
     writeFileSync(
-      join(ws.root, "docs-mcp.config.json"),
+      join(ws.root, "wikiphant.config.json"),
       JSON.stringify({ roots: { source: "source/initiatives", wiki: "wiki" } }),
     );
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/Planned \(dry run/);
-    expect(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8")).version).toBeUndefined();
+    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBeUndefined();
 
     expect(await main(["migrate", "--execute"], io())).toBe(0);
-    expect(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8")).version).toBe(1);
+    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(1);
     logs = [];
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/up to date/);

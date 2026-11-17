@@ -1,16 +1,16 @@
 /**
- * The `docs-mcp` command line: one dispatcher, one module per command.
+ * The `wikiphant` command line: one dispatcher, one module per command.
  *
- *   docs-mcp init [PATH]
- *   docs-mcp serve [--external] [--config=<path>]
- *   docs-mcp check [--strict]
- *   docs-mcp validate [--target=<t>] [--strict] [--dirs=<d>]... [--files [paths...]]
- *   docs-mcp graph build
- *   docs-mcp upsert --spec=<file> [--execute]
- *   docs-mcp viz [--port=<n>]
- *   docs-mcp migrate [PATH] [--execute] [--answers=<file>]
- *   docs-mcp compile [--initiative=<slug>] [--config=<path>]
- *   docs-mcp --version
+ *   wikiphant init [PATH]
+ *   wikiphant serve [--reader] [--config=<path>]
+ *   wikiphant check [--strict]
+ *   wikiphant validate [--target=<t>] [--strict] [--dirs=<d>]... [--files [paths...]]
+ *   wikiphant graph build
+ *   wikiphant upsert --spec=<file> [--execute]
+ *   wikiphant viz [--port=<n>]
+ *   wikiphant migrate [PATH] [--execute] [--answers=<file>]
+ *   wikiphant compile [--initiative=<slug>] [--config=<path>]
+ *   wikiphant --version
  *
  * Every command returns an exit code and never calls process.exit, so a piped stdout
  * always flushes: 0 success, 1 findings or failure, 2 usage, 3 a migration question waits
@@ -18,7 +18,7 @@
  * scripts/check.ts routes through here.
  */
 
-import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
+import { ConfigError } from "@wikiphant/core/kernel/config/resolve.js";
 
 export interface CliIo {
   /** The workspace directory: where the config is discovered and paths are relative to. */
@@ -26,10 +26,10 @@ export interface CliIo {
 }
 
 export const USAGE = [
-  "usage: docs-mcp <command> [options]",
+  "usage: wikiphant <command> [options]",
   "",
   "  init [PATH]                               start a workspace as a copy of the engine's preset",
-  "  serve [--external] [--config=<path>]     start the MCP server over stdio (the maintainer server, or the external one for consumers)",
+  "  serve [--reader] [--config=<path>]     start the MCP server over stdio (the Keeper server, or the Reader server for consumers)",
   "  check [--strict]                          the one command to run before committing; --strict fails on warnings too",
   "  validate [--target=<t>] [--strict] [--dirs=<d>]...",
   "                                            run the validation cores (target: source | wiki | xrefs | initiative | all)",
@@ -52,7 +52,7 @@ export async function main(argv: string[], io: CliIo = { cwd: process.cwd() }): 
     // A workspace the engine refuses (no config, old version, invalid field) is a finding,
     // not a crash: print the message without a stack.
     if (err instanceof ConfigError) {
-      process.stderr.write(`docs-mcp: ${err.message}\n`);
+      process.stderr.write(`wikiphant: ${err.message}\n`);
       return 1;
     }
     // A flag a command's parseArgs doesn't know is a usage error, not a crash.
@@ -60,7 +60,7 @@ export async function main(argv: string[], io: CliIo = { cwd: process.cwd() }): 
       typeof (err as { code?: unknown }).code === "string" &&
       (err as { code: string }).code.startsWith("ERR_PARSE_ARGS")
     ) {
-      process.stderr.write(`docs-mcp ${argv[0]}: ${(err as Error).message}\n${commandUsage(argv[0])}`);
+      process.stderr.write(`wikiphant ${argv[0]}: ${(err as Error).message}\n${commandUsage(argv[0])}`);
       return 2;
     }
     throw err;
@@ -76,7 +76,7 @@ export function commandUsage(command: string): string {
     out.push(lines[i]);
     while (lines[i + 1]?.startsWith("    ")) out.push(lines[++i]);
   }
-  return out.length ? `usage: docs-mcp\n${out.join("\n")}\n` : USAGE;
+  return out.length ? `usage: wikiphant\n${out.join("\n")}\n` : USAGE;
 }
 
 async function dispatch(argv: string[], io: CliIo): Promise<number> {
@@ -106,7 +106,7 @@ async function dispatch(argv: string[], io: CliIo): Promise<number> {
       return (await import("./commands/compile.js")).run(rest, io);
     case "--version":
     case "-v":
-      process.stdout.write(`${(await import("@docs-mcp/mcp/engine-info.js")).ENGINE_INFO.version}\n`);
+      process.stdout.write(`${(await import("@wikiphant/mcp/engine-info.js")).ENGINE_INFO.version}\n`);
       return 0;
     case "--help":
     case "-h":
@@ -114,7 +114,7 @@ async function dispatch(argv: string[], io: CliIo): Promise<number> {
       process.stdout.write(USAGE);
       return 0;
     default:
-      process.stderr.write(command ? `docs-mcp: unknown command "${command}"\n${USAGE}` : USAGE);
+      process.stderr.write(command ? `wikiphant: unknown command "${command}"\n${USAGE}` : USAGE);
       return 2;
   }
 }

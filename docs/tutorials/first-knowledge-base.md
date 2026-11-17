@@ -34,13 +34,13 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
    mkdir team-kb && cd team-kb && git init
    ```
 
-3. Before the first release of `@docs-mcp/cli` on npm, link the engine into the folder: follow
+3. Before the first release of `@wikiphant/cli` on npm, link the engine into the folder: follow
    [Make the engine available](../how-to/install-wikiphant.md#make-the-engine-available). After that
    release, skip this step.
 4. Create the knowledge base:
 
    ```bash
-   npx -y @docs-mcp/cli@3 init
+   npx -y @wikiphant/cli@3 init
    ```
 
    The command lists the files that it wrote:
@@ -50,7 +50,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
      wrote  AGENTS.md
      wrote  CLAUDE.md
      wrote  README.md
-     wrote  docs-mcp.config.json
+     wrote  wikiphant.config.json
      wrote  output/documents/.gitkeep
      wrote  source/initiatives/.gitkeep
      wrote  templates/initiative/AGENTS.md
@@ -208,7 +208,7 @@ The engine checks the whole knowledge base in one command.
 1. In a terminal, in the knowledge base's folder, run the check:
 
    ```bash
-   npx -y @docs-mcp/cli@3 check
+   npx -y @wikiphant/cli@3 check
    ```
 
    The command prints one line for each area, and ends with `PASSED`:

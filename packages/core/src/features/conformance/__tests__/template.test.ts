@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { checkTemplateConformance, countSentences, extractH2 } from "../template.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@wikiphant/test-utils";
 import { templateContracts } from "../../../kernel/config/types.js";
 
 const CONTRACTS = templateContracts(presetConfig());

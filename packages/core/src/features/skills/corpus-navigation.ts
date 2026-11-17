@@ -136,8 +136,8 @@ successors, none carries all of it: read every ID listed.
 ## Graph freshness
 
 \`query_graph\` reads a built graph that can lag the files. Call \`query_graph(status)\`
-first. If the graph isn't fresh, the internal server's \`rebuild_graph\` rebuilds it. On the
-external server you can't rebuild it: confirm key IDs with \`search\` and \`read_document\`
+first. If the graph isn't fresh, the Keeper server's \`rebuild_graph\` rebuilds it. On the
+Reader server you can't rebuild it: confirm key IDs with \`search\` and \`read_document\`
 instead of trusting a traversal.
 
 ## When you consult the knowledge base from another project
@@ -162,7 +162,7 @@ These rules hold for an agent whose work the knowledge base governs:
 - **Name your source.** When a document governs what you produce, say in your answer which
   document you relied on.
 
-More skills: \`reporting-issues\` for filing a report, and on the internal server
+More skills: \`reporting-issues\` for filing a report, and on the Keeper server
 \`corpus-maintenance\` before you change the corpus.
 
 ${SOURCING_RULES}`,

@@ -2,10 +2,10 @@
 
 A consumer repository is a project whose agent needs the knowledge base while it works, such as an
 application that must follow the team's decisions. You connect that agent to the knowledge base's
-external server. Through this server, the agent can search and read the knowledge base. The only
+Reader server. Through this server, the agent can search and read the knowledge base. The only
 change that the agent can make is to file a report.
 
-For the 9 tools of the external server, see
+For the 9 tools of the Reader server, see
 [MCP servers and tools](../reference/commands-and-tools.md#mcp-servers-and-tools).
 
 ## Before you begin
@@ -19,13 +19,13 @@ Make sure that the machine that runs the consumer's agent has the following:
 The consumer needs no Wikiphant plugin. The skills are for the people who maintain the knowledge
 base.
 
-## Register the external server
+## Register the Reader server
 
 The server reads the knowledge base in the folder where it starts. The registration therefore goes
 to the knowledge base's folder first, and then starts the server.
 
 1. Add the server to the consumer repository's MCP configuration. For Claude Code, that is the
-   `.mcp.json` file at the repository's root. The following entry starts the external server on
+   `.mcp.json` file at the repository's root. The following entry starts the Reader server on
    macOS and Linux:
 
    ```json
@@ -33,7 +33,7 @@ to the knowledge base's folder first, and then starts the server.
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @docs-mcp/cli@3 serve --external"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @wikiphant/cli@3 serve --reader"]
        }
      }
    }
@@ -97,9 +97,9 @@ decisions, pull the knowledge base's clone on a regular schedule, and after the 
 announce a change that affects the consumer.
 
 If the knowledge base doesn't track the `graph.json` file in git, the clone has no graph, and the
-agent's graph queries fail. The external server can't build the graph. Build it in the clone after
+agent's graph queries fail. The Reader server can't build the graph. Build it in the clone after
 each pull:
 
 ```bash
-npx -y @docs-mcp/cli@3 graph build
+npx -y @wikiphant/cli@3 graph build
 ```

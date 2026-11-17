@@ -7,8 +7,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { loadHookRegistry } from "@docs-mcp/host/hooks-loader.js";
+import { TempWorkspace } from "@wikiphant/test-utils";
+import { loadHookRegistry } from "@wikiphant/host/hooks-loader.js";
 import { buildGraphCore, rebuildGraph } from "../build.js";
 import { checkStatus, loadGraph } from "../store.js";
 import type { GraphFile } from "../../../kernel/types.js";

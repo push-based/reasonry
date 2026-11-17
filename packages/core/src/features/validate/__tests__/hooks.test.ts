@@ -5,8 +5,8 @@
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { loadHookRegistry } from "@docs-mcp/host/hooks-loader.js";
+import { TempWorkspace } from "@wikiphant/test-utils";
+import { loadHookRegistry } from "@wikiphant/host/hooks-loader.js";
 import { validateSourceCore } from "../source.js";
 import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";

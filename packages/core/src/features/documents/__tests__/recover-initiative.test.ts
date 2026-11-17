@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { recoverInitiativeManifest } from "../recover.js";
 import { validate } from "../../validate/run.js";
 import { InitiativeConfigSchema } from "../../../kernel/config/schema.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@wikiphant/test-utils";
 
 let ws: TempWorkspace;
 

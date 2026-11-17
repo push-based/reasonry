@@ -9,11 +9,11 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { presetDir } from "@docs-mcp/core/kernel/config/preset.js";
-import type { DocsMcpConfig } from "@docs-mcp/core/kernel/config/schema.js";
-import { templateContracts } from "@docs-mcp/core/kernel/config/types.js";
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
+import { presetDir } from "@wikiphant/core/kernel/config/preset.js";
+import type { WikiphantConfig } from "@wikiphant/core/kernel/config/schema.js";
+import { templateContracts } from "@wikiphant/core/kernel/config/types.js";
+import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
 
 export interface InitiativeSpec {
   /** The initiative's ID prefix: "PROJ" in ADR-PROJ-0001. Default "PROJ". */
@@ -53,8 +53,8 @@ export function doc(frontmatter: Record<string, unknown>, body = ""): string {
 }
 
 /** The configuration of the engine's workspace preset, parsed fresh on each call. */
-export function presetConfig(): DocsMcpConfig {
-  return JSON.parse(readFileSync(join(presetDir(), "docs-mcp.config.json"), "utf-8")) as DocsMcpConfig;
+export function presetConfig(): WikiphantConfig {
+  return JSON.parse(readFileSync(join(presetDir(), "wikiphant.config.json"), "utf-8")) as WikiphantConfig;
 }
 
 /** Body-template contracts, read from the preset — a TempWorkspace writes the preset's
@@ -102,7 +102,7 @@ export class TempWorkspace {
     // The wiki is an OKF v0.2 bundle: its root index.md declares the version.
     writeFileSync(join(this.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
     // The preset's configuration, whose roots are relative to the workspace root.
-    writeFileSync(join(this.root, "docs-mcp.config.json"), JSON.stringify(presetConfig(), null, 2));
+    writeFileSync(join(this.root, "wikiphant.config.json"), JSON.stringify(presetConfig(), null, 2));
 
     this.engine = createEngineFromDir(this.root);
   }
@@ -113,7 +113,7 @@ export class TempWorkspace {
   }
 
   /**
-   * Rebuild the engine from the workspace's current docs-mcp.config.json. An engine
+   * Rebuild the engine from the workspace's current wikiphant.config.json. An engine
    * snapshots its config at creation, so a test that rewrites the file calls this,
    * not `reset()`. Any engine reference taken before this call is stale.
    */

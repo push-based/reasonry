@@ -34,15 +34,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { buildGraphCore, type BuildGraphOptions } from "@docs-mcp/core/features/graph/build.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { parseFrontmatter } from "@docs-mcp/core/kernel/md/frontmatter.js";
-import type { GraphEdge, GraphNode } from "@docs-mcp/core/kernel/types.js";
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { gitHistory, gitVisibleFiles, type FileHistory } from "@docs-mcp/host/git.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
+import { buildGraphCore, type BuildGraphOptions } from "@wikiphant/core/features/graph/build.js";
+import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { parseFrontmatter } from "@wikiphant/core/kernel/md/frontmatter.js";
+import type { GraphEdge, GraphNode } from "@wikiphant/core/kernel/types.js";
+import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import { gitHistory, gitVisibleFiles, type FileHistory } from "@wikiphant/host/git.js";
+import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
 import type { CliIo } from "../main.js";
-import { allStatusNames, isLive, statusNames, typeNames } from "@docs-mcp/core/kernel/config/types.js";
+import { allStatusNames, isLive, statusNames, typeNames } from "@wikiphant/core/kernel/config/types.js";
 
 /** A wiki page's `generated` block, or an empty one. */
 const generated = (fm: Record<string, unknown>): Record<string, unknown> =>
@@ -179,7 +179,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   });
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    console.error(`docs-mcp viz: --port must be an integer from 0 to 65535 (got "${values.port}")`);
+    console.error(`wikiphant viz: --port must be an integer from 0 to 65535 (got "${values.port}")`);
     return 2;
   }
 
@@ -188,7 +188,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     allowed = gitVisibleFiles(io.cwd);
   } catch {
     console.error(
-      "docs-mcp viz: git ls-files failed. The server answers only for files git would commit, so it cannot start outside a git work tree.",
+      "wikiphant viz: git ls-files failed. The server answers only for files git would commit, so it cannot start outside a git work tree.",
     );
     return 1;
   }
@@ -197,10 +197,10 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   let data: Buffer;
   try {
     const { registry, committable, warnings } = await loadWorkspaceHooks(engine);
-    for (const w of warnings) console.error(`docs-mcp viz: ${w}`);
+    for (const w of warnings) console.error(`wikiphant viz: ${w}`);
     data = Buffer.from(JSON.stringify(await buildVizData(engine, { visible: allowed, hooks: registry, committable })));
   } catch (err) {
-    console.error(`docs-mcp viz: graph build failed: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`wikiphant viz: graph build failed: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
   const assets = new Map(ASSETS.map(name => [`/${name}`, readFileSync(new URL(name, ASSET_DIR))]));
@@ -243,14 +243,14 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   return new Promise(resolve => {
     server.on("error", err => {
-      console.error(`docs-mcp viz: ${err.message}`);
+      console.error(`wikiphant viz: ${err.message}`);
       resolve(1);
     });
     server.listen(port, "127.0.0.1", () => {
       const { port: bound } = server.address() as AddressInfo;
       console.log(
-        `docs-mcp viz: http://127.0.0.1:${bound}/ (graph) · http://127.0.0.1:${bound}/board.html (board)\n` +
-          `docs-mcp viz: serving ${allowed.size} git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop`,
+        `wikiphant viz: http://127.0.0.1:${bound}/ (graph) · http://127.0.0.1:${bound}/board.html (board)\n` +
+          `wikiphant viz: serving ${allowed.size} git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop`,
       );
     });
   });

@@ -25,12 +25,12 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
    mkdir team-kb && cd team-kb && git init
    ```
 
-3. Create the knowledge base in the folder. Before the first release of `@docs-mcp/cli` on npm,
+3. Create the knowledge base in the folder. Before the first release of `@wikiphant/cli` on npm,
    this command ends with a `404` error: first follow
    [Make the engine available](docs/how-to/install-wikiphant.md#make-the-engine-available).
 
    ```bash
-   npx -y @docs-mcp/cli@3 init
+   npx -y @wikiphant/cli@3 init
    ```
 
 4. Install the plugin for the folder:
@@ -117,7 +117,7 @@ Agents that work in other repositories can search and read the knowledge base, a
 problem. They can't change it.
 
 Wikiphant has two parts. The Wikiphant plugin gives your AI coding tool the procedures, which are called
-skills. The docs-mcp engine checks the files and serves them to the AI coding tool. The plugin
+skills. The Wikiphant engine checks the files and serves them to the AI coding tool. The plugin
 starts the engine.
 
 For what the agent does behind each step, see
@@ -136,7 +136,7 @@ your side. The following table lists the tasks that come up most often:
 | Map what a topic needs you to decide                   | `/wikiphant:research-topic`       | [Research a topic](docs/how-to/research-a-topic.md)                         |
 | Find contradictions, gaps, and outdated conclusions    | `/wikiphant:sweep-corpus`         | [Run a review pass](docs/how-to/run-a-review-pass.md)                       |
 | Write or refresh the wiki pages                        | `/wikiphant:maintain-knowledge`   | [Maintain the wiki](docs/how-to/maintain-the-wiki.md)                       |
-| Check the files before a commit                        | `docs-mcp check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)             |
+| Check the files before a commit                        | `wikiphant check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)             |
 
 If something doesn't work, see [Troubleshoot Wikiphant](docs/how-to/troubleshoot.md). For every guide
 and reference page, see the [documentation index](docs/README.md).
@@ -148,7 +148,7 @@ The quick start creates a knowledge base. If your situation differs, start here:
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
 - **You have a knowledge base from before Wikiphant.** Follow
-  [Migrate a knowledge base to docs-mcp 3](docs/how-to/migrate-a-knowledge-base.md).
+  [Migrate a knowledge base to Wikiphant engine 3](docs/how-to/migrate-a-knowledge-base.md).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
 - **You want to change Wikiphant itself.** Read [Contributing to Wikiphant](CONTRIBUTING.md).
@@ -169,10 +169,10 @@ comparison with other tools and the reasoning behind each design choice, see
 
 The repository has three parts:
 
-- `packages/`: the docs-mcp engine, in five packages: `core`, `host`, `mcp`, `cli`, and
+- `packages/`: the Wikiphant engine, in five packages: `core`, `host`, `mcp`, `cli`, and
   `test-utils`.
 - `plugins/wikiphant/`: the plugin. `skills/` holds the 6 skills and the briefs they hand to subagents,
-  `bin/wikiphant.mjs` is the installer for other harnesses, and `.mcp.json` starts the engine.
+  `bin/wikiphant-skills.mjs` is the installer for other harnesses, and `.mcp.json` starts the engine.
 - `evals/workspace/`: a knowledge base with a fictional corpus that the evals run in.
 
 `docs/` holds the documentation for people who use Wikiphant, and `website/` renders it as a
