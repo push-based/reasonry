@@ -47,14 +47,17 @@ function content(dir: string, rel: string): unknown {
 const differing = (a: string, b: string, paths: string[]) =>
   paths.filter(p => JSON.stringify(content(a, p)) !== JSON.stringify(content(b, p)));
 
-/** `dir` equals evals/workspace except for the manual edits: it lacks the files they add and keeps the ones they delete. */
-function expectWorkspaceExceptManualEdits(dir: string) {
+/**
+ * `dir` equals evals/workspace except for the manual edits: it lacks the files they add and keeps
+ * the ones they delete. `same` names the edited files that `dir` took from evals/workspace.
+ */
+function expectWorkspaceExceptManualEdits(dir: string, same: string[] = []) {
   const manual = new Set([...readFileSync(MANUAL_EDITS, "utf-8").matchAll(/^\| `([^`]+)` \|/gm)].map(m => m[1]));
   const added = files(WORKSPACE).filter(f => manual.has(f) && !existsSync(join(dir, f)));
   const deleted = files(dir).filter(f => manual.has(f) && !existsSync(join(WORKSPACE, f)));
   const common = files(dir).filter(f => !deleted.includes(f));
   expect(common).toEqual(files(WORKSPACE).filter(f => !added.includes(f)));
-  const changed = [...manual].filter(f => common.includes(f));
+  const changed = [...manual].filter(f => common.includes(f) && !same.includes(f));
   expect(differing(dir, WORKSPACE, common).sort()).toEqual(changed.sort());
 }
 
@@ -100,6 +103,6 @@ describe("a legacy initiative copied into a migrated workspace", () => {
     const answers = JSON.parse(readFileSync(ANSWERS, "utf-8"));
     const report = runMigration(copy, { execute: true, answers });
     expect(report.steps.flatMap(s => s.questions)).toEqual([]);
-    expectWorkspaceExceptManualEdits(copy);
+    expectWorkspaceExceptManualEdits(copy, ["wikiphant.config.json"]);
   });
 });

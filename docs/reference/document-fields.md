@@ -104,7 +104,7 @@ The following table lists the sections of the preset:
 | Type | Required sections | Optional sections |
 | --- | --- | --- |
 | Decision (`decision`) | Context, Decision, Consequences, Alternatives Considered | Open Questions, Links, Challenge |
-| Open question (`question`) | Summary, Problem Statement, Goals, Non-Goals, Proposal, Tradeoffs, Rollout Plan, Risks, Open Questions | Alternatives Considered, Links, Rejection rationale |
+| Open question (`question`) | Summary, Problem Statement, Open Questions | Goals, Non-Goals, Proposal, Tradeoffs, Rollout Plan, Risks, Alternatives Considered, Links, Rejection rationale |
 | Evidence (`evidence`) | What This Evidence Is, Links | How to Reproduce, Result, Interpretation, Techniques, When it applies & caveats, Source & Provenance |
 
 The charter, context, and plan types have no template in the preset.

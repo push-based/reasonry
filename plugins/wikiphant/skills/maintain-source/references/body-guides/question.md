@@ -7,7 +7,9 @@ If you can write a clear Decision section without needing feedback → **decisio
 ## Body Signals
 
 `scaffold_document` writes the open question's required headings from the configuration
-(`get_config`, the `question` type's `template`). What each section needs:
+(`get_config`, the `question` type's `template`). The configuration also lists the optional
+sections: add one only when the question has content for it, and place it before Open Questions.
+What each section needs:
 
 | Section           | Signal                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------------- |
@@ -20,6 +22,9 @@ If you can write a clear Decision section without needing feedback → **decisio
 | Rollout Plan      | Phased, each phase naming its scope. Migration steps where one is needed.                |
 | Risks             | Every risk has a mitigation.                                                             |
 | Open Questions    | Mark answered inline with strikethrough + answer.                                        |
+
+A question that weighs options needs Proposal and Tradeoffs. A question that asks for a fact or a
+choice with no worked-out options needs neither.
 
 ## Shape and length
 
@@ -60,9 +65,9 @@ provenance:
 - [ ] `summary` captures the proposal in ≤ 3 sentences
 - [ ] Tags set from the initiative's vocabulary — tag the **problem domain**, not the solution
 - [ ] Summary is business-friendly
-- [ ] Goals and non-goals explicit
-- [ ] ≥2 options with pros/cons
-- [ ] Risks have mitigations
+- [ ] Every section the workspace's template requires is filled
+- [ ] If the question weighs options: ≥2 options with pros/cons, in Proposal and Tradeoffs
+- [ ] If the document has Goals, Non-Goals, or Risks: goals and non-goals explicit, risks have mitigations
 - [ ] Open questions listed
 - [ ] Reviewers assigned
 - [ ] Cited decisions/evidence documents listed in `links` (flat IDs, no nesting)

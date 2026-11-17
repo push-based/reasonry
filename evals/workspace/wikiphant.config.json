@@ -77,15 +77,15 @@
         "required": [
           "Summary",
           "Problem Statement",
+          "Open Questions"
+        ],
+        "optional": [
           "Goals",
           "Non-Goals",
           "Proposal",
           "Tradeoffs",
           "Rollout Plan",
           "Risks",
-          "Open Questions"
-        ],
-        "optional": [
           "Alternatives Considered",
           "Links",
           "Rejection rationale"

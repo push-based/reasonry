@@ -216,6 +216,10 @@ migration commit:
 - **Hook modules.** A hook module has one entry for each document type. Rename an `adr` entry to
   `decision` and an `rfc` entry to `question`. Until you do, the hooks don't run for those
   documents, and the check warns that the entry isn't a configured document type.
+- **Sections of an open question.** The migration keeps the sections that your configuration
+  requires in an open question. The preset of Wikiphant requires three: Summary, Problem Statement,
+  and Open Questions. To require the same three, edit the `required` and `optional` lists of the
+  `question` type's `template` in the `wikiphant.config.json` file.
 - **References outside the knowledge base.** Other repositories, tickets, and messages keep the
   earlier IDs. To find the document behind an earlier ID, search the `id-renames.md` file.
 - **Edit hooks.** Remove the hooks of your AI coding tool that call the earlier engine after each

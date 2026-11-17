@@ -120,10 +120,19 @@ describe("explicit-config", () => {
     const legacy = readJson(LEGACY_CONFIG);
     expect(explicitLegacyConfig(undefined)).toEqual(explicitLegacyConfig(legacy));
     expect(explicitLegacyConfig({})).toEqual(explicitLegacyConfig(legacy));
-    // Followed by every later step, the legacy workspace's configuration is the preset's.
+    // Followed by every later step, the legacy workspace's configuration is the preset's, except
+    // that a question keeps the nine required sections the unversioned engine checked.
     const dir = workspace({ "wikiphant.config.json": JSON.stringify(legacy) });
     runMigration(dir, { execute: true });
-    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(presetConfig());
+    const migrated = readJson(join(dir, "wikiphant.config.json"));
+    const template = migrated.types.question.template;
+    expect(template.required).toHaveLength(9);
+    const preset = presetConfig().types.question.template!;
+    expect([...template.required, ...template.optional].sort()).toEqual(
+      [...preset.required, ...preset.optional].sort(),
+    );
+    Object.assign(template, { required: preset.required, optional: preset.optional });
+    expect(migrated).toEqual(presetConfig());
   });
 
   it("merges blocks per field, replaces templates and penalties whole, and fills field defaults", () => {

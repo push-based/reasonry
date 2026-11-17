@@ -570,20 +570,7 @@ describe("scaffoldDocument", () => {
 
   it.each([
     ["decision", ["Context", "Decision", "Consequences", "Alternatives Considered"]],
-    [
-      "question",
-      [
-        "Summary",
-        "Problem Statement",
-        "Goals",
-        "Non-Goals",
-        "Proposal",
-        "Tradeoffs",
-        "Rollout Plan",
-        "Risks",
-        "Open Questions",
-      ],
-    ],
+    ["question", ["Summary", "Problem Statement", "Open Questions"]],
     // Evidence carries exactly its two universal sections. The measurement and
     // craft-reference shapes are both `optional`, and they are mutually exclusive —
     // emitting the union would hand every evidence document three headings to delete.

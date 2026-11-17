@@ -63,18 +63,18 @@
         }
       ],
       "template": {
-        "required": [
-          "Summary",
-          "Problem Statement",
+        "required": ["Summary", "Problem Statement", "Open Questions"],
+        "optional": [
           "Goals",
           "Non-Goals",
           "Proposal",
           "Tradeoffs",
           "Rollout Plan",
           "Risks",
-          "Open Questions"
+          "Alternatives Considered",
+          "Links",
+          "Rejection rationale"
         ],
-        "optional": ["Alternatives Considered", "Links", "Rejection rationale"],
         "aliases": {
           "Problem / Current State": "Problem Statement",
           "Rollout / Migration Plan": "Rollout Plan",
