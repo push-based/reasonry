@@ -4,7 +4,8 @@
 
 Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. If
 you haven't used Wikiphant, start with the tutorial. If you have a task, find its guide in the
-list of how-to guides.
+list of how-to guides. For the document types, the statuses, and how they fit together, read
+[Concepts](explanation/concepts.md).
 
 For what Wikiphant is and the problem it addresses, see the [Wikiphant README](../README.md).
 
@@ -74,6 +75,8 @@ Look up a skill, a command, a tool, a file, or a field while you work:
 
 These pages give the reasons behind the design of Wikiphant:
 
+- [Concepts](explanation/concepts.md): The knowledge base, initiatives, the document types, the
+  statuses, links, and the wiki, and how they fit together.
 - [Why Wikiphant is built this way](explanation/why-wikiphant-is-built-this-way.md): What question
   Wikiphant answers, compared with a wiki, agent memory, and company search, and the reason for each
   main design choice.

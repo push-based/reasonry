@@ -65,6 +65,7 @@ the engine's preset. A knowledge base can rename them.
   conclusions whose evidence changed.
 - **Check:** The engine's validation of the files, which you run with `wikiphant check`.
 
-For the folder layout and the full list of document types, see [Workspace](workspace.md). For what
+For how these terms fit together, see [Concepts](../explanation/concepts.md). For the folder layout
+and the full list of document types, see [Workspace](workspace.md). For what
 the agent does during each task, see
 [What the agent does during a task](../explanation/what-the-agent-does.md).

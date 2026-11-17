@@ -95,7 +95,9 @@ Every document except a wiki page has a status, such as `draft`, `accepted`, or 
 decision that is replaced stays in the knowledge base, marked as superseded, and names its
 replacement. You can always trace why something changed.
 
-For every term in one place, see the [glossary](docs/reference/glossary.md).
+For how the document types, the statuses, and the wiki fit together, see
+[Concepts](docs/explanation/concepts.md). For every term in one place, see the
+[glossary](docs/reference/glossary.md).
 
 ## How you work with it
 
