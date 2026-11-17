@@ -57,6 +57,15 @@ describe("validateSourceCore", () => {
     expect(result).toEqual({ totalFiles: 0, totalErrors: 0, totalWarnings: 0, issues: [] });
   });
 
+  it("skips the files that are not documents when dirs names an initiative's folder", async () => {
+    const initiative = join(ws.sourceRoot, "my-initiative");
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-clean.md", validDecision());
+    ws.writeRaw(join(initiative, "AGENTS.md"), "");
+    ws.writeRaw(join(initiative, "raw", "notes.md"), "# Notes\n");
+    const result = await validateSourceCore(ws.engine, { dirs: [initiative] });
+    expect(result).toEqual({ totalFiles: 1, totalErrors: 0, totalWarnings: 0, issues: [] });
+  });
+
   it("flags a missing required field as an error", async () => {
     ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-notitle.md", validDecision({ title: undefined }));
     const result = await validateSourceCore(ws.engine);
