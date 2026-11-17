@@ -46,13 +46,13 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
      wrote  AGENTS.md
      wrote  CLAUDE.md
      wrote  README.md
-     wrote  wikiphant.config.json
      wrote  output/documents/.gitkeep
      wrote  source/initiatives/.gitkeep
      wrote  templates/initiative/AGENTS.md
      wrote  templates/initiative/context/charter.md
      wrote  templates/initiative/initiative.json
      wrote  wiki/index.md
+     wrote  wikiphant.config.json
    ```
 
 4. Install the plugin for this folder:
