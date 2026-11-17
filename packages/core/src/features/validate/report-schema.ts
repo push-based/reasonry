@@ -29,9 +29,9 @@ export const ReportFrontmatterSchema = z
     resolution: ReportResolutionSchema.optional(),
     // A declined report is `resolved` with action `no-action-needed` and the reason in
     // `note`; the old `rejection` block is an error, not ignored.
-    rejection: z.undefined({
-      error: "retired — resolve the report with action no-action-needed and the reason in note",
-    }),
+    rejection: z
+      .undefined({ error: "retired — resolve the report with action no-action-needed and the reason in note" })
+      .optional(),
     // `links` is not a report field, in any shape. A report names the documents it
     // concerns in `related_sources` (required, min 1, and every id must resolve) —
     // that is the field the graph builder reads for reports, and the only one.
@@ -40,12 +40,15 @@ export const ReportFrontmatterSchema = z
     // The schema is `.passthrough()`, so before this rule a `links:` block on a report
     // was silently ignored: the author gets no error, the ids are never checked, and
     // nothing is ever traversed. Declaring `links` as a valid alternative would give
-    // reports two reference fields with different guarantees. `z.undefined()` accepts
-    // an absent key and rejects a present one whatever its shape — flat array, the
-    // retired typed map, scalar, or null — always with the field named.
-    links: z.undefined({
-      error: "not applicable to reports — a report names the documents it concerns in related_sources, not links",
-    }),
+    // reports two reference fields with different guarantees. `z.undefined().optional()`
+    // accepts an absent key and rejects a present one whatever its shape — flat array, the
+    // retired typed map, scalar, or null — always with the field named. Without
+    // `.optional()`, zod 4.6 requires the key to be present.
+    links: z
+      .undefined({
+        error: "not applicable to reports — a report names the documents it concerns in related_sources, not links",
+      })
+      .optional(),
   })
   .passthrough();
 

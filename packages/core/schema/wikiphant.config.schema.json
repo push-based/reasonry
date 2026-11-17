@@ -224,14 +224,7 @@
           "additionalProperties": false
         },
         "cache": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "number"
-            }
-          ]
+          "type": ["boolean", "number"]
         },
         "suggest": {
           "type": "boolean"
