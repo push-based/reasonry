@@ -65,7 +65,10 @@ The options do the following:
 
 - `-p` makes the run headless.
 - `--add-dir` lets the run read the skills' own files. Claude Code keeps an installed plugin in the
-  `~/.claude/plugins/cache/` folder, which is outside the knowledge base.
+  `~/.claude/plugins/cache/` folder, which is outside the knowledge base. Without the option, the
+  run can't read those files, and it works without the instructions for its read-only agents. If
+  you added the marketplace from a folder on your machine, Claude Code loads the plugin from that
+  folder: pass that folder.
 - `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run
   doesn't stop at a permission prompt.
 - `--max-budget-usd` caps what the run can spend, in US dollars.
