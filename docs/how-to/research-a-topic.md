@@ -23,19 +23,17 @@ If the decision is already made, record it instead: see
    leaves out. The agent reads nothing before you confirm.
 
 3. Read the brief, and start with the section "Tension axes". Each axis is one choice that the
-   documents force on you. The following excerpt comes from a brief on wikiphant's test knowledge
+   documents force on you. The following excerpt comes from a brief on Wikiphant's test knowledge
    base, which belongs to a fictional tram operator. The excerpt is shortened:
 
    ```markdown
-   #### Axis 1: Should the tram network price a trip by the zone it crosses, or charge one price regardless of distance?
+   #### Axis 1: Zone fares (DEC-VT-0001) or a single flat fare (DEC-VT-0002)
 
-   |  | Branch A — Zones | Branch B — Flat fare |
-   | --- | --- | --- |
-   | Documents | DEC-VT-0001 (accepted, 2026-02-10) | DEC-VT-0002 (accepted, 2026-06-18) |
-   | Evidence weight | One active evidence document cited (EVID-VT-0002), showing outer trips average 6.2 km vs. 2.9 km inside the ring | No evidence document cited or linked. |
+   | | Branch A — Zones | Branch B — Flat fare |
+   | - | ---------------- | --------------------- |
+   | **Evidence weight** | One active evidence document, cited directly: EVID-VT-0002 (outer-stop trips average 6.2 km vs 2.9 km inside the ring) | No evidence document cited or found. |
 
-   **Discriminating situation:** A rider boards at an outer stop and crosses the ring. DEC-VT-0001
-   charges 2.60 marks; DEC-VT-0002 charges 2.20 marks. A ticket machine can only be configured one way.
+   **Discriminating situation:** A rider boards at an outer-zone stop and rides to an inner-zone stop. Under DEC-VT-0001 they pay 2.60 marks because the trip crosses the ring. Under DEC-VT-0002 they pay the flat 2.20 marks regardless.
    ```
 
    The brief has three more sections:

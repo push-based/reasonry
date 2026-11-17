@@ -17,7 +17,7 @@ npx -y @wikiphant/cli@4 check
 ```
 
 The command prints one line for each area and ends with `PASSED` or `FAILED`. The following output
-comes from wikiphant's test knowledge base:
+comes from Wikiphant's test knowledge base:
 
 ```text
   [warn] source      0 error(s), 2 warning(s)

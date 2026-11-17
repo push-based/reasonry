@@ -37,7 +37,7 @@ yourself:
 The engine gives a document the next free number in its initiative. If two branches each create a
 document of the same type, both take the same number. After the second merge, the check fails with
 a `Duplicate id` error for each of the two files. The following output comes from a copy of
-wikiphant's test knowledge base in which two files carry the ID `DEC-VT-0008`:
+Wikiphant's test knowledge base in which two files carry the ID `DEC-VT-0008`:
 
 ```text
 source errors:

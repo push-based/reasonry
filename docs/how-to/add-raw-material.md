@@ -25,9 +25,9 @@ documents, and the engine doesn't index them.
 
    ```markdown
    ### Documents to create
-   1. Review turnaround time, December 2025 → **Evidence document** (the measurement: 40 PRs, 26-hour median first-review wait, 9 over 3 days)
-   2. First review within 1 working day → **Decision** (the commitment, linked to the evidence document above)
-   3. Reviewer-on-duty rotation → **Open question** (open question — "nobody has chosen")
+   1. Pull request first-review turnaround → **decision**: every pull request gets a first review within 1 business day; the team that owns the repository checks its open pull requests each morning to meet that target.
+   2. December 2025 review wait-time measurement → **evidence document**, linked to the decision above: 40 PRs merged in December 2025; median wait to first review 26 hours; 9 of 40 waited more than 3 days (reported: platform team, 2026-01-19).
+   3. Reviewer-on-duty rotation → **open question**: whether to add a weekly-rotating reviewer-on-duty role. Unresolved.
 
    ### Already captured
    - None.

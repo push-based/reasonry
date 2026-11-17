@@ -109,20 +109,22 @@ or a git worktree, and not in the folder where people work.
 ## Act on the report
 
 The report lists each finding with the documents that support it. The following excerpt comes from
-the report of a headless run of step 1 on wikiphant's test knowledge base, which belongs to a
+the report of a headless run of step 1 on Wikiphant's test knowledge base, which belongs to a
 fictional tram operator. The excerpt is shortened:
 
 ```markdown
-## Sweep-corpus — step 1 (open decisions) — `test-initiative`
+## Sweep pass — step 1 (open decisions) — test-initiative
 
-### Inventory
-- Open questions in `open`: Q-VT-0001, Q-VT-0002, Q-VT-0003, Q-VT-0004
-- Decisions in `draft`: DEC-VT-0006, DEC-VT-0007
+### Inventory taken
 
-**Batch B — night service (Q-VT-0002, DEC-VT-0007, EVID-VT-0004)**
-- **Q-VT-0002**: no accepted decision answers the staffing question. Proposed outcome: **keep** — next step is Operations Board picking among Options A/B/C (§Proposal).
+- Open questions: Q-VT-0001, Q-VT-0002, Q-VT-0003, Q-VT-0004
+- Draft decisions: DEC-VT-0006, DEC-VT-0007
 
-Nobody is available to confirm any of these outcomes in this run, so nothing was applied — this stops at the proposal stage.
+**1. Q-VT-0001 → `resolve`**
+- Resolved by: **DEC-VT-0003** (accepted, 2026-05-04).
+
+**Q-VT-0002 — `keep`**
+- Reason: No accepted decision proposes a staffing model. DEC-VT-0007 depends on this question but is itself still draft, so it can't settle it.
 ```
 
 After you read the report, run the skill in an interactive session with the same scope. The agent

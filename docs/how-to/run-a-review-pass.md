@@ -22,12 +22,14 @@ knowledge base.
    decision and every binding piece of evidence.
 3. Confirm the scope. The agent says which steps and which initiatives the pass covers.
 4. Answer the questions, one at a time. Each question proposes one status change, with the
-   documents behind it and a recommendation. The following finding comes from a pass over wikiphant's
+   documents behind it and a recommendation. The following finding comes from a pass over Wikiphant's
    test knowledge base, which belongs to a fictional tram operator. The agent proposes to mark the
    open question as resolved:
 
    ```markdown
-   - **Q-VT-0001 is still `open` but already answered.** DEC-VT-0003 (`accepted`, 2026-05-04) opens: *"Q-VT-0001 asked which of two candidate extensions to build first: Line 3 from Millbrook to Eastfield, or Line 1 from Northgate to Northgate Heights."* (DEC-VT-0003 §Context)
+   **1. Q-VT-0001 → `resolve`**
+   - Resolved by: **DEC-VT-0003** (accepted, 2026-05-04).
+   - Quote: DEC-VT-0003 § Decision — "Line 3 extends from Millbrook to Eastfield with 3 new stops over 2.4 km. Opening is planned for 2028... Line 1's extension to Northgate Heights comes next. Its route planning starts in 2028."
    ```
 
 5. Review the plan. Every proposal that changes no status arrives in one numbered list. Each line
