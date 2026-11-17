@@ -66,9 +66,5 @@ Each draft is a proposal. To put a draft into force, see
 If the brief shows two documents that contradict each other, and you aren't ready to decide, ask
 the agent to file a report. The next review pass brings the report back to you.
 
-## How the agent finds the disagreements
-
-The agent enters the knowledge base from several directions, limits how far it follows links, and
-tests each pair of documents before it calls a difference a contradiction. For those steps and the
-reasons for them, see
+For how the agent finds the disagreements, see
 [Research: a map of a topic before you decide](../explanation/what-the-agent-does.md#research-a-map-of-a-topic-before-you-decide).

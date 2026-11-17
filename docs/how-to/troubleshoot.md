@@ -47,7 +47,7 @@ Find your error among these:
 After the fix, restart the server in your AI coding tool.
 
 A mistake in an initiative's `initiative.json` file doesn't stop the server. The check reports it:
-see [Check a knowledge base](check-a-knowledge-base.md).
+see [Check a knowledge base and work as a team](check-a-knowledge-base.md).
 
 ## The skills don't appear
 
@@ -57,7 +57,7 @@ the plugin with project scope in the knowledge base's folder, and start Claude C
 
 In another AI coding tool, run the `install` command again for that tool, and check that the tool
 reads the skills folder that the command wrote: see
-[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
+[Install Wikiphant in another AI coding tool](install-wikiphant.md#install-wikiphant-in-another-ai-coding-tool).
 
 ## Another skill runs in place of the Wikiphant skill
 
@@ -122,7 +122,7 @@ Approve the read. A skill starts read-only agents, and it keeps their instructio
 folder, which is outside the knowledge base.
 
 A headless run can't ask. Give the run access to the plugin's folder with the `--add-dir` flag:
-see [Run skills on a schedule with Claude Code](run-skills-on-a-schedule.md).
+see [Run the pass on a schedule with Claude Code](run-a-review-pass.md#run-the-pass-on-a-schedule-with-claude-code).
 
 ## The agent doesn't follow the knowledge base's rules
 

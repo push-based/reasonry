@@ -235,7 +235,7 @@ The following table lists the fields of the manifest:
 | `domain` | Yes | One phrase that says which work needs this knowledge base. The engine builds the activation stanza for consumers from it |
 | `tags` | Yes | The tag list. A decision, an open question, or a piece of evidence takes its tags from this list |
 | `recommends` | Yes | The frontmatter fields that the validation recommends for each decision, open question, and piece of evidence |
-| `hooks` | No | The path of a module, relative to the initiative's folder, that adds the initiative's own validation and parsing for a document type. See [Add a hook to an initiative](../how-to/add-a-hook-to-an-initiative.md) |
+| `hooks` | No | The path of a module, relative to the initiative's folder, that adds the initiative's own validation and parsing for a document type. See [Add an initiative's own checks with a hook](../how-to/customize-a-workspace.md#add-an-initiatives-own-checks-with-a-hook) |
 
 ## Rules for agents
 

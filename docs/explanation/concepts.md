@@ -1,9 +1,8 @@
 # Concepts
 
 Wikiphant has a small set of concepts: a knowledge base, initiatives, documents of a few types,
-statuses, links, and a wiki. This page explains each concept and how the concepts fit together.
-For one-sentence definitions, see the [glossary](../reference/glossary.md). For the exact folders,
-IDs, and fields, see [Workspace](../reference/workspace.md) and
+statuses, links, and a wiki. This page defines each term and explains how the concepts fit
+together. For the exact folders, IDs, and fields, see [Workspace](../reference/workspace.md) and
 [Document fields](../reference/document-fields.md).
 
 The names on this page are the ones in the engine's preset. A knowledge base can rename the
@@ -11,8 +10,8 @@ statuses and add document types: see [Customize a workspace](../how-to/customize
 
 ## The knowledge base
 
-A knowledge base is a folder of Markdown files in git. It has three layers, and each layer has a
-different job:
+A knowledge base is a folder of Markdown files in git. The commands and the configuration call
+the folder a *workspace*. It has three layers, and each layer has a different job:
 
 - **Source documents** record what the team decided, what it measured, and what it hasn't settled.
   They are the only layer that settles what's true.
@@ -21,8 +20,9 @@ different job:
 - **Output** holds what leaves the knowledge base: deliverables that a person writes for an
   audience, and bundles exported for other tools.
 
-Raw material, such as meeting notes or an article, isn't a document. It waits in a `raw/` folder
-until intake turns it into documents.
+*Raw material* is anything that holds decisions, questions, or findings before the agent reads
+it: notes, a transcript, an article. Raw material isn't a document. It waits in a `raw/` folder
+until *intake*, in which the agent proposes documents and writes the ones that you approve.
 
 ## Initiatives
 
@@ -77,8 +77,8 @@ Two pairs of words describe how far to trust a document:
 - A *provisional* document is a `draft` decision or an `open` question. A *binding* document is
   any other live document, such as an `accepted` decision or `active` evidence.
 
-Only a person makes a decision binding. Before a decision is accepted, it passes the challenge
-gate: the agent tests the decision against the knowledge base, and the person answers each
+Only a person makes a decision binding. Before a decision is accepted, it passes the *challenge
+gate*: the agent tests the decision against the knowledge base, and the person answers each
 finding. The answers stay in the decision. For the full list of statuses, see
 [Statuses](../reference/workspace.md#statuses).
 
@@ -89,8 +89,8 @@ documents and the evidence behind a decision. Three more fields record a directi
 `resolves` an open question, a superseded document is `succeeded_by` its replacement, and a
 document is `refined_by` a more detailed one.
 
-The engine builds a graph from these fields, and the agent uses the graph to find what depends on
-a document. The check warns when a live document links a superseded or rejected one. For the
+The engine builds the *graph* from these fields, in the `graph.json` file, and the agent uses the
+graph to find what depends on a document. The check warns when a live document links a superseded or rejected one. For the
 fields, see
 [Fields that connect documents](../reference/workspace.md#fields-that-connect-documents).
 
@@ -101,20 +101,28 @@ page lists the documents that it cites, and the engine warns when one of them ch
 page was written. An agent reads the source document before it relies on a page.
 
 A deliverable is different. A person owns it, edits it by hand, and each claim in it names the
-document that it comes from. For the two, see [Maintain the wiki](../how-to/maintain-the-wiki.md)
-and [Write a deliverable from the knowledge base](../how-to/write-a-deliverable.md).
+document that it comes from. For the two, see
+[Maintain the wiki and write deliverables](../how-to/maintain-the-wiki.md).
 
 ## Who does what
 
 Three actors work on a knowledge base, and each does what it can do reliably:
 
-- **The engine** checks what code can decide every time, such as whether a linked document exists.
-  It also serves the files to AI coding tools through two servers: the Keeper server for the
-  agents that maintain the knowledge base, and the Reader server for agents in other repositories,
-  which can read, search, and file a report.
-- **The agent** follows a skill, which is a procedure for one kind of task, such as intake or a
-  review pass. It drafts documents and looks for contradictions, and its findings are advice.
+- **The engine** is the `wikiphant` command. Its *check* validates what code can decide every
+  time, such as whether a linked document exists. The engine also serves the files to AI coding
+  tools through two servers: the Keeper server for the agents that maintain the knowledge base,
+  and the Reader server for agents in other repositories, which can read, search, and file a
+  report. Both servers speak the Model Context Protocol (MCP), a standard way for an AI coding
+  tool to call an outside program.
+- **The agent** is your AI coding tool at work on your request, such as Claude Code. It follows a
+  *skill*, which is a procedure for one kind of task, such as intake or a *review pass*: a regular
+  pass that looks for contradictions, gaps, and conclusions whose evidence changed. The agent
+  drafts documents and looks for problems, and its findings are advice.
 - **A person** approves every plan and makes every decision binding.
+
+Wikiphant itself has two parts. The *plugin* holds the skills, and you install it in your AI
+coding tool. The plugin starts the engine. The installer's messages call an AI coding tool a
+*harness*.
 
 For the reasoning, see
 [Three kinds of check](why-wikiphant-is-built-this-way.md#three-kinds-of-check).

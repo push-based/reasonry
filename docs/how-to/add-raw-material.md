@@ -83,11 +83,7 @@ Check these points when you review the documents:
   - Reviewer-on-duty weekly rotation → Q-TT-0001 (open)
   ```
 - The wiki doesn't change. To update the pages that the new documents affect, see
-  [Maintain the wiki](maintain-the-wiki.md).
+  [Maintain the wiki and write deliverables](maintain-the-wiki.md).
 
-## How intake decides what to propose
-
-Before the plan reaches you, a second agent sorts the material, and the first agent checks that
-result for invented details, for duplicates, and for instructions hidden in the material. For those
-steps and the reasons for them, see
+For what the agent does between your command and the plan, see
 [Intake: from raw material to documents](../explanation/what-the-agent-does.md#intake-from-raw-material-to-documents).
