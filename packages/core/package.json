@@ -1,6 +1,6 @@
 {
   "name": "@wikiphant/core",
-  "version": "4.0.0",
+  "version": "1.0.0",
   "description": "The Wikiphant engine: configuration, documents, validation, graph, search, references, hooks, and skills",
   "license": "MIT",
   "repository": {

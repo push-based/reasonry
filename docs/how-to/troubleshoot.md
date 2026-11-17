@@ -3,12 +3,6 @@
 This guide lists the problems that people meet when they install Wikiphant, migrate a knowledge base,
 and run the skills. Each section gives the cause and the fix.
 
-## npx ends with a 404 error for @wikiphant/cli
-
-Before the first release of `@wikiphant/cli` on npm, npx can't fetch the engine. The error appears
-in a folder that has no engine of its own. Link the engine from a clone of the Wikiphant repository:
-see [Make the engine available](install-wikiphant.md#make-the-engine-available).
-
 ## The Wikiphant Keeper server doesn't start
 
 Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent has no
@@ -16,7 +10,7 @@ Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent 
 and run this command. It prints the configuration, or the error that stops the server:
 
 ```bash
-npx -y @wikiphant/cli@4 compile
+npx -y @wikiphant/cli@1 compile
 ```
 
 Find your error among these:
@@ -29,21 +23,22 @@ Find your error among these:
   ```
 
   Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
-  the folder isn't a knowledge base yet, run `npx -y @wikiphant/cli@4 init`.
+  the folder isn't a knowledge base yet, run `npx -y @wikiphant/cli@1 init`.
 
-- **An earlier configuration version.** The knowledge base was created for an earlier engine:
+- **A configuration from docs-mcp.** The knowledge base was created for docs-mcp, the engine's
+  earlier name:
 
   ```text
-  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `wikiphant migrate` to upgrade the workspace.
+  wikiphant: /path/to/team-kb holds docs-mcp.config.json, the configuration of an earlier engine. Run `wikiphant migrate` to upgrade the workspace.
   ```
 
   Migrate the knowledge base: see
-  [Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md).
+  [Migrate a knowledge base from docs-mcp](migrate-a-knowledge-base.md).
 
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
   ```text
-  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 2, and this engine reads version 1. Upgrade wikiphant.
+  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 3, and this engine reads version 2. Upgrade wikiphant.
   ```
 
   Update the engine: see [Update Wikiphant](install-wikiphant.md#update-wikiphant).
@@ -118,7 +113,7 @@ The check counts these warnings in its `xrefs` line, and doesn't list them:
 To list the warnings, validate that area:
 
 ```bash
-npx -y @wikiphant/cli@4 validate --target=xrefs
+npx -y @wikiphant/cli@1 validate --target=xrefs
 ```
 
 The report names each page and the reason. The following lines come from a report on a test

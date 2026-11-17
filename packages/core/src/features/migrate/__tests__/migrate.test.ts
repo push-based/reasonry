@@ -639,7 +639,7 @@ describe("agents-md", () => {
 describe("plain-type-names", () => {
   const SRC = "source/initiatives/a";
   const MANIFEST = { name: "A", prefix: "AA", domain: "Testing.", tags: [], recommends: ["ADR-AA-0001"] };
-  /** The preset as engine version 3 shipped it: the earlier type names, labels, ID starts, and folder. */
+  /** The preset as docs-mcp 3 shipped it: the earlier type names, labels, ID starts, and folder. */
   function version1(change: (types: Record<string, TypeBlock>) => void = () => {}): string {
     const { decision, question, ...rest } = presetConfig().types;
     const types: Record<string, TypeBlock> = {

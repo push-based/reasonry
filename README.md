@@ -25,12 +25,10 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
    mkdir team-kb && cd team-kb && git init
    ```
 
-3. Create the knowledge base in the folder. Before the first release of `@wikiphant/cli` on npm,
-   this command ends with a `404` error: first follow
-   [Make the engine available](docs/how-to/install-wikiphant.md#make-the-engine-available).
+3. Create the knowledge base in the folder:
 
    ```bash
-   npx -y @wikiphant/cli@4 init
+   npx -y @wikiphant/cli@1 init
    ```
 
 4. Install the plugin for the folder:
@@ -147,7 +145,7 @@ The quick start creates a knowledge base. If your situation differs, start here:
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
 - **You have a knowledge base from before Wikiphant.** Follow
-  [Migrate a knowledge base to Wikiphant engine 4](docs/how-to/migrate-a-knowledge-base.md).
+  [Migrate a knowledge base from docs-mcp](docs/how-to/migrate-a-knowledge-base.md).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
 - **You want to change Wikiphant itself.** Read [Contributing to Wikiphant](CONTRIBUTING.md).

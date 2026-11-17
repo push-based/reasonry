@@ -3,11 +3,11 @@
 The Wikiphant plugin packages the procedures that run a Wikiphant knowledge base: 6 skills, with the
 briefs they hand to subagents. Claude Code installs Wikiphant as a plugin, and the plugin starts the
 Wikiphant Keeper server itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro
-install it with the `wikiphant` command, which copies the skills and registers the server in each
+install it with the `wikiphant-skills` command, which copies the skills and registers the server in each
 harness's own file.
 
-The plugin works with Wikiphant engine major version 4. The plugin starts the server with
-`npx -y @wikiphant/cli@4 serve`, and npx prefers a matching engine the project already installed.
+The plugin works with Wikiphant engine major version 1. The plugin starts the server with
+`npx -y @wikiphant/cli@1 serve`, and npx prefers a matching engine the project already installed.
 
 ## Install for Claude Code
 
@@ -26,18 +26,15 @@ Skills run as `/wikiphant:SKILL_NAME`, such as `/wikiphant:maintain-source`.
 
 ## Install for other harnesses
 
-The `wikiphant-skills install` command writes project files for one or more harnesses. Run it from a
-clone of this repository, and replace `PROJECT_DIR` with the knowledge-base workspace:
+The `wikiphant-skills install` command writes project files for one or more harnesses. Replace
+`PROJECT_DIR` with the knowledge-base workspace:
 
 ```bash
-node plugins/wikiphant/bin/wikiphant-skills.mjs install --target codex,copilot --dir PROJECT_DIR
+npx -y @push-based/wikiphant-skills install --target codex,copilot --dir PROJECT_DIR
 ```
 
-After the package is on npm, the same command runs without a clone:
-
-```bash
-npx @push-based/wikiphant install --target codex --dir PROJECT_DIR
-```
+In a clone of this repository, the same command is
+`node plugins/wikiphant/bin/wikiphant-skills.mjs install`.
 
 If the folder has no `wikiphant.config.json`, the command starts a workspace there with `wikiphant
 init`. To preview the files without writing them, add `--dry-run`. To update an installation, run

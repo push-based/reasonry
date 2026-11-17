@@ -66,9 +66,9 @@ written; this check proves the harness reads them.
 To prepare a workspace for the check, follow these steps:
 
 1. Create an empty folder outside this repository and initialize git in it.
-2. Optional: Before the first release of `@wikiphant/cli`, `npx` can't fetch the engine. To give
-   the folder this repository's engine, follow
-   [Make the engine available](docs/how-to/install-wikiphant.md#make-the-engine-available).
+2. Optional: To check the engine of this repository and not the release on npm, link it into the
+   folder: follow
+   [Use this repository's engine in another folder](#use-this-repositorys-engine-in-another-folder).
 3. Install Wikiphant for the harness. Replace `TARGET` with `codex`, `copilot`, `cursor`, `gemini`,
    `opencode`, or `kiro`, and `PROJECT_DIR` with the folder:
 
@@ -141,6 +141,43 @@ and git ignores it. To build it, run this command in `evals/workspace/`:
 node ../../packages/cli/bin/wikiphant.js graph build
 ```
 
+### Use this repository's engine in another folder
+
+`npx -y @wikiphant/cli@1` runs the engine that a folder has in `node_modules`, and fetches the
+release from npm only when the folder has none. To run your working copy of the engine in a
+workspace outside this repository, link it into that workspace. Replace `WIKIPHANT_DIR` with the
+absolute path of this repository:
+
+1. In this repository, build the engine:
+
+   ```bash
+   pnpm install
+   ```
+
+2. In the workspace's folder, create the folders that npx reads:
+
+   ```bash
+   mkdir -p node_modules/@wikiphant node_modules/.bin
+   ```
+
+3. Link the engine package:
+
+   ```bash
+   ln -s WIKIPHANT_DIR/packages/cli node_modules/@wikiphant/cli
+   ```
+
+4. Link the `wikiphant` command:
+
+   ```bash
+   ln -s ../@wikiphant/cli/bin/wikiphant.js node_modules/.bin/wikiphant
+   ```
+
+5. Add `node_modules/` to the workspace's `.gitignore` file, so that git doesn't track the links.
+
+The link works while the version in `packages/cli/package.json` has the major version that the
+command names. After a change to the engine, run `pnpm install` again, and restart the
+`wikiphant-keeper` server, because a running server keeps the earlier build.
+
 ### Use the eval workspace
 
 `evals/workspace/` is a Wikiphant workspace, so you can run the skills against the eval corpus
@@ -150,21 +187,12 @@ there. These files in `evals/workspace/` wire it together:
 | --- | --- | --- |
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @wikiphant/cli@4 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
+| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @wikiphant/cli@1 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
 | `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
 An installed plugin is a cached copy. While you edit `plugins/wikiphant/`, start Claude Code with
 `--plugin-dir ../../plugins/wikiphant` to load the working copy instead.
-
-### Engine origin
-
-The engine came from kb-template `main` at commit `b82ffdc` (2026-11-03). This repository is the
-source of the engine since then: change the engine here, not in kb-template. kb-template's
-`visualization/`, `scripts/viz.ts`, and `scripts/build-viz-meta.mjs` became the `wikiphant viz`
-command: the pages are in `packages/cli/viz/` and the server is
-`packages/cli/src/commands/viz.ts`. To run it, enter `wikiphant viz [--port=<n>]` in a workspace
-and open the URL it prints.
 
 ## Run the evals
 
@@ -238,7 +266,7 @@ release groups in `nx.json`:
 | Group | Packages | Version | Tag |
 | --- | --- | --- | --- |
 | `engine` | `@wikiphant/core`, `@wikiphant/host`, `@wikiphant/mcp`, and `@wikiphant/cli` | One version that the 4 packages share | `PACKAGE_NAME@X.Y.Z` for each package |
-| `plugin` | `@push-based/wikiphant` | Its own version, in `plugins/wikiphant/package.json` and in `plugins/wikiphant/.claude-plugin/plugin.json` | `wikiphant--vX.Y.Z`, the tag that `claude plugin tag` creates |
+| `plugin` | `@push-based/wikiphant-skills` | Its own version, in `plugins/wikiphant/package.json` and in `plugins/wikiphant/.claude-plugin/plugin.json` | `wikiphant--vX.Y.Z`, the tag that `claude plugin tag` creates |
 
 A commit counts toward a group when the commit changes a file in one of the group's packages. A
 `feat` commit raises the minor version, a `fix` commit raises the patch version, and a breaking
@@ -268,7 +296,7 @@ environment. The **Publish** workflow needs no npm token: each package on npm na
 [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 Consumers pick up a release with their own tools. The plugin starts the engine as
-`@wikiphant/cli@4`, so an engine release within that major version needs no plugin release. Claude
+`@wikiphant/cli@1`, so an engine release within that major version needs no plugin release. Claude
 Code keeps a cached copy of each installed plugin version and replaces the copy only when the
 version changes. To pick up a plugin release in Claude Code, run
 `claude plugin marketplace update wikiphant`, and then run `claude plugin update wikiphant@wikiphant`. In

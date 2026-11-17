@@ -51,7 +51,7 @@ This example makes the check fail for a decision that names no reviewing team.
 3. Run the check:
 
    ```bash
-   npx -y @wikiphant/cli@4 check
+   npx -y @wikiphant/cli@1 check
    ```
 
    Each document that breaks the rule appears as an error that contains `hook validate`. The
@@ -68,7 +68,7 @@ This example makes the check fail for a decision that names no reviewing team.
    the check reports the graph as `tracked, stale` until you rebuild it:
 
    ```bash
-   npx -y @wikiphant/cli@4 graph build
+   npx -y @wikiphant/cli@1 graph build
    ```
 
    The command confirms that it loaded the module:

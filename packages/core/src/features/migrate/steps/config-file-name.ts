@@ -1,8 +1,8 @@
 /**
  * Step `config-file-name`: the workspace configuration is wikiphant.config.json.
  *
- * Before engine version 4 the file was docs-mcp.config.json, or .docs-mcp.json as the
- * hidden form. The step runs first, so that every later step reads one name.
+ * In docs-mcp, the engine's earlier name, the file was docs-mcp.config.json, or
+ * .docs-mcp.json as the hidden form. The step runs first, so that every later step reads one name.
  */
 import type { MigrationStep } from "../run.js";
 

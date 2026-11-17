@@ -1,6 +1,6 @@
 {
   "name": "@wikiphant/test-utils",
-  "version": "4.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "TempWorkspace: a real workspace in a temp directory and an engine over it, for tests. Source-only, never built or shipped.",
   "license": "MIT",

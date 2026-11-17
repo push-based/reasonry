@@ -15,7 +15,6 @@ differ from the examples on this page. The kinds of document, their IDs, and the
 Make sure that you have the following:
 
 - Claude Code, git, and Node.js 22.18 or later.
-- Access to the `push-based/wikiphant` repository on GitHub.
 
 ## Create the knowledge base
 
@@ -34,13 +33,10 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
    mkdir team-kb && cd team-kb && git init
    ```
 
-3. Before the first release of `@wikiphant/cli` on npm, link the engine into the folder: follow
-   [Make the engine available](../how-to/install-wikiphant.md#make-the-engine-available). After that
-   release, skip this step.
-4. Create the knowledge base:
+3. Create the knowledge base:
 
    ```bash
-   npx -y @wikiphant/cli@4 init
+   npx -y @wikiphant/cli@1 init
    ```
 
    The command lists the files that it wrote:
@@ -59,19 +55,19 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
      wrote  wiki/index.md
    ```
 
-5. Install the plugin for this folder:
+4. Install the plugin for this folder:
 
    ```bash
    claude plugin install wikiphant@wikiphant --scope project
    ```
 
-6. Start Claude Code in the folder:
+5. Start Claude Code in the folder:
 
    ```bash
    claude
    ```
 
-7. Ask the agent which initiatives the knowledge base has. The agent answers that there are none.
+6. Ask the agent which initiatives the knowledge base has. The agent answers that there are none.
    This answer shows that the plugin reaches the engine, and that the engine reads your folder.
 
 ## Start an initiative
@@ -208,7 +204,7 @@ The engine checks the whole knowledge base in one command.
 1. In a terminal, in the knowledge base's folder, run the check:
 
    ```bash
-   npx -y @wikiphant/cli@4 check
+   npx -y @wikiphant/cli@1 check
    ```
 
    The command prints one line for each area, and ends with `PASSED`:

@@ -1,10 +1,12 @@
-# Migrate a knowledge base to Wikiphant engine 4
+# Migrate a knowledge base from docs-mcp
 
-Wikiphant engine 4 reads a configuration file, type names, and document IDs that differ from those
-of engine 3, which was named docs-mcp. Earlier engines also differ in the folder layout, the
-statuses, and the wiki format. The `wikiphant migrate` command rewrites a knowledge base from any
-earlier engine to match, and keeps its documents. The `migrate-initiative` skill runs the command
-with you.
+docs-mcp is the earlier name of the Wikiphant engine. A knowledge base that docs-mcp read has a
+configuration file, type names, and document IDs that differ from the ones that Wikiphant reads. A
+knowledge base from before docs-mcp 3 also differs in the folder layout, the statuses, and the wiki
+format. The `wikiphant migrate` command rewrites a knowledge base from any docs-mcp version to
+match, and keeps its documents. The `migrate-initiative` skill runs the command with you.
+
+A knowledge base that you created with Wikiphant needs no migration.
 
 Migrate when one of these applies:
 
@@ -17,16 +19,16 @@ Migrate when one of these applies:
 - The knowledge base carries its own copy of an engine, or skills from before Wikiphant.
 - You want to move one initiative from an earlier knowledge base into a current one.
 
-## What engine 4 changes
+## What the migration changes
 
-The following table lists what the migration changes in a knowledge base that engine 3 read:
+The following table lists what the migration changes in a knowledge base that docs-mcp 3 read:
 
-| What | Engine 3 | Engine 4 |
+| What | docs-mcp 3 | Wikiphant |
 | --- | --- | --- |
 | Configuration file | `docs-mcp.config.json` | `wikiphant.config.json`, with `version: 2` |
 | Decision type | `adr`, label ADR, IDs such as `ADR-VT-0001` | `decision`, label Decision, IDs such as `DEC-VT-0001` |
 | Open question type | `rfc`, label RFC, IDs such as `RFC-VT-0001`, folder `proposals/` | `question`, label Question, IDs such as `Q-VT-0001`, folder `questions/` |
-| Engine command | `npx -y @docs-mcp/cli@3 COMMAND` | `npx -y @wikiphant/cli@4 COMMAND` |
+| Engine command | `npx -y @docs-mcp/cli@3 COMMAND` | `npx -y @wikiphant/cli@1 COMMAND` |
 
 The evidence type keeps its name and its IDs, such as `EVID-VT-0001`. The statuses don't change.
 
@@ -87,13 +89,13 @@ folder:
 1. Run the dry run. The command writes nothing, and exits with code `3` while questions remain:
 
    ```bash
-   npx -y @wikiphant/cli@4 migrate .
+   npx -y @wikiphant/cli@1 migrate .
    ```
 
    The report has one block for each step of the migration. A line that starts with `write`,
    `move`, or `delete` is a planned change, and a line that starts with `ask` is a question. The
    following excerpt comes from a run on Wikiphant's test knowledge base in a layout from before
-   engine 3. The excerpt is shortened. A question about a document names the ID that the document
+   docs-mcp 3. The excerpt is shortened. A question about a document names the ID that the document
    has when the step runs, which is the earlier ID:
 
    ```text
@@ -139,13 +141,13 @@ folder:
    `ANSWERS_FILE` with the path of your file:
 
    ```bash
-   npx -y @wikiphant/cli@4 migrate . --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@1 migrate . --answers ANSWERS_FILE
    ```
 
 4. Apply the migration:
 
    ```bash
-   npx -y @wikiphant/cli@4 migrate . --execute --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@1 migrate . --execute --answers ANSWERS_FILE
    ```
 
 5. Run the dry run one more time with the same answers. The command reports that nothing is left:
@@ -159,13 +161,13 @@ folder:
 6. Rebuild the graph:
 
    ```bash
-   npx -y @wikiphant/cli@4 graph build
+   npx -y @wikiphant/cli@1 graph build
    ```
 
 7. Check the knowledge base, and fix the errors that the migration caused:
 
    ```bash
-   npx -y @wikiphant/cli@4 check
+   npx -y @wikiphant/cli@1 check
    ```
 
 8. Commit the migration as a separate commit. Put the content of the answers file in the commit
@@ -205,7 +207,7 @@ migration commit:
   that shares a name with a Wikiphant skill, such as `maintain-source`, can load in place of the
   Wikiphant one.
 - **Pre-commit hook and CI.** A hook or a CI job that runs the earlier engine rejects the migrated
-  documents. Replace each `@docs-mcp/cli@3` with `@wikiphant/cli@4`: see
+  documents. Replace each `@docs-mcp/cli@3` with `@wikiphant/cli@1`: see
   [Add a pre-commit hook](check-a-knowledge-base.md#add-a-pre-commit-hook).
 - **Tool permissions.** In Claude Code, the plugin's tools have the prefix
   `mcp__plugin_wikiphant_wikiphant-keeper__`. Update each allowlist that names the earlier prefix,

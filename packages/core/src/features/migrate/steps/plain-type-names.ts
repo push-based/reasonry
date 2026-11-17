@@ -1,7 +1,7 @@
 /**
  * Step `plain-type-names`: the decision and question types carry plain names.
  *
- * | Before engine version 4 | Since |
+ * | In docs-mcp | In Wikiphant |
  * | --- | --- |
  * | type `adr`, label ADR, IDs `ADR-VT-0001` | type `decision`, label Decision, IDs `DEC-VT-0001` |
  * | type `rfc`, label RFC, IDs `RFC-VT-0001`, folder `proposals/` | type `question`, label Question, IDs `Q-VT-0001`, folder `questions/` |
@@ -192,9 +192,10 @@ export const plainTypeNames: MigrationStep = {
       [
         "# Renamed document IDs",
         "",
-        "Engine version 4 renamed the ID starts of the decision and question types. The following table",
-        "lists each earlier ID, the ID that replaced it, and the document's file. To find a document from",
-        "a reference written before the migration, search this file for the earlier ID.",
+        "The migration from docs-mcp to Wikiphant renamed the ID starts of the decision and question",
+        "types. The following table lists each earlier ID, the ID that replaced it, and the document's",
+        "file. To find a document from a reference written before the migration, search this file for",
+        "the earlier ID.",
         "",
         "| Earlier ID | ID | File |",
         "| --- | --- | --- |",

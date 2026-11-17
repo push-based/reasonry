@@ -2,8 +2,8 @@
 
 Wikiphant has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
 skills. The Wikiphant engine checks the files and serves them to the tool. The plugin starts the
-engine, and your tool lists it as the `wikiphant-keeper` server. This guide installs the plugin,
-makes the engine available, and updates both.
+engine, and your tool lists it as the `wikiphant-keeper` server. This guide installs both parts,
+checks them, updates them, and removes them.
 
 ## Before you begin
 
@@ -13,13 +13,9 @@ Make sure that you have the following:
 - git.
 - Claude Code, or another AI coding tool that Wikiphant supports: Codex, GitHub Copilot, Cursor,
   Gemini CLI, OpenCode, or Kiro.
-- Access to the `push-based/wikiphant` repository on GitHub. Claude Code reads the plugin from that
-  repository with your git credentials.
-- pnpm 11, only if you build the engine from a clone.
 
 The commands in this documentation use a POSIX shell, and they are tested on macOS. On Windows,
-run Wikiphant in Windows Subsystem for Linux (WSL). The steps that link the engine and that register
-the Reader server aren't tested in PowerShell or in the Windows command prompt.
+run Wikiphant in Windows Subsystem for Linux (WSL).
 
 ## Install the plugin in Claude Code
 
@@ -49,61 +45,29 @@ the `wikiphant-skills` command copies the skills into the knowledge base's folde
 `wikiphant-keeper` server in the tool's own configuration file. For the steps, see
 [Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
 
-## Make the engine available
+## How the plugin starts the engine
 
-The plugin starts the engine with `npx -y @wikiphant/cli@4 serve` in the knowledge base's folder.
-If the folder already has an engine of major version 4, npx runs that engine. If the folder has
-none, npx fetches the package from npm.
+You don't install the engine. The plugin starts it with `npx -y @wikiphant/cli@1 serve` in the
+knowledge base's folder, and npx fetches the package from npm. The commands in this documentation
+start the engine the same way, such as `npx -y @wikiphant/cli@1 check`.
 
-Before the first release of `@wikiphant/cli` on npm, npx can't fetch the engine, and the command
-ends with a `404` error. To run the engine from a clone of the Wikiphant repository, follow these
-steps:
+If the folder has an engine of major version 1 in its `node_modules` folder, npx runs that engine
+and fetches nothing. To choose the engine release yourself, install the package in the knowledge
+base's folder:
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/push-based/wikiphant.git
-   ```
-
-2. In the clone, install the dependencies. The command also builds the engine:
-
-   ```bash
-   pnpm install
-   ```
-
-3. In the knowledge base's folder, create the folders that npx reads:
-
-   ```bash
-   mkdir -p node_modules/@wikiphant node_modules/.bin
-   ```
-
-4. Link the engine package. Replace `WIKIPHANT_DIR` with the absolute path of the clone:
-
-   ```bash
-   ln -s WIKIPHANT_DIR/packages/cli node_modules/@wikiphant/cli
-   ```
-
-5. Link the `wikiphant` command:
-
-   ```bash
-   ln -s ../@wikiphant/cli/bin/wikiphant.js node_modules/.bin/wikiphant
-   ```
-
-6. Add `node_modules/` to the knowledge base's `.gitignore` file, so that git doesn't track the
-   links.
-
-The links point to the clone, so every knowledge base that you link runs the same engine. Repeat
-steps 3 to 6 in each knowledge base.
+```bash
+npm install --save-dev @wikiphant/cli@1
+```
 
 ## Check the installation
 
 Check the engine first, and then the connection from your AI coding tool:
 
 1. In the knowledge base's folder, print the engine's version. The command prints a version that
-   starts with `4`, such as `4.0.0`:
+   starts with `1`, such as `1.0.0`:
 
    ```bash
-   npx -y @wikiphant/cli@4 --version
+   npx -y @wikiphant/cli@1 --version
    ```
 
 2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which
@@ -128,22 +92,24 @@ claude plugin marketplace update wikiphant
 claude plugin update wikiphant@wikiphant
 ```
 
-To update Wikiphant in another AI coding tool, run `wikiphant-skills install` again. The command
-replaces the skills and the server entry that it wrote earlier, and keeps every other entry in a
-shared file.
+To update Wikiphant in another AI coding tool, run the `install` command of
+[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md) again. The command replaces
+the skills and the server entry that it wrote earlier, and keeps every other entry in a shared
+file.
 
-To update an engine that you linked from a clone, pull the clone and build the engine again. Then
+To update an engine that you installed in the knowledge base's folder, update the package. Then
 restart the `wikiphant-keeper` server in your AI coding tool, because a running server keeps the
-earlier build:
+earlier release:
 
 ```bash
-git pull && pnpm install
+npm update @wikiphant/cli
 ```
 
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
-by its major version. A major version can also change the configuration that the engine reads, so
-run the migration afterward: see [Migrate a knowledge base to Wikiphant engine
-4](migrate-a-knowledge-base.md). The same steps apply to every later major version.
+by its major version. A major version can also change the configuration that the engine reads. The
+engine then refuses the knowledge base and names the command that brings it up to date,
+`wikiphant migrate`: see
+[The wikiphant command](../reference/commands-and-tools.md#the-wikiphant-command).
 
 ## Remove Wikiphant
 
@@ -168,9 +134,8 @@ folders that the command copied to `.agents/skills/`, or to `.kiro/skills/` for 
 `wikiphant-keeper` entry from the tool's configuration file. For the file of each tool, see [Install
 Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant-for-the-harness).
 
-To remove an engine that you linked from a clone, delete the two links in the knowledge base's
-folder:
+To remove an engine that you installed in the knowledge base's folder, uninstall the package:
 
 ```bash
-rm node_modules/@wikiphant/cli node_modules/.bin/wikiphant
+npm uninstall @wikiphant/cli
 ```

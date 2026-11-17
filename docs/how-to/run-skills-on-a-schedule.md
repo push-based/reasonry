@@ -19,9 +19,8 @@ gate reports its findings and leaves the decision as a draft.
 
 Make sure that the machine that runs the schedule has the following:
 
-- Claude Code and a clone of the Wikiphant repository. The run loads the plugin from the clone.
-- The engine, reachable from the knowledge base's folder: see
-  [Make the engine available](install-wikiphant.md#make-the-engine-available).
+- Claude Code, and Node.js 22.18 or later.
+- A clone of the Wikiphant repository. The run loads the plugin from the clone.
 
 ## Write the prompt
 
@@ -87,7 +86,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @wikiphant/cli@4 graph build
+  npx -y @wikiphant/cli@1 graph build
   ```
 
 ## Check what the run did

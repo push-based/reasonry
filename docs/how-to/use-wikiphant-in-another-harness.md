@@ -10,17 +10,13 @@ the check at the end of this guide to see whether your harness reads what the co
 
 ## Install Wikiphant for the harness
 
-The `wikiphant-skills` command runs from a clone of the Wikiphant repository. In these steps,
-replace `WIKIPHANT_DIR` with the path of the clone.
+The `wikiphant-skills` command installs Wikiphant for a harness. Run it with npx:
 
-1. In the knowledge base's folder, make the engine available: see
-   [Make the engine available](install-wikiphant.md#make-the-engine-available). The first two steps
-   of that section create the clone.
-2. List the harnesses that the command supports. Each line starts with the name of a target, and
+1. List the harnesses that the command supports. Each line starts with the name of a target, and
    names the files that the target gets:
 
    ```bash
-   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs targets
+   npx -y @push-based/wikiphant-skills targets
    ```
 
    ```text
@@ -32,11 +28,11 @@ replace `WIKIPHANT_DIR` with the path of the clone.
    kiro      skills in .kiro/skills, server in .kiro/settings/mcp.json
    ```
 
-3. In the knowledge base's folder, install Wikiphant. Replace `TARGET` with the name of your target,
+2. In the knowledge base's folder, install Wikiphant. Replace `TARGET` with the name of your target,
    or with several names separated by commas:
 
    ```bash
-   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs install --target TARGET
+   npx -y @push-based/wikiphant-skills install --target TARGET
    ```
 
    The command lists what it wrote. For the `codex` target, the list looks like this:
@@ -59,7 +55,7 @@ each file, see
 [Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
 plugin README.
 
-To update Wikiphant, pull the clone and run the `install` command again. The command replaces the
+To update Wikiphant, run the `install` command again. The command replaces the
 skills and the `wikiphant-keeper` entry that it wrote earlier, and keeps every other entry in the
 file.
 

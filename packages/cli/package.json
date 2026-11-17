@@ -1,6 +1,6 @@
 {
   "name": "@wikiphant/cli",
-  "version": "4.0.0",
+  "version": "1.0.0",
   "description": "The Wikiphant command: serve, check, validate, graph, upsert, viz",
   "keywords": [
     "decision",

@@ -18,7 +18,7 @@ After each change to the `wikiphant.config.json` file, do the following:
 1. Confirm that the engine accepts the file:
 
    ```bash
-   npx -y @wikiphant/cli@4 compile
+   npx -y @wikiphant/cli@1 compile
    ```
 
    The command prints the configuration as JSON. If the file has an error, the command prints the
@@ -34,7 +34,7 @@ After each change to the `wikiphant.config.json` file, do the following:
 2. Run the check, because a change to the configuration can make existing documents invalid:
 
    ```bash
-   npx -y @wikiphant/cli@4 check
+   npx -y @wikiphant/cli@1 check
    ```
 
 3. Restart the `wikiphant-keeper` server in your AI coding tool. A server that is running keeps the
@@ -117,7 +117,7 @@ warnings and doesn't list them. To list them after you add a required heading, v
 documents:
 
 ```bash
-npx -y @wikiphant/cli@4 validate --target=source
+npx -y @wikiphant/cli@1 validate --target=source
 ```
 
 The following output, shortened, comes from a workspace that added `Rollback` to the required
@@ -235,8 +235,8 @@ hook module to the initiative: see [Add a hook to an initiative](add-a-hook-to-a
 Your values stay in your files, and an engine release doesn't change them. If a major version
 changes the shape of the configuration, `wikiphant migrate` converts your file and asks about
 anything that it can't convert: see
-[Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md).
+[Migrate a knowledge base from docs-mcp](migrate-a-knowledge-base.md).
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with the preset. To get a copy of the preset, run
-`npx -y @wikiphant/cli@4 init` in an empty folder.
+`npx -y @wikiphant/cli@1 init` in an empty folder.

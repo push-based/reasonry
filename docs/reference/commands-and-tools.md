@@ -2,13 +2,13 @@
 
 This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the
 plugin, and the tools of the two MCP servers. The engine's own help is the authority for the
-commands: `npx -y @wikiphant/cli@4 --help` prints every command with its options, and `COMMAND
+commands: `npx -y @wikiphant/cli@1 --help` prints every command with its options, and `COMMAND
 --help` prints one command.
 
-## The Wikiphant command
+## The wikiphant command
 
-Run the command in the workspace's root as `npx -y @wikiphant/cli@4 COMMAND`. The command needs
-Node.js 22.18 or later. The following output is the help of version 4.0.0:
+Run the command in the workspace's root as `npx -y @wikiphant/cli@1 COMMAND`. The command needs
+Node.js 22.18 or later. The following output is the help of version 1.0.0:
 
 ```text
 usage: wikiphant <command> [options]
@@ -60,15 +60,13 @@ The command exits with one of these codes:
 ## The wikiphant-skills command
 
 The `wikiphant-skills` command installs the skills and registers the server for a harness other than
-Claude Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the
-Wikiphant repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs`. It has
-these forms:
+Claude Code. Run it as `npx -y @push-based/wikiphant-skills COMMAND`. It has these forms:
 
 - `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the
   skills into the project, registers the `wikiphant-keeper` server in the harness's own file, and
   starts a workspace if the project has none. `--dry-run` shows the files without writing them.
 - `wikiphant-skills targets`: Lists the harnesses that the command supports.
-- `wikiphant --self-test`: Installs every target two times into a temporary folder and checks the
+- `wikiphant-skills --self-test`: Installs every target two times into a temporary folder and checks the
   result.
 
 For the files that each harness gets, see
@@ -206,7 +204,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @wikiphant/cli@4 upsert --spec=REQUEST_FILE
+npx -y @wikiphant/cli@1 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document

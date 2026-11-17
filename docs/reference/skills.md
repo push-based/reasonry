@@ -42,8 +42,7 @@ what you get.
 - `research-topic`: [Research a topic](../how-to/research-a-topic.md).
 - `sweep-corpus`: [Run a review pass](../how-to/run-a-review-pass.md).
 - `maintain-knowledge`: [Maintain the wiki](../how-to/maintain-the-wiki.md).
-- `migrate-initiative`: [Migrate a knowledge base to Wikiphant engine
-  4](../how-to/migrate-a-knowledge-base.md).
+- `migrate-initiative`: [Migrate a knowledge base from docs-mcp](../how-to/migrate-a-knowledge-base.md).
 
 ## How a skill asks for your decision
 
