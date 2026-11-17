@@ -1,0 +1,180 @@
+/*
+ * The PushBased design system, applied to the Docusaurus theme. The values are the tokens of
+ * push-based.io: the violet primary scale, the slate neutral scale, Geist, and the 8px radius.
+ * The design system defines a light theme only. The dark theme here uses the same tokens on the
+ * system's inverse surface, neutral 900.
+ */
+
+/* The theme sets its dark values on html[data-theme="dark"], so these rules name html too. */
+html:root {
+  --pb-primary-25: #fbfaff;
+  --pb-primary-50: #f5f3ff;
+  --pb-primary-100: #ece9fe;
+  --pb-primary-200: #ddd6fe;
+  --pb-primary-300: #c3b5fd;
+  --pb-primary-400: #a48afb;
+  --pb-primary-500: #875bf7;
+  --pb-primary-600: #7839ee;
+  --pb-primary-700: #6927da;
+  --pb-primary-800: #5720b7;
+  --pb-primary-900: #491c96;
+  --pb-primary-950: #2e125e;
+  --pb-neutral-25: #fcfcfd;
+  --pb-neutral-50: #f8fafc;
+  --pb-neutral-100: #eef2f6;
+  --pb-neutral-200: #e3e8ef;
+  --pb-neutral-300: #cdd5df;
+  --pb-neutral-400: #9aa4b2;
+  --pb-neutral-500: #697586;
+  --pb-neutral-700: #364152;
+  --pb-neutral-800: #202939;
+  --pb-neutral-900: #121926;
+  --pb-neutral-950: #0d121c;
+  --pb-focus-ring: 0 0 0 4px #9e77ed3d;
+
+  /* Violet is the action color. Links hold small text, so they use step 600: 5.8:1 on white. */
+  --ifm-color-primary: var(--pb-primary-600);
+  --ifm-color-primary-dark: var(--pb-primary-700);
+  --ifm-color-primary-darker: var(--pb-primary-800);
+  --ifm-color-primary-darkest: var(--pb-primary-900);
+  --ifm-color-primary-light: var(--pb-primary-500);
+  --ifm-color-primary-lighter: var(--pb-primary-400);
+  --ifm-color-primary-lightest: var(--pb-primary-300);
+
+  --pb-surface: #ffffff;
+  --pb-surface-subtle: var(--pb-neutral-50);
+  --pb-border: var(--pb-neutral-100);
+  --pb-border-strong: var(--pb-neutral-200);
+  --pb-text: var(--pb-neutral-700);
+  --pb-text-heading: var(--pb-neutral-900);
+  --pb-text-muted: var(--pb-neutral-500);
+  --pb-active-background: var(--pb-primary-50);
+  --pb-active-text: var(--pb-primary-700);
+  --pb-code-block-background: var(--pb-neutral-900);
+  --pb-code-block-border: var(--pb-neutral-900);
+
+  --ifm-background-color: var(--pb-surface);
+  --ifm-background-surface-color: var(--pb-surface);
+  --ifm-font-color-base: var(--pb-text);
+  --ifm-heading-color: var(--pb-text-heading);
+  --ifm-color-content-secondary: var(--pb-text-muted);
+
+  --ifm-font-family-base: Geist, "Geist Fallback", system-ui, -apple-system, sans-serif;
+  --ifm-font-family-monospace: "Geist Mono", ui-monospace, monospace;
+  --ifm-heading-font-weight: 600;
+  --ifm-font-weight-bold: 600;
+  --ifm-line-height-base: 1.5;
+
+  --ifm-global-radius: 0.5rem;
+  --ifm-code-border-radius: 0.25rem;
+  --ifm-code-background: var(--pb-surface-subtle);
+  --ifm-code-font-size: 0.875em;
+
+  --ifm-link-color: var(--ifm-color-primary);
+  --ifm-link-hover-color: var(--ifm-color-primary-dark);
+  --ifm-navbar-shadow: 0 1px 0 0 var(--pb-border);
+  --ifm-navbar-link-hover-color: var(--ifm-color-primary);
+  --ifm-toc-border-color: var(--pb-border);
+  --ifm-toc-link-color: var(--pb-text-muted);
+  --ifm-hr-background-color: var(--pb-border);
+  --ifm-table-border-color: var(--pb-border-strong);
+  --ifm-table-head-background: var(--pb-surface-subtle);
+  --ifm-table-stripe-background: transparent;
+  --ifm-menu-color: var(--pb-text);
+  --ifm-menu-color-active: var(--pb-active-text);
+  --ifm-menu-color-background-active: var(--pb-active-background);
+  --ifm-menu-color-background-hover: var(--pb-surface-subtle);
+  --ifm-breadcrumb-color-active: var(--pb-active-text);
+  --ifm-breadcrumb-item-background-active: var(--pb-active-background);
+}
+
+html[data-theme="dark"] {
+  /* Violet step 400 on neutral 900 is 6.4:1. */
+  --ifm-color-primary: var(--pb-primary-400);
+  --ifm-color-primary-dark: var(--pb-primary-500);
+  --ifm-color-primary-darker: var(--pb-primary-600);
+  --ifm-color-primary-darkest: var(--pb-primary-700);
+  --ifm-color-primary-light: var(--pb-primary-300);
+  --ifm-color-primary-lighter: var(--pb-primary-200);
+  --ifm-color-primary-lightest: var(--pb-primary-100);
+
+  --pb-surface: var(--pb-neutral-900);
+  --pb-surface-subtle: var(--pb-neutral-800);
+  --pb-border: var(--pb-neutral-800);
+  --pb-border-strong: var(--pb-neutral-700);
+  --pb-text: var(--pb-neutral-200);
+  --pb-text-heading: var(--pb-neutral-50);
+  --pb-text-muted: var(--pb-neutral-400);
+  --pb-active-background: var(--pb-primary-950);
+  --pb-active-text: var(--pb-primary-200);
+  --pb-code-block-background: var(--pb-neutral-950);
+  --pb-code-block-border: var(--pb-neutral-800);
+
+  --ifm-background-color: var(--pb-surface);
+  --ifm-background-surface-color: var(--pb-surface);
+  --ifm-code-background: var(--pb-surface-subtle);
+  --ifm-link-hover-color: var(--ifm-color-primary-light);
+}
+
+/* The type scale of the site: 36/40 for the page title, 24/32 for a section, 20/28 below it. */
+.markdown {
+  --ifm-h1-font-size: 2.25rem;
+  --ifm-h2-font-size: 1.5rem;
+  --ifm-h3-font-size: 1.25rem;
+  --ifm-h4-font-size: 1rem;
+}
+
+.markdown h1:first-child {
+  --ifm-h1-font-size: 2.25rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.02em;
+}
+
+.markdown h2 {
+  line-height: 2rem;
+}
+
+.markdown h3 {
+  font-weight: 500;
+  line-height: 1.75rem;
+}
+
+/* Depth is light: a 1px border, not a shadow. */
+.markdown code {
+  border: 1px solid var(--pb-border);
+}
+
+.theme-code-block {
+  --prism-background-color: var(--pb-code-block-background) !important;
+  border: 1px solid var(--pb-code-block-border);
+  box-shadow: none;
+}
+
+.theme-code-block code {
+  border: 0;
+}
+
+.navbar__title {
+  font-weight: 600;
+}
+
+.navbar__logo {
+  height: 2rem;
+}
+
+.menu__list-item-collapsible .menu__link {
+  font-weight: 500;
+}
+
+.table-of-contents__link--active {
+  color: var(--pb-active-text);
+  font-weight: 500;
+}
+
+/* The focus ring of the site: a 4px violet halo. */
+a:focus-visible,
+button:focus-visible {
+  border-radius: 0.25rem;
+  box-shadow: var(--pb-focus-ring);
+  outline: none;
+}

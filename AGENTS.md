@@ -74,6 +74,9 @@ owns it: it doesn't restate the skill. The exception is
 reason for each step. If a change alters what a page describes, such as a command, a tool, a
 skill's mode or steps, or the preset, update the page in the same commit.
 
+`website/` renders `docs/` as a Docusaurus site and holds no content of its own. If you add,
+rename, or remove a page, update the list in `docs/README.md`: the site's sidebar follows it.
+
 ## Architecture
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes how the engine, the plugin, and a workspace divide the

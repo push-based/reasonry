@@ -197,6 +197,37 @@ to `CASE.changes`, which stays empty for a correct run. Score the answers by han
 step or brief its prompt names. The answer key sits outside the workspace so that no agent reads
 it during a run.
 
+## Preview the documentation site
+
+The `website/` folder holds a [Docusaurus](https://docusaurus.io/) site that renders the Markdown
+files in `docs/` in place. The site has no content of its own:
+
+- The sidebar follows the order of the pages in `docs/README.md`.
+- A link from a page to a file outside `docs/`, such as a skill, points to that file on GitHub.
+- The look follows the PushBased design system. `website/src/css/custom.css` holds its colors,
+  type, and radius, and maps them to the theme's variables.
+
+The site installs apart from the engine's workspace, with its own lockfile. To preview the site
+while you edit a page, run these commands:
+
+```bash
+cd website && pnpm install
+```
+
+```bash
+pnpm start
+```
+
+To check the pages, build the site. The build fails on a broken link or a broken heading anchor:
+
+```bash
+pnpm build
+```
+
+No workflow builds or publishes the site. The `url` and `baseUrl` values in
+`website/docusaurus.config.js` name the address on GitHub Pages: change them if the site is
+published elsewhere.
+
 ## Release the engine and the plugin
 
 Two GitHub Actions workflows release the engine and the plugin with `nx release`. Nx derives each

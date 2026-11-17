@@ -173,7 +173,8 @@ The repository has three parts:
   `bin/kb-kit.mjs` is the installer for other harnesses, and `.mcp.json` starts the engine.
 - `evals/workspace/`: a knowledge base with a fictional corpus that the evals run in.
 
-`docs/` holds the documentation for people who use kb-kit. The marketplace file
+`docs/` holds the documentation for people who use kb-kit, and `website/` renders it as a
+Docusaurus site. The marketplace file
 `.claude-plugin/marketplace.json` lists the plugin. To change the engine or the plugin, see
 [`CONTRIBUTING.md`](CONTRIBUTING.md). For how the engine, the plugin, and a workspace divide the
 work, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
