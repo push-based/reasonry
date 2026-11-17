@@ -242,13 +242,11 @@ the agent proposes, you approve, the agent writes, and the engine checks.
 
 ## Next steps
 
-Continue with the guide for your next task:
+Continue with the next tutorial, or with the guide for your task:
 
-- To add more material, see [Add raw material](../how-to/add-raw-material.md).
-- To settle the open question, see [Research a topic](../how-to/research-a-topic.md).
-- To let an agent in another repository read the knowledge base, see
-  [Connect a consumer repository](../how-to/connect-a-consumer-repository.md).
-- To keep the knowledge base correct as it grows, see
-  [Run a review pass](../how-to/run-a-review-pass.md).
+- To give the decision to readers outside the team, follow
+  [Share the knowledge base](share-the-knowledge-base.md).
+- To add more material, or to record and accept another decision, see
+  [Work with documents](../how-to/work-with-documents.md).
 - To learn what the agent did behind each step, see
   [What the agent does during a task](../explanation/what-the-agent-does.md).

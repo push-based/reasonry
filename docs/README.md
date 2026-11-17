@@ -3,7 +3,7 @@
 ![Wikiphant: a purple elephant with glasses reads a book, next to the name Wikiphant](assets/wikiphant-banner.webp)
 
 Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. If
-you haven't used Wikiphant, start with the tutorial. If you have a task, find its guide in the
+you haven't used Wikiphant, start with the tutorials. If you have a task, find its guide in the
 list of how-to guides. For the document types, the statuses, and how they fit together, read
 [Concepts](explanation/concepts.md).
 
@@ -11,10 +11,14 @@ For what Wikiphant is and the problem it addresses, see the [Wikiphant README](.
 
 ## Tutorials
 
-The tutorial takes you from an empty folder to your first accepted decision:
+The three tutorials use one example, and each one continues where the one before it ends:
 
 - [Build your first knowledge base](tutorials/first-knowledge-base.md): Create a workspace, start
   an initiative, add material, and accept a decision.
+- [Share the knowledge base](tutorials/share-the-knowledge-base.md): Generate the wiki, write a
+  summary for another team, and let an agent in another repository read the decisions.
+- [Change a decision](tutorials/change-a-decision.md): Replace the decision when the evidence
+  changes, and update what depends on it with a review pass.
 
 ## How-to guides
 
@@ -23,16 +27,12 @@ needs them:
 
 - [Install Wikiphant](how-to/install-wikiphant.md): Install Wikiphant in Claude Code or in another
   AI coding tool, check the installation, update it, and remove it.
-- [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
-  prefix, tags, and rules.
-- [Add raw material](how-to/add-raw-material.md): Turn notes, a transcript, or an article into
-  documents.
-- [Record and accept a decision](how-to/record-and-accept-a-decision.md): Write one document,
-  accept a decision through the challenge gate, replace a decision, and remove a mistaken document.
-- [Research a topic](how-to/research-a-topic.md): Map where the knowledge base disagrees before
-  you decide.
-- [Run a review pass](how-to/run-a-review-pass.md): Find open decisions, contradictions, gaps, and
-  conclusions whose evidence changed, in a session or on a schedule.
+- [Work with documents](how-to/work-with-documents.md): Start an initiative, turn raw material
+  into documents, accept or replace a decision, settle an open question, and remove a mistaken
+  document.
+- [Research a topic and run a review pass](how-to/research-and-review.md): Map where the knowledge
+  base disagrees before you decide, and find contradictions, gaps, and outdated conclusions, in a
+  session or on a schedule.
 - [Maintain the wiki and write deliverables](how-to/maintain-the-wiki.md): Generate, refresh, and
   remove wiki pages, write a document for an audience, and export a bundle.
 - [Connect a consumer repository](how-to/connect-a-consumer-repository.md): Let an agent in another

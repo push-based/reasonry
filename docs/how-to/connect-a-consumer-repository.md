@@ -88,7 +88,7 @@ contradict each other, or when a decision has no evidence. A report is a file in
 
 To deliver a report, commit the file in the clone and push it, or open a pull request. The
 maintainers then decide what to do with the report: see
-[Close a report](record-and-accept-a-decision.md#close-a-report).
+[Close a report](work-with-documents.md#close-a-report).
 
 ## Keep the clone current
 

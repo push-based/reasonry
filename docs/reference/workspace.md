@@ -282,4 +282,4 @@ links references DEC-TT-0001, which DEC-TT-0002 itself supersedes — drop it (t
 ```
 
 To act on the first two, see [Refresh stale pages](../how-to/maintain-the-wiki.md#refresh-stale-pages).
-A review pass collects the other two: see [Run a review pass](../how-to/run-a-review-pass.md).
+A review pass collects the other two: see [Run a review pass](../how-to/research-and-review.md#run-a-review-pass).

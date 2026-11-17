@@ -43,8 +43,8 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
    /wikiphant:bootstrap-initiative
    ```
 
-To go from here to an accepted decision with the same example data, follow the tutorial,
-[Build your first knowledge base](docs/tutorials/first-knowledge-base.md).
+To go from here to an accepted decision with example data, follow the first of the three
+tutorials, [Build your first knowledge base](docs/tutorials/first-knowledge-base.md).
 
 ## What a knowledge base holds
 
@@ -112,11 +112,11 @@ your side. The following table lists the tasks that come up most often:
 
 | What you want to do | Skill or command | Guide |
 | --- | --- | --- |
-| Start a project or topic | `/wikiphant:bootstrap-initiative` | [Start an initiative](docs/how-to/start-an-initiative.md) |
-| Turn notes, a transcript, or an article into documents | `/wikiphant:maintain-source` | [Add raw material](docs/how-to/add-raw-material.md) |
-| Write, accept, replace, or remove a decision | `/wikiphant:maintain-source` | [Record and accept a decision](docs/how-to/record-and-accept-a-decision.md) |
-| Map what a topic needs you to decide | `/wikiphant:research-topic` | [Research a topic](docs/how-to/research-a-topic.md) |
-| Find contradictions, gaps, and outdated conclusions | `/wikiphant:sweep-corpus` | [Run a review pass](docs/how-to/run-a-review-pass.md) |
+| Start a project or topic | `/wikiphant:bootstrap-initiative` | [Start an initiative](docs/how-to/work-with-documents.md#start-an-initiative) |
+| Turn notes, a transcript, or an article into documents | `/wikiphant:maintain-source` | [Add raw material](docs/how-to/work-with-documents.md#add-raw-material) |
+| Write, accept, replace, or remove a decision | `/wikiphant:maintain-source` | [Work with documents](docs/how-to/work-with-documents.md#record-one-document) |
+| Map what a topic needs you to decide | `/wikiphant:research-topic` | [Research a topic](docs/how-to/research-and-review.md#research-a-topic) |
+| Find contradictions, gaps, and outdated conclusions | `/wikiphant:sweep-corpus` | [Run a review pass](docs/how-to/research-and-review.md#run-a-review-pass) |
 | Write or refresh the wiki pages | `/wikiphant:maintain-knowledge` | [Maintain the wiki and write deliverables](docs/how-to/maintain-the-wiki.md) |
 | Check the files before a commit | `npx -y @push-based/wikiphant@1 check` | [Check a knowledge base and work as a team](docs/how-to/check-a-knowledge-base.md) |
 

@@ -26,10 +26,10 @@ procedure that the agent follows, and the second column links to the guide for t
 
 | Skill | Use it for | Modes or steps | Argument |
 | --- | --- | --- | --- |
-| [`bootstrap-initiative`](../../plugins/wikiphant/skills/bootstrap-initiative/SKILL.md) | [Start an initiative](../how-to/start-an-initiative.md) | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
-| [`maintain-source`](../../plugins/wikiphant/skills/maintain-source/SKILL.md) | Write and change source documents: decisions, open questions, evidence, reports, and an initiative's plan and context files. See [Add raw material](../how-to/add-raw-material.md) and [Record and accept a decision](../how-to/record-and-accept-a-decision.md) | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
-| [`research-topic`](../../plugins/wikiphant/skills/research-topic/SKILL.md) | [Research a topic](../how-to/research-a-topic.md): map where the documents disagree, and settle each disagreement into a draft decision | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
-| [`sweep-corpus`](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md) | [Run a review pass](../how-to/run-a-review-pass.md) | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
+| [`bootstrap-initiative`](../../plugins/wikiphant/skills/bootstrap-initiative/SKILL.md) | [Start an initiative](../how-to/work-with-documents.md#start-an-initiative) | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
+| [`maintain-source`](../../plugins/wikiphant/skills/maintain-source/SKILL.md) | Write and change source documents: decisions, open questions, evidence, reports, and an initiative's plan and context files. See [Work with documents](../how-to/work-with-documents.md) | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
+| [`research-topic`](../../plugins/wikiphant/skills/research-topic/SKILL.md) | [Research a topic](../how-to/research-and-review.md#research-a-topic): map where the documents disagree, and settle each disagreement into a draft decision | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
+| [`sweep-corpus`](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md) | [Run a review pass](../how-to/research-and-review.md#run-a-review-pass) | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
 | [`maintain-knowledge`](../../plugins/wikiphant/skills/maintain-knowledge/SKILL.md) | [Maintain the wiki](../how-to/maintain-the-wiki.md#generate-the-pages-for-an-initiative), and [export a bundle](../how-to/maintain-the-wiki.md#export-a-bundle) | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
 | [`migrate-initiative`](../../plugins/wikiphant/skills/migrate-initiative/SKILL.md) | Bring a workspace up to the engine's contract after an [update](../how-to/install-wikiphant.md#update-wikiphant) | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
 
@@ -45,10 +45,11 @@ Every skill asks in one of two forms, and the form depends on what your answer d
   from evidence, each choice in a research brief, retiring a document, and removing a document.
   Each question names the subject, the context, the sources, the options, and the agent's
   recommendation. The agent waits for your answer before it acts. For an example, see
-  [Accept a decision](../how-to/record-and-accept-a-decision.md#accept-a-decision).
+  [Accept a decision](../how-to/work-with-documents.md#accept-a-decision).
 - **One batch.** For everything else: an intake plan, links to add, wiki pages to refresh, and
   migration answers. The agent shows a numbered list, and you approve it, strike lines by number,
-  or change a line. For an example, see [Run intake](../how-to/add-raw-material.md#run-intake).
+  or change a line. For an example, see
+  [Add your first material](../tutorials/first-knowledge-base.md#add-your-first-material).
 
 If one run has both forms, the questions come first, because a status change can make a batch
 line unnecessary. A question that depends on what the batch approves comes after the batch, such

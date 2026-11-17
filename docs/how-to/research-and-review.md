@@ -1,4 +1,79 @@
-# Run a review pass
+# Research a topic and run a review pass
+
+Research and the review pass both find problems in a knowledge base. To decide on one question
+where the documents point in different directions, research the topic first. To look over the
+whole knowledge base, run a review pass on a regular schedule.
+
+## Research a topic
+
+The `research-topic` skill gives you a brief: a map of where the documents disagree. You then
+settle each disagreement, one question at a time. The agent never picks a side for you. For how
+the agent finds the disagreements, see
+[Research: a map of a topic before you decide](../explanation/what-the-agent-does.md#research-a-map-of-a-topic-before-you-decide).
+
+If the decision is already made, record it instead: see
+[Record one document](work-with-documents.md#record-one-document).
+
+### Get the brief
+
+1. Run the skill with the initiative and a question that a decision can answer:
+
+   ```text
+   /wikiphant:research-topic INITIATIVE: QUESTION
+   ```
+
+   Phrase the question as a choice, such as "Should fares use zones or one flat fare?" If you ask
+   for a summary, the skill stops, because a summary isn't a decision.
+
+2. Confirm the question and the boundary. The agent restates your question and says what the brief
+   leaves out. The agent reads nothing before you confirm.
+
+3. Read the brief, and start with the section "Tension axes". Each axis is one choice that the
+   documents force on you. The following excerpt comes from a brief on Wikiphant's test knowledge
+   base, which belongs to a fictional tram operator. The excerpt is shortened:
+
+   ```markdown
+   #### Axis 1: Zone fares (DEC-VT-0001) or a single flat fare (DEC-VT-0002)
+
+   | | Branch A — Zones | Branch B — Flat fare |
+   | - | ---------------- | --------------------- |
+   | **Evidence weight** | One active evidence document, cited directly: EVID-VT-0002 (outer-stop trips average 6.2 km vs 2.9 km inside the ring) | No evidence document cited or found. |
+
+   **Discriminating situation:** A rider boards at an outer-zone stop and rides to an inner-zone stop. Under DEC-VT-0001 they pay 2.60 marks because the trip crosses the ring. Under DEC-VT-0002 they pay the flat 2.20 marks regardless.
+   ```
+
+   The brief has three more sections:
+   - **Inventory:** Every document that the agent read.
+   - **Inherited and invented:** For each possible rule, the parts that a document already states,
+     and the parts that you add yourself.
+   - **Coverage:** What the agent left unread, and why.
+
+   If the brief has no axes, the documents agree, and you can decide without a choice to make.
+
+4. Say whether to keep the brief. The agent saves a brief that you keep as
+   `source/raw/YYYY-MM-DD-TOPIC-brief.md`. Files in `source/raw/` aren't documents, so a saved brief
+   changes no decision.
+
+### Settle the choices
+
+After the brief, the agent asks whether to settle the axes in the same conversation. To settle them
+later, run the skill again with the path of the saved brief.
+
+1. Answer one axis at a time. Each question gives the choice, the documents on each side, the cost
+   of each option, and the agent's recommendation. You can settle an axis, defer it, or drop it with
+   a reason.
+2. Review the draft decisions that the agent writes from your answers.
+
+Each draft is a proposal. To put a draft into force, see
+[Accept a decision](work-with-documents.md#accept-a-decision).
+
+### Keep a disagreement visible
+
+If the brief shows two documents that contradict each other, and you aren't ready to decide, ask
+the agent to file a report. The next [review pass](#run-a-review-pass) brings the report back to
+you.
+
+## Run a review pass
 
 A review pass finds what the automatic check can't: an open question that a decision already
 answered, documents that contradict each other, evidence with no decision, and conclusions whose
@@ -9,7 +84,7 @@ Run a pass on a regular schedule, such as weekly or monthly, and after a large c
 knowledge base. To let a scheduler start the pass, see
 [Run the pass on a schedule with Claude Code](#run-the-pass-on-a-schedule-with-claude-code).
 
-## Run the pass
+### Run the pass
 
 1. Run the skill. To narrow the pass, add the steps, the initiatives, or a topic in plain words,
    such as "only open decisions" or "skip the wiki":
@@ -31,7 +106,7 @@ knowledge base. To let a scheduler start the pass, see
 6. Read the result. The agent applies what you approved, validates the knowledge base, and reports
    what changed.
 
-## Choose the steps
+### Choose the steps
 
 The pass has 7 steps. Each one can run alone: name it in step 1 of the preceding section.
 
@@ -52,7 +127,7 @@ The pass has 7 steps. Each one can run alone: name it in step 1 of the preceding
 For how the agent finds each of these, see
 [The review pass: what an automatic check misses](../explanation/what-the-agent-does.md#the-review-pass-what-an-automatic-check-misses).
 
-## Read the result
+### Read the result
 
 The result arrives in the chat with these parts:
 
