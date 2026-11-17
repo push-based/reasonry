@@ -2,23 +2,22 @@
 
 ![Wikiphant: a purple elephant with glasses reads a book, next to the name Wikiphant](assets/wikiphant-banner.webp)
 
-This folder holds the documentation for people who use Wikiphant. The pages follow the
-[Diátaxis](https://diataxis.fr/) framework, which sorts documentation into four kinds by what the
-reader needs: a lesson, the steps for a task, a description to look up, or the reasoning behind a
-design.
+Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. If
+you haven't used Wikiphant, start with the tutorial. If you have a task, find its guide in the
+list of how-to guides.
 
-For what Wikiphant is and the problem it addresses, start with the [Wikiphant README](../README.md).
+For what Wikiphant is and the problem it addresses, see the [Wikiphant README](../README.md).
 
 ## Tutorials
 
-A tutorial is a lesson that takes you to a first result, one step at a time:
+The tutorial takes you from an empty folder to your first accepted decision:
 
 - [Build your first knowledge base](tutorials/first-knowledge-base.md): Create a workspace, start
   an initiative, add material, and accept a decision.
 
 ## How-to guides
 
-A how-to guide gives the steps for one task. The guides are listed in the order a team usually
+Each guide gives the steps for one task. The guides are in the order in which a team usually
 needs them:
 
 - [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, check the installation,
@@ -59,7 +58,7 @@ needs them:
 
 ## Reference
 
-A reference page describes what exists, for you to look up while you work:
+Look up a skill, a command, a tool, a file, or a field while you work:
 
 - [Skills](reference/skills.md): The 6 skills, their modes, and what each one asks you.
 - [Commands and tools](reference/commands-and-tools.md): The `wikiphant` command, the
@@ -73,7 +72,7 @@ A reference page describes what exists, for you to look up while you work:
 
 ## Explanation
 
-An explanation covers the reasoning behind Wikiphant:
+These pages give the reasons behind the design of Wikiphant:
 
 - [Why Wikiphant is built this way](explanation/why-wikiphant-is-built-this-way.md): What question
   Wikiphant answers, compared with a wiki, agent memory, and company search, and the reason for each
