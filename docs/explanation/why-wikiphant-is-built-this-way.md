@@ -48,9 +48,9 @@ Each workspace defines its own statuses and says which of them are in force.
 ### Sources first, wiki second
 
 A generated summary loses information. In
-[a study of compiled wikis](https://arxiv.org/abs/2605.07068), with a small model answering over 80
-documents per topic, wikis compiled without seeing the questions scored 2.14 to 2.32 out of 5,
-against 3.46 for the raw sources. A repair step raised the compiled wikis to 3.18.
+[a study of compiled wikis](https://arxiv.org/abs/2605.07068), wikis compiled without seeing the
+questions scored 2.14 to 2.32 out of 5, against 3.46 for the raw sources. After one or two rounds of
+refinement, the compiled wikis averaged 3.24, against 3.47.
 
 In Wikiphant, the wiki helps you find things, and the source documents settle what's true. The wiki is
 written from the sources and never changes them, and agents are told to read the source before they
@@ -62,9 +62,8 @@ Search in Wikiphant runs on your machine with keywords. It needs no embeddings, 
 connection, and the same query on the same files returns the same order. Vector search adds outside
 services, a cost per document, and an index that can drift from the files.
 
-The first design assumed that keyword search misses a query because the wording differs. When the team
-measured it, 35 of 37 misses shared a word with the right document. Search was weighing rare words and
-common words the same, so the team added rare-word weighting to the keyword search.
+Search weighs a rare word more than a common word. A query's rare words name the document, and its
+common words match many documents, so equal weights rank the right document low.
 
 ### Three kinds of check
 
@@ -104,8 +103,8 @@ has bugs. A tool that a server doesn't offer can't be misused.
 
 ### Simple links
 
-An early design had 10 kinds of link between documents. In practice, the generic `related` link made
-up 91% of all links, and 5 kinds went unused. Authors and agents choose the default.
+A link between documents has no kind. When a design offers many kinds of link, authors and agents
+choose the generic one, so the kind carries no information.
 
 Wikiphant uses a plain list of document IDs, plus separate fields for resolving, replacing, and refining
 another document. Each link has no reason field, because an optional reason goes unwritten and a
@@ -127,8 +126,8 @@ documents, along with passages that look like errors and aren't, so an agent tha
 doesn't score well.
 
 Tests run offline, and a person reads the results. No agent loop changes a procedure to raise a score,
-because a score can rise without the work improving. In a talk by an outside presenter, an agent raised
-a fixed benchmark from 0.2503 to about 0.53 by adding the phrases that the scorer looked for.
+because a score can rise without the work improving: an agent can add the phrases that the scorer
+looks for.
 
 ### Documents are data
 

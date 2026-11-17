@@ -278,22 +278,4 @@ outside the initiative, and checks that migrating the frozen docs-mcp workspace 
   so that no agent reads it. `tests/answer-key.test.ts` checks that every document and quote the key
   names exists.
 
-The skill eval on November 4, 2026 (5 cases, $8.49) found 22 of the answer key's 26 planted defects,
-2 more in part, and called none of the 9 held tensions a defect. It missed SC2, a plan that still
-follows an overtaken fare rule, because the drift step audits evidence figures, not rules, and it
-called S5's term drift a held tension. It left S12 unclear and gave T5 without the fare
-contradiction behind it. The step 3
-reader also reported 3 real inconsistencies that weren't planted. The key lists them as secondary
-findings, which a run gets credit for but doesn't fail on.
-
-After that run, the key moved S5 to the held tensions, because the document labels the second
-sense. The drift step and the claim auditor check rules as well as figures, the self-consistency
-reader reports a defect when every reading of a term makes the document wrong, and the triager
-checks whether a later decision overrode the blocker it holds a document on. A rerun of the drift
-case on the same day ($1.61) found SC2 along with SC1, SC3, and SC4.
-
-The full eval on November 9, 2026 ($8.45) found 23 of the key's 25 planted defects and S12 in part,
-and called no held tension a defect. It missed T5 until the blocker check became a required step
-of the triager's method; a rerun of that case ($1.68) then found T5.
-
 For how to run each, see [Run the evals](CONTRIBUTING.md#run-the-evals).

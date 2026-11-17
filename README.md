@@ -154,8 +154,8 @@ The quick start creates a knowledge base. If your situation differs, start here:
 
 Agents make a wiki cheap to write. They don't tell you whether the wiki is still true, and
 automatic checks can't either, because a check reads the form of a document and not what it says.
-During the development of Wikiphant, one changed decision left 7 other documents out of date for a
-week, and the validator reported all of them as clean.
+When one decision changes, the documents that rely on it go out of date, and a validator still
+reports each of them as clean.
 
 Wikiphant answers one question: what did the team decide, and does that decision still hold? A person
 approves a decision before it takes effect, and the files stay plain Markdown in git. For the
