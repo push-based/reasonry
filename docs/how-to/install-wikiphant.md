@@ -47,16 +47,16 @@ the `wikiphant-skills` command copies the skills into the knowledge base's folde
 
 ## How the plugin starts the engine
 
-You don't install the engine. The plugin starts it with `npx -y @wikiphant/cli@1 serve` in the
-knowledge base's folder, and npx fetches the package from npm. The commands in this documentation
-start the engine the same way, such as `npx -y @wikiphant/cli@1 check`.
+You don't install the engine. The plugin starts it with `npx -y @push-based/wikiphant@1 serve` in
+the knowledge base's folder, and npx fetches the package from npm. The commands in this
+documentation start the engine the same way, such as `npx -y @push-based/wikiphant@1 check`.
 
 If the folder has an engine of major version 1 in its `node_modules` folder, npx runs that engine
 and fetches nothing. To choose the engine release yourself, install the package in the knowledge
 base's folder:
 
 ```bash
-npm install --save-dev @wikiphant/cli@1
+npm install --save-dev @push-based/wikiphant@1
 ```
 
 ## Check the installation
@@ -67,7 +67,7 @@ Check the engine first, and then the connection from your AI coding tool:
    starts with `1`, such as `1.0.0`:
 
    ```bash
-   npx -y @wikiphant/cli@1 --version
+   npx -y @push-based/wikiphant@1 --version
    ```
 
 2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which
@@ -102,7 +102,7 @@ restart the `wikiphant-keeper` server in your AI coding tool, because a running 
 earlier release:
 
 ```bash
-npm update @wikiphant/cli
+npm update @push-based/wikiphant
 ```
 
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
@@ -137,5 +137,5 @@ Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant
 To remove an engine that you installed in the knowledge base's folder, uninstall the package:
 
 ```bash
-npm uninstall @wikiphant/cli
+npm uninstall @push-based/wikiphant
 ```

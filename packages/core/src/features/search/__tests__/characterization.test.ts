@@ -9,7 +9,7 @@ import { resolveCurrentId } from "../currency.js";
 import type { FieldResultList } from "../types.js";
 import { getAllDocuments, type DocumentEntry } from "../../documents/store.js";
 import type { ResolvedConfig } from "../../../kernel/config/resolve.js";
-import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CHARACTERIZATION — features/search

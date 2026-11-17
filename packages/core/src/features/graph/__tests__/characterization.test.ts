@@ -30,7 +30,7 @@ import { createEngine } from "../../../kernel/engine.js";
 import { readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { graphCore, queryGraph } from "../query.js";
 import { buildGraphCore, rebuildGraph } from "../build.js";
 import { buildAdjacency } from "../traverse.js";

@@ -46,11 +46,11 @@ To add one page, name its subject, or pass a page candidate from a review pass:
 
 ## Refresh stale pages
 
-A page is out of date in two cases: a source changed after the page was written, or the page cites
-a document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
-line. To list the warnings, run `npx -y @wikiphant/cli@1 validate --target=xrefs`. For the wording
-of each warning, see
-[The check warns about stale wiki pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
+A page is out of date in two cases: a source changed after the page was written, or the page cites a
+document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
+line. To list the warnings, run `npx -y @push-based/wikiphant@1 validate --target=xrefs`. For the
+wording of each warning, see [The check warns about stale wiki
+pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
 
 1. Run the skill. With no target, the agent takes every page that the engine warns about. To narrow
    the run, name a page's path, a source ID, or a page type:

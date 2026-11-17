@@ -7,7 +7,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { formatMigrationReport, runMigration, type MigrationAnswers } from "@wikiphant/core/features/migrate/run.js";
+import {
+  formatMigrationReport,
+  runMigration,
+  type MigrationAnswers,
+} from "@push-based/wikiphant-core/features/migrate/run.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {

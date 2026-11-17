@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
-import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { initiativeDir } from "../../config/layout.js";
 import { allTypeFolders } from "../../config/types.js";
 import {

@@ -1,5 +1,5 @@
 {
-  "name": "@wikiphant/core",
+  "name": "@push-based/wikiphant-core",
   "version": "1.0.0",
   "description": "The Wikiphant engine: configuration, documents, validation, graph, search, references, hooks, and skills",
   "license": "MIT",
@@ -17,11 +17,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@wikiphant/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@wikiphant/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"

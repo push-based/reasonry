@@ -6,7 +6,7 @@ workspace that `wikiphant init` creates from the engine's preset. A workspace ow
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @wikiphant/cli@1 compile`. To change them, see
+`npx -y @push-based/wikiphant@1 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 

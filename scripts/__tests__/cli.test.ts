@@ -7,8 +7,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
-import { main, USAGE } from "@wikiphant/cli/main.js";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { main, USAGE } from "@push-based/wikiphant/main.js";
 
 let ws: TempWorkspace;
 let logs: string[];

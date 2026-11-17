@@ -86,7 +86,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @wikiphant/cli@1 graph build
+  npx -y @push-based/wikiphant@1 graph build
   ```
 
 ## Check what the run did

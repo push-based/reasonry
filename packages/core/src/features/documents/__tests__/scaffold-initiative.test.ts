@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { cpSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { presetDir } from "../../../kernel/config/preset.js";
 import { today } from "../../../kernel/utils.js";
 import { scaffoldInitiative } from "../scaffold-initiative.js";

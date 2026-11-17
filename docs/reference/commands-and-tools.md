@@ -2,13 +2,13 @@
 
 This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the
 plugin, and the tools of the two MCP servers. The engine's own help is the authority for the
-commands: `npx -y @wikiphant/cli@1 --help` prints every command with its options, and `COMMAND
---help` prints one command.
+commands: `npx -y @push-based/wikiphant@1 --help` prints every command with its options, and
+`COMMAND --help` prints one command.
 
 ## The wikiphant command
 
-Run the command in the workspace's root as `npx -y @wikiphant/cli@1 COMMAND`. The command needs
-Node.js 22.18 or later. The following output is the help of version 1.0.0:
+Run the command in the workspace's root as `npx -y @push-based/wikiphant@1 COMMAND`. The command
+needs Node.js 22.18 or later. The following output is the help of version 1.0.0:
 
 ```text
 usage: wikiphant <command> [options]
@@ -202,7 +202,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @wikiphant/cli@1 upsert --spec=REQUEST_FILE
+npx -y @push-based/wikiphant@1 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document

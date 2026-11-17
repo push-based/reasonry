@@ -1,10 +1,10 @@
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { rebuildGraph } from "@wikiphant/core/features/graph/build.js";
-import { invalidateCache } from "@wikiphant/core/features/documents/store.js";
-import { invalidateIndex } from "@wikiphant/core/features/search/search.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
-import type { HookRegistry } from "@wikiphant/core/features/hooks/contract.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { rebuildGraph } from "@push-based/wikiphant-core/features/graph/build.js";
+import { invalidateCache } from "@push-based/wikiphant-core/features/documents/store.js";
+import { invalidateIndex } from "@push-based/wikiphant-core/features/search/search.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import type { HookRegistry } from "@push-based/wikiphant-core/features/hooks/contract.js";
 
 /** The rebuild summary. Shared by the `rebuild_graph` tool and the CLI's `graph build`. */
 export function formatRebuildResult(

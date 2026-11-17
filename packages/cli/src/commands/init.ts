@@ -7,7 +7,7 @@
 
 import { cpSync, existsSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { presetDir } from "@wikiphant/core/kernel/config/preset.js";
+import { presetDir } from "@push-based/wikiphant-core/kernel/config/preset.js";
 import type { CliIo } from "../main.js";
 
 function presetFiles(root: string): string[] {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { buildGraphCore } from "../build.js";
 import { graphCore } from "../query.js";
 

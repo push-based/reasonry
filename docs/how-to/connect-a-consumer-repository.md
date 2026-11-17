@@ -33,7 +33,7 @@ to the knowledge base's folder first, and then starts the server.
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @wikiphant/cli@1 serve --reader"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@1 serve --reader"]
        }
      }
    }
@@ -101,5 +101,5 @@ agent's graph queries fail. The Reader server can't build the graph. Build it in
 each pull:
 
 ```bash
-npx -y @wikiphant/cli@1 graph build
+npx -y @push-based/wikiphant@1 graph build
 ```

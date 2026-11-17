@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { queryGraph } from "@wikiphant/core/features/graph/query.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { queryGraph } from "@push-based/wikiphant-core/features/graph/query.js";
 
 export function queryGraphTool(engine: Engine): ToolDef {
   return defineTool({

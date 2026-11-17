@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { rmSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Stamp-based revalidation of the per-slug manifest cache.

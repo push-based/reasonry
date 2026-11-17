@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { validate, type ValidationResult } from "@wikiphant/core/features/validate/run.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { validate, type ValidationResult } from "@push-based/wikiphant-core/features/validate/run.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
 
 /**
  * The validation report as markdown. Shared by the `validate` tool and the CLI's

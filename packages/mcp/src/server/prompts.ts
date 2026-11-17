@@ -3,12 +3,12 @@
  */
 
 import type { McpServer } from "@modelcontextprotocol/server";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { z } from "zod";
-import { getDocumentById } from "@wikiphant/core/features/documents/store.js";
-import { queryGraph } from "@wikiphant/core/features/graph/query.js";
-import { validate } from "@wikiphant/core/features/validate/run.js";
-import { refsCore } from "@wikiphant/core/features/refs/refs.js";
+import { getDocumentById } from "@push-based/wikiphant-core/features/documents/store.js";
+import { queryGraph } from "@push-based/wikiphant-core/features/graph/query.js";
+import { validate } from "@push-based/wikiphant-core/features/validate/run.js";
+import { refsCore } from "@push-based/wikiphant-core/features/refs/refs.js";
 
 export function registerPrompts(server: McpServer, engine: Engine): void {
   server.registerPrompt(

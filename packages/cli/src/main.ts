@@ -18,7 +18,7 @@
  * scripts/check.ts routes through here.
  */
 
-import { ConfigError } from "@wikiphant/core/kernel/config/resolve.js";
+import { ConfigError } from "@push-based/wikiphant-core/kernel/config/resolve.js";
 
 export interface CliIo {
   /** The workspace directory: where the config is discovered and paths are relative to. */
@@ -106,7 +106,7 @@ async function dispatch(argv: string[], io: CliIo): Promise<number> {
       return (await import("./commands/compile.js")).run(rest, io);
     case "--version":
     case "-v":
-      process.stdout.write(`${(await import("@wikiphant/mcp/engine-info.js")).ENGINE_INFO.version}\n`);
+      process.stdout.write(`${(await import("@push-based/wikiphant-mcp/engine-info.js")).ENGINE_INFO.version}\n`);
       return 0;
     case "--help":
     case "-h":

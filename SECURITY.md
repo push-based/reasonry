@@ -14,8 +14,8 @@ what the problem lets an attacker do.
 
 ## Supported versions
 
-Fixes go into the highest released major version of the `@wikiphant` packages and the highest
-released version of the Wikiphant plugin.
+Fixes go into the highest released major version of the `@push-based/wikiphant` packages and the
+highest released version of the Wikiphant plugin.
 
 ## Trust model
 

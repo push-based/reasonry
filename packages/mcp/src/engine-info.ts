@@ -7,7 +7,7 @@
  */
 
 import { fileURLToPath } from "node:url";
-import { readPackageInfo } from "@wikiphant/host/config.js";
+import { readPackageInfo } from "@push-based/wikiphant-host/config.js";
 
 export const ENGINE_INFO = {
   name: "wikiphant",

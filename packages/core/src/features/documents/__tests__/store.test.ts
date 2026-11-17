@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { getAllDocuments, getDocumentById, invalidateCache } from "../store.js";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 
 // document-store loads/caches/resolves docs from the config-driven workspace.
 // Every test uses an isolated on-disk TempWorkspace (cwd + singletons reset).

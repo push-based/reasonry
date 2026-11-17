@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { getConfigTool } from "../get-config.js";
 import { getActivationTool } from "../get-activation.js";
 import { createTools, createReaderTools } from "../index.js";

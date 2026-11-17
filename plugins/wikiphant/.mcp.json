@@ -2,7 +2,7 @@
   "mcpServers": {
     "wikiphant-keeper": {
       "command": "npx",
-      "args": ["-y", "@wikiphant/cli@1", "serve"]
+      "args": ["-y", "@push-based/wikiphant@1", "serve"]
     }
   }
 }

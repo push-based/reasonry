@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
 import { orphansCore, refsCore } from "../refs.js";
-import { TempWorkspace, doc } from "@wikiphant/test-utils";
+import { TempWorkspace, doc } from "@push-based/wikiphant-test-utils";
 
 // NOTE on the inline ID regex: refs.ts builds its inline-id regex fresh on each
 // core call from ID_PATTERNS.anyRoleId, which is derived from the on-disk initiative

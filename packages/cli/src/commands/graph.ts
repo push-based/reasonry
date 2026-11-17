@@ -3,12 +3,12 @@
  */
 
 import { parseArgs } from "node:util";
-import { rebuildGraph } from "@wikiphant/core/features/graph/build.js";
-import { invalidateCache } from "@wikiphant/core/features/documents/store.js";
-import { invalidateIndex } from "@wikiphant/core/features/search/search.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import { formatRebuildResult } from "@wikiphant/mcp/tools/rebuild-graph.js";
+import { rebuildGraph } from "@push-based/wikiphant-core/features/graph/build.js";
+import { invalidateCache } from "@push-based/wikiphant-core/features/documents/store.js";
+import { invalidateIndex } from "@push-based/wikiphant-core/features/search/search.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { formatRebuildResult } from "@push-based/wikiphant-mcp/tools/rebuild-graph.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {

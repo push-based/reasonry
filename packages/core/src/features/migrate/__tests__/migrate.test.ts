@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { presetConfig } from "@wikiphant/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 import { MigrationFiles } from "../files.js";
 import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
 import { explicitLegacyConfig } from "../steps/explicit-config.js";

@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { ConfigError } from "@wikiphant/core/kernel/config/resolve.js";
+import { ConfigError } from "@push-based/wikiphant-core/kernel/config/resolve.js";
 
 /** The `--config=<path>` flag, if present. Tolerant: unknown flags are ignored. */
 export function parseConfigFlag(argv: string[]): string | undefined {
@@ -46,7 +46,7 @@ export function discoverConfig(o: { cwd: string; configPath?: string }): Discove
         ? `Config file not found: ${candidates[0]}`
         : existsSync(resolve(o.cwd, "docs-mcp.config.json"))
           ? `${resolve(o.cwd)} holds docs-mcp.config.json, the configuration of an earlier engine. Run \`wikiphant migrate\` to upgrade the workspace.`
-          : `No wikiphant.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @wikiphant/core/examples/default.`,
+          : `No wikiphant.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.`,
     );
   }
   try {

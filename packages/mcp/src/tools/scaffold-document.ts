@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { scaffoldDocument } from "@wikiphant/core/features/documents/scaffold.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { scaffoldDocument } from "@push-based/wikiphant-core/features/documents/scaffold.js";
 
 export function scaffoldDocumentTool(engine: Engine): ToolDef {
   return defineTool({

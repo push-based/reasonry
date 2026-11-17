@@ -1,5 +1,5 @@
 {
-  "name": "@wikiphant/cli",
+  "name": "@push-based/wikiphant",
   "version": "1.0.0",
   "description": "The Wikiphant command: serve, check, validate, graph, upsert, viz",
   "keywords": [
@@ -26,11 +26,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@wikiphant/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@wikiphant/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -42,9 +42,9 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@wikiphant/core": "workspace:*",
-    "@wikiphant/host": "workspace:*",
-    "@wikiphant/mcp": "workspace:*"
+    "@push-based/wikiphant-core": "workspace:*",
+    "@push-based/wikiphant-host": "workspace:*",
+    "@push-based/wikiphant-mcp": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

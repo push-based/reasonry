@@ -10,7 +10,7 @@ Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent 
 and run this command. It prints the configuration, or the error that stops the server:
 
 ```bash
-npx -y @wikiphant/cli@1 compile
+npx -y @push-based/wikiphant@1 compile
 ```
 
 Find your error among these:
@@ -19,11 +19,11 @@ Find your error among these:
   coding tool starts, and that folder has no `wikiphant.config.json` file:
 
   ```text
-  wikiphant: No wikiphant.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @wikiphant/core/examples/default.
+  wikiphant: No wikiphant.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.
   ```
 
   Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
-  the folder isn't a knowledge base yet, run `npx -y @wikiphant/cli@1 init`.
+  the folder isn't a knowledge base yet, run `npx -y @push-based/wikiphant@1 init`.
 
 - **A configuration from docs-mcp.** The knowledge base was created for docs-mcp, the engine's
   earlier name:
@@ -113,7 +113,7 @@ The check counts these warnings in its `xrefs` line, and doesn't list them:
 To list the warnings, validate that area:
 
 ```bash
-npx -y @wikiphant/cli@1 validate --target=xrefs
+npx -y @push-based/wikiphant@1 validate --target=xrefs
 ```
 
 The report names each page and the reason. The following lines come from a report on a test

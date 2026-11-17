@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
 import { orphansCore, refsCore } from "../refs.js";
-import { TempWorkspace, doc } from "@wikiphant/test-utils";
+import { TempWorkspace, doc } from "@push-based/wikiphant-test-utils";
 
 // ── Characterization: the reference engine as it behaves TODAY ───────────────
 //

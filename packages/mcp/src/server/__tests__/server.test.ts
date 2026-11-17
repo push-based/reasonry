@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
-import { TempWorkspace } from "@wikiphant/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { createKeeperServer } from "../keeper.js";
 import { createReaderServer } from "../reader.js";
 import { createTools, createReaderTools } from "../../tools/index.js";

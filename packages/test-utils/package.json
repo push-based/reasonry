@@ -1,5 +1,5 @@
 {
-  "name": "@wikiphant/test-utils",
+  "name": "@push-based/wikiphant-test-utils",
   "version": "1.0.0",
   "private": true,
   "description": "TempWorkspace: a real workspace in a temp directory and an engine over it, for tests. Source-only, never built or shipped.",
@@ -7,11 +7,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@wikiphant/source": "./src/workspace.ts"
+      "@push-based/wikiphant-source": "./src/workspace.ts"
     }
   },
   "dependencies": {
-    "@wikiphant/core": "workspace:*",
-    "@wikiphant/host": "workspace:*"
+    "@push-based/wikiphant-core": "workspace:*",
+    "@push-based/wikiphant-host": "workspace:*"
   }
 }

@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { tmpdir } from "node:os";
-import { getSkillByName } from "@wikiphant/core/features/skills/index.js";
-import { createEngine } from "@wikiphant/core/kernel/engine.js";
+import { getSkillByName } from "@push-based/wikiphant-core/features/skills/index.js";
+import { createEngine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { getSkillTool } from "../get-skill.js";
-import { presetConfig } from "@wikiphant/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 
 // get_skill reads only the configuration; any workspace will do.
 const engine = createEngine({ root: tmpdir(), config: presetConfig() });

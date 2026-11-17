@@ -9,11 +9,11 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { presetDir } from "@wikiphant/core/kernel/config/preset.js";
-import type { WikiphantConfig } from "@wikiphant/core/kernel/config/schema.js";
-import { templateContracts } from "@wikiphant/core/kernel/config/types.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import { presetDir } from "@push-based/wikiphant-core/kernel/config/preset.js";
+import type { WikiphantConfig } from "@push-based/wikiphant-core/kernel/config/schema.js";
+import { templateContracts } from "@push-based/wikiphant-core/kernel/config/types.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 
 export interface InitiativeSpec {
   /** The initiative's ID prefix: "PROJ" in DEC-PROJ-0001. Default "PROJ". */

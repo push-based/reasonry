@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { presetConfig } from "@wikiphant/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 import { SKILLS, listSkillNames, getSkillByName, skillsFor } from "../index.js";
 
 // ── Registry ────────────────────────────────────────────────────────────────

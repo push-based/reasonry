@@ -35,7 +35,7 @@ and save the stanza it returns in the repository's `AGENTS.md` file.
 
 ## Checks
 
-To check the workspace, run `npx -y @wikiphant/cli@1 check`. To keep a failing document out of a
-commit, run the same command with `--strict` from a pre-commit hook: `--strict` fails on warnings
-too. To upgrade a workspace written for an older version of the engine, run
-`npx -y @wikiphant/cli@1 migrate`.
+To check the workspace, run `npx -y @push-based/wikiphant@1 check`. To keep a failing document out
+of a commit, run the same command with `--strict` from a pre-commit hook: `--strict` fails on
+warnings too. To upgrade a workspace written for an older version of the engine, run `npx -y
+@push-based/wikiphant@1 migrate`.

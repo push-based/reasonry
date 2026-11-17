@@ -68,7 +68,7 @@ graph when they need it. If your team tracks the file, rebuild the graph after e
 commit the result:
 
 ```bash
-npx -y @wikiphant/cli@1 graph build
+npx -y @push-based/wikiphant@1 graph build
 ```
 
 ## Run the check in pull requests
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npx -y @wikiphant/cli@1 check --strict
+      - run: npx -y @push-based/wikiphant@1 check --strict
 ```
 
 The workflow fetches the full history, because the check reads git to learn when each document

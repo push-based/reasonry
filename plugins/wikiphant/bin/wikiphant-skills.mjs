@@ -34,7 +34,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The Wikiphant engine major version this Wikiphant release works with. */
 export const ENGINE_MAJOR = 1;
-const ENGINE = `@wikiphant/cli@${ENGINE_MAJOR}`;
+const ENGINE = `@push-based/wikiphant@${ENGINE_MAJOR}`;
 
 /** The maintainer server. npx prefers a matching engine the project already installed. */
 export const SERVER = { name: "wikiphant-keeper", command: "npx", args: ["-y", ENGINE, "serve"] };
@@ -132,7 +132,7 @@ function selfTest() {
   assert.deepEqual(mcp.mcpServers[SERVER.name], stdio, ".mcp.json starts the engine major ENGINE_MAJOR names");
   const skills = join(ROOT, "skills");
   for (const file of readdirSync(skills, { recursive: true }).filter(f => f.endsWith(".md"))) {
-    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@wikiphant\/cli@(\d+)/g))
+    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@push-based\/wikiphant@(\d+)/g))
       assert.equal(Number(major), ENGINE_MAJOR, `skills/${file} names ${ref}, not the engine major ENGINE_MAJOR names`);
   }
 

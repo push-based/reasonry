@@ -1,5 +1,5 @@
 {
-  "name": "@wikiphant/host",
+  "name": "@push-based/wikiphant-host",
   "version": "1.0.0",
   "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for wikiphant",
   "license": "MIT",
@@ -15,11 +15,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@wikiphant/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@wikiphant/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -31,7 +31,7 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@wikiphant/core": "workspace:*"
+    "@push-based/wikiphant-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

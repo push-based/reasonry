@@ -1,5 +1,5 @@
 {
-  "name": "@wikiphant/mcp",
+  "name": "@push-based/wikiphant-mcp",
   "version": "1.0.0",
   "description": "The Wikiphant MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
   "license": "MIT",
@@ -19,11 +19,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@wikiphant/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@wikiphant/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -36,8 +36,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
-    "@wikiphant/core": "workspace:*",
-    "@wikiphant/host": "workspace:*",
+    "@push-based/wikiphant-core": "workspace:*",
+    "@push-based/wikiphant-host": "workspace:*",
     "zod": "^4.3.6"
   },
   "devDependencies": {

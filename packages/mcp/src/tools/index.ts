@@ -1,5 +1,5 @@
 import type { ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 
 // Read-only tools
 import { searchTool } from "./search.js";

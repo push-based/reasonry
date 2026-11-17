@@ -34,15 +34,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { buildGraphCore, type BuildGraphOptions } from "@wikiphant/core/features/graph/build.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { parseFrontmatter } from "@wikiphant/core/kernel/md/frontmatter.js";
-import type { GraphEdge, GraphNode } from "@wikiphant/core/kernel/types.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import { gitHistory, gitVisibleFiles, type FileHistory } from "@wikiphant/host/git.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
+import { buildGraphCore, type BuildGraphOptions } from "@push-based/wikiphant-core/features/graph/build.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { parseFrontmatter } from "@push-based/wikiphant-core/kernel/md/frontmatter.js";
+import type { GraphEdge, GraphNode } from "@push-based/wikiphant-core/kernel/types.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { gitHistory, gitVisibleFiles, type FileHistory } from "@push-based/wikiphant-host/git.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
 import type { CliIo } from "../main.js";
-import { allStatusNames, isLive, statusNames, typeNames } from "@wikiphant/core/kernel/config/types.js";
+import { allStatusNames, isLive, statusNames, typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
 
 /** A wiki page's `generated` block, or an empty one. */
 const generated = (fm: Record<string, unknown>): Record<string, unknown> =>

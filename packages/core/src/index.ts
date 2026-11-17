@@ -1,5 +1,5 @@
 /**
- * The public surface of the core — what `@wikiphant/core` exports.
+ * The public surface of the core — what `@push-based/wikiphant-core` exports.
  *
  * One of the sanctioned barrels (with host, mcp, and cli); the house
  * rule everywhere else is to import the module you mean by its explicit path, and no

@@ -15,13 +15,13 @@
 
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@wikiphant/core/features/validate/source.js";
-import { validateWikiCore } from "@wikiphant/core/features/validate/wiki.js";
-import { validate } from "@wikiphant/core/features/validate/run.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import { uncommittedFiles } from "@wikiphant/host/git.js";
-import { formatValidationReport } from "@wikiphant/mcp/tools/validate.js";
+import { validateSourceCore } from "@push-based/wikiphant-core/features/validate/source.js";
+import { validateWikiCore } from "@push-based/wikiphant-core/features/validate/wiki.js";
+import { validate } from "@push-based/wikiphant-core/features/validate/run.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { uncommittedFiles } from "@push-based/wikiphant-host/git.js";
+import { formatValidationReport } from "@push-based/wikiphant-mcp/tools/validate.js";
 import type { CliIo } from "../main.js";
 
 /** Corpus paths (workspace-relative, posix) the write-time guard covers: corpus markdown,

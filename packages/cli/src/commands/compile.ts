@@ -5,8 +5,8 @@
  */
 
 import { parseArgs } from "node:util";
-import { compileConfig } from "@wikiphant/core/features/config/compile.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import { compileConfig } from "@push-based/wikiphant-core/features/config/compile.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {

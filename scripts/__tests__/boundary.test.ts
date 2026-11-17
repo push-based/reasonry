@@ -28,17 +28,17 @@ export function specifiers(src: string): string[] {
 }
 
 /**
- * The .ts file a specifier names: a relative path, a package barrel (`@wikiphant/core`),
- * a package subpath (`@wikiphant/core/kernel/engine.js`), or the test helper. Null for
+ * The .ts file a specifier names: a relative path, a package barrel (`@push-based/wikiphant-core`),
+ * a package subpath (`@push-based/wikiphant-core/kernel/engine.js`), or the test helper. Null for
  * npm packages and Node.js built-ins.
  */
 function resolveSpec(from: string, spec: string): string | null {
   let candidate: string | null = null;
   if (spec.startsWith(".")) candidate = resolve(dirname(from), spec.replace(/\.js$/, ".ts"));
-  else if (spec === "@wikiphant/test-utils") candidate = join(src("test-utils"), "workspace.ts");
+  else if (spec === "@push-based/wikiphant-test-utils") candidate = join(src("test-utils"), "workspace.ts");
   else {
-    const m = spec.match(/^@wikiphant\/([^/]+)(?:\/(.+)\.js)?$/);
-    if (m) candidate = join(src(m[1]), m[2] ? `${m[2]}.ts` : "index.ts");
+    const m = spec.match(/^@push-based\/wikiphant(?:-([^/]+))?(?:\/(.+)\.js)?$/);
+    if (m) candidate = join(src(m[1] ?? "cli"), m[2] ? `${m[2]}.ts` : "index.ts");
   }
   return candidate && existsSync(candidate) ? candidate : null;
 }
@@ -56,7 +56,7 @@ export function importClosure(entry: string, seen = new Set<string>()): Set<stri
 const rel = (abs: string) => relative(ROOT, abs).split("\\").join("/");
 const packageOf = (abs: string): string | null => rel(abs).match(/^packages\/([^/]+)\/src\//)?.[1] ?? null;
 const isBuiltin = (spec: string) => spec.startsWith("node:");
-const isBarrel = (spec: string) => /^@wikiphant\/(core|host|mcp|cli)$/.test(spec);
+const isBarrel = (spec: string) => /^@push-based\/wikiphant(-(core|host|mcp))?$/.test(spec);
 
 describe("boundaries", () => {
   it("the Reader server never reaches the hook loader; the Keeper server does", () => {
@@ -144,7 +144,7 @@ describe("package boundaries", () => {
     }
   });
 
-  it("shipped code crosses a package boundary only through a bare @wikiphant specifier", () => {
+  it("shipped code crosses a package boundary only through a bare @push-based/wikiphant specifier", () => {
     const offenders: string[] = [];
     for (const file of packageFiles) {
       for (const spec of specifiers(stripComments(readFileSync(file, "utf-8")))) {
@@ -163,7 +163,10 @@ describe("package boundaries", () => {
     for (const file of packageFiles) {
       for (const spec of specifiers(stripComments(readFileSync(file, "utf-8")))) {
         const target = resolveSpec(file, spec);
-        if (spec === "@wikiphant/test-utils" || (target && /^(packages\/test-utils|scripts\/eval)\//.test(rel(target))))
+        if (
+          spec === "@push-based/wikiphant-test-utils" ||
+          (target && /^(packages\/test-utils|scripts\/eval)\//.test(rel(target)))
+        )
           offenders.push(`${rel(file)} imports ${spec}`);
       }
     }

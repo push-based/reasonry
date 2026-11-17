@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverConfig, parseConfigFlag, readPackageInfo } from "../config.js";
 import { createEngineFromDir } from "../engine.js";
-import { ConfigError, resolveConfig } from "@wikiphant/core/kernel/config/resolve.js";
-import { presetConfig } from "@wikiphant/test-utils";
+import { ConfigError, resolveConfig } from "@push-based/wikiphant-core/kernel/config/resolve.js";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 
 // Discovery takes its inputs as values (a directory, an optional explicit path), so
 // every case is a pure function of a temp dir: no chdir, no argv, no reset.

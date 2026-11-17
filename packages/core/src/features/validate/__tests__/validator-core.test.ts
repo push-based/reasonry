@@ -4,7 +4,7 @@ import { validateSourceCore } from "../source.js";
 import { validateWikiCore } from "../wiki.js";
 import { validateXrefsCore } from "../xrefs.js";
 import { validate } from "../run.js";
-import { TempWorkspace, okfPage } from "@wikiphant/test-utils";
+import { TempWorkspace, okfPage } from "@push-based/wikiphant-test-utils";
 
 // validator.test.ts already covers extractBodyLinks + validateXrefsCore body-links.
 // This file complements it with validateSourceCore / validateWikiCore frontmatter

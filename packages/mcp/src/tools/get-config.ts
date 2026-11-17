@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { compileConfig } from "@wikiphant/core/features/config/compile.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { compileConfig } from "@push-based/wikiphant-core/features/config/compile.js";
 
 export function getConfigTool(engine: Engine): ToolDef {
   return defineTool({

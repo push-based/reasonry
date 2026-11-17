@@ -14,8 +14,8 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { TempWorkspace } from "@wikiphant/test-utils";
-import { createTools, createReaderTools } from "@wikiphant/mcp/tools/index.js";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { createTools, createReaderTools } from "@push-based/wikiphant-mcp/tools/index.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PLUGIN = join(ROOT, "plugins", "wikiphant");

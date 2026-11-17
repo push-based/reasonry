@@ -5,7 +5,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { buildVizData, servablePath } from "../commands/viz.js";
 
 let ws: TempWorkspace;

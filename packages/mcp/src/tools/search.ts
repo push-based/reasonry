@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { search } from "@wikiphant/core/features/search/search.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { search } from "@push-based/wikiphant-core/features/search/search.js";
 
 export function searchTool(engine: Engine): ToolDef {
   const searchConfig = engine.config.search;

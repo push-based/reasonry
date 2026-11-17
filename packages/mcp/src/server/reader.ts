@@ -6,7 +6,7 @@
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { createReaderTools } from "../tools/reader.js";
 
 export interface ReaderServerOptions {

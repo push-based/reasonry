@@ -4,9 +4,9 @@
  */
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { parseConfigFlag } from "@wikiphant/host/config.js";
+import { parseConfigFlag } from "@push-based/wikiphant-host/config.js";
 import { ENGINE_INFO } from "./engine-info.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
 import { createReaderServer } from "./server/reader.js";
 
 export interface ServeOptions {

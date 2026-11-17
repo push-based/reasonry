@@ -12,10 +12,10 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { upsertDocument, type UpsertOptions } from "@wikiphant/core/features/documents/upsert.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import { formatUpsertResult } from "@wikiphant/mcp/tools/upsert-document.js";
+import { upsertDocument, type UpsertOptions } from "@push-based/wikiphant-core/features/documents/upsert.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { formatUpsertResult } from "@push-based/wikiphant-mcp/tools/upsert-document.js";
 import type { CliIo } from "../main.js";
 
 const FIELDS = new Set(["id", "type", "name", "initiative", "title", "frontmatter", "sections", "data"]);

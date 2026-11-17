@@ -16,15 +16,15 @@
 
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@wikiphant/core/features/validate/source.js";
-import { validateXrefsCore } from "@wikiphant/core/features/validate/xrefs.js";
-import { validateWikiCore } from "@wikiphant/core/features/validate/wiki.js";
-import { validateInitiativeCore } from "@wikiphant/core/features/validate/initiative.js";
-import { checkStatus, loadGraph } from "@wikiphant/core/features/graph/store.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { loadWorkspaceHooks } from "@wikiphant/host/hooks-loader.js";
-import { createEngineFromDir } from "@wikiphant/host/engine.js";
-import { gitTracksFile } from "@wikiphant/host/git.js";
+import { validateSourceCore } from "@push-based/wikiphant-core/features/validate/source.js";
+import { validateXrefsCore } from "@push-based/wikiphant-core/features/validate/xrefs.js";
+import { validateWikiCore } from "@push-based/wikiphant-core/features/validate/wiki.js";
+import { validateInitiativeCore } from "@push-based/wikiphant-core/features/validate/initiative.js";
+import { checkStatus, loadGraph } from "@push-based/wikiphant-core/features/graph/store.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { gitTracksFile } from "@push-based/wikiphant-host/git.js";
 import type { CliIo } from "../main.js";
 
 export interface Tally {

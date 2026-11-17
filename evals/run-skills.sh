@@ -25,10 +25,10 @@ for name in "${cases[@]}"; do
   # The workspace's settings point at the repository's marketplace; --plugin-dir replaces them.
   rm -rf "$ws/.claude"
   # The plugin starts the engine with npx, which prefers an engine the project installed.
-  mkdir -p "$ws/node_modules/@wikiphant" "$ws/node_modules/.bin"
-  ln -s "$root/packages/cli" "$ws/node_modules/@wikiphant/cli"
-  ln -s ../@wikiphant/cli/bin/wikiphant.js "$ws/node_modules/.bin/wikiphant"
-  echo '{ "private": true, "dependencies": { "@wikiphant/cli": "3" } }' > "$ws/package.json"
+  mkdir -p "$ws/node_modules/@push-based" "$ws/node_modules/.bin"
+  ln -s "$root/packages/cli" "$ws/node_modules/@push-based/wikiphant"
+  ln -s ../@push-based/wikiphant/bin/wikiphant.js "$ws/node_modules/.bin/wikiphant"
+  echo '{ "private": true, "dependencies": { "@push-based/wikiphant": "1" } }' > "$ws/package.json"
   git -C "$ws" init -q
   echo graph.json >> "$ws/.git/info/exclude"
   git -C "$ws" add -A

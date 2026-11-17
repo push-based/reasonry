@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { numericCell, plainInline, totalRowIndex, type NumericCell } from "../markdown.js";
 import { checkTableTotals, checkStatedCounts } from "../self-consistency.js";
 import { checkTemplateConformance, extractH2 } from "../template.js";
-import { TempWorkspace, presetConfig } from "@wikiphant/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { templateContracts } from "../../../kernel/config/types.js";
 
 const md = (...lines: string[]) => lines.join("\n");

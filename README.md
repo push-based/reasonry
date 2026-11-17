@@ -28,7 +28,7 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
 3. Create the knowledge base in the folder:
 
    ```bash
-   npx -y @wikiphant/cli@1 init
+   npx -y @push-based/wikiphant@1 init
    ```
 
 4. Install the plugin for the folder:

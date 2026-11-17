@@ -1,5 +1,5 @@
 {
-  "$id": "https://unpkg.com/@wikiphant/core@1/schema/wikiphant.config.schema.json",
+  "$id": "https://unpkg.com/@push-based/wikiphant-core@1/schema/wikiphant.config.schema.json",
   "title": "Wikiphant workspace configuration",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",

@@ -8,31 +8,31 @@ importers:
 
   .:
     dependencies:
-      '@wikiphant/cli':
+      '@push-based/wikiphant':
         specifier: workspace:*
         version: link:packages/cli
-      '@wikiphant/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:packages/core
-      '@wikiphant/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:packages/host
-      '@wikiphant/mcp':
+      '@push-based/wikiphant-mcp':
         specifier: workspace:*
         version: link:packages/mcp
     devDependencies:
       '@nx/js':
         specifier: 23.2.1
         version: 23.2.1(@babel/traverse@7.29.14(supports-color@7.2.0))(nx@23.2.1)(supports-color@7.2.0)
+      '@push-based/wikiphant-test-utils':
+        specifier: workspace:*
+        version: link:packages/test-utils
       '@types/node':
         specifier: ^22.19.17
         version: 22.19.17
       '@vitest/coverage-v8':
         specifier: ^4.1.10
         version: 4.1.10(vitest@4.1.10)
-      '@wikiphant/test-utils':
-        specifier: workspace:*
-        version: link:packages/test-utils
       fast-check:
         specifier: ^4.0.0
         version: 4.6.0
@@ -69,13 +69,13 @@ importers:
 
   packages/cli:
     dependencies:
-      '@wikiphant/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
-      '@wikiphant/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:../host
-      '@wikiphant/mcp':
+      '@push-based/wikiphant-mcp':
         specifier: workspace:*
         version: link:../mcp
 
@@ -132,7 +132,7 @@ importers:
 
   packages/host:
     dependencies:
-      '@wikiphant/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
 
@@ -141,10 +141,10 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
-      '@wikiphant/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
-      '@wikiphant/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:../host
       zod:
@@ -157,10 +157,10 @@ importers:
 
   packages/test-utils:
     dependencies:
-      '@wikiphant/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
-      '@wikiphant/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:../host
 

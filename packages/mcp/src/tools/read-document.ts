@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@wikiphant/core/kernel/engine.js";
-import { getDocumentById } from "@wikiphant/core/features/documents/store.js";
-import { parseFrontmatter } from "@wikiphant/core/kernel/md/frontmatter.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { getDocumentById } from "@push-based/wikiphant-core/features/documents/store.js";
+import { parseFrontmatter } from "@push-based/wikiphant-core/kernel/md/frontmatter.js";
 
 /** Frontmatter fields that already have a rendered line or sit in the heading. */
 const RENDERED = new Set([
