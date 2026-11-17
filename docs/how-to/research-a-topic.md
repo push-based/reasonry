@@ -1,14 +1,14 @@
 # Research a topic
 
-Research a topic before you decide on it, when the knowledge base holds material that points in
-different directions. The `research-topic` skill produces a brief that maps where the documents
-disagree, and then works each disagreement into a decision with you. The skill never settles a
-disagreement for you.
+Research a topic before you decide on it, when the knowledge base holds documents that point in
+different directions. The `research-topic` skill gives you a brief: a map of where the documents
+disagree. You then settle each disagreement, one question at a time. The agent never picks a side
+for you.
 
-Use [Record one document](record-and-accept-a-decision.md#record-one-document) instead when the
-decision is already made.
+If the decision is already made, record it instead: see
+[Record one document](record-and-accept-a-decision.md#record-one-document).
 
-## Map the topic
+## Get the brief
 
 1. Run the skill with the initiative and a question that a decision can answer:
 
@@ -16,43 +16,61 @@ decision is already made.
    /kb-kit:research-topic INITIATIVE: QUESTION
    ```
 
-   Phrase the question as a choice, such as "How many times does a failed job retry?" A request
-   for a summary isn't a decision question, and the skill stops there.
-2. Confirm the question and the boundary. The agent restates the question, names the initiative,
-   and states what the brief doesn't try to settle. The agent reads nothing before you confirm.
-3. Read the brief. The agent enters the knowledge base from at least 3 directions, reads the
-   documents that it finds, and presents these sections:
-   - The inventory: every document that the research read.
-   - The tension axes: each choice that the documents force, both branches, the documents on each
-     side, and what each side's evidence supports.
-   - Inherited and invented: which parts of a possible rule a source already states, and which
-     parts you add yourself.
-   - Coverage: what the research read and what it left out, with the reason.
+   Phrase the question as a choice, such as "Should fares use zones or one flat fare?" If you ask
+   for a summary, the skill stops, because a summary isn't a decision.
 
-   A brief with no axes is a valid result. It says that the documents agree, and that you can
-   decide without a choice to make.
-4. Say whether to keep the brief. If you keep it, the agent saves it as
-   `source/raw/YYYY-MM-DD-TOPIC-brief.md`. Files in `source/raw/` aren't documents, so saving the
-   brief changes nothing that binds.
+2. Confirm the question and the boundary. The agent restates your question and says what the brief
+   leaves out. The agent reads nothing before you confirm.
 
-## Settle the axes
+3. Read the brief, and start with the section "Tension axes". Each axis is one choice that the
+   documents force on you. The following excerpt comes from a brief on kb-kit's test knowledge
+   base, which belongs to a fictional tram operator. The excerpt is shortened:
 
-After the brief, choose whether to settle the axes in the same conversation or stop. To settle
-them later, run the skill again with the path of the saved brief.
+   ```markdown
+   #### Axis 1: Should the tram network price a trip by the zone it crosses, or charge one price regardless of distance?
 
-1. Review the order. The agent orders the axes by dependency, because an answer to one axis can
-   remove another, and shows you the order with its reasoning.
-2. Answer one axis at a time. Each question gives the choice, the sources on each side, the cost
-   of each branch, and the agent's recommendation. You can settle an axis, defer it, or retire it
-   with a reason.
-3. Review the draft decisions. The agent writes the draft ADRs that record the positions you
-   settled, and validates the workspace.
+   |  | Branch A — Zones | Branch B — Flat fare |
+   | --- | --- | --- |
+   | Documents | ADR-VT-0001 (accepted, 2026-02-10) | ADR-VT-0002 (accepted, 2026-06-18) |
+   | Evidence weight | One active EVID cited (EVID-VT-0002), showing outer trips average 6.2 km vs. 2.9 km inside the ring | No evidence document cited or linked. |
 
-Each draft is a proposal. To make one binding, see
+   **Discriminating situation:** A rider boards at an outer stop and crosses the ring. ADR-VT-0001
+   charges 2.60 marks; ADR-VT-0002 charges 2.20 marks. A ticket machine can only be configured one way.
+   ```
+
+   The brief has three more sections:
+   - **Inventory:** Every document that the agent read.
+   - **Inherited and invented:** For each possible rule, the parts that a document already states,
+     and the parts that you add yourself.
+   - **Coverage:** What the agent left unread, and why.
+
+   If the brief has no axes, the documents agree, and you can decide without a choice to make.
+
+4. Say whether to keep the brief. The agent saves a brief that you keep as
+   `source/raw/YYYY-MM-DD-TOPIC-brief.md`. Files in `source/raw/` aren't documents, so a saved brief
+   changes no decision.
+
+## Settle the choices
+
+After the brief, the agent asks whether to settle the axes in the same conversation. To settle them
+later, run the skill again with the path of the saved brief.
+
+1. Answer one axis at a time. Each question gives the choice, the documents on each side, the cost
+   of each option, and the agent's recommendation. You can settle an axis, defer it, or drop it with
+   a reason.
+2. Review the draft decisions that the agent writes from your answers.
+
+Each draft is a proposal. To put a draft into force, see
 [Accept a decision](record-and-accept-a-decision.md#accept-a-decision).
 
-## Track a tension that you leave open
+## Keep a disagreement visible
 
-If the research finds two documents that contradict each other and no decision is about to settle
-them, ask the agent to file a report. The report keeps the contradiction visible, and the next
-review pass brings it back to you.
+If the brief shows two documents that contradict each other, and you aren't ready to decide, ask
+the agent to file a report. The next review pass brings the report back to you.
+
+## How the agent finds the disagreements
+
+The agent enters the knowledge base from several directions, limits how far it follows links, and
+tests each pair of documents before it calls a difference a contradiction. For those steps and the
+reasons for them, see
+[Research: a map of a topic before you decide](../explanation/what-the-agent-does.md#research-a-map-of-a-topic-before-you-decide).

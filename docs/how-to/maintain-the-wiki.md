@@ -1,16 +1,16 @@
 # Maintain the wiki
 
-The wiki is a set of readable pages that the agent writes from the source documents. A page
-combines several documents into one answer and names the documents that it rests on. The source
-documents settle what is true, and the wiki helps a reader find it.
+The wiki is a set of readable pages that the agent writes from the documents. A page combines
+several documents into one answer, and names the documents that it comes from. The documents
+settle what is true, and the wiki helps a reader find it.
 
-The wiki changes only when you ask. A change to a source document doesn't touch the wiki: the
-engine warns about the pages that fell behind. All four tasks in this guide use the
+The wiki changes only when you ask. If a document changes, the wiki stays as it is, and the
+engine's check warns about each page that is out of date. All four tasks in this guide use the
 `maintain-knowledge` skill.
 
 ## Generate the pages for an initiative
 
-Use this the first time, and after a large change to the initiative.
+Generate the pages the first time, and after a large change to the initiative.
 
 1. Run the skill with the initiative:
 
@@ -18,13 +18,25 @@ Use this the first time, and after a large change to the initiative.
    /kb-kit:maintain-knowledge generate INITIATIVE
    ```
 
-2. Read the page plan. The agent reads the binding and provisional documents, groups them by
-   subject, and proposes pages. Each page has one of four types: a rule, a guide, a context page,
-   or the initiative's overview. Retired and rejected documents never feed a page.
+2. Read the page plan. Each line is one page, with its type, the question that the page answers,
+   and its sources. A page is a rule, a guide, a context page, or the initiative's overview. The
+   following plan is for the knowledge base from the
+   [tutorial](../tutorials/first-knowledge-base.md), with some columns left out:
+
+   ```markdown
+   ### Page Plan — team-tooling
+
+   | # | Page Path | Type | Reader Question | Canonical Sources |
+   | --- | --- | --- | --- | --- |
+   | 1 | `wiki/team-tooling/overview.md` | initiative | Where does the team-tooling initiative stand, and where do I start? | team-tooling/CHARTER, ADR-TT-0001 |
+   | 2 | `wiki/team-tooling/rules/code-review-turnaround.md` | rule | What does the team require for pull-request review turnaround, and what's still open about it? | ADR-TT-0001 |
+   ```
+
+   The plan also lists the pages that the agent decided against, with the reason for each one.
+
 3. Approve the plan, strike pages, or change them. The agent writes nothing before your answer.
 
-The agent writes the pages to `wiki/INITIATIVE/`, checks each page against its sources, rebuilds
-the graph, and validates the workspace.
+The agent writes the pages to `wiki/INITIATIVE/`, and validates the knowledge base.
 
 To add one page, name its subject, or pass a page candidate from a review pass:
 
@@ -34,27 +46,28 @@ To add one page, name its subject, or pass a page candidate from a review pass:
 
 ## Refresh stale pages
 
-`docs-mcp check` reports a page that fell behind with one of two warnings: `wiki_page_stale` when
-a source changed after the page was generated, and `wiki_source_drift` when a page cites a source
-that was superseded or rejected.
+A page is out of date in two cases: a source changed after the page was written, or the page cites
+a document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
+line. To list the warnings, run `npx -y @docs-mcp/cli@3 validate --target=xrefs`. For the wording
+of each warning, see
+[The check warns about stale wiki pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
 
-1. Run the skill. With no target, the agent takes every page that the engine warns about. To
-   narrow the run, name a page path, a source ID, or a page type:
+1. Run the skill. With no target, the agent takes every page that the engine warns about. To narrow
+   the run, name a page's path, a source ID, or a page type:
 
    ```text
    /kb-kit:maintain-knowledge refresh INITIATIVE
    ```
 
-2. Read the plan. For each page, the agent reads the current sources, follows a superseded source
-   to its successor, and checks whether the page's main point still holds. A refresh derives the
-   page again. It doesn't only swap the citations.
-3. Approve the plan. The agent rewrites the pages and validates the workspace. The warnings for
+2. Read the plan. For each page, the plan says which sources changed, whether the page's main point
+   still holds, and which sections the agent rewrites.
+3. Approve the plan. The agent rewrites the pages and validates the knowledge base. The warnings for
    those pages are gone.
 
 ## Remove a page
 
-Ask the agent to remove the page by its path. The agent finds every page and document that links
-to it, proposes the cleanup as one plan, and deletes the page after you approve.
+Ask the agent to remove the page by its path. The agent lists every page and document that links
+to the page, proposes the cleanup as one plan, and deletes the page after you approve:
 
 ```text
 /kb-kit:maintain-knowledge remove PAGE_PATH
@@ -66,16 +79,22 @@ Export a bundle for a consumer that can't connect to the `docs-mcp` server, such
 reads Open Knowledge Format (OKF) files. A consumer that can connect needs no export: see
 [Connect a consumer repository](connect-a-consumer-repository.md).
 
-1. Ask for the export, and name the consumer, the topic, and the initiatives:
+1. Ask for the export, and name the topic, the consumer, and the initiative:
 
    ```text
    /kb-kit:maintain-knowledge export TOPIC for CONSUMER from INITIATIVE
    ```
 
-2. Review the list of concepts. The agent selects the current state of the topic, lists each
-   concept with the pages and documents that feed it, and lists what it leaves out. Draft
-   decisions and open questions stay out unless you opt one in.
-3. Approve the list. The list is binding: the agent writes nothing outside it.
+2. Review the list of concepts. Each concept comes with the pages and documents that feed it, and
+   the list says what the agent leaves out. Draft decisions and open questions stay out unless you
+   add one.
+3. Approve the list. The agent writes nothing outside the list.
 
-The agent writes the bundle to `output/okf/CONSUMER-YYYY-MM/`. The bundle is derived. When the
-knowledge base changes, export the bundle again, and never edit it by hand.
+The agent writes the bundle to `output/okf/CONSUMER-YYYY-MM/`. The bundle is derived from the
+knowledge base. If the knowledge base changes, export the bundle again, and don't edit it by hand.
+
+## How the agent keeps a page true to its sources
+
+The agent decides which documents can feed a page, and derives a stale page again instead of
+patching it. For those rules and the reasons for them, see
+[The wiki: pages that the agent derives from the documents](../explanation/what-the-agent-does.md#the-wiki-pages-that-the-agent-derives-from-the-documents).

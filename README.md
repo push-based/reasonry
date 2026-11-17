@@ -1,126 +1,166 @@
 # kb-kit
 
 kb-kit helps a team keep a record of its decisions that AI agents can maintain and rely on. Agents
-draft the documents and look for problems in them. A person decides which decisions count.
+draft the documents and look for problems in them. A person approves every decision.
 
 The record answers three questions: what did you decide, on what evidence, and does that decision
 still hold?
 
-## Start here
+## Quick start
 
-Choose the path that fits you. If you aren't sure, take the first one.
+You need Claude Code, git, and Node.js 22.18 or later. For Codex, GitHub Copilot, Cursor, Gemini
+CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-kb-kit.md).
 
-- **You're new to kb-kit.** Read [How kb-kit works](#how-kb-kit-works) on this page. Then follow
-  the tutorial, [Build your first knowledge base](docs/tutorials/first-knowledge-base.md), which
-  takes you from an empty folder to an accepted decision.
+1. Add the kb-kit marketplace to Claude Code:
+
+   ```bash
+   claude plugin marketplace add push-based/kb-kit
+   ```
+
+2. Create a folder with a git repository in it, and go to the folder:
+
+   ```bash
+   mkdir team-kb && cd team-kb && git init
+   ```
+
+3. Create the knowledge base in the folder. Before the first release of `@docs-mcp/cli` on npm,
+   this command ends with a `404` error: first follow
+   [Make the engine available](docs/how-to/install-kb-kit.md#make-the-engine-available).
+
+   ```bash
+   npx -y @docs-mcp/cli@3 init
+   ```
+
+4. Install the plugin for the folder:
+
+   ```bash
+   claude plugin install kb-kit@kb-kit --scope project
+   ```
+
+5. Start Claude Code in the folder, and create your first project or topic:
+
+   ```text
+   /kb-kit:bootstrap-initiative
+   ```
+
+To go from here to an accepted decision with the same example data, follow the tutorial,
+[Build your first knowledge base](docs/tutorials/first-knowledge-base.md).
+
+## What a knowledge base holds
+
+A kb-kit knowledge base is a folder of Markdown files in git. You can read, compare, and search the
+files without kb-kit. Each file is one document. The following example is a decision from the
+tutorial, with some fields and sections left out:
+
+```markdown
+---
+id: ADR-TT-0001
+title: "First review within 1 working day"
+status: accepted
+tags: ["topic/code-review","topic/working-agreements"]
+owners: ["Platform team"]
+links: ["EVID-TT-0001","RFC-TT-0001"]
+---
+
+# ADR-TT-0001: First review within 1 working day
+
+## Decision
+
+1. **A 1-working-day first-review target.** Every pull request gets a first review within 1 working day of being opened.
+2. **The owning team checks each morning.** The team that owns the repository checks its open pull requests each morning to catch any approaching the target.
+
+## Challenge
+
+| Finding | Sources | Answer |
+| --- | --- | --- |
+| RFC-TT-0001 (reviewer-on-duty rotation) is open on the same ground | RFC-TT-0001 | keep: already named in Alternatives Considered as held open |
+
+Outcome: accepted.
+```
+
+The `## Challenge` section records what the agent found when it tested the decision, and what the
+person answered.
+
+A knowledge base holds five kinds of document:
+
+- **Decision:** One decision, the reason for it, and what it replaced. The file's ID starts with
+  `ADR`, for architecture decision record.
+- **Open question:** Something that the team hasn't settled. The ID starts with `RFC`, for request
+  for comments.
+- **Evidence:** A finding, a measurement, or a source that a decision can cite. The ID starts with
+  `EVID`.
+- **Report:** A note that something in the knowledge base looks wrong.
+- **Wiki page:** A readable summary that the agent writes from the other documents.
+
+Every document except a wiki page has a status, such as `draft`, `accepted`, or `superseded`. A
+decision that is replaced stays in the knowledge base, marked as superseded, and names its
+replacement. You can always trace why something changed.
+
+For every term in one place, see the [glossary](docs/reference/glossary.md).
+
+## How you work with it
+
+You ask the agent for a task, and you approve what the agent proposes:
+
+1. You give the agent raw material, such as meeting notes, an article, or a finding.
+2. The agent proposes which documents to create. You approve the plan, and the agent writes them.
+3. Before a decision takes effect, the agent challenges it: it looks for earlier reversals,
+   outdated evidence, open questions, and contradictions with other decisions.
+4. You answer each finding, and then accept or reject the decision. Your answers stay in the
+   document.
+5. On a regular schedule, you run a review pass. The agent looks for contradictions, gaps, and
+   conclusions whose evidence changed, and proposes fixes.
+
+Agents that work in other repositories can search and read the knowledge base, and report a
+problem. They can't change it.
+
+kb-kit has two parts. The kb-kit plugin gives your AI coding tool the procedures, which are called
+skills. The docs-mcp engine checks the files and serves them to the AI coding tool. The plugin
+starts the engine.
+
+For what the agent does behind each step, see
+[What the agent does during a task](docs/explanation/what-the-agent-does.md).
+
+## Do a task
+
+Each task has a skill, which runs as `/kb-kit:SKILL_NAME`, and a guide that describes the task from
+your side. The following table lists the tasks that come up most often:
+
+| What you want to do                                    | Skill or command               | Guide                                                                       |
+| ------------------------------------------------------ | ------------------------------ | --------------------------------------------------------------------------- |
+| Start a project or topic                               | `/kb-kit:bootstrap-initiative` | [Start an initiative](docs/how-to/start-an-initiative.md)                   |
+| Turn notes, a transcript, or an article into documents | `/kb-kit:maintain-source`      | [Add raw material](docs/how-to/add-raw-material.md)                         |
+| Write, accept, replace, or remove a decision           | `/kb-kit:maintain-source`      | [Record and accept a decision](docs/how-to/record-and-accept-a-decision.md) |
+| Map what a topic needs you to decide                   | `/kb-kit:research-topic`       | [Research a topic](docs/how-to/research-a-topic.md)                         |
+| Find contradictions, gaps, and outdated conclusions    | `/kb-kit:sweep-corpus`         | [Run a review pass](docs/how-to/run-a-review-pass.md)                       |
+| Write or refresh the wiki pages                        | `/kb-kit:maintain-knowledge`   | [Maintain the wiki](docs/how-to/maintain-the-wiki.md)                       |
+| Check the files before a commit                        | `docs-mcp check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)             |
+
+If something doesn't work, see [Troubleshoot kb-kit](docs/how-to/troubleshoot.md). For every guide
+and reference page, see the [documentation index](docs/README.md).
+
+## Other ways to start
+
+The quick start creates a knowledge base. If your situation differs, start here:
+
+- **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
+  [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
 - **You have a knowledge base from before kb-kit.** Follow
-  [Migrate a knowledge base to docs-mcp 3](docs/how-to/migrate-a-knowledge-base.md). The
-  `/kb-kit:migrate-initiative` skill converts the knowledge base and asks you what it can't
-  settle.
-- **You joined a team that has a knowledge base.** [Install kb-kit](#install-kb-kit), and then
-  pick your task in [Do a task](#do-a-task).
+  [Migrate a knowledge base to docs-mcp 3](docs/how-to/migrate-a-knowledge-base.md).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
 - **You want to change kb-kit itself.** Read [Contributing to kb-kit](CONTRIBUTING.md).
 
-For every guide and reference page, see the [documentation index](docs/README.md).
-
-## How kb-kit works
-
-Agents make a wiki cheap to write. They don't tell you whether the wiki is still true.
-
-Automatic checks can't tell you either, because they look at the form of a document and not at what
-it says. During the development of kb-kit, one changed decision left 7 other documents out of date
-for a week, and the validator reported all of them as clean.
-
-kb-kit addresses that problem with a record that a person rules on and that agents keep in order.
-
-### What's in a knowledge base
-
-A kb-kit knowledge base is a folder of Markdown files in git, so you can read, compare, and search
-the files without kb-kit. Each file is one of these kinds of document:
-
-- **Decision.** One decision, the reason for it, and what it replaced. This format is known as an
-  architecture decision record (ADR).
-- **Open question.** Something the team hasn't settled, written as a request for comments (RFC).
-- **Evidence.** A finding, a measurement, or a source that a decision can rest on.
-- **Report.** A note that something in the knowledge base looks wrong.
-- **Wiki page.** A readable summary, written from the other documents in Open Knowledge Format.
-
-Everything except a wiki page has a status, such as `draft`, `accepted`, or `superseded`. When a
-decision is replaced, the old one stays in the knowledge base, marked as superseded, and names its
-replacement, so you can trace why something changed.
-
-### The working cycle
-
-kb-kit has two parts. The docs-mcp engine checks the files and serves them to AI tools through the
-Model Context Protocol (MCP), a standard way for AI tools to call outside programs. The kb-kit
-plugin gives your AI coding tool the procedures for working with the knowledge base.
-
-A typical cycle looks like this:
-
-1. You give the agent raw material, such as meeting notes, an article, or a finding.
-2. The agent proposes which documents to create, and you approve the plan.
-3. The agent writes the documents. Each change shows a preview first.
-4. Before a decision takes effect, the agent challenges it. The agent looks for earlier reversals,
-   outdated evidence, unresolved questions, and contradictions with other decisions.
-5. You rule on each finding, then accept or reject the decision. The outcome stays in the document.
-6. Agents working in other projects connect to a separate server, where they can search and read
-   the documents and report a problem.
-7. Periodically, you run a review pass. The agent looks for contradictions, gaps, and conclusions
-   whose evidence has changed, and proposes fixes for you to approve.
-
-## Install kb-kit
-
-Claude Code installs kb-kit as a plugin. To install kb-kit for one knowledge base, add this
-repository as a marketplace, and then install the plugin with project scope in the knowledge
-base's folder:
-
-```bash
-claude plugin marketplace add push-based/kb-kit
-```
-
-```bash
-claude plugin install kb-kit@kb-kit --scope project
-```
-
-The plugin starts the docs-mcp engine with npx. Before the first release of `@docs-mcp/cli` on npm,
-npx can't fetch the engine. To run the engine from a clone of this repository, see
-[Make the engine available](docs/how-to/install-kb-kit.md#make-the-engine-available).
-
-To create a knowledge base after the install, run `npx -y @docs-mcp/cli@3 init` in an empty folder,
-and then run `/kb-kit:bootstrap-initiative` in your AI coding tool. The tutorial walks you through
-both steps.
-
-For Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro, and for updating and removing
-kb-kit, see the [installation guide](docs/how-to/install-kb-kit.md).
-
-## Do a task
-
-Each task in a knowledge base has a skill, which runs as `/kb-kit:SKILL_NAME`, and a guide that
-describes the task from your side. The following table lists the tasks that come up most often:
-
-| What you want to do                                    | Skill or command               | Guide                                                                      |
-| ------------------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------- |
-| Start a project or topic                               | `/kb-kit:bootstrap-initiative` | [Start an initiative](docs/how-to/start-an-initiative.md)                  |
-| Turn notes, a transcript, or an article into documents | `/kb-kit:maintain-source`      | [Add raw material](docs/how-to/add-raw-material.md)                        |
-| Write, accept, replace, or remove a decision           | `/kb-kit:maintain-source`      | [Record and accept a decision](docs/how-to/record-and-accept-a-decision.md) |
-| Map what a topic needs you to decide                   | `/kb-kit:research-topic`       | [Research a topic](docs/how-to/research-a-topic.md)                        |
-| Find contradictions, gaps, and outdated conclusions    | `/kb-kit:sweep-corpus`         | [Run a review pass](docs/how-to/run-a-review-pass.md)                      |
-| Write or refresh the wiki pages                        | `/kb-kit:maintain-knowledge`   | [Maintain the wiki](docs/how-to/maintain-the-wiki.md)                      |
-| Check the files before a commit                        | `docs-mcp check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)            |
-
-When something doesn't work, see [Troubleshoot kb-kit](docs/how-to/troubleshoot.md). For the other
-guides, such as team work, scheduled runs, and workspace customization, and for the reference
-pages on the skills, the commands, and the file layout, see the
-[documentation index](docs/README.md).
-
 ## Why kb-kit is built this way
 
-Many tools help AI agents keep knowledge. kb-kit answers one question: what did the team decide,
-and does that decision still hold? A person decides what's true before a decision takes effect,
-and the files stay plain Markdown in git. For the comparison with other tools and the reasoning
-behind each design choice, see
+Agents make a wiki cheap to write. They don't tell you whether the wiki is still true, and
+automatic checks can't either, because a check reads the form of a document and not what it says.
+During the development of kb-kit, one changed decision left 7 other documents out of date for a
+week, and the validator reported all of them as clean.
+
+kb-kit answers one question: what did the team decide, and does that decision still hold? A person
+approves a decision before it takes effect, and the files stay plain Markdown in git. For the
+comparison with other tools and the reasoning behind each design choice, see
 [Why kb-kit is built this way](docs/explanation/why-kb-kit-is-built-this-way.md).
 
 ## Repository layout

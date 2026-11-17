@@ -1,8 +1,9 @@
 # Why kb-kit is built this way
 
 This page explains what question kb-kit answers, how that differs from other tools that help AI
-agents keep knowledge, and the reasoning behind each main design choice. For how the engine, the
-plugin, and a workspace divide the work, see [Architecture](../../ARCHITECTURE.md).
+agents keep knowledge, and the reasoning behind each main design choice. For what the agent does
+during each task, see [What the agent does during a task](what-the-agent-does.md). For how the
+engine, the plugin, and a workspace divide the work, see [Architecture](../../ARCHITECTURE.md).
 
 ## How kb-kit differs from other tools
 
@@ -79,7 +80,7 @@ date, and people overlook mechanical errors.
 
 ### A challenge before a decision counts
 
-A decision can contradict an earlier one or rest on stale evidence, and a later review finds that too
+A decision can contradict an earlier one or depend on stale evidence, and a later review finds that too
 late. The challenge happens before a decision is accepted, and the answers stay in the decision, so a
 later reader can see what was considered.
 
