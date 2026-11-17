@@ -7,7 +7,7 @@ install it with the `wikiphant` command, which copies the skills and registers t
 harness's own file.
 
 The plugin works with Wikiphant engine major version 4. The plugin starts the server with
-`npx -y @wikiphant/cli@3 serve`, and npx prefers a matching engine the project already installed.
+`npx -y @wikiphant/cli@4 serve`, and npx prefers a matching engine the project already installed.
 
 ## Install for Claude Code
 

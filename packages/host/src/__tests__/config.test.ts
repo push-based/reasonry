@@ -115,6 +115,12 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => discoverConfig({ cwd: dir, configPath: join(dir, "nope.json") })).toThrow(/Config file not found/);
   });
 
+  it("names the migration when the folder holds an earlier engine's configuration", () => {
+    const dir = makeDir();
+    writeFileSync(join(dir, "docs-mcp.config.json"), "{}");
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/docs-mcp\.config\.json.*wikiphant migrate/);
+  });
+
   it("falls back to .wikiphant.json and prefers wikiphant.config.json", () => {
     const dot = makeDir();
     writeFileSync(join(dot, ".wikiphant.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
