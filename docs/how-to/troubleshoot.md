@@ -25,16 +25,6 @@ Find your error among these:
   Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
   the folder isn't a knowledge base yet, run `npx -y @push-based/wikiphant@1 init`.
 
-- **A configuration from docs-mcp.** The knowledge base was created for docs-mcp, the engine's
-  earlier name:
-
-  ```text
-  wikiphant: /path/to/team-kb holds docs-mcp.config.json, the configuration of an earlier engine. Run `wikiphant migrate` to upgrade the workspace.
-  ```
-
-  Migrate the knowledge base: see
-  [Migrate a knowledge base from docs-mcp](migrate-a-knowledge-base.md).
-
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
   ```text
@@ -78,13 +68,6 @@ among the skills synced from your Claude account.
 
 Delete or rename the other skill, and run the Wikiphant skill by its full name, such as
 `/wikiphant:maintain-source`.
-
-## A commit fails in the pre-commit hook after a migration
-
-The hook still runs the engine that the knowledge base used before the migration, and that engine
-rejects the migrated documents. Point the hook at the current engine: see
-[Add a pre-commit hook](check-a-knowledge-base.md#add-a-pre-commit-hook). Then remove the earlier
-engine: see [Clean up after the migration](migrate-a-knowledge-base.md#clean-up-after-the-migration).
 
 ## The check fails because the graph is stale
 
@@ -130,8 +113,8 @@ that the page cites a source that was superseded or rejected. The reference call
 update the pages, see [Refresh stale pages](maintain-the-wiki.md#refresh-stale-pages).
 
 If the first warning names every page after a migration, with the time of the migration commit,
-that commit's hash is missing from the `.git-blame-ignore-revs` file. Add the hash: see the last
-step of [Migrate from the command line](migrate-a-knowledge-base.md#migrate-from-the-command-line).
+that commit's hash is missing from the `.git-blame-ignore-revs` file. Add the hash on a line of
+its own, and commit the file.
 
 ## A skill asks for permission to read files outside the knowledge base
 

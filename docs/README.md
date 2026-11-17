@@ -51,9 +51,6 @@ needs them:
   checks as a JavaScript module.
 - [Use Wikiphant in another harness](how-to/use-wikiphant-in-another-harness.md): Run the skills in
   Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, or Kiro.
-- [Migrate a knowledge base from docs-mcp](how-to/migrate-a-knowledge-base.md): Bring a
-  knowledge base that docs-mcp read up to the contract Wikiphant reads, and clean up what the
-  migration leaves.
 - [Troubleshoot Wikiphant](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
   doesn't load, and a check that fails.
 
