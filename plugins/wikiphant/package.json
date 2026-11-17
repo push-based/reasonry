@@ -1,10 +1,10 @@
 {
-  "name": "@push-based/kb-kit",
+  "name": "@push-based/wikiphant",
   "version": "0.1.0",
   "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces, for Claude Code and other agent harnesses.",
   "type": "module",
   "bin": {
-    "kb-kit": "bin/kb-kit.mjs"
+    "wikiphant": "bin/wikiphant.mjs"
   },
   "files": [
     ".claude-plugin",
@@ -17,12 +17,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node bin/kb-kit.mjs --self-test"
+    "test": "node bin/wikiphant.mjs --self-test"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/kb-kit.git",
-    "directory": "plugins/kb-kit"
+    "url": "git+https://github.com/push-based/wikiphant.git",
+    "directory": "plugins/wikiphant"
   },
   "license": "MIT",
   "publishConfig": {

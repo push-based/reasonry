@@ -15,7 +15,7 @@ documents at this point: you add it as raw material after the initiative exists.
 1. Run the skill with a working name or a one-line purpose:
 
    ```text
-   /kb-kit:bootstrap-initiative NAME
+   /wikiphant:bootstrap-initiative NAME
    ```
 
 2. If the agent says that an existing initiative covers the subject, choose between that

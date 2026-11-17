@@ -1,6 +1,6 @@
 # Commands and tools
 
-This page lists the `docs-mcp` command of the engine, the `kb-kit` installer of the plugin, and the
+This page lists the `docs-mcp` command of the engine, the `wikiphant` installer of the plugin, and the
 tools of the two MCP servers. The engine's own help is the authority for the commands:
 `npx -y @docs-mcp/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
 one command.
@@ -57,21 +57,21 @@ The command exits with one of these codes:
 - `2`: the command line has a usage error.
 - `3`: `migrate` has questions that need your answers.
 
-## The kb-kit command
+## The wikiphant command
 
-The `kb-kit` command installs the skills and registers the server for a harness other than Claude
-Code. Before the first release of `@push-based/kb-kit` on npm, run it from a clone of the kb-kit
-repository as `node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs`. It has these forms:
+The `wikiphant` command installs the skills and registers the server for a harness other than Claude
+Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the Wikiphant
+repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs`. It has these forms:
 
-- `kb-kit install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
+- `wikiphant install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
   the project, registers the `docs-mcp` server in the harness's own file, and starts a workspace
   if the project has none. `--dry-run` shows the files without writing them.
-- `kb-kit targets`: Lists the harnesses that the command supports.
-- `kb-kit --self-test`: Installs every target two times into a temporary folder and checks the
+- `wikiphant targets`: Lists the harnesses that the command supports.
+- `wikiphant --self-test`: Installs every target two times into a temporary folder and checks the
   result.
 
 For the files that each harness gets, see
-[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses) in the
+[Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
 plugin README.
 
 ## MCP servers and tools
@@ -79,7 +79,7 @@ plugin README.
 The engine has two MCP servers, so that a consumer can't reach a tool that changes documents:
 
 - The internal server, `docs-mcp serve`, is for the people and agents that maintain the knowledge
-  base. The kb-kit plugin starts it. It has 16 tools.
+  base. The Wikiphant plugin starts it. It has 16 tools.
 - The external server, `docs-mcp serve --external`, is for agents in other repositories. It has 9
   tools, and the only change that it can make is to file a report.
 
@@ -247,4 +247,4 @@ has:
 - `reporting-issues`: When and how to file a report. Both servers.
 - `corpus-maintenance`: The rules for every change to the documents. Internal server only.
 
-The kb-kit skills build on these guides. A consumer's agent needs only the first two.
+The Wikiphant skills build on these guides. A consumer's agent needs only the first two.

@@ -1,26 +1,26 @@
-# Use kb-kit in another harness
+# Use Wikiphant in another harness
 
-kb-kit runs in Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro as well as in Claude
-Code. The `kb-kit` command calls each of these AI coding tools a harness, and this guide does the
+Wikiphant runs in Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro as well as in Claude
+Code. The `wikiphant` command calls each of these AI coding tools a harness, and this guide does the
 same. The skills and the engine are the same in every harness. The installation and a few
 behaviors differ.
 
-Claude Code is the only harness that the kb-kit team checks on every change. For the others, run
+Claude Code is the only harness that the Wikiphant team checks on every change. For the others, run
 the check at the end of this guide to see whether your harness reads what the command wrote.
 
-## Install kb-kit for the harness
+## Install Wikiphant for the harness
 
-The `kb-kit` command runs from a clone of the kb-kit repository. In these steps, replace
-`KB_KIT_DIR` with the path of the clone.
+The `wikiphant` command runs from a clone of the Wikiphant repository. In these steps, replace
+`WIKIPHANT_DIR` with the path of the clone.
 
 1. In the knowledge base's folder, make the engine available: see
-   [Make the engine available](install-kb-kit.md#make-the-engine-available). The first two steps
+   [Make the engine available](install-wikiphant.md#make-the-engine-available). The first two steps
    of that section create the clone.
 2. List the harnesses that the command supports. Each line starts with the name of a target, and
    names the files that the target gets:
 
    ```bash
-   node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs targets
+   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs targets
    ```
 
    ```text
@@ -32,11 +32,11 @@ The `kb-kit` command runs from a clone of the kb-kit repository. In these steps,
    kiro      skills in .kiro/skills, server in .kiro/settings/mcp.json
    ```
 
-3. In the knowledge base's folder, install kb-kit. Replace `TARGET` with the name of your target,
+3. In the knowledge base's folder, install Wikiphant. Replace `TARGET` with the name of your target,
    or with several names separated by commas:
 
    ```bash
-   node KB_KIT_DIR/plugins/kb-kit/bin/kb-kit.mjs install --target TARGET
+   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs install --target TARGET
    ```
 
    The command lists what it wrote. For the `codex` target, the list looks like this:
@@ -56,15 +56,15 @@ The `kb-kit` command runs from a clone of the kb-kit repository. In these steps,
 If the folder isn't a knowledge base yet, the command creates one first with `docs-mcp init`. To
 see the list without writing a file, add `--dry-run`. For the entry that the command writes in
 each file, see
-[Install for other harnesses](../../plugins/kb-kit/README.md#install-for-other-harnesses) in the
+[Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
 plugin README.
 
-To update kb-kit, pull the clone and run the `install` command again. The command replaces the
+To update Wikiphant, pull the clone and run the `install` command again. The command replaces the
 skills and the `docs-mcp` entry that it wrote earlier, and keeps every other entry in the file.
 
 ## Run a skill
 
-The documentation writes each skill as `/kb-kit:SKILL_NAME`, which is the form in Claude Code. In
+The documentation writes each skill as `/wikiphant:SKILL_NAME`, which is the form in Claude Code. In
 another harness, the skills are folders in `.agents/skills/`, or in `.kiro/skills/` for Kiro, and
 the harness loads a skill by its name. Ask for the skill in plain words, with the same argument:
 
@@ -87,11 +87,11 @@ These behaviors depend on the harness:
 - **Questions.** In a harness without a tool for asking questions, each question from a skill
   arrives as a chat message, and you answer in the chat.
 
-## Check that the harness reads kb-kit
+## Check that the harness reads Wikiphant
 
 After the installation, open the harness in the knowledge base's folder, and follow these steps:
 
-1. Ask for the list of kb-kit skills. The agent names 6 skills: `bootstrap-initiative`,
+1. Ask for the list of Wikiphant skills. The agent names 6 skills: `bootstrap-initiative`,
    `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and
    `migrate-initiative`.
 2. Ask for the tools of the `docs-mcp` server. The agent lists 16 tools, such as `get_config`,
@@ -101,6 +101,6 @@ After the installation, open the harness in the knowledge base's folder, and fol
 4. Ask how to change a document. Before the agent answers, it loads the engine's
    `corpus-maintenance` guide with the `get_skill` tool.
 
-If an item fails, see [Troubleshoot kb-kit](troubleshoot.md). For the full checklist that the
-kb-kit team uses, see [Check a harness](../../CONTRIBUTING.md#check-a-harness) in the contributor
+If an item fails, see [Troubleshoot Wikiphant](troubleshoot.md). For the full checklist that the
+Wikiphant team uses, see [Check a harness](../../CONTRIBUTING.md#check-a-harness) in the contributor
 guide.

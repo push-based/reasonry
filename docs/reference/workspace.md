@@ -243,7 +243,7 @@ order of precedence, the writing rules in the section "When you write", and the 
 initiative's own `AGENTS.md` file adds rules for that initiative.
 
 When two rules disagree, the closer one wins, in this order: your decision on the change at hand,
-the initiative's rules, the workspace's rules, the defaults of the kb-kit skills, the code and the
+the initiative's rules, the workspace's rules, the defaults of the Wikiphant skills, the code and the
 configuration, and last, the patterns in existing documents.
 
 ## Wiki pages

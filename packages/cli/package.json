@@ -11,7 +11,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/kb-kit.git",
+    "url": "git+https://github.com/push-based/wikiphant.git",
     "directory": "packages/cli"
   },
   "bin": {

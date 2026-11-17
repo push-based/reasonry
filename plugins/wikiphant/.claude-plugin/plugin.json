@@ -1,10 +1,10 @@
 {
-  "name": "kb-kit",
+  "name": "wikiphant",
   "version": "0.1.0",
   "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces.",
   "author": {
     "name": "Kirill Karnaukhov"
   },
-  "repository": "https://github.com/push-based/kb-kit",
+  "repository": "https://github.com/push-based/wikiphant",
   "license": "MIT"
 }

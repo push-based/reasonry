@@ -8,4 +8,4 @@ To use the engine, run the `docs-mcp` command from
 of the engine's public contract and can change in any release.
 
 For the source and the architecture, see the
-[kb-kit repository](https://github.com/push-based/kb-kit).
+[Wikiphant repository](https://github.com/push-based/wikiphant).

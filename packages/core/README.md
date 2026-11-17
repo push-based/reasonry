@@ -10,4 +10,4 @@ MCP tools, the `docs-mcp` command, the configuration schema, and the workspace l
 package's exports aren't part of that contract and can change in any release.
 
 For the source and the architecture, see the
-[kb-kit repository](https://github.com/push-based/kb-kit).
+[Wikiphant repository](https://github.com/push-based/wikiphant).

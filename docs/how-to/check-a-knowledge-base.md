@@ -17,7 +17,7 @@ npx -y @docs-mcp/cli@3 check
 ```
 
 The command prints one line for each area and ends with `PASSED` or `FAILED`. The following output
-comes from kb-kit's test knowledge base:
+comes from wikiphant's test knowledge base:
 
 ```text
   [warn] source      0 error(s), 2 warning(s)

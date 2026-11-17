@@ -15,7 +15,7 @@ nobody has sorted yet, use [Add raw material](add-raw-material.md).
 1. Ask for the document, with the initiative and the subject:
 
    ```text
-   /kb-kit:maintain-source create an ADR in INITIATIVE: SUBJECT
+   /wikiphant:maintain-source create an ADR in INITIATIVE: SUBJECT
    ```
 
 2. If the agent asks, confirm the type. The type follows what the content does:
@@ -33,12 +33,12 @@ A new decision is a draft: it records a proposal, and nobody has to follow it.
 ## Accept a decision
 
 A draft decision takes effect when you accept it. Before that, the agent tests the decision against
-the knowledge base, and you answer each finding. kb-kit calls this the challenge gate.
+the knowledge base, and you answer each finding. Wikiphant calls this the challenge gate.
 
 1. Ask the agent to accept the decision:
 
    ```text
-   /kb-kit:maintain-source accept DOCUMENT_ID
+   /wikiphant:maintain-source accept DOCUMENT_ID
    ```
 
 2. Answer each finding. A finding is something that argues against the decision as written, such as
@@ -83,7 +83,7 @@ For the checks that the agent runs and the reason for each one, see
 
 ## Replace a decision
 
-kb-kit never deletes a decision that was valid at some point. The new decision replaces it, and the
+Wikiphant never deletes a decision that was valid at some point. The new decision replaces it, and the
 earlier decision stays in the knowledge base with the status `superseded` and the ID of its
 replacement.
 
@@ -126,7 +126,7 @@ same day, or a test. Every other document retires through
 1. Ask the agent to remove the document, and give the reason:
 
    ```text
-   /kb-kit:maintain-source remove DOCUMENT_ID
+   /wikiphant:maintain-source remove DOCUMENT_ID
    ```
 
 2. Read the list of documents that point to the document. If other documents point to it, retire

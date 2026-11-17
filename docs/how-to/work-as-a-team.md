@@ -37,7 +37,7 @@ yourself:
 The engine gives a document the next free number in its initiative. If two branches each create a
 document of the same type, both take the same number. After the second merge, the check fails with
 a `Duplicate id` error for each of the two files. The following output comes from a copy of
-kb-kit's test knowledge base in which two files carry the ID `ADR-VT-0008`:
+wikiphant's test knowledge base in which two files carry the ID `ADR-VT-0008`:
 
 ```text
 source errors:
@@ -106,7 +106,7 @@ Each person can also run the same check before every commit: see
 
 ## Agree on the team's rules
 
-kb-kit leaves these choices to the team. Decide them, and write them in the "Local rules" section
+Wikiphant leaves these choices to the team. Decide them, and write them in the "Local rules" section
 of the knowledge base's `AGENTS.md` file, so that every agent follows them:
 
 - Who accepts a decision. The engine records an acceptance and doesn't check who gave it. The

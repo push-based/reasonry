@@ -13,14 +13,14 @@ Migrate when one of these applies:
   docs-mcp: /path/to/team-kb/docs-mcp.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `docs-mcp migrate` to upgrade the workspace.
   ```
 
-- The knowledge base carries its own copy of an engine, or skills from before kb-kit.
+- The knowledge base carries its own copy of an engine, or skills from before Wikiphant.
 - You want to move one initiative from an earlier knowledge base into a current one.
 
 ## Before you begin
 
 Prepare the knowledge base and your machine:
 
-- Install the plugin and make the engine available: see [Install kb-kit](install-kb-kit.md).
+- Install the plugin and make the engine available: see [Install Wikiphant](install-wikiphant.md).
 - Commit or stash your work, so that the knowledge base's git checkout has no uncommitted changes.
   The migration changes the files in place, and git is the only way to undo it.
 - Optional: Create a branch for the migration, so that you can review the result as a pull
@@ -35,7 +35,7 @@ skill works without the server until the migration is done.
 1. In the knowledge base's folder, start your AI coding tool and run the skill:
 
    ```text
-   /kb-kit:migrate-initiative
+   /wikiphant:migrate-initiative
    ```
 
 2. Read the plan. The agent lists the changes for each step of the migration, with every file that
@@ -57,7 +57,7 @@ skill works without the server until the migration is done.
    knowledge base, and the other skills work.
 
 For the full list of questions and the answers that the engine accepts, see the
-[`migrate-initiative` skill](../../plugins/kb-kit/skills/migrate-initiative/SKILL.md).
+[`migrate-initiative` skill](../../plugins/wikiphant/skills/migrate-initiative/SKILL.md).
 
 ## Migrate from the command line
 
@@ -72,7 +72,7 @@ folder:
 
    The report has one block for each step of the migration. A line that starts with `write`,
    `move`, or `delete` is a planned change, and a line that starts with `ask` is a question. The
-   following excerpt comes from a run on kb-kit's test knowledge base in its earlier layout. The
+   following excerpt comes from a run on wikiphant's test knowledge base in its earlier layout. The
    excerpt is shortened:
 
    ```text
@@ -169,12 +169,12 @@ migration commit:
 
 - **Embedded engine.** A knowledge base that was created from a template can hold its own copy of
   the engine, such as a `packages/` folder, engine scripts in `scripts/`, and a `visualization/`
-  folder. Delete the copy, and delete the `package.json` scripts that call it. kb-kit starts the
+  folder. Delete the copy, and delete the `package.json` scripts that call it. Wikiphant starts the
   engine itself.
 - **Earlier skills and agents.** Delete the skills and agents that the knowledge base carried in
-  `.claude/skills/` and `.claude/agents/`. The kb-kit skills replace them, and an earlier skill
-  that shares a name with a kb-kit skill, such as `maintain-source`, can load in place of the
-  kb-kit one.
+  `.claude/skills/` and `.claude/agents/`. The Wikiphant skills replace them, and an earlier skill
+  that shares a name with a Wikiphant skill, such as `maintain-source`, can load in place of the
+  Wikiphant one.
 - **Pre-commit hook.** A hook that runs the earlier engine rejects the migrated documents. Point
   the hook at the current engine: see
   [Add a pre-commit hook](check-a-knowledge-base.md#add-a-pre-commit-hook).

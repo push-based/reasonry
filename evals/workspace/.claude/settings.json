@@ -1,10 +1,10 @@
 {
   "extraKnownMarketplaces": {
-    "kb-kit": {
+    "wikiphant": {
       "source": { "source": "directory", "path": "../.." }
     }
   },
   "enabledPlugins": {
-    "kb-kit@kb-kit": true
+    "wikiphant@wikiphant": true
   }
 }

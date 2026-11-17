@@ -35,13 +35,13 @@
         "projectsRelationship": "fixed"
       },
       "plugin": {
-        "projects": ["plugins/kb-kit"],
+        "projects": ["plugins/wikiphant"],
         "projectsRelationship": "fixed",
         "version": {
           "versionActions": "./tools/plugin-version-actions.cjs"
         },
         "releaseTag": {
-          "pattern": "kb-kit--v{version}"
+          "pattern": "wikiphant--v{version}"
         }
       }
     },

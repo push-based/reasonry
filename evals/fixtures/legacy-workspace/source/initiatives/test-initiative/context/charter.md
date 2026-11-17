@@ -24,7 +24,7 @@ This initiative records those decisions as ADRs, the open questions as RFCs, and
 behind them as evidence, so that each rule has one current source.
 
 Veltmark, its transit authority, and its tram network are invented. The corpus exists as a fixture
-for kb-kit evaluations. No document describes a real city, operator, vehicle, or person.
+for Wikiphant evaluations. No document describes a real city, operator, vehicle, or person.
 
 ## Scope
 

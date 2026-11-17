@@ -1,15 +1,15 @@
 # Glossary
 
-This page defines the terms that the kb-kit documentation uses. The status names are the ones in
+This page defines the terms that the Wikiphant documentation uses. The status names are the ones in
 the engine's preset. A knowledge base can rename them.
 
-## Parts of kb-kit
+## Parts of Wikiphant
 
-- **kb-kit plugin:** The part that you install in your AI coding tool. It holds the skills.
+- **Wikiphant plugin:** The part that you install in your AI coding tool. It holds the skills.
 - **docs-mcp engine:** The program that checks the files and serves them to AI coding tools. The
   plugin starts it. On the command line, it's the `docs-mcp` command.
 - **Skill:** A procedure that the agent follows with you, such as `maintain-source`. In Claude Code,
-  a skill runs as `/kb-kit:SKILL_NAME`.
+  a skill runs as `/wikiphant:SKILL_NAME`.
 - **Agent:** The AI coding tool at work on your request, such as Claude Code.
 - **Harness:** Another word for an AI coding tool. The installer's documentation uses it.
 - **MCP:** The Model Context Protocol, a standard way for an AI coding tool to call an outside

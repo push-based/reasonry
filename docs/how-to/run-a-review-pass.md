@@ -14,7 +14,7 @@ knowledge base.
    such as "only open decisions" or "skip the wiki":
 
    ```text
-   /kb-kit:sweep-corpus
+   /wikiphant:sweep-corpus
    ```
 
 2. Give the date of the previous pass. The agent uses the date to find what changed. If you don't
@@ -22,7 +22,7 @@ knowledge base.
    decision and every binding piece of evidence.
 3. Confirm the scope. The agent says which steps and which initiatives the pass covers.
 4. Answer the questions, one at a time. Each question proposes one status change, with the
-   documents behind it and a recommendation. The following finding comes from a pass over kb-kit's
+   documents behind it and a recommendation. The following finding comes from a pass over wikiphant's
    test knowledge base, which belongs to a fictional tram operator. The agent proposes to mark the
    open question as resolved:
 

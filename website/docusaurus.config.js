@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const docsDir = resolve(repoRoot, "docs");
-const repoUrl = "https://github.com/push-based/kb-kit";
+const repoUrl = "https://github.com/push-based/wikiphant";
 
 /**
  * The docs link to the skills, ARCHITECTURE.md, and other files outside docs/. Those links work on
@@ -26,12 +26,12 @@ function linksOutsideDocsToGitHub() {
 }
 
 export default {
-  title: "kb-kit",
+  title: "Wikiphant",
   tagline: "A record of your team's decisions that AI agents can maintain and rely on",
   // The address of the site on GitHub Pages. Change both values if the site moves.
   url: "https://push-based.github.io",
-  baseUrl: "/kb-kit/",
-  favicon: "img/favicon.png",
+  baseUrl: "/wikiphant/",
+  favicon: "img/wikiphant-mark.png",
   // Geist and Geist Mono, the two families of the PushBased design system.
   stylesheets: [
     "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
@@ -60,12 +60,8 @@ export default {
     // Follow the reader's light or dark setting.
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: "kb-kit",
-      logo: {
-        alt: "PushBased",
-        src: "img/pushbased-logo.svg",
-        srcDark: "img/pushbased-logo-white.svg",
-      },
+      title: "Wikiphant",
+      logo: { alt: "Wikiphant", src: "img/wikiphant-mark.png" },
       items: [{ href: repoUrl, label: "GitHub", position: "right" }],
     },
   },

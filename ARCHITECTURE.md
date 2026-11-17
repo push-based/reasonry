@@ -4,7 +4,7 @@ This repository holds three parts that work together:
 
 - **The docs-mcp engine** (`packages/`) checks and serves a knowledge base: the MCP servers, the
   `docs-mcp` command, the configuration schema, and the migrations between contract versions.
-- **The kb-kit plugin** (`plugins/kb-kit/`) holds the procedures that run a knowledge base: 6 skills
+- **The Wikiphant plugin** (`plugins/wikiphant/`) holds the procedures that run a knowledge base: 6 skills
   and the briefs they hand to subagents.
 - **A workspace** is one knowledge base: its configuration, its documents, and its own rules.
   `evals/workspace/` is the workspace the evals run in.
@@ -21,7 +21,7 @@ Every rule in this document follows from five principles:
 1. The engine doesn't know about the skills: it holds no skill names, brief names, or plugin paths.
 2. The skills use only the engine's public contract: the MCP tools, the `docs-mcp` command, the
    configuration and manifest schema, and the workspace layout.
-3. Each fact has one owner. The engine owns the machine contract, kb-kit owns procedures and
+3. Each fact has one owner. The engine owns the machine contract, Wikiphant owns procedures and
    editorial policy, and a workspace owns its own values.
 4. Keep moving parts and duplicates to a minimum. A file that derives entirely from other sources
    doesn't exist.
@@ -35,7 +35,7 @@ The following table names the owner of each kind of fact:
 | An initiative's prefix, domain, and tag vocabulary | The workspace | `source/initiatives/<slug>/initiative.json` |
 | Local rules, writing rules, and rule precedence | The workspace | `AGENTS.md` at the root and in each initiative |
 | Rules for reading and changing the corpus | The engine | The built-in skills `corpus-navigation`, `reporting-issues`, and `corpus-maintenance` |
-| Procedures: intake, the challenge gate, triage, the regular pass, wiki writing | kb-kit | The skills and their briefs |
+| Procedures: intake, the challenge gate, triage, the regular pass, wiki writing | Wikiphant | The skills and their briefs |
 | When a document last changed | git | `last_changed` from `read_document` |
 
 ## The workspace contract
@@ -84,7 +84,7 @@ that waits on a condition stays `accepted` with the condition in its body. An RF
 charters, context, and plans are `active` or `superseded`. A report is `open` or `resolved`, and
 declining a report is `resolved` with `action: no-action-needed`.
 
-kb-kit reads statuses from `get_config` and names only the two fixed ones. A document is
+Wikiphant reads statuses from `get_config` and names only the two fixed ones. A document is
 *provisional* when it's an ADR or an RFC in its type's first status; any other `live` document
 binds.
 
@@ -129,7 +129,7 @@ banning a source, so a reviewer sees the trust level. The removed `author-output
 banned those sources; the looser rule was kept on November 4, 2026.
 
 Rules have a precedence, written in the preset's `AGENTS.md`: the person's decision on a specific
-change, then the initiative's `AGENTS.md`, then the workspace's `AGENTS.md`, then kb-kit's
+change, then the initiative's `AGENTS.md`, then the workspace's `AGENTS.md`, then wikiphant's
 procedure defaults, then the code and configuration, then examples in the corpus. The closer rule
 wins, not the stricter one. The workspace's writing rules are its `AGENTS.md` section "When you
 write": the harness reads that file in every session, and a workspace can change the rules. The
@@ -197,12 +197,12 @@ are recognized by sha256, so the migration replaces them without asking.
 
 ### Delivery
 
-Claude Code installs kb-kit as a plugin, and the plugin's `.mcp.json` starts the engine with
+Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with
 `npx -y @docs-mcp/cli@3 serve`; npx prefers an engine of that major version the project already
-installed. `kb-kit install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
+installed. `wikiphant install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
 OpenCode, and Kiro: it copies the skills and registers the server in each harness's own file, and
 starts a workspace with `docs-mcp init` in an empty folder. `ENGINE_MAJOR` in
-`plugins/kb-kit/bin/kb-kit.mjs` is the one place the major version lives; the self-test fails when
+`plugins/wikiphant/bin/wikiphant.mjs` is the one place the major version lives; the self-test fails when
 `.mcp.json` or a skill names another.
 
 The unit of installation is the whole plugin, so a skill can link to another skill's files. The
@@ -261,7 +261,7 @@ The cycle produces accepted decisions:
 ## The boundary test
 
 `tests/engine-plugin-boundary.test.ts` belongs to neither side. It fails when a file in
-`packages/` names `plugins/kb-kit`, a legacy `.claude/skills` or `.claude/agents` path, or a skill
+`packages/` names `plugins/wikiphant`, a legacy `.claude/skills` or `.claude/agents` path, or a skill
 or brief of the plugin; when a file in the plugin names `packages/`, `src/`, `scripts/`, or `tsx`;
 and when the plugin names a tool the engine's registry lacks. It allows no exceptions. It
 recognizes a tool as `mcp__<server>__<name>` or a backticked `verb_noun` name, so a renamed
@@ -277,7 +277,7 @@ outside the initiative, and checks that migrating the frozen pre-refactor copy i
 
 - `pnpm eval` measures search: recall@10 and MRR over `evals/fixtures/recall-gold-set.json`.
 - `pnpm eval:skills` runs the prompts in `evals/cases/` with Claude Code and the working copy of
-  kb-kit, in a copy of the workspace outside the repository, and saves the answers. You score them
+  Wikiphant, in a copy of the workspace outside the repository, and saves the answers. You score them
   by hand against `evals/fixtures/test-initiative-answer-key.md`, which sits outside the workspace
   so that no agent reads it. `tests/answer-key.test.ts` checks that every document and quote the key
   names exists. `claude plugin eval` would score automatically; it was in early access and

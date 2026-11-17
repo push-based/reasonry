@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository holds the docs-mcp engine, the kb-kit plugin, and the knowledge-base workspace
+This repository holds the docs-mcp engine, the Wikiphant plugin, and the knowledge-base workspace
 their evals run in. These rules cover development of the engine and the plugin. The rules for
 working inside a knowledge base live in that workspace's own `AGENTS.md`.
 
@@ -10,8 +10,8 @@ The repository has three parts:
 
 - `packages/`: the docs-mcp engine. Five packages (`core`, `host`, `mcp`, `cli`, and
   `test-utils`) built with Nx. The root `scripts/` folder belongs to the engine too.
-- `plugins/kb-kit/`: the kb-kit plugin. Skills with their briefs, the `.mcp.json` that starts the
-  engine, and the `kb-kit` installer.
+- `plugins/wikiphant/`: the Wikiphant plugin. Skills with their briefs, the `.mcp.json` that starts the
+  engine, and the `wikiphant` installer.
 - `evals/workspace/`: a knowledge-base workspace with the fictional `test-initiative` corpus. The
   answer key for its planted defects is `evals/fixtures/test-initiative-answer-key.md`, outside the
   workspace, so that no agent reads it during a run.
@@ -24,7 +24,7 @@ The engine and the plugin are separated by these principles:
    paths.
 2. The skills use only the engine's public contract: the MCP tools, the `docs-mcp` command, the
    configuration and manifest schema, and the workspace layout.
-3. Each fact has one owner. The engine owns the machine contract, kb-kit owns procedures and
+3. Each fact has one owner. The engine owns the machine contract, Wikiphant owns procedures and
    editorial policy, and a workspace owns its own values.
 4. Keep moving parts and duplicates to a minimum. A file that derives entirely from other sources
    doesn't exist.
@@ -45,8 +45,8 @@ many breaking commits the release holds. Don't edit a `version` field by hand. T
 share one version. A change to the workspace configuration also needs a `docs-mcp migrate` step
 that brings an older workspace up to date.
 
-kb-kit starts the engine by major version. When the engine's major version changes, update
-`ENGINE_MAJOR` in `plugins/kb-kit/bin/kb-kit.mjs`, the command in `plugins/kb-kit/.mcp.json`, and
+Wikiphant starts the engine by major version. When the engine's major version changes, update
+`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant.mjs`, the command in `plugins/wikiphant/.mcp.json`, and
 every `@docs-mcp/cli@N` in the skills, in `README.md`, and in `docs/`; the plugin's self-test fails
 while the skills or `.mcp.json` disagree.
 
@@ -55,7 +55,7 @@ while the skills or `.mcp.json` disagree.
 Run the full check suite from the repository root:
 
 ```bash
-pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/kb-kit/bin/kb-kit.mjs --self-test
+pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/wikiphant/bin/wikiphant.mjs --self-test
 ```
 
 The CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and on
@@ -66,8 +66,8 @@ For the plugin's own checks, the eval workflow, and releases, see
 
 ## Documentation
 
-`docs/` holds the documentation for people who use kb-kit, sorted by the four Diátaxis kinds:
-tutorials, how-to guides, reference, and explanation. `README.md` introduces kb-kit and links
+`docs/` holds the documentation for people who use Wikiphant, sorted by the four Diátaxis kinds:
+tutorials, how-to guides, reference, and explanation. `README.md` introduces Wikiphant and links
 there. A page in `docs/` describes a procedure from the person's side and links to the skill that
 owns it: it doesn't restate the skill. The exception is
 `docs/explanation/what-the-agent-does.md`, which explains the agent's side of a skill and the

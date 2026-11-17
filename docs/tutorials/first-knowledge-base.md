@@ -15,17 +15,17 @@ differ from the examples on this page. The kinds of document, their IDs, and the
 Make sure that you have the following:
 
 - Claude Code, git, and Node.js 22.18 or later.
-- Access to the `push-based/kb-kit` repository on GitHub.
+- Access to the `push-based/wikiphant` repository on GitHub.
 
 ## Create the knowledge base
 
 A knowledge base is a folder in git. The commands call the folder a workspace.
 
-1. Add the kb-kit marketplace to Claude Code. If the machine already has the marketplace, skip
+1. Add the Wikiphant marketplace to Claude Code. If the machine already has the marketplace, skip
    this step:
 
    ```bash
-   claude plugin marketplace add push-based/kb-kit
+   claude plugin marketplace add push-based/wikiphant
    ```
 
 2. Create a folder with a git repository in it, and go to the folder:
@@ -35,7 +35,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
    ```
 
 3. Before the first release of `@docs-mcp/cli` on npm, link the engine into the folder: follow
-   [Make the engine available](../how-to/install-kb-kit.md#make-the-engine-available). After that
+   [Make the engine available](../how-to/install-wikiphant.md#make-the-engine-available). After that
    release, skip this step.
 4. Create the knowledge base:
 
@@ -62,7 +62,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
 5. Install the plugin for this folder:
 
    ```bash
-   claude plugin install kb-kit@kb-kit --scope project
+   claude plugin install wikiphant@wikiphant --scope project
    ```
 
 6. Start Claude Code in the folder:
@@ -82,7 +82,7 @@ own list of tags.
 1. Run the skill with a working name:
 
    ```text
-   /kb-kit:bootstrap-initiative Team tooling
+   /wikiphant:bootstrap-initiative Team tooling
    ```
 
 2. Answer the agent's questions. The agent asks a few questions at a time and proposes an answer
@@ -134,7 +134,7 @@ article. The agent reads it and proposes documents.
 3. Run intake on the file:
 
    ```text
-   /kb-kit:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
+   /wikiphant:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
    ```
 
 4. Read the intake plan. The plan proposes one document for each line of the notes: the
@@ -172,7 +172,7 @@ the rest of the knowledge base, and brings each finding to you.
 1. Ask the agent to accept the decision:
 
    ```text
-   /kb-kit:maintain-source accept ADR-TT-0001
+   /wikiphant:maintain-source accept ADR-TT-0001
    ```
 
 2. Answer the finding. In this knowledge base, the agent finds one thing: the open question about

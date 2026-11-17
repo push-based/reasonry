@@ -15,7 +15,7 @@ Generate the pages the first time, and after a large change to the initiative.
 1. Run the skill with the initiative:
 
    ```text
-   /kb-kit:maintain-knowledge generate INITIATIVE
+   /wikiphant:maintain-knowledge generate INITIATIVE
    ```
 
 2. Read the page plan. Each line is one page, with its type, the question that the page answers,
@@ -41,7 +41,7 @@ The agent writes the pages to `wiki/INITIATIVE/`, and validates the knowledge ba
 To add one page, name its subject, or pass a page candidate from a review pass:
 
 ```text
-/kb-kit:maintain-knowledge generate one page in INITIATIVE: SUBJECT
+/wikiphant:maintain-knowledge generate one page in INITIATIVE: SUBJECT
 ```
 
 ## Refresh stale pages
@@ -56,7 +56,7 @@ of each warning, see
    the run, name a page's path, a source ID, or a page type:
 
    ```text
-   /kb-kit:maintain-knowledge refresh INITIATIVE
+   /wikiphant:maintain-knowledge refresh INITIATIVE
    ```
 
 2. Read the plan. For each page, the plan says which sources changed, whether the page's main point
@@ -70,7 +70,7 @@ Ask the agent to remove the page by its path. The agent lists every page and doc
 to the page, proposes the cleanup as one plan, and deletes the page after you approve:
 
 ```text
-/kb-kit:maintain-knowledge remove PAGE_PATH
+/wikiphant:maintain-knowledge remove PAGE_PATH
 ```
 
 ## Export a bundle
@@ -82,7 +82,7 @@ reads Open Knowledge Format (OKF) files. A consumer that can connect needs no ex
 1. Ask for the export, and name the topic, the consumer, and the initiative:
 
    ```text
-   /kb-kit:maintain-knowledge export TOPIC for CONSUMER from INITIATIVE
+   /wikiphant:maintain-knowledge export TOPIC for CONSUMER from INITIATIVE
    ```
 
 2. Review the list of concepts. Each concept comes with the pages and documents that feed it, and

@@ -1,16 +1,16 @@
 # Skills
 
-kb-kit has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
+Wikiphant has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
 knowledge base through the `docs-mcp` server, proposes changes, and applies what you approve.
 
-In Claude Code, a skill runs as `/kb-kit:SKILL_NAME`, followed by its argument in plain words. For
+In Claude Code, a skill runs as `/wikiphant:SKILL_NAME`, followed by its argument in plain words. For
 example, the [tutorial](../tutorials/first-knowledge-base.md) starts intake with this command:
 
 ```text
-/kb-kit:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
+/wikiphant:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
 ```
 
-In an AI coding tool that installs kb-kit with the `kb-kit` command, the skills load by name from
+In an AI coding tool that installs Wikiphant with the `wikiphant` command, the skills load by name from
 the tool's skills folder.
 
 ## Skill list
@@ -20,12 +20,12 @@ procedure that the agent follows:
 
 | Skill | Use it for | Modes or steps | Argument |
 | --- | --- | --- | --- |
-| [`bootstrap-initiative`](../../plugins/kb-kit/skills/bootstrap-initiative/SKILL.md) | Start an initiative | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
-| [`maintain-source`](../../plugins/kb-kit/skills/maintain-source/SKILL.md) | Write and change source documents: ADRs, RFCs, evidence, reports, and an initiative's plan and context files | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
-| [`research-topic`](../../plugins/kb-kit/skills/research-topic/SKILL.md) | Map where the documents disagree on a topic, and settle each disagreement into a draft ADR | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
-| [`sweep-corpus`](../../plugins/kb-kit/skills/sweep-corpus/SKILL.md) | The regular review pass | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
-| [`maintain-knowledge`](../../plugins/kb-kit/skills/maintain-knowledge/SKILL.md) | Maintain the wiki, and export a bundle | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
-| [`migrate-initiative`](../../plugins/kb-kit/skills/migrate-initiative/SKILL.md) | Bring a workspace, or an initiative from an earlier workspace, up to the engine's contract | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
+| [`bootstrap-initiative`](../../plugins/wikiphant/skills/bootstrap-initiative/SKILL.md) | Start an initiative | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
+| [`maintain-source`](../../plugins/wikiphant/skills/maintain-source/SKILL.md) | Write and change source documents: ADRs, RFCs, evidence, reports, and an initiative's plan and context files | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
+| [`research-topic`](../../plugins/wikiphant/skills/research-topic/SKILL.md) | Map where the documents disagree on a topic, and settle each disagreement into a draft ADR | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
+| [`sweep-corpus`](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md) | The regular review pass | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
+| [`maintain-knowledge`](../../plugins/wikiphant/skills/maintain-knowledge/SKILL.md) | Maintain the wiki, and export a bundle | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
+| [`migrate-initiative`](../../plugins/wikiphant/skills/migrate-initiative/SKILL.md) | Bring a workspace, or an initiative from an earlier workspace, up to the engine's contract | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
 
 If a request to `maintain-source` names no mode, the agent picks the mode and tells you which one
 it picked. If two modes fit, the agent asks.
