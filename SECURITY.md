@@ -1,7 +1,7 @@
 # Security policy
 
-This document says how to report a vulnerability in the Wikiphant engine or the Wikiphant plugin, and
-what the engine trusts.
+This document says how to report a vulnerability in the Wikiphant engine or the Wikiphant plugin,
+and what the engine trusts.
 
 ## Report a vulnerability
 

@@ -1,9 +1,9 @@
 # Commands and tools
 
-This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the plugin, and the
-tools of the two MCP servers. The engine's own help is the authority for the commands:
-`npx -y @wikiphant/cli@4 --help` prints every command with its options, and `COMMAND --help` prints
-one command.
+This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the
+plugin, and the tools of the two MCP servers. The engine's own help is the authority for the
+commands: `npx -y @wikiphant/cli@4 --help` prints every command with its options, and `COMMAND
+--help` prints one command.
 
 ## The Wikiphant command
 
@@ -59,13 +59,14 @@ The command exits with one of these codes:
 
 ## The wikiphant-skills command
 
-The `wikiphant-skills` command installs the skills and registers the server for a harness other than Claude
-Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the Wikiphant
-repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs`. It has these forms:
+The `wikiphant-skills` command installs the skills and registers the server for a harness other than
+Claude Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the
+Wikiphant repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs`. It has
+these forms:
 
-- `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
-  the project, registers the `wikiphant-keeper` server in the harness's own file, and starts a workspace
-  if the project has none. `--dry-run` shows the files without writing them.
+- `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the
+  skills into the project, registers the `wikiphant-keeper` server in the harness's own file, and
+  starts a workspace if the project has none. `--dry-run` shows the files without writing them.
 - `wikiphant-skills targets`: Lists the harnesses that the command supports.
 - `wikiphant --self-test`: Installs every target two times into a temporary folder and checks the
   result.

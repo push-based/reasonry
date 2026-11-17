@@ -2,8 +2,8 @@
 
 Wikiphant has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
 skills. The Wikiphant engine checks the files and serves them to the tool. The plugin starts the
-engine, and your tool lists it as the `wikiphant-keeper` server. This guide installs the plugin, makes the
-engine available, and updates both.
+engine, and your tool lists it as the `wikiphant-keeper` server. This guide installs the plugin,
+makes the engine available, and updates both.
 
 ## Before you begin
 
@@ -128,12 +128,13 @@ claude plugin marketplace update wikiphant
 claude plugin update wikiphant@wikiphant
 ```
 
-To update Wikiphant in another AI coding tool, run `wikiphant-skills install` again. The command replaces the
-skills and the server entry that it wrote earlier, and keeps every other entry in a shared file.
+To update Wikiphant in another AI coding tool, run `wikiphant-skills install` again. The command
+replaces the skills and the server entry that it wrote earlier, and keeps every other entry in a
+shared file.
 
 To update an engine that you linked from a clone, pull the clone and build the engine again. Then
-restart the `wikiphant-keeper` server in your AI coding tool, because a running server keeps the earlier
-build:
+restart the `wikiphant-keeper` server in your AI coding tool, because a running server keeps the
+earlier build:
 
 ```bash
 git pull && pnpm install
@@ -141,9 +142,8 @@ git pull && pnpm install
 
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
 by its major version. A major version can also change the configuration that the engine reads, so
-run the migration afterward: see
-[Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md). The same steps apply to
-every later major version.
+run the migration afterward: see [Migrate a knowledge base to Wikiphant engine
+4](migrate-a-knowledge-base.md). The same steps apply to every later major version.
 
 ## Remove Wikiphant
 
@@ -163,10 +163,10 @@ To remove the marketplace from your machine too, remove it by name:
 claude plugin marketplace remove wikiphant
 ```
 
-In another AI coding tool, the `wikiphant-skills` command has no uninstall form. Delete the 6 skill folders
-that the command copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the
-`wikiphant` entry from the tool's configuration file. For the file of each tool, see
-[Install Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant-for-the-harness).
+In another AI coding tool, the `wikiphant-skills` command has no uninstall form. Delete the 6 skill
+folders that the command copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the
+`wikiphant-keeper` entry from the tool's configuration file. For the file of each tool, see [Install
+Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant-for-the-harness).
 
 To remove an engine that you linked from a clone, delete the two links in the knowledge base's
 folder:

@@ -23,9 +23,9 @@ needs them:
 
 - [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, make the engine available, and
   update both.
-- [Migrate a knowledge base to Wikiphant engine 4](how-to/migrate-a-knowledge-base.md): Bring a knowledge
-  base from an earlier engine up to the contract Wikiphant reads, and clean up what the migration
-  leaves.
+- [Migrate a knowledge base to Wikiphant engine 4](how-to/migrate-a-knowledge-base.md): Bring a
+  knowledge base from an earlier engine up to the contract Wikiphant reads, and clean up what the
+  migration leaves.
 - [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
   prefix, tags, and rules.
 - [Add raw material](how-to/add-raw-material.md): Turn notes, a transcript, or an article into

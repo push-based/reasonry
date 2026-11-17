@@ -75,8 +75,8 @@ to the page, proposes the cleanup as one plan, and deletes the page after you ap
 
 ## Export a bundle
 
-Export a bundle for a consumer that can't connect to the `wikiphant-keeper` server, such as a tool that
-reads Open Knowledge Format (OKF) files. A consumer that can connect needs no export: see
+Export a bundle for a consumer that can't connect to the `wikiphant-keeper` server, such as a tool
+that reads Open Knowledge Format (OKF) files. A consumer that can connect needs no export: see
 [Connect a consumer repository](connect-a-consumer-repository.md).
 
 1. Ask for the export, and name the topic, the consumer, and the initiative:

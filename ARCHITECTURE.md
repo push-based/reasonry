@@ -197,13 +197,13 @@ are recognized by sha256, so the migration replaces them without asking.
 
 ### Delivery
 
-Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with
-`npx -y @wikiphant/cli@4 serve`; npx prefers an engine of that major version the project already
-installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
-OpenCode, and Kiro: it copies the skills and registers the server in each harness's own file, and
-starts a workspace with `wikiphant init` in an empty folder. `ENGINE_MAJOR` in
-`plugins/wikiphant/bin/wikiphant-skills.mjs` is the one place the major version lives; the self-test fails when
-`.mcp.json` or a skill names another.
+Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with `npx
+-y @wikiphant/cli@4 serve`; npx prefers an engine of that major version the project already
+installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor,
+Gemini CLI, OpenCode, and Kiro: it copies the skills and registers the server in each harness's own
+file, and starts a workspace with `wikiphant init` in an empty folder. `ENGINE_MAJOR` in
+`plugins/wikiphant/bin/wikiphant-skills.mjs` is the one place the major version lives; the self-test
+fails when `.mcp.json` or a skill names another.
 
 The unit of installation is the whole plugin, so a skill can link to another skill's files. The
 plugin has no agents and no hooks: the mutation tools, `validate` at the end of each skill, and

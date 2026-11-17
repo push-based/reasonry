@@ -1,8 +1,8 @@
 # Use Wikiphant in another harness
 
 Wikiphant runs in Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro as well as in Claude
-Code. The `wikiphant-skills` command calls each of these AI coding tools a harness, and this guide does the
-same. The skills and the engine are the same in every harness. The installation and a few
+Code. The `wikiphant-skills` command calls each of these AI coding tools a harness, and this guide
+does the same. The skills and the engine are the same in every harness. The installation and a few
 behaviors differ.
 
 Claude Code is the only harness that the Wikiphant team checks on every change. For the others, run
@@ -10,8 +10,8 @@ the check at the end of this guide to see whether your harness reads what the co
 
 ## Install Wikiphant for the harness
 
-The `wikiphant-skills` command runs from a clone of the Wikiphant repository. In these steps, replace
-`WIKIPHANT_DIR` with the path of the clone.
+The `wikiphant-skills` command runs from a clone of the Wikiphant repository. In these steps,
+replace `WIKIPHANT_DIR` with the path of the clone.
 
 1. In the knowledge base's folder, make the engine available: see
    [Make the engine available](install-wikiphant.md#make-the-engine-available). The first two steps
@@ -60,7 +60,8 @@ each file, see
 plugin README.
 
 To update Wikiphant, pull the clone and run the `install` command again. The command replaces the
-skills and the `wikiphant` entry that it wrote earlier, and keeps every other entry in the file.
+skills and the `wikiphant-keeper` entry that it wrote earlier, and keeps every other entry in the
+file.
 
 ## Run a skill
 
@@ -79,8 +80,8 @@ These behaviors depend on the harness:
 - **Rules for agents.** The skills read the writing rules from the knowledge base's `AGENTS.md`
   file. Gemini CLI loads the file only when its `context.fileName` setting lists it, and GitHub
   Copilot in VS Code only with the `chat.useAgentsMdFile` setting turned on.
-- **Trusted projects.** Codex reads the `wikiphant` entry in `.codex/config.toml` only in a project
-  that you marked as trusted.
+- **Trusted projects.** Codex reads the `wikiphant-keeper` entry in `.codex/config.toml` only in a
+  project that you marked as trusted.
 - **Second agent.** In Claude Code, a skill hands focused reading to a second agent that can only
   read. In a harness without such agents, the same agent does that reading in your conversation,
   so a long task, such as a review pass, uses more of the conversation's context.
@@ -94,8 +95,8 @@ After the installation, open the harness in the knowledge base's folder, and fol
 1. Ask for the list of Wikiphant skills. The agent names 6 skills: `bootstrap-initiative`,
    `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and
    `migrate-initiative`.
-2. Ask for the tools of the `wikiphant-keeper` server. The agent lists 16 tools, such as `get_config`,
-   `search`, and `validate`.
+2. Ask for the tools of the `wikiphant-keeper` server. The agent lists 16 tools, such as
+   `get_config`, `search`, and `validate`.
 3. Ask for the knowledge base's writing rules. The agent quotes the "When you write" section of
    the `AGENTS.md` file.
 4. Ask how to change a document. Before the agent answers, it loads the engine's

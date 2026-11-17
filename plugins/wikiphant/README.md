@@ -1,9 +1,10 @@
 # Wikiphant
 
-The Wikiphant plugin packages the procedures that run a Wikiphant knowledge base: 6 skills, with the briefs they
-hand to subagents. Claude Code installs Wikiphant as a plugin, and the plugin starts the Wikiphant Keeper server
-itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro install it with the `wikiphant`
-command, which copies the skills and registers the server in each harness's own file.
+The Wikiphant plugin packages the procedures that run a Wikiphant knowledge base: 6 skills, with the
+briefs they hand to subagents. Claude Code installs Wikiphant as a plugin, and the plugin starts the
+Wikiphant Keeper server itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro
+install it with the `wikiphant` command, which copies the skills and registers the server in each
+harness's own file.
 
 The plugin works with Wikiphant engine major version 4. The plugin starts the server with
 `npx -y @wikiphant/cli@3 serve`, and npx prefers a matching engine the project already installed.
@@ -25,8 +26,8 @@ Skills run as `/wikiphant:SKILL_NAME`, such as `/wikiphant:maintain-source`.
 
 ## Install for other harnesses
 
-The `wikiphant-skills install` command writes project files for one or more harnesses. Run it from a clone of
-this repository, and replace `PROJECT_DIR` with the knowledge-base workspace:
+The `wikiphant-skills install` command writes project files for one or more harnesses. Run it from a
+clone of this repository, and replace `PROJECT_DIR` with the knowledge-base workspace:
 
 ```bash
 node plugins/wikiphant/bin/wikiphant-skills.mjs install --target codex,copilot --dir PROJECT_DIR
@@ -38,10 +39,10 @@ After the package is on npm, the same command runs without a clone:
 npx @push-based/wikiphant install --target codex --dir PROJECT_DIR
 ```
 
-If the folder has no `wikiphant.config.json`, the command starts a workspace there with
-`wikiphant init`. To preview the files without writing them, add `--dry-run`. To update an
-installation, run the command again: it replaces the skills and the `wikiphant-keeper` server entry it wrote
-earlier and keeps every other entry in a shared file.
+If the folder has no `wikiphant.config.json`, the command starts a workspace there with `wikiphant
+init`. To preview the files without writing them, add `--dry-run`. To update an installation, run
+the command again: it replaces the skills and the `wikiphant-keeper` server entry it wrote earlier
+and keeps every other entry in a shared file.
 
 The following table shows where each target puts the skills and the server registration:
 
@@ -54,10 +55,10 @@ The following table shows where each target puts the skills and the server regis
 | `opencode` | `.agents/skills/` | `mcp` in `opencode.json` |
 | `kiro` | `.kiro/skills/` | `mcpServers` in `.kiro/settings/mcp.json` |
 
-The self-test (`node bin/wikiphant-skills.mjs --self-test`) installs every target twice into a temporary
-workspace and checks that the skills are there, that the server is registered once, and that other
-entries in shared files survive. It also checks that `.mcp.json` starts the engine major version the
-installer names.
+The self-test (`node bin/wikiphant-skills.mjs --self-test`) installs every target twice into a
+temporary workspace and checks that the skills are there, that the server is registered once, and
+that other entries in shared files survive. It also checks that `.mcp.json` starts the engine major
+version the installer names.
 
 ## Briefs
 

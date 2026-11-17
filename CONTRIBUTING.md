@@ -56,9 +56,9 @@ node plugins/wikiphant/bin/wikiphant-skills.mjs --self-test
 
 ## Check a harness
 
-Claude Code is checked on every change: see [Try a change](#try-a-change). The `wikiphant-skills install`
-targets for other harnesses need a manual check in the harness itself, after a change to the
-installer, to the server registration, or to how skills load. The self-test proves the files are
+Claude Code is checked on every change: see [Try a change](#try-a-change). The `wikiphant-skills
+install` targets for other harnesses need a manual check in the harness itself, after a change to
+the installer, to the server registration, or to how skills load. The self-test proves the files are
 written; this check proves the harness reads them.
 
 ### Prepare a workspace

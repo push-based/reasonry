@@ -170,8 +170,9 @@ The repository has three parts:
 
 - `packages/`: the Wikiphant engine, in five packages: `core`, `host`, `mcp`, `cli`, and
   `test-utils`.
-- `plugins/wikiphant/`: the plugin. `skills/` holds the 6 skills and the briefs they hand to subagents,
-  `bin/wikiphant-skills.mjs` is the installer for other harnesses, and `.mcp.json` starts the engine.
+- `plugins/wikiphant/`: the plugin. `skills/` holds the 6 skills and the briefs they hand to
+  subagents, `bin/wikiphant-skills.mjs` is the installer for other harnesses, and `.mcp.json` starts
+  the engine.
 - `evals/workspace/`: a knowledge base with a fictional corpus that the evals run in.
 
 `docs/` holds the documentation for people who use Wikiphant, and `website/` renders it as a

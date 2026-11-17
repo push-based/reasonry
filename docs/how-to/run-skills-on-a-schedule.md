@@ -63,8 +63,8 @@ The options do the following:
 - `--plugin-dir` loads Wikiphant from the clone. A headless run doesn't prompt to install a plugin.
 - `--add-dir` lets the run read the skills' own files, which are in the clone and not in the
   knowledge base.
-- `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run doesn't
-  stop at a permission prompt.
+- `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run
+  doesn't stop at a permission prompt.
 - `--max-budget-usd` caps what the run can spend, in US dollars.
 
 ## Schedule the run

@@ -5,8 +5,8 @@ validation, the graph, search, references, hooks, and the built-in skills. It al
 default workspace preset in `examples/default/` and the configuration schema in `schema/`.
 
 To use the engine, run the `wikiphant` command from
-[`@wikiphant/cli`](https://www.npmjs.com/package/@wikiphant/cli). The engine's public contract is the
-MCP tools, the `wikiphant` command, the configuration schema, and the workspace layout. This
+[`@wikiphant/cli`](https://www.npmjs.com/package/@wikiphant/cli). The engine's public contract is
+the MCP tools, the `wikiphant` command, the configuration schema, and the workspace layout. This
 package's exports aren't part of that contract and can change in any release.
 
 For the source and the architecture, see the

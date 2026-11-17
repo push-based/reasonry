@@ -46,9 +46,9 @@ share one version. A change to the workspace configuration also needs a `wikipha
 that brings an older workspace up to date.
 
 The plugin starts the engine by major version. When the engine's major version changes, update
-`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant-skills.mjs`, the command in `plugins/wikiphant/.mcp.json`, and
-every `@wikiphant/cli@N` in the skills, in `README.md`, and in `docs/`; the plugin's self-test fails
-while the skills or `.mcp.json` disagree.
+`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant-skills.mjs`, the command in
+`plugins/wikiphant/.mcp.json`, and every `@wikiphant/cli@N` in the skills, in `README.md`, and in
+`docs/`; the plugin's self-test fails while the skills or `.mcp.json` disagree.
 
 ## Before you commit
 

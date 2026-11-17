@@ -49,8 +49,8 @@ Prepare the knowledge base and your machine:
 ## Migrate with the skill
 
 We recommend the skill, because the agent explains each question and checks the result. If the
-engine refuses the knowledge base, your AI coding tool shows the `wikiphant-keeper` server as failed. The
-skill works without the server until the migration is done.
+engine refuses the knowledge base, your AI coding tool shows the `wikiphant-keeper` server as
+failed. The skill works without the server until the migration is done.
 
 1. In the knowledge base's folder, start your AI coding tool and run the skill:
 

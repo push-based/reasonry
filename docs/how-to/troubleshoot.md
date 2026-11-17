@@ -11,9 +11,9 @@ see [Make the engine available](install-wikiphant.md#make-the-engine-available).
 
 ## The Wikiphant Keeper server doesn't start
 
-Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent has no `wikiphant-keeper` tools. To
-see the reason, open a terminal in the folder where you start the tool, and run this command. It
-prints the configuration, or the error that stops the server:
+Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent has no
+`wikiphant-keeper` tools. To see the reason, open a terminal in the folder where you start the tool,
+and run this command. It prints the configuration, or the error that stops the server:
 
 ```bash
 npx -y @wikiphant/cli@4 compile
@@ -70,9 +70,9 @@ If `/wikiphant:` offers no skills in Claude Code, the plugin isn't turned on for
 the plugin with project scope in the knowledge base's folder, and start Claude Code again: see
 [Install the plugin in Claude Code](install-wikiphant.md#install-the-plugin-in-claude-code).
 
-In another AI coding tool, run `wikiphant-skills install` again for that tool, and check that the tool reads
-the skills folder that the command wrote: see
-[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
+In another AI coding tool, run `wikiphant-skills install` again for that tool, and check that the
+tool reads the skills folder that the command wrote: see [Use Wikiphant in another
+harness](use-wikiphant-in-another-harness.md).
 
 ## An earlier skill runs in place of the Wikiphant skill
 
