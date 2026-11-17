@@ -2,7 +2,7 @@
 
 A deliverable is a document that you write from the knowledge base for a specific audience: a
 status report, an onboarding guide, a proposal, or a summary for another team. Deliverables live in
-the `output/documents/` folder. kb-kit has no skill for them. You ask the agent in plain words, and
+the `output/documents/` folder. Wikiphant has no skill for them. You ask the agent in plain words, and
 a rule in the knowledge base's `AGENTS.md` file makes the agent name the source of each claim.
 
 A deliverable differs from a wiki page. The agent derives a wiki page from the documents and can
@@ -54,7 +54,7 @@ reports these problems in `output/`:
 To check the deliverables without a full pass, ask for that step alone:
 
 ```text
-/kb-kit:sweep-corpus only drift in conclusions
+/wikiphant:sweep-corpus only drift in conclusions
 ```
 
 Then ask the agent to update the deliverable from the current documents, and review the change.

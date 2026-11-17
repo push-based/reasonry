@@ -164,7 +164,7 @@ importers:
         specifier: workspace:*
         version: link:../host
 
-  plugins/kb-kit: {}
+  plugins/wikiphant: {}
 
 packages:
 

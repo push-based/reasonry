@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs each prompt in evals/cases/ with Claude Code and the working copy of kb-kit, in a fresh copy
+# Runs each prompt in evals/cases/ with Claude Code and the working copy of Wikiphant, in a fresh copy
 # of evals/workspace/ outside the repository, and writes each answer to
 # evals/results/<timestamp>/<case>.json. Score the answers by hand against
 # evals/fixtures/test-initiative-answer-key.md.
@@ -36,8 +36,8 @@ for name in "${cases[@]}"; do
 
   echo "Running $name"
   # A headless run can't approve reads outside the workspace, and the skills read their briefs.
-  (cd "$ws" && claude -p --plugin-dir "$root/plugins/kb-kit" --add-dir "$root/plugins/kb-kit" \
-    --allowedTools mcp__plugin_kb-kit_docs-mcp --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
+  (cd "$ws" && claude -p --plugin-dir "$root/plugins/wikiphant" --add-dir "$root/plugins/wikiphant" \
+    --allowedTools mcp__plugin_wikiphant_docs-mcp --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
     < "$root/evals/cases/$name.md") > "$out/$name.json"
   git -C "$ws" status --short > "$out/$name.changes"
 done

@@ -27,4 +27,4 @@ jobs:
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm format:check
-      - run: node plugins/kb-kit/bin/kb-kit.mjs --self-test
+      - run: node plugins/wikiphant/bin/wikiphant.mjs --self-test

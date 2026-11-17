@@ -13,7 +13,7 @@ If the decision is already made, record it instead: see
 1. Run the skill with the initiative and a question that a decision can answer:
 
    ```text
-   /kb-kit:research-topic INITIATIVE: QUESTION
+   /wikiphant:research-topic INITIATIVE: QUESTION
    ```
 
    Phrase the question as a choice, such as "Should fares use zones or one flat fare?" If you ask
@@ -23,7 +23,7 @@ If the decision is already made, record it instead: see
    leaves out. The agent reads nothing before you confirm.
 
 3. Read the brief, and start with the section "Tension axes". Each axis is one choice that the
-   documents force on you. The following excerpt comes from a brief on kb-kit's test knowledge
+   documents force on you. The following excerpt comes from a brief on wikiphant's test knowledge
    base, which belongs to a fictional tram operator. The excerpt is shortened:
 
    ```markdown

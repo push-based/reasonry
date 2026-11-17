@@ -14,9 +14,9 @@ Make sure that the machine that runs the consumer's agent has the following:
 
 - A clone of the knowledge base. The server reads the files in that clone.
 - The engine, reachable from the clone: see
-  [Make the engine available](install-kb-kit.md#make-the-engine-available).
+  [Make the engine available](install-wikiphant.md#make-the-engine-available).
 
-The consumer needs no kb-kit plugin. The skills are for the people who maintain the knowledge
+The consumer needs no Wikiphant plugin. The skills are for the people who maintain the knowledge
 base.
 
 ## Register the external server

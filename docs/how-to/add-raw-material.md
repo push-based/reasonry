@@ -16,7 +16,7 @@ documents, and the engine doesn't index them.
 1. Run the skill with the file's path:
 
    ```text
-   /kb-kit:maintain-source intake source/raw/FILE
+   /wikiphant:maintain-source intake source/raw/FILE
    ```
 
 2. Read the intake plan. The numbered lines are the documents that the agent wants to create. The

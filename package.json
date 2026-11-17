@@ -1,7 +1,7 @@
 {
-  "name": "kb-kit-workspace",
+  "name": "wikiphant-workspace",
   "private": true,
-  "description": "The docs-mcp engine, the kb-kit plugin, and the workspace their evals run in",
+  "description": "The docs-mcp engine, the Wikiphant plugin, and the workspace their evals run in",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -257,7 +257,7 @@ validated; the person told that each one goes through the challenge gate to be a
 | Settle an axis on the author's behalf | Phase 7 asks; the human answers. Phases 1–6 settle nothing at all |
 | Accept the ADRs it writes | `maintain-source` transition, through the challenge gate |
 | Write an RFC or EVID | `maintain-source` create mode |
-| Author a deliverable document | Nothing in kb-kit; `output/documents/` holds what people write |
+| Author a deliverable document | Nothing in Wikiphant; `output/documents/` holds what people write |
 | Produce something that runs | **Nothing here does.** A request for a working artifact states cleanly as a decision question, so Phase 1 passes it through and answers with a brief. Say plainly that this skill ends at a brief and stop. Research still grounds a spec; it never builds one |
 | Write link fields on other documents | `maintain-source`. Phase 7 sets `links` and `resolves` only on the ADRs it writes. An accepted ADR that a new one overturns is superseded in transition, after the challenge gate accepts the new one |
 | Resolve a tension it found | The author decides; the brief frames, and Phase 7 puts the choice to them |

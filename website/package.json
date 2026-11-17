@@ -1,7 +1,7 @@
 {
-  "name": "kb-kit-website",
+  "name": "wikiphant-website",
   "private": true,
-  "description": "The kb-kit documentation site. It renders the Markdown files in ../docs in place.",
+  "description": "The Wikiphant documentation site. It renders the Markdown files in ../docs in place.",
   "scripts": {
     "start": "docusaurus start",
     "build": "docusaurus build",

@@ -1,9 +1,9 @@
 /**
- * The boundary between the docs-mcp engine (packages/) and the kb-kit plugin
- * (plugins/kb-kit/). It belongs to neither side.
+ * The boundary between the docs-mcp engine (packages/) and the Wikiphant plugin
+ * (plugins/wikiphant/). It belongs to neither side.
  *
  * Three rules:
- *   1. engine-knows-plugin: no file in packages/ names plugins/kb-kit, the legacy
+ *   1. engine-knows-plugin: no file in packages/ names plugins/wikiphant, the legacy
  *      .claude/skills or .claude/agents location, or a skill or brief of the plugin.
  *   2. plugin-knows-engine-internals: no file in the plugin names packages/, src/, scripts/,
  *      or tsx.
@@ -18,7 +18,7 @@ import { TempWorkspace } from "@docs-mcp/test-utils";
 import { createTools, createExternalTools } from "@docs-mcp/mcp/tools/index.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const PLUGIN = join(ROOT, "plugins", "kb-kit");
+const PLUGIN = join(ROOT, "plugins", "wikiphant");
 const TEXT = /\.(ts|js|mjs|cjs|json|md|html|css|ya?ml)$/;
 
 const rel = (abs: string) => relative(ROOT, abs).split("\\").join("/");
@@ -60,7 +60,7 @@ function violations(): string[] {
   const found = new Set<string>();
 
   const engineRule = new RegExp(
-    `plugins/kb-kit|\\.claude/(?:skills|agents)|(?<![\\w-])(?:${pluginNames().map(escape).join("|")})(?![\\w-])`,
+    `plugins/wikiphant|\\.claude/(?:skills|agents)|(?<![\\w-])(?:${pluginNames().map(escape).join("|")})(?![\\w-])`,
     "g",
   );
   for (const file of files(join(ROOT, "packages"))) {

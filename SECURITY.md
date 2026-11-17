@@ -1,12 +1,12 @@
 # Security policy
 
-This document says how to report a vulnerability in the docs-mcp engine or the kb-kit plugin, and
+This document says how to report a vulnerability in the docs-mcp engine or the Wikiphant plugin, and
 what the engine trusts.
 
 ## Report a vulnerability
 
 To report a vulnerability, open a
-[private security advisory](https://github.com/push-based/kb-kit/security/advisories/new) in this
+[private security advisory](https://github.com/push-based/wikiphant/security/advisories/new) in this
 repository. Don't open a public issue for it.
 
 Include the engine's version from `docs-mcp --version`, the steps to reproduce the problem, and
@@ -15,7 +15,7 @@ what the problem lets an attacker do.
 ## Supported versions
 
 Fixes go into the highest released major version of the `@docs-mcp` packages and the highest
-released version of the kb-kit plugin.
+released version of the Wikiphant plugin.
 
 ## Trust model
 

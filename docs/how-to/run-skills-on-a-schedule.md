@@ -4,7 +4,7 @@ Some work on a knowledge base repeats, such as the weekly review pass. You can s
 from a scheduler with a headless run of Claude Code: a run that reads its prompt from a file,
 works without a person in the conversation, and prints its answer.
 
-Every kb-kit skill asks you before it changes a status or writes a document, and a headless run
+Every Wikiphant skill asks you before it changes a status or writes a document, and a headless run
 has nobody to answer. Split the work in two:
 
 - The scheduled run finds and reports. Its prompt tells the agent to stop at the first question
@@ -19,9 +19,9 @@ gate reports its findings and leaves the decision as a draft.
 
 Make sure that the machine that runs the schedule has the following:
 
-- Claude Code and a clone of the kb-kit repository. The run loads the plugin from the clone.
+- Claude Code and a clone of the Wikiphant repository. The run loads the plugin from the clone.
 - The engine, reachable from the knowledge base's folder: see
-  [Make the engine available](install-kb-kit.md#make-the-engine-available).
+  [Make the engine available](install-wikiphant.md#make-the-engine-available).
 
 ## Write the prompt
 
@@ -34,7 +34,7 @@ This is an unattended run in a knowledge base. Nobody can answer questions. Foll
 up to the point where it asks the person a question, then report every finding with the document
 IDs and the quotes that support it, and stop. Don't write, change, or delete any file.
 
-Run /kb-kit:sweep-corpus with only step 1, open decisions, for the initiative team-tooling. The
+Run /wikiphant:sweep-corpus with only step 1, open decisions, for the initiative team-tooling. The
 previous pass was on 2026-01-12.
 ```
 
@@ -51,16 +51,16 @@ In the knowledge base's folder, start the run with the prompt file as input and 
 output:
 
 ```bash
-claude -p --plugin-dir KB_KIT_DIR/plugins/kb-kit --add-dir KB_KIT_DIR/plugins/kb-kit --allowedTools mcp__plugin_kb-kit_docs-mcp --max-budget-usd 5 < PROMPT_FILE > REPORT_FILE
+claude -p --plugin-dir WIKIPHANT_DIR/plugins/wikiphant --add-dir WIKIPHANT_DIR/plugins/wikiphant --allowedTools mcp__plugin_wikiphant_docs-mcp --max-budget-usd 5 < PROMPT_FILE > REPORT_FILE
 ```
 
-Replace `KB_KIT_DIR` with the path of the clone of the kb-kit repository, `PROMPT_FILE` with the
+Replace `WIKIPHANT_DIR` with the path of the clone of the Wikiphant repository, `PROMPT_FILE` with the
 prompt's path, and `REPORT_FILE` with the path for the report.
 
 The options do the following:
 
 - `-p` makes the run headless.
-- `--plugin-dir` loads kb-kit from the clone. A headless run doesn't prompt to install a plugin.
+- `--plugin-dir` loads Wikiphant from the clone. A headless run doesn't prompt to install a plugin.
 - `--add-dir` lets the run read the skills' own files, which are in the clone and not in the
   knowledge base.
 - `--allowedTools` approves the tools of the plugin's `docs-mcp` server, so that the run doesn't
@@ -109,7 +109,7 @@ or a git worktree, and not in the folder where people work.
 ## Act on the report
 
 The report lists each finding with the documents that support it. The following excerpt comes from
-the report of a headless run of step 1 on kb-kit's test knowledge base, which belongs to a
+the report of a headless run of step 1 on wikiphant's test knowledge base, which belongs to a
 fictional tram operator. The excerpt is shortened:
 
 ```markdown

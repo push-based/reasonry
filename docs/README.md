@@ -1,11 +1,13 @@
-# kb-kit documentation
+# Wikiphant documentation
 
-This folder holds the documentation for people who use kb-kit. The pages follow the
+![Wikiphant: a purple elephant with glasses reads a book, next to the name Wikiphant](assets/wikiphant-banner.webp)
+
+This folder holds the documentation for people who use Wikiphant. The pages follow the
 [Diátaxis](https://diataxis.fr/) framework, which sorts documentation into four kinds by what the
 reader needs: a lesson, the steps for a task, a description to look up, or the reasoning behind a
 design.
 
-For what kb-kit is and the problem it addresses, start with the [kb-kit README](../README.md).
+For what Wikiphant is and the problem it addresses, start with the [Wikiphant README](../README.md).
 
 ## Tutorials
 
@@ -19,10 +21,10 @@ A tutorial is a lesson that takes you to a first result, one step at a time:
 A how-to guide gives the steps for one task. The guides are listed in the order a team usually
 needs them:
 
-- [Install kb-kit](how-to/install-kb-kit.md): Install the plugin, make the engine available, and
+- [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, make the engine available, and
   update both.
 - [Migrate a knowledge base to docs-mcp 3](how-to/migrate-a-knowledge-base.md): Bring a knowledge
-  base from an earlier engine up to the contract kb-kit reads, and clean up what the migration
+  base from an earlier engine up to the contract Wikiphant reads, and clean up what the migration
   leaves.
 - [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
   prefix, tags, and rules.
@@ -50,9 +52,9 @@ needs them:
   sections, the document types, the wiki page types, the tags, and the rules for agents.
 - [Add a hook to an initiative](how-to/add-a-hook-to-an-initiative.md): Add one initiative's own
   checks as a JavaScript module.
-- [Use kb-kit in another harness](how-to/use-kb-kit-in-another-harness.md): Run the skills in
+- [Use Wikiphant in another harness](how-to/use-wikiphant-in-another-harness.md): Run the skills in
   Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, or Kiro.
-- [Troubleshoot kb-kit](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
+- [Troubleshoot Wikiphant](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
   doesn't load, and a check that fails.
 
 ## Reference
@@ -60,7 +62,7 @@ needs them:
 A reference page describes what exists, for you to look up while you work:
 
 - [Skills](reference/skills.md): The 6 skills, their modes, and what each one asks you.
-- [Commands and tools](reference/commands-and-tools.md): The `docs-mcp` command, the `kb-kit`
+- [Commands and tools](reference/commands-and-tools.md): The `docs-mcp` command, the `wikiphant`
   installer, the tools of the two MCP servers with their parameters, and the upsert request.
 - [Workspace](reference/workspace.md): The folder layout, the document types and statuses, and the
   configuration files.
@@ -70,10 +72,10 @@ A reference page describes what exists, for you to look up while you work:
 
 ## Explanation
 
-An explanation covers the reasoning behind kb-kit:
+An explanation covers the reasoning behind Wikiphant:
 
-- [Why kb-kit is built this way](explanation/why-kb-kit-is-built-this-way.md): What question
-  kb-kit answers, compared with a wiki, agent memory, and company search, and the reason for each
+- [Why Wikiphant is built this way](explanation/why-wikiphant-is-built-this-way.md): What question
+  Wikiphant answers, compared with a wiki, agent memory, and company search, and the reason for each
   main design choice.
 - [What the agent does during a task](explanation/what-the-agent-does.md): The agent's side of
   intake, the challenge gate, research, the review pass, and the wiki, and the reason for each
@@ -82,5 +84,5 @@ An explanation covers the reasoning behind kb-kit:
 
 ## Contributor documentation
 
-To change the engine or the plugin, see [Contributing to kb-kit](../CONTRIBUTING.md) and the rules
+To change the engine or the plugin, see [Contributing to Wikiphant](../CONTRIBUTING.md) and the rules
 in [Working in this repository](../AGENTS.md).

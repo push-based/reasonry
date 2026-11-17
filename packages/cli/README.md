@@ -24,6 +24,6 @@ and `compile`. To print the engine's version, run `docs-mcp --version`.
 
 ## Use the engine with an AI coding tool
 
-The kb-kit plugin starts the engine's MCP server and gives the agent the procedures for working
+The Wikiphant plugin starts the engine's MCP server and gives the agent the procedures for working
 with a knowledge base. For the plugin, the architecture, and the source, see the
-[kb-kit repository](https://github.com/push-based/kb-kit).
+[Wikiphant repository](https://github.com/push-based/wikiphant).

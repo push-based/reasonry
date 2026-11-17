@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// ── kb-kit.mjs ───────────────────────────────────────────────────────────────
+// ── wikiphant.mjs ───────────────────────────────────────────────────────────────
 //
-// Installs kb-kit into a project for an agent harness other than Claude Code.
+// Installs Wikiphant into a project for an agent harness other than Claude Code.
 //
 // WHY: Claude Code installs the plugin natively, with the docs-mcp server from the
 // plugin's .mcp.json. The other harnesses read the same Agent Skills folders but
@@ -17,9 +17,9 @@
 //   repeats the command, and the self-test checks that the two agree.
 //
 // Usage:
-//   node kb-kit.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
-//   node kb-kit.mjs targets
-//   node kb-kit.mjs --self-test
+//   node wikiphant.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
+//   node wikiphant.mjs targets
+//   node wikiphant.mjs --self-test
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -32,7 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── The engine ───────────────────────────────────────────────────────────────
 
-/** The docs-mcp major version this kb-kit release works with. */
+/** The docs-mcp major version this Wikiphant release works with. */
 export const ENGINE_MAJOR = 3;
 const ENGINE = `@docs-mcp/cli@${ENGINE_MAJOR}`;
 
@@ -140,7 +140,7 @@ function selfTest() {
   assert.equal(toml.match(/\[mcp_servers\.docs-mcp\]/g).length, 1, "toml: one entry after two runs");
   assert.match(toml, /\[mcp_servers\.other\]\ncommand = "o"/, "toml: other servers stay");
 
-  const project = mkdtempSync(join(tmpdir(), "kb-kit-test-"));
+  const project = mkdtempSync(join(tmpdir(), "wikiphant-test-"));
   try {
     mkdirSync(join(project, ".gemini"));
     writeFileSync(join(project, ".gemini/settings.json"), JSON.stringify({ theme: "kept", mcpServers: { other: { command: "o" } } }));
@@ -176,7 +176,7 @@ function main(argv) {
     return;
   }
   if (argv[0] !== "install" || !opt("--target")) {
-    console.error("usage: kb-kit install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       kb-kit targets\n\nClaude Code: install the plugin instead (claude plugin install kb-kit@kb-kit).");
+    console.error("usage: wikiphant install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).");
     process.exitCode = 2;
     return;
   }

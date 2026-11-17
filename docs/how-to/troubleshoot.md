@@ -1,13 +1,13 @@
-# Troubleshoot kb-kit
+# Troubleshoot Wikiphant
 
-This guide lists the problems that people meet when they install kb-kit, migrate a knowledge base,
+This guide lists the problems that people meet when they install Wikiphant, migrate a knowledge base,
 and run the skills. Each section gives the cause and the fix.
 
 ## npx ends with a 404 error for @docs-mcp/cli
 
 Before the first release of `@docs-mcp/cli` on npm, npx can't fetch the engine. The error appears
-in a folder that has no engine of its own. Link the engine from a clone of the kb-kit repository:
-see [Make the engine available](install-kb-kit.md#make-the-engine-available).
+in a folder that has no engine of its own. Link the engine from a clone of the Wikiphant repository:
+see [Make the engine available](install-wikiphant.md#make-the-engine-available).
 
 ## The docs-mcp server doesn't start
 
@@ -46,7 +46,7 @@ Find your error among these:
   docs-mcp: /path/to/team-kb/docs-mcp.config.json: the workspace uses configuration version 2, and this engine reads version 1. Upgrade docs-mcp.
   ```
 
-  Update the engine: see [Update kb-kit](install-kb-kit.md#update-kb-kit).
+  Update the engine: see [Update Wikiphant](install-wikiphant.md#update-wikiphant).
 
 - **An unknown or missing field.** The error names each field and what is wrong with it:
 
@@ -66,23 +66,23 @@ see [Check a knowledge base](check-a-knowledge-base.md).
 
 ## The skills don't appear
 
-If `/kb-kit:` offers no skills in Claude Code, the plugin isn't turned on for the folder. Install
+If `/wikiphant:` offers no skills in Claude Code, the plugin isn't turned on for the folder. Install
 the plugin with project scope in the knowledge base's folder, and start Claude Code again: see
-[Install the plugin in Claude Code](install-kb-kit.md#install-the-plugin-in-claude-code).
+[Install the plugin in Claude Code](install-wikiphant.md#install-the-plugin-in-claude-code).
 
-In another AI coding tool, run `kb-kit install` again for that tool, and check that the tool reads
+In another AI coding tool, run `wikiphant install` again for that tool, and check that the tool reads
 the skills folder that the command wrote: see
-[Use kb-kit in another harness](use-kb-kit-in-another-harness.md).
+[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
 
-## An earlier skill runs in place of the kb-kit skill
+## An earlier skill runs in place of the Wikiphant skill
 
 The agent follows a procedure that names tools and statuses that the engine doesn't have. The cause
-is a skill from before kb-kit that has the same name as a kb-kit skill, such as `maintain-source`.
-A knowledge base from before kb-kit can carry such skills in `.claude/skills/`. Your user-level
+is a skill from before Wikiphant that has the same name as a Wikiphant skill, such as `maintain-source`.
+A knowledge base from before Wikiphant can carry such skills in `.claude/skills/`. Your user-level
 skills folder and the skills synced from your Claude account can hold them too.
 
-Delete the earlier skills, and run the kb-kit skill by its full name, such as
-`/kb-kit:maintain-source`.
+Delete the earlier skills, and run the Wikiphant skill by its full name, such as
+`/wikiphant:maintain-source`.
 
 ## A commit fails in the pre-commit hook after a migration
 

@@ -1,41 +1,41 @@
-# kb-kit
+# Wikiphant
 
-kb-kit packages the procedures that run a docs-mcp knowledge base: 6 skills, with the briefs they
-hand to subagents. Claude Code installs kb-kit as a plugin, and the plugin starts the docs-mcp server
-itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro install it with the `kb-kit`
+Wikiphant packages the procedures that run a docs-mcp knowledge base: 6 skills, with the briefs they
+hand to subagents. Claude Code installs Wikiphant as a plugin, and the plugin starts the docs-mcp server
+itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro install it with the `wikiphant`
 command, which copies the skills and registers the server in each harness's own file.
 
-kb-kit works with docs-mcp major version 3. The plugin starts the server with
+Wikiphant works with docs-mcp major version 3. The plugin starts the server with
 `npx -y @docs-mcp/cli@3 serve`, and npx prefers a matching engine the project already installed.
 
 ## Install for Claude Code
 
-To install kb-kit for one project, add the marketplace and install the plugin with project scope.
+To install Wikiphant for one project, add the marketplace and install the plugin with project scope.
 The second command writes `enabledPlugins` to the project's `.claude/settings.json` file:
 
 ```bash
-claude plugin marketplace add push-based/kb-kit
+claude plugin marketplace add push-based/wikiphant
 ```
 
 ```bash
-claude plugin install kb-kit@kb-kit --scope project
+claude plugin install wikiphant@wikiphant --scope project
 ```
 
-Skills run as `/kb-kit:SKILL_NAME`, such as `/kb-kit:maintain-source`.
+Skills run as `/wikiphant:SKILL_NAME`, such as `/wikiphant:maintain-source`.
 
 ## Install for other harnesses
 
-The `kb-kit install` command writes project files for one or more harnesses. Run it from a clone of
+The `wikiphant install` command writes project files for one or more harnesses. Run it from a clone of
 this repository, and replace `PROJECT_DIR` with the knowledge-base workspace:
 
 ```bash
-node plugins/kb-kit/bin/kb-kit.mjs install --target codex,copilot --dir PROJECT_DIR
+node plugins/wikiphant/bin/wikiphant.mjs install --target codex,copilot --dir PROJECT_DIR
 ```
 
 After the package is on npm, the same command runs without a clone:
 
 ```bash
-npx @push-based/kb-kit install --target codex --dir PROJECT_DIR
+npx @push-based/wikiphant install --target codex --dir PROJECT_DIR
 ```
 
 If the folder has no `docs-mcp.config.json`, the command starts a workspace there with
@@ -54,7 +54,7 @@ The following table shows where each target puts the skills and the server regis
 | `opencode` | `.agents/skills/` | `mcp` in `opencode.json` |
 | `kiro` | `.kiro/skills/` | `mcpServers` in `.kiro/settings/mcp.json` |
 
-The self-test (`node bin/kb-kit.mjs --self-test`) installs every target twice into a temporary
+The self-test (`node bin/wikiphant.mjs --self-test`) installs every target twice into a temporary
 workspace and checks that the skills are there, that the server is registered once, and that other
 entries in shared files survive. It also checks that `.mcp.json` starts the engine major version the
 installer names.

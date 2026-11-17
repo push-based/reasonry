@@ -1,6 +1,6 @@
-# Install kb-kit
+# Install Wikiphant
 
-kb-kit has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
+Wikiphant has two parts, and a knowledge base needs both. The plugin gives your AI coding tool the
 skills. The docs-mcp engine checks the files and serves them to the tool. The plugin starts the
 engine, and your tool lists it as the `docs-mcp` server. This guide installs the plugin, makes the
 engine available, and updates both.
@@ -11,24 +11,24 @@ Make sure that you have the following:
 
 - Node.js 22.18 or later.
 - git.
-- Claude Code, or another AI coding tool that kb-kit supports: Codex, GitHub Copilot, Cursor,
+- Claude Code, or another AI coding tool that Wikiphant supports: Codex, GitHub Copilot, Cursor,
   Gemini CLI, OpenCode, or Kiro.
-- Access to the `push-based/kb-kit` repository on GitHub. Claude Code reads the plugin from that
+- Access to the `push-based/wikiphant` repository on GitHub. Claude Code reads the plugin from that
   repository with your git credentials.
 - pnpm 11, only if you build the engine from a clone.
 
 The commands in this documentation use a POSIX shell, and they are tested on macOS. On Windows,
-run kb-kit in Windows Subsystem for Linux (WSL). The steps that link the engine and that register
+run Wikiphant in Windows Subsystem for Linux (WSL). The steps that link the engine and that register
 the external server aren't tested in PowerShell or in the Windows command prompt.
 
 ## Install the plugin in Claude Code
 
-To install kb-kit for one knowledge base, follow these steps:
+To install Wikiphant for one knowledge base, follow these steps:
 
-1. Add the kb-kit repository as a marketplace. You do this once on each machine:
+1. Add the Wikiphant repository as a marketplace. You do this once on each machine:
 
    ```bash
-   claude plugin marketplace add push-based/kb-kit
+   claude plugin marketplace add push-based/wikiphant
    ```
 
 2. In the knowledge base's folder, install the plugin with project scope. The command turns the
@@ -36,18 +36,18 @@ To install kb-kit for one knowledge base, follow these steps:
    `.claude/settings.json` file:
 
    ```bash
-   claude plugin install kb-kit@kb-kit --scope project
+   claude plugin install wikiphant@wikiphant --scope project
    ```
 
-3. Start Claude Code in the folder. Each skill runs as `/kb-kit:SKILL_NAME`, such as
-   `/kb-kit:maintain-source`.
+3. Start Claude Code in the folder. Each skill runs as `/wikiphant:SKILL_NAME`, such as
+   `/wikiphant:maintain-source`.
 
-## Install kb-kit in another AI coding tool
+## Install Wikiphant in another AI coding tool
 
 The plugin is for Claude Code. For Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro,
-the `kb-kit` command copies the skills into the knowledge base's folder and registers the
+the `wikiphant` command copies the skills into the knowledge base's folder and registers the
 `docs-mcp` server in the tool's own configuration file. For the steps, see
-[Use kb-kit in another harness](use-kb-kit-in-another-harness.md).
+[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
 
 ## Make the engine available
 
@@ -56,13 +56,13 @@ If the folder already has an engine of major version 3, npx runs that engine. If
 none, npx fetches the package from npm.
 
 Before the first release of `@docs-mcp/cli` on npm, npx can't fetch the engine, and the command
-ends with a `404` error. To run the engine from a clone of the kb-kit repository, follow these
+ends with a `404` error. To run the engine from a clone of the Wikiphant repository, follow these
 steps:
 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/push-based/kb-kit.git
+   git clone https://github.com/push-based/wikiphant.git
    ```
 
 2. In the clone, install the dependencies. The command also builds the engine:
@@ -77,10 +77,10 @@ steps:
    mkdir -p node_modules/@docs-mcp node_modules/.bin
    ```
 
-4. Link the engine package. Replace `KB_KIT_DIR` with the absolute path of the clone:
+4. Link the engine package. Replace `WIKIPHANT_DIR` with the absolute path of the clone:
 
    ```bash
-   ln -s KB_KIT_DIR/packages/cli node_modules/@docs-mcp/cli
+   ln -s WIKIPHANT_DIR/packages/cli node_modules/@docs-mcp/cli
    ```
 
 5. Link the `docs-mcp` command:
@@ -112,23 +112,23 @@ Check the engine first, and then the connection from your AI coding tool:
 
 If the folder isn't a knowledge base yet, create one first: see
 [Build your first knowledge base](../tutorials/first-knowledge-base.md). If a check fails, see
-[Troubleshoot kb-kit](troubleshoot.md).
+[Troubleshoot Wikiphant](troubleshoot.md).
 
-## Update kb-kit
+## Update Wikiphant
 
 The plugin and the engine update separately.
 
 To update the plugin in Claude Code, refresh the marketplace, and then update the plugin:
 
 ```bash
-claude plugin marketplace update kb-kit
+claude plugin marketplace update wikiphant
 ```
 
 ```bash
-claude plugin update kb-kit@kb-kit
+claude plugin update wikiphant@wikiphant
 ```
 
-To update kb-kit in another AI coding tool, run `kb-kit install` again. The command replaces the
+To update Wikiphant in another AI coding tool, run `wikiphant install` again. The command replaces the
 skills and the server entry that it wrote earlier, and keeps every other entry in a shared file.
 
 To update an engine that you linked from a clone, pull the clone and build the engine again. Then
@@ -145,28 +145,28 @@ run the migration afterward: see
 [Migrate a knowledge base to docs-mcp 3](migrate-a-knowledge-base.md). The same steps apply to
 every later major version.
 
-## Remove kb-kit
+## Remove Wikiphant
 
-A knowledge base is a folder of Markdown files, and it stays readable without kb-kit. Removing
-kb-kit removes the skills and the server, and changes no document.
+A knowledge base is a folder of Markdown files, and it stays readable without Wikiphant. Removing
+Wikiphant removes the skills and the server, and changes no document.
 
 To remove the plugin from one knowledge base in Claude Code, uninstall it with project scope in
 that folder:
 
 ```bash
-claude plugin uninstall kb-kit@kb-kit --scope project
+claude plugin uninstall wikiphant@wikiphant --scope project
 ```
 
 To remove the marketplace from your machine too, remove it by name:
 
 ```bash
-claude plugin marketplace remove kb-kit
+claude plugin marketplace remove wikiphant
 ```
 
-In another AI coding tool, the `kb-kit` command has no uninstall form. Delete the 6 skill folders
+In another AI coding tool, the `wikiphant` command has no uninstall form. Delete the 6 skill folders
 that the command copied to `.agents/skills/`, or to `.kiro/skills/` for Kiro, and delete the
 `docs-mcp` entry from the tool's configuration file. For the file of each tool, see
-[Install kb-kit for the harness](use-kb-kit-in-another-harness.md#install-kb-kit-for-the-harness).
+[Install Wikiphant for the harness](use-wikiphant-in-another-harness.md#install-wikiphant-for-the-harness).
 
 To remove an engine that you linked from a clone, delete the two links in the knowledge base's
 folder:
