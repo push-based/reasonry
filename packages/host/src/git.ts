@@ -81,7 +81,12 @@ export function uncommittedFiles(root: string): { files: string[]; error?: strin
     // maxBuffer raised well above the 1 MB default: a working tree with many
     // pending changes can emit megabytes of porcelain, and the default would
     // throw ENOBUFS — which must NOT be silently swallowed.
-    out = execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+    // --untracked-files=all lists each file of a new folder; the default lists only the folder.
+    out = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], {
+      cwd: root,
+      encoding: "utf-8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
   } catch (err) {
     return { files: [], error: err instanceof Error ? err.message : String(err) };
   }

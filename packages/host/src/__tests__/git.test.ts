@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gitLastChanged, gitUncommitted } from "../git.js";
+import { gitLastChanged, gitUncommitted, uncommittedFiles } from "../git.js";
 
 const dirs: string[] = [];
 afterAll(() => dirs.forEach(d => rmSync(d, { recursive: true, force: true })));
@@ -12,6 +12,16 @@ const tmp = () => {
   dirs.push(d);
   return d;
 };
+
+describe("uncommittedFiles", () => {
+  it("lists each file of a new folder, not the folder", () => {
+    const root = tmp();
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    mkdirSync(join(root, "wiki", "rules"), { recursive: true });
+    writeFileSync(join(root, "wiki", "rules", "a.md"), "a\n");
+    expect(uncommittedFiles(root)).toEqual({ files: ["wiki/rules/a.md"] });
+  });
+});
 
 describe("gitLastChanged", () => {
   it("answers the author date of the file's last commit, by path relative to the root", () => {
