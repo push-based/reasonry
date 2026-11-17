@@ -110,7 +110,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   const ROOT = io.cwd;
 
   const engine = createEngineFromDir(ROOT, { configPath: values.config });
-  // Instance hooks (Q-KI-0038): loaded once, passed to the cores that run them. A
+  // Instance hooks: loaded once, passed to the cores that run them. A
   // broken hook module fails this run through the initiative core, on its manifest.
   const { registry: hooks, committable, warnings: hostWarnings } = await loadWorkspaceHooks(engine);
 

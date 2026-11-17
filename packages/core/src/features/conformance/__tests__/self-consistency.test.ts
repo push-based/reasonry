@@ -98,15 +98,15 @@ describe("checkStatedCounts", () => {
 
 describe("checkFrontmatterBodyAgreement", () => {
   it("flags an H1 that drops words from the frontmatter title", () => {
-    const fm = { id: "EVID-KI-0001", title: "A clock, and the six shifts that follow" };
-    const w = checkFrontmatterBodyAgreement(fm, "# EVID-KI-0001: A clock\n\nBody.");
+    const fm = { id: "EVID-PROJ-0001", title: "A clock, and the six shifts that follow" };
+    const w = checkFrontmatterBodyAgreement(fm, "# EVID-PROJ-0001: A clock\n\nBody.");
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("H1 heading");
   });
 
   it("ignores punctuation-only differences between title and H1", () => {
-    const fm = { id: "EVID-KI-0002", title: "tome: a plugin, benchmarked" };
-    expect(checkFrontmatterBodyAgreement(fm, "# EVID-KI-0002: tome — a plugin, benchmarked")).toEqual([]);
+    const fm = { id: "EVID-PROJ-0002", title: "tome: a plugin, benchmarked" };
+    expect(checkFrontmatterBodyAgreement(fm, "# EVID-PROJ-0002: tome — a plugin, benchmarked")).toEqual([]);
   });
 
   it("says nothing when the body has no H1", () => {
@@ -129,9 +129,9 @@ describe("checkFrontmatterBodyAgreement", () => {
 
 describe("checkIntraDocument", () => {
   it("returns every check's findings together", () => {
-    const fm = { id: "EVID-KI-0003", title: "Census", summary: "Extends DEC-KI-0099." };
+    const fm = { id: "EVID-PROJ-0003", title: "Census", summary: "Extends DEC-PROJ-0099." };
     const body = [
-      "# EVID-KI-0003: Census",
+      "# EVID-PROJ-0003: Census",
       "",
       "| Bucket | Lines |",
       "| - | - |",
@@ -143,8 +143,8 @@ describe("checkIntraDocument", () => {
   });
 
   it("returns nothing for a document that agrees with itself", () => {
-    const fm = { id: "EVID-KI-0004", title: "Census", summary: "A census." };
-    const body = ["# EVID-KI-0004: Census", "", "Two buckets:", "", "- A", "- B"].join("\n");
+    const fm = { id: "EVID-PROJ-0004", title: "Census", summary: "A census." };
+    const body = ["# EVID-PROJ-0004: Census", "", "Two buckets:", "", "- A", "- B"].join("\n");
     expect(checkIntraDocument(fm, body)).toEqual([]);
   });
 });

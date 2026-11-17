@@ -8,7 +8,7 @@ import { TempWorkspace, doc } from "@wikiphant/test-utils";
 // prefixes and reset by TempWorkspace.reset() (→ clearIdPatternCache). Because the
 // pattern is re-derived from THIS workspace (prefix "PROJ") rather than
 // frozen at module load, the DEC-PROJ-* fixtures below resolve regardless of which
-// initiatives exist in the ambient repo — the fix landed for Q-KI-0011. Before it,
+// initiatives exist in the ambient repo. Before that fix,
 // refs.ts froze the regex at import time, so these passed in the empty template and
 // failed in real multi-initiative repos where the pattern narrowed away from PROJ.
 

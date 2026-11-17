@@ -251,7 +251,7 @@ export const InitiativeConfigSchema = z.strictObject({
   tags: z.array(z.string()),
   recommends: z.array(z.string()),
   // Path of this initiative's hook module (validate / parse per doc_type), relative to
-  // the initiative directory. Loaded by the host, never by this schema (Q-KI-0038).
+  // the initiative directory. Loaded by the host, never by this schema.
   hooks: z.string().min(1).optional(),
 });
 

@@ -61,7 +61,7 @@ export function buildIndex(docs: DocumentEntry[], searchConfig: SearchConfig): F
   });
 
   for (const doc of docs) {
-    // Fold aliases (Q-KI-0007) into the indexed body so they are searchable at body
+    // Fold aliases into the indexed body so they are searchable at body
     // weight, WITHOUT mutating the stored/returned entry — read tools keep the clean
     // body and search snippets never show alias tokens. Cast to DocumentData — shape is
     // compatible.

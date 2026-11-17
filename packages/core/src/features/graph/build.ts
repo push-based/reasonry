@@ -22,7 +22,7 @@ export interface BuildGraphOptions {
   dirs?: string[];
   includeWiki?: boolean;
   /**
-   * Instance hooks (Q-KI-0038), loaded by the host. A registered `parse` hook's
+   * Instance hooks, loaded by the host. A registered `parse` hook's
    * output and a document's attachments land on its node under `ext`. A registry with
    * a broken entry refuses the build: a graph that silently omits declared data is
    * worse than no graph.
@@ -63,7 +63,7 @@ function buildSourceNodes(engine: Engine, docs: ParsedDocument[], hookOpts: Node
     const id = canonicalNodeId(engine, fm);
     if (!id) continue;
 
-    // Instance data (Q-KI-0038): attachments and the registered parse hook. An
+    // Instance data: attachments and the registered parse hook. An
     // error here is the build's, not the document's — validate reports the same
     // condition on the document; the build must not write a graph missing declared
     // data. `ext` is spread in, never set to undefined, so a workspace without hooks

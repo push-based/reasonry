@@ -797,7 +797,7 @@ describe("transitionStatus", () => {
 
       const moved = readFileSync(movedPath, "utf-8");
       expect(moved).toContain('  - "DEC-PROJ-0009"\n  - "DEC-PROJ-0002"');
-      // Block shape is preserved, not reserialized into a flow array (DEC-KI-0006).
+      // Block shape is preserved, not reserialized into a flow array.
       expect(moved).toContain("succeeded_by:\n");
       expect(moved).not.toContain("succeeded_by: [");
     });

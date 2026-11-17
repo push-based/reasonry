@@ -482,7 +482,7 @@ describe("search — currency annotation (currentId)", () => {
   });
 });
 
-describe("search — aliases (Q-KI-0007)", () => {
+describe("search — aliases", () => {
   it("finds a document by an alias term absent from its title/summary/body", async () => {
     ws.writeSource(
       "my-initiative/decisions/DEC-PROJ-0050-auth.md",
@@ -533,7 +533,7 @@ describe("search — aliases (Q-KI-0007)", () => {
   });
 });
 
-describe("search — provenance native filter (Q-KI-0008)", () => {
+describe("search — provenance native filter", () => {
   it("restricts results to docs carrying the requested provenance tag", async () => {
     ws.writeSource(
       "my-initiative/decisions/DEC-PROJ-0060-fp.md",

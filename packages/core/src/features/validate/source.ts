@@ -35,7 +35,7 @@ export interface ValidateSourceOptions {
   dirs?: string[];
   strict?: boolean;
   /**
-   * Instance hooks (Q-KI-0038), loaded by the host and passed in as values. A
+   * Instance hooks, loaded by the host and passed in as values. A
    * document's registered `validate` hook runs here after the engine's own schema;
    * its `parse` hook runs too, output discarded, so `check` fails on what
    * `rebuild_graph` would refuse. Absent means no hooks.
@@ -88,7 +88,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   errors.push(...schema.errors);
   warnings.push(...schema.warnings);
 
-  // Instance hooks and attachments (Q-KI-0038). Runs whenever the source core
+  // Instance hooks and attachments. Runs whenever the source core
   // runs, so a domain rule fails a save, a check, and the validate tool alike. A
   // broken hook module never reaches here: the registry marks it and the initiative
   // core reports it once, on the manifest.
@@ -105,7 +105,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   errors.push(...hookOut.errors);
   warnings.push(...hookOut.warnings);
 
-  // Intra-document checks (Q-KI-0022 Option D). Warnings only — these are
+  // Intra-document checks. Warnings only — these are
   // heuristics over prose, and the mechanical tier must not block a document on a
   // judgement it cannot actually make. The semantic half is the reader sub-agent's.
   warnings.push(...checkIntraDocument(fm, body));

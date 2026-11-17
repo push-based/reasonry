@@ -6,7 +6,7 @@
  * cell — and a parser gives all four by construction: a `~~~` line no longer closes a
  * ```` ``` ```` block, a 4-space indented example is code not content, a GFM table without
  * outer pipes is seen, an escaped or code-spanned pipe stays inside its cell, and a loose
- * list's continuation paragraph keeps the item count right. Q-KI-0022's findings 1–14.
+ * list's continuation paragraph keeps the item count right.
  */
 
 import { fromMarkdown } from "mdast-util-from-markdown";

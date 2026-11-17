@@ -82,7 +82,7 @@ export type WikiOperation = "generate" | "ingest" | "refresh" | "lint";
 export type AttachmentLoad = "eager" | "lazy";
 
 /**
- * One attachment on a document's node (Q-KI-0039). A local file or an http(s) URL
+ * One attachment on a document's node. A local file or an http(s) URL
  * the document names in `attachments:`. An `eager` record carries the parsed content
  * under `data`; a `lazy` record is a link the engine never reads. Keys are written in
  * a fixed order so graph.json stays byte-stable.
@@ -119,7 +119,7 @@ export interface GraphNode {
   sources?: string[];
   path: string;
   /**
-   * Instance data (Q-KI-0038, Q-KI-0039): a registered parse hook's output and
+   * Instance data: a registered parse hook's output and
    * one record per attachment, keyed by filename or declared key. Omitted, never
    * empty, so a workspace without hooks or attachments writes exactly the graph it
    * wrote before the key existed.

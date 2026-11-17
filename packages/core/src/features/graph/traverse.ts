@@ -11,9 +11,9 @@ import type { AdjacencyMaps } from "./types.js";
 
 // `impact` = direct dependents (what builds on a doc, one hop); `descendants` =
 // the full transitive closure. The default depth differentiates the two, which
-// were previously byte-identical (EVID-KI-0009 item 1). Depth 1 is deliberate:
+// were previously byte-identical. Depth 1 is deliberate:
 // on the `related`-dense corpus a hub reaches ~90% of nodes by depth 2 and the
-// whole graph by depth 3 (Q-KI-0014 measurement), so only depth 1 yields a
+// whole graph by depth 3, so only depth 1 yields a
 // bounded, signal-bearing set. Callers override with an explicit `depth`.
 const IMPACT_DEFAULT_DEPTH = 1;
 

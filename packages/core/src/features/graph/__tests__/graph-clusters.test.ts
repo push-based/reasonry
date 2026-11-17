@@ -8,7 +8,7 @@ import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
 import { presetConfig } from "@wikiphant/test-utils";
 
-// Covers the graphology-backed commodity commands added in Q-KI-0014:
+// Covers the graphology-backed commodity commands:
 // clusters (Louvain), components (connected components), centrality (PageRank),
 // and path (shortest path). Same in-memory GraphFile + temp graphPath pattern.
 

@@ -1,5 +1,5 @@
 /**
- * Instance data in the graph build (Q-KI-0038): graph.json is a strict superset of
+ * Instance data in the graph build: graph.json is a strict superset of
  * itself without hooks, `ext` is present only where there is something to carry,
  * rebuilds are byte-stable, freshness tracks attachments and the hook module, and a
  * broken module refuses the build.

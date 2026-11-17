@@ -24,7 +24,7 @@ const pagerank = pagerankImport as unknown as (typeof import("graphology-metrics
 // near 1.0 yields useful sub-communities; a partition whose modularity falls below
 // the trust threshold is structurally weak (present but near-noise) and flagged so
 // consumers know not to lean on it. A fixed seed keeps output deterministic across
-// rebuilds (DEC-KI-0004). See Q-KI-0014 for the two-corpus validation.
+// rebuilds.
 const LOUVAIN_RESOLUTION = 1.0;
 const LOUVAIN_SEED = 42;
 const MODULARITY_TRUST_THRESHOLD = 0.3;
@@ -67,7 +67,7 @@ export function coverage(nodes: Record<string, GraphNode>, edges: GraphEdge[], s
 
 /**
  * Deterministic PRNG (mulberry32) — pinned so Louvain output is stable across
- * rebuilds for a given graph.json (DEC-KI-0004 determinism).
+ * rebuilds for a given graph.json.
  */
 function seededRng(seed: number): () => number {
   let s = seed;
@@ -122,12 +122,12 @@ function buildSourceGraphology(
 /**
  * Connected components (size ≥ 3) over the source layer, delegated to
  * graphology-components over the same canonical `buildSourceGraphology` substrate
- * that clusters/centrality/path use (DEC-KI-0027: buy the commodity graph
- * primitives). Exposed as the `components` command for the rare "what is
+ * that clusters/centrality/path use (the commodity graph primitives are
+ * bought, not built). Exposed as the `components` command for the rare "what is
  * reachable from what" read; `clusters` uses Louvain, which discriminates on this
  * related-dense graph where connected components collapse to a single giant
  * component. Output is sorted (members ascending, then components by size desc
- * with first-id tiebreak) for determinism (DEC-KI-0004), matching louvainClusters.
+ * with first-id tiebreak) for determinism, matching louvainClusters.
  */
 export function connectedComponents(
   nodes: Record<string, GraphNode>,

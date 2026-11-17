@@ -234,7 +234,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
     }
   }
 
-  // Wiki-source-drift check (Q-KI-0005): a wiki page whose `sources` cite a source
+  // Wiki-source-drift check: a wiki page whose `sources` cite a source
   // document that has since been superseded is stale — it was synthesized
   // from a decision that has since been replaced. Mirrors the source-side stale_ref
   // check above. Detection only: regeneration stays a human/skill concern, and this runs

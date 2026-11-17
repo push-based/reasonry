@@ -36,7 +36,7 @@ export function rebuildGraphTool(engine: Engine): ToolDef {
     schema: {},
     handler: async () => {
       try {
-        // Instance hooks (Q-KI-0038) are loaded per call, never at server startup.
+        // Instance hooks are loaded per call, never at server startup.
         const { registry, committable, warnings } = await loadWorkspaceHooks(engine);
         const result = await rebuildGraph(engine, { hooks: registry, committable });
         invalidateCache(engine);

@@ -1,5 +1,5 @@
 /**
- * Instance hooks in the validation cores (Q-KI-0038): a registered validate hook's
+ * Instance hooks in the validation cores: a registered validate hook's
  * issues land on the document, a parse hook is exercised at validate time, a broken
  * module is reported once on its manifest, and the source-only surfaces still fail on it.
  */

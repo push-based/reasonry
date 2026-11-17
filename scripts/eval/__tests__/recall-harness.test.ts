@@ -83,7 +83,7 @@ describe("loadGoldSet", () => {
   });
 });
 
-describe("recall harness — measures the aliases effect (Q-KI-0007) end-to-end", () => {
+describe("recall harness — measures the aliases effect end-to-end", () => {
   let ws: TempWorkspace;
   afterEach(() => ws?.cleanup());
 

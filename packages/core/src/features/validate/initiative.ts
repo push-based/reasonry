@@ -1,5 +1,5 @@
 /**
- * Initiative-manifest validation (Q-KI-0009, Option A) — the fourth read-only
+ * Initiative-manifest validation — the fourth read-only
  * core. Pure detection: it reads and reports, never mutates.
  */
 
@@ -42,7 +42,7 @@ function nearestKnownKey(key: string): string | null {
 
 export interface ValidateInitiativeOptions {
   /**
-   * Instance hook registry (Q-KI-0038). A manifest whose declared hook module is
+   * Instance hook registry. A manifest whose declared hook module is
    * missing, fails to import, or has the wrong shape is reported here, on the manifest
    * file, as errors; advisory loader findings are warnings.
    */

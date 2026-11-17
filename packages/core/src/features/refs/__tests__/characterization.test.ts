@@ -20,7 +20,7 @@ import { TempWorkspace, doc } from "@wikiphant/test-utils";
 //     reproduce this exactly;
 //   * case sensitivity, duplicate entries, and unknown refType — the quiet
 //     zero-result paths, where a regression produces no error at all;
-//   * the Q-KI-0011 invariant: the inline-id regex is rebuilt on every core call,
+//   * the invariant: the inline-id regex is rebuilt on every core call,
 //     so an initiative added after this module loaded is still detected.
 //
 // One SUSPECTED BUG finding is characterized (not fixed) below: a non-string entry in a
@@ -409,7 +409,7 @@ describe("orphansCore — wiki pages count as documents", () => {
   });
 });
 
-// ── Q-KI-0011: the inline regex must be rebuilt on every call ──────────────
+// ── The inline regex must be rebuilt on every call ──────────────
 
 describe("refsCore — inline id regex is rebuilt per call", () => {
   let ws: TempWorkspace;
@@ -459,7 +459,7 @@ describe("refsCore — inline id regex is rebuilt per call", () => {
 
     // Phase 2 — a second initiative appears on disk (addInitiative resets the id
     // pattern cache). No module reload happens: refs.ts must re-derive its regex
-    // inside the call, or the inline mention stays invisible (Q-KI-0011).
+    // inside the call, or the inline mention stays invisible.
     ws.addInitiative("other-initiative", { prefix: "OPS" });
     const after = await refsCore(ws.engine, ["DEC-OPS-0001"]);
     const entry = after.references["DEC-OPS-0001"];

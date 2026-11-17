@@ -52,7 +52,7 @@ export const BaseFrontmatterSchema = z
     // (the settling doc points at what it settled); `refined_by` stays loser-side.
     resolves: z.array(z.string()).optional(),
     refined_by: z.array(z.string()).optional(),
-    // Alternate search terms / keywords (Q-KI-0007) — cross-vocabulary recall aids,
+    // Alternate search terms / keywords — cross-vocabulary recall aids,
     // folded into the indexed body at index time (not a native search field).
     aliases: z.array(z.string()).optional(),
     // The outside condition an accepted decision waits on, so a sweep can list the decisions to
@@ -87,7 +87,7 @@ const KNOWN_SOURCE_FIELDS: ReadonlySet<string> = new Set([
   "waits_on",
   "provenance",
   "links",
-  // Attached JSON files (Q-KI-0038); shape and resolution are checked by the
+  // Attached JSON files; shape and resolution are checked by the
   // attachments helper from the source core, not here, because reports short-circuit
   // before any rule runs.
   "attachments",
@@ -191,7 +191,7 @@ export function validateSourceFrontmatter(
       errors.push("tags must be a flat array");
     } else if (initLoad?.state === "invalid") {
       // A present-but-corrupt manifest degrades to an empty vocab. Rather than
-      // silently leave the tag gate off (Q-KI-0009 Option B), surface it: the
+      // silently leave the tag gate off, surface it: the
       // manifest, not this document, is the thing to fix.
       errors.push(
         `initiative "${initiative}" manifest (initiative.json) is invalid — tag vocabulary unavailable, tags cannot be validated (${initLoad.diagnostics.join("; ")})`,
@@ -210,7 +210,7 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 6. Provenance completeness (Q-KI-0008) — when an initiative declares any
+  // 6. Provenance completeness — when an initiative declares any
   // provenance/* tag in its vocabulary, every source doc of a tagged type should carry
   // one so the trust facet stays queryable. Keyed off the reserved `provenance/` prefix,
   // so no separate config flag is needed. Warning only — backfill is incremental.

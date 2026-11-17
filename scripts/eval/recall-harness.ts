@@ -1,12 +1,12 @@
 /**
- * Offline retrieval-quality harness (Q-KI-0007, Option B).
+ * Offline retrieval-quality harness.
  *
  * Computes recall@k and MRR for a hand-curated gold set of `query → expected-doc`
  * pairs against the engine's own `search()`. It is a PRIVATE, ADVISORY diagnostic:
  * it must never be wired into any authoring, scaffold, or CI-gating step — a watched
- * retrieval metric pulls authoring toward the metric (the EVID-KI-0014 Goodhart
- * precedent). Its purpose is to (a) baseline recall, (b) measure whether a change
- * such as aliases (Q-KI-0007) actually moves it, and (c) supply the
+ * retrieval metric pulls authoring toward the metric (Goodhart's
+ * law). Its purpose is to (a) baseline recall, (b) measure whether a change
+ * such as aliases actually moves it, and (c) supply the
  * demonstrated-failure evidence any semantic-search escalation must clear first.
  */
 import { readFileSync } from "node:fs";

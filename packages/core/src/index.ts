@@ -11,7 +11,7 @@
 // The engine handle
 export { createEngine, type Engine, type EngineOptions } from "./kernel/engine.js";
 
-// The instance hook contract (Q-KI-0038)
+// The instance hook contract
 export * from "./features/hooks/contract.js";
 export {
   resolveAttachments,

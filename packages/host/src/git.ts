@@ -2,7 +2,7 @@
  * Git-backed helpers the host layer supplies to the core as plain values.
  *
  * The core never shells out. Where a core rule needs to know what git would commit
- * (attachments and hook modules, Q-KI-0038), the host builds a predicate here and
+ * (attachments and hook modules), the host builds a predicate here and
  * passes it down. Outside a git work tree there is no commit boundary to enforce, so
  * the predicate is absent and the caller prints one warning instead.
  */

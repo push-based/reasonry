@@ -1,7 +1,7 @@
 /**
  * Tests for the conformance feature's markdown readers, now over an mdast parse tree
  * (CommonMark + GFM) rather than the regex-and-one-bit-fence readers this module used to
- * hold. Q-KI-0022 findings 1–17 are fixed by construction: a `~~~` line no longer closes
+ * hold. The defects of those readers are fixed by construction: a `~~~` line no longer closes
  * a ```` ``` ```` block, a 4-space indented example is code not content, a GFM table
  * without outer pipes is seen, an escaped pipe stays inside its cell, a loose list keeps
  * its item count, and setext / closing-hash headings are recognised.

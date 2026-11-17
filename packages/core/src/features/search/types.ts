@@ -27,7 +27,7 @@ export interface SearchOptions {
   status?: string | string[];
   /** Drop documents whose status is in this set. ANDed with `status`. */
   excludeStatus?: string[];
-  /** Native provenance/* tag filter (Q-KI-0008) — applied before the relevance limit. */
+  /** Native provenance/* tag filter — applied before the relevance limit. */
   provenance?: string;
   tags?: string[];
   limit?: number;

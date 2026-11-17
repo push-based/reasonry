@@ -147,7 +147,7 @@ describe("wikiSource — no initiatives (generic fallback)", () => {
 });
 
 describe("re-derivation after an on-disk prefix change", () => {
-  // The DEC-KI-0003 debt this closes: the patterns were memoized on first access with
+  // The debt this closes: the patterns were memoized on first access with
   // no reset hook. On the engine they are dropped whenever a manifest load detects a
   // change (stamp revalidation) or the manifests are invalidated explicitly.
   it("reflects a changed prefix once the manifest is re-read", () => {

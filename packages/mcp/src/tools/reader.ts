@@ -5,7 +5,7 @@
  * server's import graph never includes the maintainer-only tools. `validate` and
  * `rebuild_graph` import the hook loader, and a server that serves foreign
  * repositories must have no path, static or dynamic, to code that executes modules
- * from the workspace it reads (Q-KI-0038; asserted by scripts/__tests__/boundary.test.ts).
+ * from the workspace it reads (asserted by scripts/__tests__/boundary.test.ts).
  */
 
 import type { ToolDef } from "../tool-types.js";

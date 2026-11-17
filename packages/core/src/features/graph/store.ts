@@ -73,7 +73,7 @@ export function computeSourceHash(engine: Engine, filePaths: string[]): string {
 
 /**
  * Every file the graph depends on: the scanned markdown, plus each document's declared
- * attachments and each initiative's declared hook module (Q-KI-0038). The build and
+ * attachments and each initiative's declared hook module. The build and
  * `checkStatus` must fingerprint the same set, or a hooked graph reads as permanently
  * stale (or, worse, an edited attachment never does). Paths are resolved lexically:
  * a missing file hashes as `:0`, which is a change like any other.

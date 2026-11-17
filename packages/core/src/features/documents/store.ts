@@ -20,9 +20,9 @@ export interface DocumentEntry {
   succeeded_by: string[];
   initiative: string;
   tags: string[];
-  /** Alternate search terms (Q-KI-0007); folded into the indexed body at index time. */
+  /** Alternate search terms; folded into the indexed body at index time. */
   aliases: string[];
-  /** Native provenance/* trust tags (Q-KI-0008), extracted from `tags` for before-limit filtering. */
+  /** Native provenance/* trust tags, extracted from `tags` for before-limit filtering. */
   provenance: string[];
   date: string;
   /** The condition a decision waits on (`waits_on`), or "" when it waits on nothing. */

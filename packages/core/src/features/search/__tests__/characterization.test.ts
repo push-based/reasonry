@@ -677,7 +677,7 @@ describe("search — native tag filters", () => {
       "DEC-PROJ-0002",
     ]);
 
-    // The trust filter (Q-KI-0008): asking for owner-validated documents in a corpus
+    // The trust filter: asking for owner-validated documents in a corpus
     // that holds none now returns the empty set, not every document unmarked.
     invalidateIndex(ws.engine);
     expect(

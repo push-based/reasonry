@@ -103,7 +103,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     validationErrors.push(`initiative must be one of: ${VALID_INITIATIVES.join(", ")}`);
   if (!title) validationErrors.push("title is required");
   // A present-but-corrupt manifest must not silently mint an ID + tags under an
-  // empty fallback vocab (Q-KI-0009 Option B — the mutation path is where minting
+  // empty fallback vocab (the mutation path is where minting
   // under a broken manifest is genuinely wrong). Refuse and point at the recovery tool.
   const initLoad = engine.manifest(initiative);
   if (initLoad.state === "invalid") {

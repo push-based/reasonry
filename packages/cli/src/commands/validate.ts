@@ -120,7 +120,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       return 0; // nothing in scope — stay silent (exit 0)
     }
 
-    // Instance hooks (Q-KI-0038) run here too, so a domain rule fails a save, not
+    // Instance hooks run here too, so a domain rule fails a save, not
     // only a commit. A broken hook module is attributed to its manifest, which is never
     // a target file, so its diagnostics are printed ahead of any per-file findings.
     const { registry, committable, warnings: hostWarnings } = await loadWorkspaceHooks(engine);

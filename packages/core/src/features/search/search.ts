@@ -61,7 +61,7 @@ export async function search(
   // Native status narrowing only for a single value — FlexSearch's semantics for a
   // multi-value tag restrict are unverified, and the pre-limit filter is authoritative.
   if (statusSet?.size === 1) tag.status = statusList[0];
-  // Native provenance filter (Q-KI-0008) — applied inside searchAsync, BEFORE the
+  // Native provenance filter — applied inside searchAsync, BEFORE the
   // relevance limit and the status penalties, so an "owner-validated only" restrict
   // returns the full matching set rather than a truncated slice.
   if (opts?.provenance) tag.provenance = opts.provenance;
@@ -195,7 +195,7 @@ export async function search(
     .map(([id]) => id);
 
   // Native FlexSearch tag filtering OR-combines its keys and is silently dropped when a
-  // value has no postings (Q-KI-0008). Re-apply the requested restricts as an AND over
+  // value has no postings. Re-apply the requested restricts as an AND over
   // the documents' own fields, BEFORE the limit, so combining filters narrows rather than
   // widens, and an unsatisfiable restrict — e.g. owner-validated in a corpus holding none —
   // returns the empty set instead of the whole corpus, unmarked. The `tags` OR-restrict

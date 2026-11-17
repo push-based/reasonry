@@ -1,4 +1,4 @@
-# Retrieval recall harness (Q-KI-0007, Option B)
+# Retrieval recall harness
 
 A diagnostic that measures how well `search()` retrieves the
 documents a query should return. It computes **recall@k** and **MRR** over a
@@ -45,12 +45,11 @@ from real zero-hit queries.
 ## Why it stays private and advisory
 
 A retrieval metric that is watched during authoring pulls authoring toward the metric
-(the EVID-KI-0014 Goodhart precedent). So the harness is **never** wired into scaffold,
+(Goodhart's law). So the harness is **never** wired into scaffold,
 validate, wiki generation, or CI gating. Its jobs are narrow:
 
 1. **Baseline** current recall.
-2. **Measure** whether a change — e.g. `aliases` (Q-KI-0007) — actually moves recall.
-3. **Gate escalation:** any move to semantic/vector search (Q-KI-0007 Option C, which
-   would supersede DEC-KI-0005) must first show a demonstrated, aliasing-resistant miss
-   here and clear the DEC-KI-0010 challenge gate.
+2. **Measure** whether a change — e.g. `aliases` — actually moves recall.
+3. **Gate escalation:** any move to semantic or vector search must first show a demonstrated,
+   aliasing-resistant miss here.
 

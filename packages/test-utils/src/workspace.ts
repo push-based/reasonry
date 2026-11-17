@@ -23,7 +23,7 @@ export interface InitiativeSpec {
   tags?: string[];
   recommends?: string[];
   name?: string;
-  /** Hook module path, relative to the initiative directory (Q-KI-0038). */
+  /** Hook module path, relative to the initiative directory. */
   hooks?: string;
 }
 

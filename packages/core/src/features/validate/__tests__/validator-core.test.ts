@@ -103,7 +103,7 @@ describe("validateSourceCore", () => {
     );
   });
 
-  // Q-KI-0022 Option D — the mechanical half of intra-document consistency. Unit
+  // The mechanical half of intra-document consistency. Unit
   // coverage of the checks themselves is in self-consistency.test.ts; these two pin
   // the wiring: findings must surface as warnings on the file's own issue, and must
   // never become errors, because they are heuristics over prose.
@@ -427,7 +427,7 @@ describe("validateWikiCore", () => {
   });
 });
 
-// ── Provenance completeness (Q-KI-0008) ────────────────────────────────────
+// ── Provenance completeness ────────────────────────────────────
 // When an initiative declares any provenance/* tag in its vocabulary it is
 // "provenance-enabled", and every source doc of a tagged type should carry one.
 // The lint keys off the reserved `provenance/` prefix — no separate config flag.
@@ -479,7 +479,7 @@ describe("validateSourceCore — provenance completeness", () => {
   });
 });
 
-// ── Wiki-source-drift (Q-KI-0005) ──────────────────────────────────────────
+// ── Wiki-source-drift ──────────────────────────────────────────
 // An active wiki page whose `sources` cite a source doc that is no longer live
 // (superseded, rejected, resolved, …) is stale. Detection lives in validateXrefsCore (mirrors
 // the source-side stale_ref check) and is reported as a `wiki_source_drift` warning.

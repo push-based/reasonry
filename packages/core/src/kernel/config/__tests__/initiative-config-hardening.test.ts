@@ -7,7 +7,7 @@ import type { InitiativeConfigLoad } from "../manifest.js";
 import { validateSourceFrontmatter } from "../../../features/validate/source-schema.js";
 import { scaffoldDocument } from "../../../features/documents/scaffold.js";
 
-// Q-KI-0009 Option B — harden the manifest loader + stop silently disabling the
+// Harden the manifest loader + stop silently disabling the
 // tag gate. The loader now distinguishes *absent* (a legitimate, by-design degrade)
 // from *present-but-invalid* (corruption that must be surfaced). The value path is
 // unchanged (no throw), so the diagnostic is a side-channel; two runtime consumers

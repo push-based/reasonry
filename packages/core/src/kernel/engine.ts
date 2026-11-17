@@ -11,7 +11,7 @@
  *     from the manifests' prefixes, dropped together whenever a manifest load is
  *     invalidated.
  *   - feature-owned caches, kept in `slot`s so the kernel never learns their shapes.
- *   - the instance hooks and the git predicate the host loaded (Q-KI-0038), as
+ *   - the instance hooks and the git predicate the host loaded, as
  *     defaults the cores read when a call does not override them.
  */
 
