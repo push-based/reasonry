@@ -18,7 +18,7 @@ After each change to the `wikiphant.config.json` file, do the following:
 1. Confirm that the engine accepts the file:
 
    ```bash
-   npx -y @wikiphant/cli@3 compile
+   npx -y @wikiphant/cli@4 compile
    ```
 
    The command prints the configuration as JSON. If the file has an error, the command prints the
@@ -27,14 +27,14 @@ After each change to the `wikiphant.config.json` file, do the following:
 
    ```text
    wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
-     types.adr.statuses.0.live: Invalid input: expected boolean, received undefined
-     types.adr.statuses.0.lve: Unrecognized key: "lve"
+     types.decision.statuses.0.live: Invalid input: expected boolean, received undefined
+     types.decision.statuses.0.lve: Unrecognized key: "lve"
    ```
 
 2. Run the check, because a change to the configuration can make existing documents invalid:
 
    ```bash
-   npx -y @wikiphant/cli@3 check
+   npx -y @wikiphant/cli@4 check
    ```
 
 3. Restart the `wikiphant-keeper` server in your AI coding tool. A server that is running keeps the
@@ -62,12 +62,12 @@ Each type in the `types` object of `wikiphant.config.json` has a `statuses` list
 
 2. Keep the first entry as the status that a document starts in. For a decision or an open
    question, a document in the first status is provisional: nobody has to follow it.
-3. Keep the 2 names that the engine depends on: `superseded` for the `adr` and `evidence` types,
-   and `resolved` for the `report` type. Without one of them, `compile` refuses the file:
+3. Keep the 2 names that the engine depends on: `superseded` for the `decision` and `evidence`
+   types, and `resolved` for the `report` type. Without one of them, `compile` refuses the file:
 
    ```text
    wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
-     types.adr.statuses: Expected a "superseded" status: the engine reads it for successors, banners, and stale links
+     types.decision.statuses: Expected a "superseded" status: the engine reads it for successors, banners, and stale links
    ```
 
 4. If you renamed or removed a status, change the `status` field of every document that used it.
@@ -76,7 +76,7 @@ Each type in the `types` object of `wikiphant.config.json` has a `statuses` list
 
    ```text
    source errors:
-     - ADR-TT-0001: Invalid status "accepted" (expected: draft, approved, rejected, superseded)
+     - DEC-TT-0001: Invalid status "accepted" (expected: draft, approved, rejected, superseded)
 
    FAILED — 1 error(s), 0 warning(s)
    ```
@@ -117,7 +117,7 @@ warnings and doesn't list them. To list them after you add a required heading, v
 documents:
 
 ```bash
-npx -y @wikiphant/cli@3 validate --target=source
+npx -y @wikiphant/cli@4 validate --target=source
 ```
 
 The following output, shortened, comes from a workspace that added `Rollback` to the required
@@ -125,15 +125,15 @@ headings of decisions:
 
 ```text
 ## Source Issues
-- **source/initiatives/team-tooling/decisions/ADR-TT-0001-first-review-within-1-working-day.md**: ⚠️ Template: missing required section "## Rollback"
+- **source/initiatives/team-tooling/decisions/DEC-TT-0001-first-review-within-1-working-day.md**: ⚠️ Template: missing required section "## Rollback"
 ```
 
 Add the section to each listed document, or accept the warnings.
 
 ## Add a document type
 
-The engine requires 4 types, whose names are fixed: `adr`, `rfc`, `evidence`, and `report`. A
-workspace can add types of its own, such as a runbook.
+The engine requires 4 types, whose names are fixed: `decision`, `question`, `evidence`, and
+`report`. A workspace can add types of its own, such as a runbook.
 
 1. Add an entry to the `types` object. The key is the value of the `doc_type` field in each
    document of the type:
@@ -235,8 +235,8 @@ hook module to the initiative: see [Add a hook to an initiative](add-a-hook-to-a
 Your values stay in your files, and an engine release doesn't change them. If a major version
 changes the shape of the configuration, `wikiphant migrate` converts your file and asks about
 anything that it can't convert: see
-[Migrate a knowledge base to Wikiphant engine 3](migrate-a-knowledge-base.md).
+[Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md).
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with the preset. To get a copy of the preset, run
-`npx -y @wikiphant/cli@3 init` in an empty folder.
+`npx -y @wikiphant/cli@4 init` in an empty folder.

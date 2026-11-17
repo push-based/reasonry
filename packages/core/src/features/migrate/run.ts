@@ -21,6 +21,8 @@ import { changelogs } from "./steps/changelogs.js";
 import { untypedFiles } from "./steps/untyped-files.js";
 import { bareIdLinks } from "./steps/bare-id-links.js";
 import { initiativeDomain } from "./steps/initiative-domain.js";
+import { plainTypeNames } from "./steps/plain-type-names.js";
+import { presetReadme } from "./steps/preset-readme.js";
 import { agentsMd } from "./steps/agents-md.js";
 
 export interface MigrationQuestion {
@@ -64,6 +66,8 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   untypedFiles,
   bareIdLinks,
   initiativeDomain,
+  plainTypeNames,
+  presetReadme,
   agentsMd,
 ];
 

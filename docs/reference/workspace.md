@@ -6,7 +6,7 @@ workspace that `wikiphant init` creates from the engine's preset. A workspace ow
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @wikiphant/cli@3 compile`. To change them, see
+`npx -y @wikiphant/cli@4 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
@@ -29,9 +29,9 @@ source/
       AGENTS.md            The initiative's own rules
       context/             The charter and background documents
       plan/                Plans, such as a roadmap
-      decisions/           Decisions (ADR)
-      proposals/           Open questions (RFC)
-      evidence/            Evidence (EVID)
+      decisions/           Decisions
+      questions/           Open questions
+      evidence/            Evidence
       raw/                 Raw material for this initiative
   raw/                     Raw material, analyses, research briefs, and the intake record
   reports/                 Reports about problems in the knowledge base
@@ -60,8 +60,8 @@ The following table lists the document types of the preset. `PREFIX` is the init
 
 | Type | ID | Folder | Statuses |
 | --- | --- | --- | --- |
-| Decision (`adr`) | `ADR-PREFIX-0001` | `decisions/` | `draft`, `accepted`, `rejected`, `superseded` |
-| Open question (`rfc`) | `RFC-PREFIX-0001` | `proposals/` | `open`, `resolved`, `rejected` |
+| Decision (`decision`) | `DEC-PREFIX-0001` | `decisions/` | `draft`, `accepted`, `rejected`, `superseded` |
+| Open question (`question`) | `Q-PREFIX-0001` | `questions/` | `open`, `resolved`, `rejected` |
 | Evidence (`evidence`) | `EVID-PREFIX-0001` | `evidence/` | `active`, `superseded` |
 | Charter (`charter`) | `CHARTER`, one for each initiative | `context/` | `active`, `superseded` |
 | Context (`context`) | `CONTEXT-NAME` | `context/` | `active`, `superseded` |
@@ -88,9 +88,10 @@ readers act on the document, or retired. The following table lists the statuses 
 
 The skills and this documentation use two more words, which follow from the statuses:
 
-- A *provisional* document is a decision or an open question in its first status: a `draft` ADR or
-  an `open` RFC. It records a proposal or a question, and nobody has to follow it.
-- A *binding* document is any other live document, such as an `accepted` ADR or `active` evidence.
+- A *provisional* document is a decision or an open question in its first status: a `draft`
+  decision or an `open` question. It records a proposal or a question, and nobody has to follow it.
+- A *binding* document is any other live document, such as an `accepted` decision or `active`
+  evidence.
 
 A superseded document names its successor in the `succeeded_by` field. If nothing replaces it, a
 banner in its body gives the reason. Search ranks every retired document lower.
@@ -134,10 +135,10 @@ with the other 6 types:
 
 ```json
   "types": {
-    "adr": {
-      "label": "ADR",
+    "decision": {
+      "label": "Decision",
       "id": {
-        "start": "ADR",
+        "start": "DEC",
         "form": "numbered"
       },
       "folder": "decisions",
@@ -270,14 +271,14 @@ each warning by a name:
 - `self_superseded_ref`: The `links` field of a document names a document that it superseded.
 
 The validation report prints a message for each warning, and doesn't print the name. The following
-messages, in the order of the preceding list, come from a workspace in which `ADR-TT-0002`
-superseded `ADR-TT-0001`:
+messages, in the order of the preceding list, come from a workspace in which `DEC-TT-0002`
+superseded `DEC-TT-0001`:
 
 ```text
-ADR-TT-0001 changed after this page was generated (2026-11-16T14:39:37.000Z) — refresh the page
-sources cites superseded ADR-TT-0001 (superseded by ADR-TT-0002) — refresh or re-source this wiki page
-links references superseded ADR-TT-0001 (superseded by ADR-TT-0002)
-links references ADR-TT-0001, which ADR-TT-0002 itself supersedes — drop it (the supersession record already captures the relationship)
+DEC-TT-0001 changed after this page was generated (2026-11-16T14:39:37.000Z) — refresh the page
+sources cites superseded DEC-TT-0001 (superseded by DEC-TT-0002) — refresh or re-source this wiki page
+links references superseded DEC-TT-0001 (superseded by DEC-TT-0002)
+links references DEC-TT-0001, which DEC-TT-0002 itself supersedes — drop it (the supersession record already captures the relationship)
 ```
 
 To act on the first two, see [Refresh stale pages](../how-to/maintain-the-wiki.md#refresh-stale-pages).

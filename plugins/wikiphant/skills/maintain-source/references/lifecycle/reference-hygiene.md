@@ -29,11 +29,11 @@ Also search for related patterns:
 
 | Category                  | Example                                                    | Action                               |
 | ------------------------- | ---------------------------------------------------------- | ------------------------------------ |
-| **Frontmatter reference** | `links: ["ADR-PROJ-0006"]`                                 | Update ID to new ID                  |
-| **Narrative mention**     | "As decided in old-initiative's ADR-PROJ-0006..."          | Update name and ID, add context note |
+| **Frontmatter reference** | `links: ["DEC-PROJ-0006"]`                                 | Update ID to new ID                  |
+| **Narrative mention**     | "As decided in old-initiative's DEC-PROJ-0006..."          | Update name and ID, add context note |
 | **Historical context**    | "old-initiative's PoC validated this approach"             | Keep as-is, verify accuracy          |
 | **Superseded reference**  | A live doc's `links` points at a superseded doc            | Repoint at the successor — walk `succeeded_by` to the end of the chain, since it records one hop. Leave `succeeded_by` / `resolves` / `refined_by` entries alone; they are meant to point at retired docs |
-| **Rejected reference**    | A live doc's `links` points at a rejected ADR              | Drop it, or repoint at the decision that overtook it |
+| **Rejected reference**    | A live doc's `links` points at a rejected decision         | Drop it, or repoint at the decision that overtook it |
 
 ## Step 3 — Generate Fix Plan
 
@@ -41,8 +41,8 @@ For each reference needing update:
 
 ```
 File: source/initiatives/<initiative>/context/current-state.md
-Line 45: "follows the cache rule in ADR-PROJ-0006"
-  → "follows the cache rule in ADR-PROJ-0031"
+Line 45: "follows the cache rule in DEC-PROJ-0006"
+  → "follows the cache rule in DEC-PROJ-0031"
   Type: narrative mention + ID reference
 ```
 

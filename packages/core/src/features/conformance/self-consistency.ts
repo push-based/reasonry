@@ -1,5 +1,5 @@
 /**
- * Deterministic intra-document checks (RFC-KI-0022, Option D).
+ * Deterministic intra-document checks (Q-KI-0022, Option D).
  *
  * Every other validation surface compares a document to something EXTERNAL — the Zod
  * schema to a type contract, `validate --target xrefs` to other documents' existence.
@@ -34,8 +34,8 @@ import {
   type NumericCell,
 } from "./markdown.js";
 
-/** Doc references as they appear in prose: ADR-KI-0014, EVID-0007, RFC-PROJ-0022. */
-const DOC_REF = /\b(?:ADR|RFC|EVID)-(?:[A-Z][A-Z0-9]*-)?\d{3,4}\b/g;
+/** Doc references as they appear in prose: DEC-KI-0014, EVID-0007, Q-PROJ-0022. */
+const DOC_REF = /\b(?:DEC|Q|EVID)-(?:[A-Z][A-Z0-9]*-)?\d{3,4}\b/g;
 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1,

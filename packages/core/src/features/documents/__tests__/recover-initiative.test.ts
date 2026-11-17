@@ -98,13 +98,13 @@ describe("recoverInitiativeManifest", () => {
   it("infers a deduped, SORTED tag vocabulary as the union across scanned documents", async () => {
     makeAbsent("my-initiative");
 
-    // Overlapping / duplicate tags across decisions / proposals / evidence,
+    // Overlapping / duplicate tags across decisions / questions / evidence,
     // plus one document with no tags at all (must still be scanned).
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-a.md",
+      "my-initiative/decisions/DEC-PROJ-0001-a.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "A",
         status: "accepted",
         initiative: "my-initiative",
@@ -114,10 +114,10 @@ describe("recoverInitiativeManifest", () => {
       "# body",
     );
     ws.writeSource(
-      "my-initiative/proposals/RFC-PROJ-0001-b.md",
+      "my-initiative/questions/Q-PROJ-0001-b.md",
       {
-        doc_type: "rfc",
-        id: "RFC-PROJ-0001",
+        doc_type: "question",
+        id: "Q-PROJ-0001",
         title: "B",
         status: "draft",
         initiative: "my-initiative",
@@ -248,10 +248,10 @@ describe("recoverInitiativeManifest", () => {
       "# Charter",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-RECOV-0001-a.md",
+      "my-initiative/decisions/DEC-RECOV-0001-a.md",
       {
-        doc_type: "adr",
-        id: "ADR-RECOV-0001",
+        doc_type: "decision",
+        id: "DEC-RECOV-0001",
         title: "A",
         status: "accepted",
         initiative: "my-initiative",

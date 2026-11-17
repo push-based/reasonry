@@ -36,10 +36,10 @@ function setup(): TempWorkspace {
   });
 
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/DEC-PROJ-0001-caching.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Adopt caching layer",
       summary: "We adopt a caching layer to improve performance.",
       status: "accepted",
@@ -50,14 +50,14 @@ function setup(): TempWorkspace {
       date: "2026-01-01",
       links: [],
     },
-    "# ADR-PROJ-0001: Adopt caching layer\n\nWe decided to add a caching layer for performance.",
+    "# DEC-PROJ-0001: Adopt caching layer\n\nWe decided to add a caching layer for performance.",
   );
 
   w.writeSource(
-    "my-initiative/proposals/RFC-PROJ-0001-async.md",
+    "my-initiative/questions/Q-PROJ-0001-async.md",
     {
-      doc_type: "rfc",
-      id: "RFC-PROJ-0001",
+      doc_type: "question",
+      id: "Q-PROJ-0001",
       title: "Propose async pipeline",
       summary: "Proposal for an async processing pipeline.",
       status: "open",
@@ -66,7 +66,7 @@ function setup(): TempWorkspace {
       date: "2026-01-02",
       links: [],
     },
-    "# RFC-PROJ-0001: Propose async pipeline\n\nWe propose an async pipeline.",
+    "# Q-PROJ-0001: Propose async pipeline\n\nWe propose an async pipeline.",
   );
 
   w.writeSource(
@@ -111,15 +111,15 @@ function setup(): TempWorkspace {
 // ── read_document ────────────────────────────────────────────────────────────
 
 describe("read_document tool", () => {
-  it("returns rendered metadata + body for a known ADR id", async () => {
+  it("returns rendered metadata + body for a known decision id", async () => {
     ws = setup();
-    const r = await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-0001" });
+    const r = await readDocumentTool(ws.engine).handler({ id: "DEC-PROJ-0001" });
 
     expect(r.isError).toBeFalsy();
     const t = text(r);
-    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
     expect(t).toContain("Adopt caching layer");
-    expect(t).toContain("- **Type:** adr");
+    expect(t).toContain("- **Type:** decision");
     expect(t).toContain("- **Status:** accepted");
     expect(t).toContain("- **Initiative:** my-initiative");
     expect(t).toContain("- **Tags:** topic/performance");
@@ -131,10 +131,10 @@ describe("read_document tool", () => {
   it("prints every frontmatter field, including the ones the engine doesn't model", async () => {
     ws = setup();
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0007-review.md",
+      "my-initiative/decisions/DEC-PROJ-0007-review.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0007",
+        doc_type: "decision",
+        id: "DEC-PROJ-0007",
         title: "Review cadence",
         summary: "Reviews happen monthly.",
         status: "accepted",
@@ -143,16 +143,16 @@ describe("read_document tool", () => {
         owners: ["Team Alpha"],
         reviewers: ["Team Beta", "Team Gamma"],
         date: "2026-01-01",
-        links: ["ADR-PROJ-0001"],
+        links: ["DEC-PROJ-0001"],
         review_after: "2026-06-01",
       },
-      "# ADR-PROJ-0007: Review cadence\n\nMonthly.",
+      "# DEC-PROJ-0007: Review cadence\n\nMonthly.",
     );
-    const t = text(await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-0007" }));
+    const t = text(await readDocumentTool(ws.engine).handler({ id: "DEC-PROJ-0007" }));
 
     expect(t).toContain("- **owners:** Team Alpha");
     expect(t).toContain("- **reviewers:** Team Beta, Team Gamma");
-    expect(t).toContain("- **links:** ADR-PROJ-0001");
+    expect(t).toContain("- **links:** DEC-PROJ-0001");
     expect(t).toContain("- **review_after:** 2026-06-01");
     // Fields with a rendered line of their own aren't repeated under their raw key.
     expect(t).not.toContain("- **status:**");
@@ -174,42 +174,42 @@ describe("read_document tool", () => {
 
   it("returns an error result for an unknown id", async () => {
     ws = setup();
-    const r = await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-9999" });
+    const r = await readDocumentTool(ws.engine).handler({ id: "DEC-PROJ-9999" });
 
     expect(r.isError).toBe(true);
-    expect(text(r)).toBe("Document not found: ADR-PROJ-9999");
+    expect(text(r)).toBe("Document not found: DEC-PROJ-9999");
   });
 
   it("surfaces a Succeeded by field when the document records one", async () => {
     ws = setup();
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0009-old-caching.md",
+      "my-initiative/decisions/DEC-PROJ-0009-old-caching.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0009",
+        doc_type: "decision",
+        id: "DEC-PROJ-0009",
         title: "Old caching approach",
         summary: "Superseded caching approach.",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/performance"],
         date: "2025-01-01",
-        succeeded_by: ["ADR-PROJ-0001"],
+        succeeded_by: ["DEC-PROJ-0001"],
         links: [],
       },
       "# Old caching approach\n\nReplaced by the current decision.",
     );
     ws.reset();
 
-    const r = await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-0009" });
+    const r = await readDocumentTool(ws.engine).handler({ id: "DEC-PROJ-0009" });
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("- **Status:** superseded");
-    expect(t).toContain("- **Succeeded by:** ADR-PROJ-0001");
+    expect(t).toContain("- **Succeeded by:** DEC-PROJ-0001");
   });
 
   it("omits the Succeeded by field for a current document", async () => {
     ws = setup();
-    const r = await readDocumentTool(ws.engine).handler({ id: "ADR-PROJ-0001" });
+    const r = await readDocumentTool(ws.engine).handler({ id: "DEC-PROJ-0001" });
     expect(text(r)).not.toContain("Succeeded by");
   });
 });
@@ -224,22 +224,22 @@ describe("list_documents tool", () => {
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("Found 4 documents.");
-    expect(t).toContain("ADR-PROJ-0001");
-    expect(t).toContain("RFC-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
+    expect(t).toContain("Q-PROJ-0001");
     expect(t).toContain("EVID-PROJ-0001");
     expect(t).toContain("my-initiative/CHARTER");
     // Flat line format includes doc_type + status.
-    expect(t).toContain("**ADR-PROJ-0001** (adr, accepted) — Adopt caching layer");
+    expect(t).toContain("**DEC-PROJ-0001** (decision, accepted) — Adopt caching layer");
   });
 
   it("filters by doc_type", async () => {
     ws = setup();
-    const r = await listDocumentsTool(ws.engine).handler({ doc_type: "adr" });
+    const r = await listDocumentsTool(ws.engine).handler({ doc_type: "decision" });
 
     const t = text(r);
     expect(t).toContain("Found 1 documents.");
-    expect(t).toContain("ADR-PROJ-0001");
-    expect(t).not.toContain("RFC-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
+    expect(t).not.toContain("Q-PROJ-0001");
     expect(t).not.toContain("EVID-PROJ-0001");
   });
 
@@ -249,8 +249,8 @@ describe("list_documents tool", () => {
 
     const t = text(r);
     expect(t).toContain("Found 1 documents.");
-    expect(t).toContain("RFC-PROJ-0001");
-    expect(t).not.toContain("ADR-PROJ-0001");
+    expect(t).toContain("Q-PROJ-0001");
+    expect(t).not.toContain("DEC-PROJ-0001");
   });
 
   it("filters by a status array (match any)", async () => {
@@ -259,10 +259,10 @@ describe("list_documents tool", () => {
 
     const t = text(r);
     expect(t).toContain("Found 3 documents.");
-    expect(t).toContain("RFC-PROJ-0001"); // open
+    expect(t).toContain("Q-PROJ-0001"); // open
     expect(t).toContain("EVID-PROJ-0001"); // active
     expect(t).toContain("CHARTER"); // active
-    expect(t).not.toContain("ADR-PROJ-0001");
+    expect(t).not.toContain("DEC-PROJ-0001");
   });
 
   it("excludes statuses via exclude_status", async () => {
@@ -271,8 +271,8 @@ describe("list_documents tool", () => {
 
     const t = text(r);
     expect(t).toContain("Found 1 documents.");
-    expect(t).toContain("RFC-PROJ-0001");
-    expect(t).not.toContain("ADR-PROJ-0001");
+    expect(t).toContain("Q-PROJ-0001");
+    expect(t).not.toContain("DEC-PROJ-0001");
     expect(t).not.toContain("EVID-PROJ-0001");
   });
 
@@ -282,9 +282,9 @@ describe("list_documents tool", () => {
 
     const t = text(r);
     expect(t).toContain("Found 2 documents.");
-    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
     expect(t).toContain("EVID-PROJ-0001");
-    expect(t).not.toContain("RFC-PROJ-0001");
+    expect(t).not.toContain("Q-PROJ-0001");
   });
 
   it("groups results with group_by=doc_type", async () => {
@@ -293,8 +293,8 @@ describe("list_documents tool", () => {
 
     const t = text(r);
     expect(t).toContain("Found 4 documents.");
-    expect(t).toContain("## adr (1)");
-    expect(t).toContain("## rfc (1)");
+    expect(t).toContain("## decision (1)");
+    expect(t).toContain("## question (1)");
     expect(t).toContain("## evidence (1)");
     expect(t).toContain("## charter (1)");
   });
@@ -319,30 +319,30 @@ describe("search tool", () => {
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).not.toContain("No results found");
-    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
     expect(t).toContain("Score:");
   });
 
   it("honours the doc_type filter, excluding other matching types", async () => {
     ws = setup();
     const tool = searchTool(ws.engine);
-    // "performance" appears in both the ADR and the EVID; the evidence filter
-    // must drop the ADR from the results.
+    // "performance" appears in both the decision and the evidence document; the evidence filter
+    // must drop the decision from the results.
     const r = await tool.handler({ query: "performance", doc_type: "evidence" });
 
     const t = text(r);
     expect(t).toContain("EVID-PROJ-0001");
-    expect(t).not.toContain("ADR-PROJ-0001");
+    expect(t).not.toContain("DEC-PROJ-0001");
   });
 
   it("honours a status array and exclude_status", async () => {
     ws = setup();
     const tool = searchTool(ws.engine);
 
-    // "performance" matches the ADR (accepted) and the EVID (active).
+    // "performance" matches the decision (accepted) and the evidence document (active).
     const set = await tool.handler({ query: "performance", status: ["accepted", "active"] });
     const t = text(set);
-    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
     expect(t).toContain("EVID-PROJ-0001");
 
     const excluded = await tool.handler({ query: "performance", exclude_status: ["accepted", "active"] });
@@ -365,7 +365,7 @@ describe("scaffold_document tool", () => {
   it("dry-runs by default: previews the next id without writing a file", async () => {
     ws = setup();
     const r = await scaffoldDocumentTool(ws.engine).handler({
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "New scaling decision",
       tags: ["topic/performance"],
@@ -374,20 +374,20 @@ describe("scaffold_document tool", () => {
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("🔍 Preview (dry run)");
-    // Existing ADR-PROJ-0001 → next auto-incremented id is 0002.
-    expect(t).toContain("**ID:** ADR-PROJ-0002");
-    expect(t).toContain("doc_type: adr");
+    // Existing DEC-PROJ-0001 → next auto-incremented id is 0002.
+    expect(t).toContain("**ID:** DEC-PROJ-0002");
+    expect(t).toContain("doc_type: decision");
     expect(t).toContain("New scaling decision");
 
     // Nothing was written to disk.
-    const expected = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0002-new-scaling-decision.md");
+    const expected = join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0002-new-scaling-decision.md");
     expect(existsSync(expected)).toBe(false);
   });
 
   it("writes the file when execute=true", async () => {
     ws = setup();
     const r = await scaffoldDocumentTool(ws.engine).handler({
-      type: "rfc",
+      type: "question",
       initiative: "my-initiative",
       title: "Async retry policy",
       tags: ["kind/decision"],
@@ -397,20 +397,20 @@ describe("scaffold_document tool", () => {
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("✅ Created");
-    expect(t).toContain("**ID:** RFC-PROJ-0002");
+    expect(t).toContain("**ID:** Q-PROJ-0002");
 
-    const expected = join(ws.sourceRoot, "my-initiative/proposals/RFC-PROJ-0002-async-retry-policy.md");
+    const expected = join(ws.sourceRoot, "my-initiative/questions/Q-PROJ-0002-async-retry-policy.md");
     expect(existsSync(expected)).toBe(true);
 
     // The store picks up the new document after cache invalidation.
     const all = await getAllDocuments(ws.engine, true);
-    expect(all.some(d => d.id === "RFC-PROJ-0002")).toBe(true);
+    expect(all.some(d => d.id === "Q-PROJ-0002")).toBe(true);
   });
 
   it("returns an error result for an unknown initiative", async () => {
     ws = setup();
     const r = await scaffoldDocumentTool(ws.engine).handler({
-      type: "adr",
+      type: "decision",
       initiative: "ghost-initiative",
       title: "Nope",
     });
@@ -424,7 +424,7 @@ describe("scaffold_document tool", () => {
   it("returns an error result for a tag outside the initiative vocabulary", async () => {
     ws = setup();
     const r = await scaffoldDocumentTool(ws.engine).handler({
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Bad tag",
       tags: ["bogus/tag"],
@@ -442,8 +442,8 @@ describe("report_issue tool", () => {
     ws = setup();
     const r = await reportIssueTool(ws.engine).handler({
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
-      description: "The code no longer uses the caching layer described in the ADR.",
+      related_sources: ["DEC-PROJ-0001"],
+      description: "The code no longer uses the caching layer described in the decision.",
     });
 
     expect(r.isError).toBeFalsy();
@@ -451,10 +451,10 @@ describe("report_issue tool", () => {
     expect(t).toContain("🔍 Preview (dry run)");
     expect(t).toContain("**Report ID:** RPT-0001");
     expect(t).toContain("report_type: drift");
-    expect(t).toContain("ADR-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
     expect(t).toContain("The code no longer uses the caching layer");
 
-    const expected = join(ws.root, "source/reports/RPT-0001-adr-proj-0001-drift.md");
+    const expected = join(ws.root, "source/reports/RPT-0001-dec-proj-0001-drift.md");
     expect(existsSync(expected)).toBe(false);
   });
 
@@ -462,8 +462,8 @@ describe("report_issue tool", () => {
     ws = setup();
     const r = await reportIssueTool(ws.engine).handler({
       type: "contradiction",
-      related_sources: ["ADR-PROJ-0001", "EVID-PROJ-0001"],
-      description: "The ADR and the evidence disagree about throughput numbers.",
+      related_sources: ["DEC-PROJ-0001", "EVID-PROJ-0001"],
+      description: "The decision and the evidence disagree about throughput numbers.",
       reporter: "agent/consumer-repo",
       execute: true,
     });
@@ -474,7 +474,7 @@ describe("report_issue tool", () => {
     expect(t).toContain("**Report ID:** RPT-0001");
     expect(t).toContain('reporter: "agent/consumer-repo"');
 
-    const expected = join(ws.root, "source/reports/RPT-0001-adr-proj-0001-contradiction.md");
+    const expected = join(ws.root, "source/reports/RPT-0001-dec-proj-0001-contradiction.md");
     expect(existsSync(expected)).toBe(true);
   });
 
@@ -482,7 +482,7 @@ describe("report_issue tool", () => {
     ws = setup();
     const r = await reportIssueTool(ws.engine).handler({
       type: "drift",
-      related_sources: ["ADR-PROJ-9999"],
+      related_sources: ["DEC-PROJ-9999"],
       description: "References a document that does not exist.",
     });
 
@@ -490,13 +490,13 @@ describe("report_issue tool", () => {
     const t = text(r);
     expect(t).toContain("Report error:");
     expect(t).toContain("INVALID_SOURCE_ID");
-    expect(t).toContain("ADR-PROJ-9999");
+    expect(t).toContain("DEC-PROJ-9999");
   });
 
   it("caps the size of every text field in its schema", () => {
     ws = setup();
     const schema = z.object(reportIssueTool(ws.engine).schema);
-    const args = { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "x" };
+    const args = { type: "drift", related_sources: ["DEC-PROJ-0001"], description: "x" };
     expect(schema.safeParse(args).success).toBe(true);
     expect(schema.safeParse({ ...args, description: "x".repeat(20_001) }).success).toBe(false);
     expect(schema.safeParse({ ...args, context: "x".repeat(20_001) }).success).toBe(false);
@@ -526,10 +526,10 @@ describe("validate tool", () => {
       tags: ["topic/performance"],
     });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-bad.md",
+      "my-initiative/decisions/DEC-PROJ-0001-bad.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Bad status doc",
         status: "bogus-status",
         initiative: "my-initiative",
@@ -622,8 +622,8 @@ describe("validate tool", () => {
       category: "rule",
       intent: "enforce",
       sources: [
-        { id: "ADR-PROJ-0001", resource: "x" },
-        { id: "ADR-PROJ-0099", resource: "x" },
+        { id: "DEC-PROJ-0001", resource: "x" },
+        { id: "DEC-PROJ-0099", resource: "x" },
       ],
       last_updated: "2026-01-01",
       last_operation: "generate",
@@ -633,8 +633,8 @@ describe("validate tool", () => {
 
     for (const target of ["wiki", "all"] as const) {
       const t = text(await validateTool(ws.engine).handler({ target, strict: false }));
-      expect(t).toContain('Source ID "ADR-PROJ-0099" not found in source/ documents');
-      expect(t).not.toContain('Source ID "ADR-PROJ-0001" not found');
+      expect(t).toContain('Source ID "DEC-PROJ-0099" not found in source/ documents');
+      expect(t).not.toContain('Source ID "DEC-PROJ-0001" not found');
     }
 
     // strict promotes the unresolved id to a failing result
@@ -653,31 +653,31 @@ describe("validate tool", () => {
 });
 
 describe("list_documents date filters", () => {
-  // setup() dates: ADR 2026-01-01, RFC 2026-01-02, EVID 2026-01-03, charter 2026-01-01.
+  // setup() dates: decision 2026-01-01, open question 2026-01-02, evidence document 2026-01-03, charter 2026-01-01.
   it("date_since keeps documents whose date is on or after the day", async () => {
     ws = setup();
     const t = text(await listDocumentsTool(ws.engine).handler({ date_since: "2026-01-02" }));
     expect(t).toContain("Found 2 documents.");
-    expect(t).toContain("RFC-PROJ-0001");
+    expect(t).toContain("Q-PROJ-0001");
     expect(t).toContain("EVID-PROJ-0001");
   });
 
   it("changed_since keeps documents committed on or after the day, and uncommitted ones", async () => {
     ws = setup();
     const committed: Record<string, string> = {
-      "source/initiatives/my-initiative/decisions/ADR-PROJ-0001-caching.md": "2026-03-01T10:00:00+02:00",
+      "source/initiatives/my-initiative/decisions/DEC-PROJ-0001-caching.md": "2026-03-01T10:00:00+02:00",
       "source/initiatives/my-initiative/evidence/EVID-PROJ-0001-bench.md": "2026-01-15T10:00:00Z",
     };
     const engine = createEngine({
       root: ws.root,
       config: presetConfig(),
       lastChanged: rel => committed[rel],
-      uncommitted: rel => rel.includes("/proposals/"),
+      uncommitted: rel => rel.includes("/questions/"),
     });
     const t = text(await listDocumentsTool(engine).handler({ changed_since: "2026-02-01" }));
     expect(t).toContain("Found 2 documents.");
-    expect(t).toContain("ADR-PROJ-0001");
-    expect(t).toContain("RFC-PROJ-0001");
+    expect(t).toContain("DEC-PROJ-0001");
+    expect(t).toContain("Q-PROJ-0001");
   });
 });
 
@@ -685,10 +685,10 @@ describe("list_documents waiting filter", () => {
   it("lists only the documents with waits_on, and shows the condition", async () => {
     ws = setup();
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0002-depot.md",
+      "my-initiative/decisions/DEC-PROJ-0002-depot.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0002",
+        doc_type: "decision",
+        id: "DEC-PROJ-0002",
         title: "Build the depot",
         status: "accepted",
         initiative: "my-initiative",
@@ -701,9 +701,9 @@ describe("list_documents waiting filter", () => {
     const t = text(await listDocumentsTool(ws.engine).handler({ waiting: true }));
     expect(t).toContain("Found 1 documents.");
     expect(t).toContain(
-      "**ADR-PROJ-0002** (adr, accepted) — Build the depot\n  Waits on: The council approves the land purchase",
+      "**DEC-PROJ-0002** (decision, accepted) — Build the depot\n  Waits on: The council approves the land purchase",
     );
-    expect(text(await listDocumentsTool(ws.engine).handler({ waiting: false }))).not.toContain("ADR-PROJ-0002");
+    expect(text(await listDocumentsTool(ws.engine).handler({ waiting: false }))).not.toContain("DEC-PROJ-0002");
   });
 });
 

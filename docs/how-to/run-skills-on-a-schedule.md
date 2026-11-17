@@ -87,7 +87,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @wikiphant/cli@3 graph build
+  npx -y @wikiphant/cli@4 graph build
   ```
 
 ## Check what the run did
@@ -116,11 +116,11 @@ fictional tram operator. The excerpt is shortened:
 ## Sweep-corpus — step 1 (open decisions) — `test-initiative`
 
 ### Inventory
-- RFCs in `open`: RFC-VT-0001, RFC-VT-0002, RFC-VT-0003, RFC-VT-0004
-- ADRs in `draft`: ADR-VT-0006, ADR-VT-0007
+- Open questions in `open`: Q-VT-0001, Q-VT-0002, Q-VT-0003, Q-VT-0004
+- Decisions in `draft`: DEC-VT-0006, DEC-VT-0007
 
-**Batch B — night service (RFC-VT-0002, ADR-VT-0007, EVID-VT-0004)**
-- **RFC-VT-0002**: no accepted ADR answers the staffing question. Proposed outcome: **keep** — next step is Operations Board picking among Options A/B/C (§Proposal).
+**Batch B — night service (Q-VT-0002, DEC-VT-0007, EVID-VT-0004)**
+- **Q-VT-0002**: no accepted decision answers the staffing question. Proposed outcome: **keep** — next step is Operations Board picking among Options A/B/C (§Proposal).
 
 Nobody is available to confirm any of these outcomes in this run, so nothing was applied — this stops at the proposal stage.
 ```

@@ -1,4 +1,4 @@
-# Retrieval recall harness (RFC-KI-0007, Option B)
+# Retrieval recall harness (Q-KI-0007, Option B)
 
 A diagnostic that measures how well `search()` retrieves the
 documents a query should return. It computes **recall@k** and **MRR** over a
@@ -29,8 +29,8 @@ A JSON array of cases:
 
 ```json
 [
-  { "query": "single sign on", "expected": ["ADR-PROJ-0050"], "initiative": "my-initiative" },
-  { "query": "owner validated ledger", "expected": ["ADR-PROJ-0060"], "provenance": "provenance/first-party" }
+  { "query": "single sign on", "expected": ["DEC-PROJ-0050"], "initiative": "my-initiative" },
+  { "query": "owner validated ledger", "expected": ["DEC-PROJ-0060"], "provenance": "provenance/first-party" }
 ]
 ```
 
@@ -49,8 +49,8 @@ A retrieval metric that is watched during authoring pulls authoring toward the m
 validate, wiki generation, or CI gating. Its jobs are narrow:
 
 1. **Baseline** current recall.
-2. **Measure** whether a change — e.g. `aliases` (RFC-KI-0007) — actually moves recall.
-3. **Gate escalation:** any move to semantic/vector search (RFC-KI-0007 Option C, which
-   would supersede ADR-KI-0005) must first show a demonstrated, aliasing-resistant miss
-   here and clear the ADR-KI-0010 challenge gate.
+2. **Measure** whether a change — e.g. `aliases` (Q-KI-0007) — actually moves recall.
+3. **Gate escalation:** any move to semantic/vector search (Q-KI-0007 Option C, which
+   would supersede DEC-KI-0005) must first show a demonstrated, aliasing-resistant miss
+   here and clear the DEC-KI-0010 challenge gate.
 

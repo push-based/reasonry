@@ -24,7 +24,7 @@ export function reportIssueTool(engine: Engine): ToolDef {
         .min(1)
         .max(50)
         .describe(
-          "IDs of canonical documents involved (e.g. ['ADR-PROJ-0043', 'EVID-PROJ-0010']). Each must resolve to an existing document.",
+          "IDs of canonical documents involved (e.g. ['DEC-PROJ-0043', 'EVID-PROJ-0010']). Each must resolve to an existing document.",
         ),
       description: z
         .string()

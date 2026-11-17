@@ -16,14 +16,14 @@ import { createEngineFromDir } from "@wikiphant/host/engine.js";
 import type { Engine } from "@wikiphant/core/kernel/engine.js";
 
 export interface InitiativeSpec {
-  /** The initiative's ID prefix: "PROJ" in ADR-PROJ-0001. Default "PROJ". */
+  /** The initiative's ID prefix: "PROJ" in DEC-PROJ-0001. Default "PROJ". */
   prefix?: string;
   /** The work the initiative governs. Default "Work the test corpus governs." */
   domain?: string;
   tags?: string[];
   recommends?: string[];
   name?: string;
-  /** Hook module path, relative to the initiative directory (RFC-KI-0038). */
+  /** Hook module path, relative to the initiative directory (Q-KI-0038). */
   hooks?: string;
 }
 
@@ -125,7 +125,7 @@ export class TempWorkspace {
   /** Create an initiative directory + initiative.json manifest. Returns its abs path. */
   addInitiative(slug: string, spec: InitiativeSpec = {}): string {
     const dir = join(this.sourceRoot, slug);
-    for (const sub of ["decisions", "proposals", "evidence", "context", "plan"]) {
+    for (const sub of ["decisions", "questions", "evidence", "context", "plan"]) {
       mkdirSync(join(dir, sub), { recursive: true });
     }
     const manifest: Record<string, unknown> = {

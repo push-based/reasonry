@@ -20,16 +20,16 @@ describe("buildVizData", () => {
       JSON.stringify({
         ...preset,
         types: {
-          adr: {
-            ...preset.types.adr,
+          decision: {
+            ...preset.types.decision,
             statuses: [
               { name: "draft", live: true },
               { name: "accepted", live: true },
               { name: "superseded", live: false },
             ],
           },
-          rfc: {
-            ...preset.types.rfc,
+          question: {
+            ...preset.types.question,
             statuses: [
               { name: "open", live: true },
               { name: "superseded", live: false },
@@ -42,9 +42,9 @@ describe("buildVizData", () => {
     );
     ws.reloadConfig();
     ws.addInitiative("example");
-    ws.writeSource("example/decisions/ADR-PROJ-0001-a.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("example/decisions/DEC-PROJ-0001-a.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "A",
       status: "draft",
       initiative: "example",
@@ -52,13 +52,13 @@ describe("buildVizData", () => {
     });
 
     const data = await buildVizData(ws.engine);
-    expect(data.types).toEqual(["adr", "rfc", "evidence", "report"]);
-    expect(data.statusesByType.adr).toEqual(["draft", "accepted", "superseded"]);
-    expect(data.statusesByType.rfc).toEqual(["open", "superseded"]);
+    expect(data.types).toEqual(["decision", "question", "evidence", "report"]);
+    expect(data.statusesByType.decision).toEqual(["draft", "accepted", "superseded"]);
+    expect(data.statusesByType.question).toEqual(["open", "superseded"]);
     expect(data.statuses.slice(0, 4)).toEqual(["draft", "accepted", "superseded", "open"]);
-    expect(data.retiredByType.adr).toEqual(["superseded"]);
+    expect(data.retiredByType.decision).toEqual(["superseded"]);
     expect(data.retiredByType.report).toEqual(["resolved"]);
-    const node = data.nodes.find(n => n.id === "ADR-PROJ-0001");
+    const node = data.nodes.find(n => n.id === "DEC-PROJ-0001");
     expect(node?.owners).toEqual(["platform-team"]);
     expect(node?.modified).toBeTruthy();
   });
@@ -66,29 +66,29 @@ describe("buildVizData", () => {
   it("drops a document git would not commit, and every edge that touches it", async () => {
     ws = new TempWorkspace();
     ws.addInitiative("example");
-    const fm = { doc_type: "adr", status: "accepted", initiative: "example" };
-    ws.writeSource("example/decisions/ADR-PROJ-0001-a.md", {
+    const fm = { doc_type: "decision", status: "accepted", initiative: "example" };
+    ws.writeSource("example/decisions/DEC-PROJ-0001-a.md", {
       ...fm,
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       title: "Shown",
-      links: ["ADR-PROJ-0002"],
+      links: ["DEC-PROJ-0002"],
     });
-    ws.writeSource("example/decisions/ADR-PROJ-0002-b.md", { ...fm, id: "ADR-PROJ-0002", title: "Private" });
+    ws.writeSource("example/decisions/DEC-PROJ-0002-b.md", { ...fm, id: "DEC-PROJ-0002", title: "Private" });
 
     const data = await buildVizData(ws.engine, {
-      visible: new Set(["source/initiatives/example/decisions/ADR-PROJ-0001-a.md"]),
+      visible: new Set(["source/initiatives/example/decisions/DEC-PROJ-0001-a.md"]),
     });
-    expect(data.nodes.map(n => n.id)).toEqual(["ADR-PROJ-0001"]);
+    expect(data.nodes.map(n => n.id)).toEqual(["DEC-PROJ-0001"]);
     expect(data.edges).toEqual([]);
   });
 });
 
 describe("servablePath", () => {
-  const allowed = new Set(["source/initiatives/example/decisions/ADR-PROJ-0001-a.md", "package.json"]);
+  const allowed = new Set(["source/initiatives/example/decisions/DEC-PROJ-0001-a.md", "package.json"]);
 
   it("serves a git-visible file and refuses everything else", () => {
-    expect(servablePath("/source/initiatives/example/decisions/ADR-PROJ-0001-a.md", allowed)).toBe(
-      "source/initiatives/example/decisions/ADR-PROJ-0001-a.md",
+    expect(servablePath("/source/initiatives/example/decisions/DEC-PROJ-0001-a.md", allowed)).toBe(
+      "source/initiatives/example/decisions/DEC-PROJ-0001-a.md",
     );
     expect(servablePath("/package.json?ts=1", allowed)).toBe("package.json");
     expect(servablePath("/.git/config", allowed)).toBeNull();

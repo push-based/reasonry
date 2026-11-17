@@ -8,7 +8,7 @@ import { z } from "zod";
 import { WikiphantConfigSchema } from "./schema.js";
 
 /** Where a published workspace configuration points its `$schema`: the engine's major version. */
-export const CONFIG_SCHEMA_URL = "https://unpkg.com/@wikiphant/core@3/schema/wikiphant.config.schema.json";
+export const CONFIG_SCHEMA_URL = "https://unpkg.com/@wikiphant/core@4/schema/wikiphant.config.schema.json";
 
 export function configJsonSchema(): Record<string, unknown> {
   return {

@@ -33,11 +33,11 @@ the engine's preset. A knowledge base can rename them.
 ## Documents
 
 - **Document:** One Markdown file with an ID and a status, in an initiative.
-- **Decision (ADR):** One decision, the reason for it, and what it replaced. ADR stands for
-  architecture decision record. Example ID: `ADR-TT-0001`.
-- **Open question (RFC):** Something that the team hasn't settled. RFC stands for request for
-  comments.
-- **Evidence (EVID):** A finding, a measurement, or a source that a decision can cite.
+- **Decision:** One decision, the reason for it, and what it replaced. Example ID: `DEC-TT-0001`.
+- **Open question:** Something that the team hasn't settled. The type's name in the configuration
+  is `question`. Example ID: `Q-TT-0001`.
+- **Evidence:** A finding, a measurement, or a source that a decision can cite. Example ID:
+  `EVID-TT-0001`.
 - **Report:** A note that something in the knowledge base looks wrong. Agents file reports, and you
   decide what happens to each one.
 

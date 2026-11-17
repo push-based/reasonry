@@ -29,9 +29,9 @@ report is a signal to the documentation owners, not a scratchpad.
 
 | Type | Use when | Example |
 | --- | --- | --- |
-| \`drift\` | Canonical knowledge no longer matches code or runtime reality. | An ADR specifies one configuration value, but the running code uses another. |
-| \`contradiction\` | Two governed source documents conflict with each other. | Two settled ADRs assign ownership of the same component to different teams. |
-| \`missing-evidence\` | A decision makes a claim with no backing evidence. | An ADR asserts a performance win but links no EVID and none exists. |
+| \`drift\` | Canonical knowledge no longer matches code or runtime reality. | A decision specifies one configuration value, but the running code uses another. |
+| \`contradiction\` | Two governed source documents conflict with each other. | Two settled decisions assign ownership of the same component to different teams. |
+| \`missing-evidence\` | A decision makes a claim with no backing evidence. | A decision asserts a performance win but links no evidence document and none exists. |
 
 If you are unsure between \`drift\` and \`contradiction\`: drift is doc-vs-world,
 contradiction is doc-vs-doc.
@@ -62,13 +62,13 @@ Most bad reports come from misreading the corpus. Run the checks from the
 
 - Are you reading the **current** document, not a retired one?
 - Did you follow \`succeeded_by\` to the end of the chain, to the document that governs?
-- Is the document you object to settled (${settledStatuses(config, "adr")}), or an ADR in
-  ${initialStatusOf(config, "adr")} that was never binding?
+- Is the document you object to settled (${settledStatuses(config, "decision")}), or a decision in
+  ${initialStatusOf(config, "decision")} that was never binding?
 
 ## Do not report
 
 - Your own incomplete reading or a tool result you did not follow through.
-- An ADR in ${initialStatusOf(config, "adr")}, or a retired document, treated as if it were binding.
+- A decision in ${initialStatusOf(config, "decision")}, or a retired document, treated as if it were binding.
 - Style, wording, or formatting preferences.
 - Things you can confirm are already correct once you read the current version.
 

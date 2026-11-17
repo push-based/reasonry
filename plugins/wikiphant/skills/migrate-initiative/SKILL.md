@@ -25,8 +25,9 @@ server restarts. This skill uses the command line until then.
 
 ## 1. Prepare
 
-1. **Find the workspace root**: the folder with `wikiphant.config.json`, or, in a workspace older
-   than that file, the folder that holds `source/initiatives/`.
+1. **Find the workspace root**: the folder with `wikiphant.config.json`. In a workspace of an earlier
+   engine, the file is `docs-mcp.config.json`, and in a workspace older than that file, the root is
+   the folder that holds `source/initiatives/`.
 2. **Check git.** The workspace must be a git checkout with no uncommitted changes: `--execute`
    writes in place, and git is the only undo. If the tree isn't clean, say so and stop until the
    person commits or stashes their work.
@@ -59,14 +60,15 @@ with the answers the engine accepts:
 | `changelogs` | A changelog | `delete` or `keep` | `delete`: git records history |
 | `untyped-files` | A Markdown file without frontmatter in a type folder | A date (`YYYY-MM-DD`) to make it a document of the folder's type, or `move` | A date when the file is the document the folder implies |
 | `initiative-prefix` | A folder with no ID prefix | The prefix, such as `VT`, or `none` to leave the folder outside the initiatives | The prefix its document IDs use |
-| `status-sets` | An ADR that was `blocked` | `accept` or `draft` | `accept` when the body states the condition it waits on |
+| `status-sets` | A decision that was `blocked` | `accept` or `draft` | `accept` when the body states the condition it waits on |
 | `status-sets` | A status the type no longer has | One of the statuses the question lists | The status the document's body supports |
 | `status-sets` | A document retired with no successor | The reason, for its banner | From the document's body or history |
 | `okf-pages` | A wiki page that cites an ID no document has | Fix the ID by hand, or `keep` | Fix the ID |
 | `initiative-domain` | An initiative without a `domain` | One phrase on which work needs this knowledge base | Draft it from the charter |
 
 Some questions ask for an edit, not an answer: rename one of two files that collide, move
-`source/reports/README.md` out of its folder, fix a cited ID, or repair a manifest. Make that edit
+`source/reports/README.md` out of its folder, fix a cited ID, repair a manifest, or rename a type of
+the workspace's own that is called `decision` or `question` (`plain-type-names`). Make that edit
 after the person agrees, then run the dry run again. Never answer such a question with a word it
 doesn't offer: some steps then skip the file and the run exits with 0.
 
@@ -97,6 +99,18 @@ Run the dry run again with `--answers <file>` until it exits with 0.
    caused, with the person's agreement, and run both commands again, so the fixes go into the
    migration commit. A `wiki_page_stale` warning that remains means the source changed for real
    before the migration; `maintain-knowledge` refreshes those pages on request.
+4. If the report lists the `plain-type-names` step, the migration renamed the `adr` and `rfc` types
+   to `decision` and `question`, and with them the IDs: `ADR-VT-0001` became `DEC-VT-0001`, and
+   `RFC-VT-0001` became `Q-VT-0001`. Tell the person what the step wrote and what it left alone:
+   - `id-renames.md` at the workspace root lists each earlier ID with its replacement. Commit it
+     with the migration.
+   - The step renames IDs and type names, not prose. A sentence that says "this ADR" still says
+     so. Offer to list those sentences with a text search, and change them only on request.
+   - A hook module that has an `adr` or `rfc` entry no longer runs for those documents, and `check`
+     warns that the entry isn't a configured type. The person renames the entry to `decision` or
+     `question`.
+   - References outside the workspace keep the earlier IDs: other repositories, tickets, and chat
+     messages.
 
 ## 5. Commit
 

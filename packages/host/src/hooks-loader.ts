@@ -1,5 +1,5 @@
 /**
- * Hook module loader (RFC-KI-0038) — the one place that turns a manifest's `hooks`
+ * Hook module loader (Q-KI-0038) — the one place that turns a manifest's `hooks`
  * path into code. It lives in the host layer, outside the core, and only the
  * maintainer-side surfaces call it: `check`, the write-time guard, and the keeper
  * server's `validate` and `rebuild_graph` tools. The Reader server has no import

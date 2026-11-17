@@ -83,7 +83,7 @@ describe("loadGoldSet", () => {
   });
 });
 
-describe("recall harness — measures the aliases effect (RFC-KI-0007) end-to-end", () => {
+describe("recall harness — measures the aliases effect (Q-KI-0007) end-to-end", () => {
   let ws: TempWorkspace;
   afterEach(() => ws?.cleanup());
 
@@ -97,10 +97,10 @@ describe("recall harness — measures the aliases effect (RFC-KI-0007) end-to-en
 
   function writeAuthDoc(w: TempWorkspace, aliases?: string[]): void {
     w.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-auth.md",
+      "my-initiative/decisions/accepted/DEC-PROJ-0001-auth.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Authentication architecture",
         summary: "How the platform authenticates users",
         status: "accepted",
@@ -118,7 +118,7 @@ describe("recall harness — measures the aliases effect (RFC-KI-0007) end-to-en
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"], recommends: [] });
 
-    const gold = [{ query: "singlesignon", expected: ["ADR-PROJ-0001"] }];
+    const gold = [{ query: "singlesignon", expected: ["DEC-PROJ-0001"] }];
 
     // Control: "singlesignon" appears nowhere in the doc.
     writeAuthDoc(ws);

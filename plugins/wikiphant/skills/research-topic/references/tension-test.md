@@ -61,7 +61,7 @@ rather than inventing a parallel scheme:
 
 | Group reader classification | Means | Brief treatment |
 | --------------------------- | ----- | ---------------- |
-| `contradiction` | Mutually exclusive prescriptions for the same subject | An axis when it's `kind: semantic` and both sides are admissible. The decision is forced. A `kind: structural` pair, or a pair with a provisional ADR or an RFC on one side, goes in the inventory. |
+| `contradiction` | Mutually exclusive prescriptions for the same subject | An axis when it's `kind: semantic` and both sides are admissible. The decision is forced. A `kind: structural` pair, or a pair with a provisional decision or an open question on one side, goes in the inventory. |
 | `tension` | Overlapping or under-specified; the two can co-exist | An axis only if the discriminating test passes independently. Often it does not. |
 | `reconciled` | A later document already resolves it | Not an axis. Cite the resolving document in the inventory. |
 
@@ -76,15 +76,16 @@ for one side, and the uncovered side is a live axis with most of the framing alr
 An axis states what each side's evidence **actually supports**, not what it is generally taken to
 support. Two rules do most of the work:
 
-1. **Check `### Does Not Validate`.** An EVID that explicitly disclaims a conclusion cannot be
-   placed on a branch that depends on it. This is the single most common way a brief overstates a
-   side.
-2. **An RFC is not a side.** An RFC may establish only that an open question *exists* — never what is
-   true. An open RFC on the
-   topic belongs in the inventory as exactly that, and it is often a signal the axis is already
-   known and unsettled. It never grounds a branch.
+1. **Check `### Does Not Validate`.** An evidence document that explicitly disclaims a conclusion
+   cannot be placed on a branch that depends on it. This is the single most common way a brief
+   overstates a side.
+2. **An open question is not a side.** An open question may establish only that the matter is
+   *unsettled* — never what is true. An open question on the topic belongs in the inventory as exactly
+   that, and it is often a signal the axis is already known and unsettled. It never grounds a
+   branch.
 
-When two EVIDs genuinely conflict, cite neither as settled — the conflict *is* the axis.
+When two evidence documents genuinely conflict, cite neither as settled — the conflict *is* the
+axis.
 
 ---
 

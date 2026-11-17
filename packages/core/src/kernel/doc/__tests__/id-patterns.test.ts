@@ -39,7 +39,7 @@ function engineWith(initiatives: Array<[string, Spec]>) {
   return { dir, srcRoot, engine: createEngine({ root: dir, config: presetConfig() }) };
 }
 
-/** anyAdr is a global (/g) regex — build a fresh non-global copy so lastIndex never leaks. */
+/** anyRoleId is a global (/g) regex — build a fresh non-global copy so lastIndex never leaks. */
 const anyMatch = (re: RegExp, s: string) => new RegExp(re.source).test(s);
 /** wiki source patterns are anchored /^..$/ with no /g flag → safe to reuse directly. */
 const accepts = (pats: readonly RegExp[], s: string) => pats.some(p => p.test(s));
@@ -49,58 +49,58 @@ afterEach(() => {
   tempDirs = [];
 });
 
-describe("anyAdr — single initiative (PROJ)", () => {
-  it("matches the initiative's ADR, RFC, and EVID ids", () => {
-    const re = engineWith([["my-initiative", { prefix: "PROJ" }]]).engine.idPatterns().anyAdr;
-    expect(anyMatch(re, "ADR-PROJ-0001")).toBe(true);
-    expect(anyMatch(re, "RFC-PROJ-0001")).toBe(true);
+describe("anyRoleId — single initiative (PROJ)", () => {
+  it("matches the initiative's decision, open question, and evidence document ids", () => {
+    const re = engineWith([["my-initiative", { prefix: "PROJ" }]]).engine.idPatterns().anyRoleId;
+    expect(anyMatch(re, "DEC-PROJ-0001")).toBe(true);
+    expect(anyMatch(re, "Q-PROJ-0001")).toBe(true);
     expect(anyMatch(re, "EVID-PROJ-0002")).toBe(true);
   });
 
   it("rejects garbage, ids without a prefix, and ids for an unconfigured prefix", () => {
-    const re = engineWith([["my-initiative", { prefix: "PROJ" }]]).engine.idPatterns().anyAdr;
+    const re = engineWith([["my-initiative", { prefix: "PROJ" }]]).engine.idPatterns().anyRoleId;
     expect(anyMatch(re, "garbage")).toBe(false);
     expect(anyMatch(re, "HELLO-1")).toBe(false);
-    expect(anyMatch(re, "RFC-0001")).toBe(false);
-    expect(anyMatch(re, "ADR-OPS-0026")).toBe(false);
+    expect(anyMatch(re, "Q-0001")).toBe(false);
+    expect(anyMatch(re, "DEC-OPS-0026")).toBe(false);
   });
 });
 
-describe("anyAdr — multiple initiatives (PROJ + OPS)", () => {
+describe("anyRoleId — multiple initiatives (PROJ + OPS)", () => {
   it("matches every configured prefix for every role type", () => {
     const re = engineWith([
       ["my-initiative", { prefix: "PROJ" }],
       ["other-initiative", { prefix: "OPS" }],
-    ]).engine.idPatterns().anyAdr;
-    expect(anyMatch(re, "ADR-PROJ-0001")).toBe(true);
-    expect(anyMatch(re, "ADR-OPS-0026")).toBe(true);
-    expect(anyMatch(re, "RFC-OPS-0005")).toBe(true);
+    ]).engine.idPatterns().anyRoleId;
+    expect(anyMatch(re, "DEC-PROJ-0001")).toBe(true);
+    expect(anyMatch(re, "DEC-OPS-0026")).toBe(true);
+    expect(anyMatch(re, "Q-OPS-0005")).toBe(true);
     expect(anyMatch(re, "EVID-OPS-0003")).toBe(true);
-    expect(anyMatch(re, "RFC-PROJ-0001")).toBe(true);
+    expect(anyMatch(re, "Q-PROJ-0001")).toBe(true);
     expect(anyMatch(re, "EVID-PROJ-0002")).toBe(true);
     expect(anyMatch(re, "garbage")).toBe(false);
   });
 });
 
-describe("anyAdr — no initiatives (generic fallback)", () => {
+describe("anyRoleId — no initiatives (generic fallback)", () => {
   it("matches any well-formed prefix for the role types", () => {
-    const re = engineWith([]).engine.idPatterns().anyAdr;
-    expect(anyMatch(re, "ADR-PROJ-0001")).toBe(true);
-    expect(anyMatch(re, "RFC-OPS-0026")).toBe(true);
-    expect(anyMatch(re, "RFC-0001")).toBe(false);
+    const re = engineWith([]).engine.idPatterns().anyRoleId;
+    expect(anyMatch(re, "DEC-PROJ-0001")).toBe(true);
+    expect(anyMatch(re, "Q-OPS-0026")).toBe(true);
+    expect(anyMatch(re, "Q-0001")).toBe(false);
     expect(anyMatch(re, "garbage")).toBe(false);
   });
 });
 
-describe("anyAdr — ID starts come from the type blocks", () => {
+describe("anyRoleId — ID starts come from the type blocks", () => {
   it("follows a renamed start", () => {
     const { dir } = engineWith([["my-initiative", { prefix: "PROJ" }]]);
     const config = presetConfig();
-    config.types.adr.id.start = "DEC";
+    config.types.decision.id.start = "DR";
     const engine = createEngine({ root: dir, config });
-    expect(anyMatch(engine.idPatterns().anyAdr, "DEC-PROJ-0001")).toBe(true);
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-PROJ-0001")).toBe(false);
-    expect(engine.idPatterns().roleId.test("DEC-PROJ-0001")).toBe(true);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DR-PROJ-0001")).toBe(true);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-PROJ-0001")).toBe(false);
+    expect(engine.idPatterns().roleId.test("DR-PROJ-0001")).toBe(true);
   });
 });
 
@@ -116,9 +116,9 @@ describe("wikiSource — with initiatives", () => {
     expect(accepts(pats, "other-initiative/PLAN-ROADMAP")).toBe(true);
     expect(accepts(pats, "CHARTER")).toBe(true);
     expect(accepts(pats, "CONTEXT-GLOSSARY")).toBe(true);
-    expect(accepts(pats, "ADR-PROJ-0001")).toBe(true);
-    expect(accepts(pats, "ADR-OPS-0026")).toBe(true);
-    expect(accepts(pats, "RFC-PROJ-0013")).toBe(true);
+    expect(accepts(pats, "DEC-PROJ-0001")).toBe(true);
+    expect(accepts(pats, "DEC-OPS-0026")).toBe(true);
+    expect(accepts(pats, "Q-PROJ-0013")).toBe(true);
     expect(accepts(pats, "EVID-OPS-0003")).toBe(true);
   });
 
@@ -128,8 +128,8 @@ describe("wikiSource — with initiatives", () => {
       ["other-initiative", { prefix: "OPS" }],
     ]).engine.idPatterns().wikiSource;
     expect(accepts(pats, "unknown-initiative/CHARTER")).toBe(false);
-    expect(accepts(pats, "ADR-XYZ-0001")).toBe(false);
-    expect(accepts(pats, "RFC-0004")).toBe(false);
+    expect(accepts(pats, "DEC-XYZ-0001")).toBe(false);
+    expect(accepts(pats, "Q-0004")).toBe(false);
     expect(accepts(pats, "RPT-PROJ-0001")).toBe(false);
     expect(accepts(pats, "totally-bogus")).toBe(false);
   });
@@ -139,15 +139,15 @@ describe("wikiSource — no initiatives (generic fallback)", () => {
   it("accepts bare named ids and any well-formed prefix, but nothing namespaced", () => {
     const pats = engineWith([]).engine.idPatterns().wikiSource;
     expect(accepts(pats, "CHARTER")).toBe(true);
-    expect(accepts(pats, "ADR-XX-0001")).toBe(true);
+    expect(accepts(pats, "DEC-XX-0001")).toBe(true);
     expect(accepts(pats, "CONTEXT-GLOSSARY")).toBe(true);
     expect(accepts(pats, "my-initiative/CHARTER")).toBe(false);
-    expect(accepts(pats, "RFC-0004")).toBe(false);
+    expect(accepts(pats, "Q-0004")).toBe(false);
   });
 });
 
 describe("re-derivation after an on-disk prefix change", () => {
-  // The ADR-KI-0003 debt this closes: the patterns were memoized on first access with
+  // The DEC-KI-0003 debt this closes: the patterns were memoized on first access with
   // no reset hook. On the engine they are dropped whenever a manifest load detects a
   // change (stamp revalidation) or the manifests are invalidated explicitly.
   it("reflects a changed prefix once the manifest is re-read", () => {
@@ -158,36 +158,36 @@ describe("re-derivation after an on-disk prefix change", () => {
         JSON.stringify({ prefix: p, domain: "d", tags: [], recommends: [] }),
       );
 
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-PROJ-0001")).toBe(true);
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-OPS-0026")).toBe(false);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-PROJ-0001")).toBe(true);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-OPS-0026")).toBe(false);
 
     // Change the prefix on disk. The memo still says PROJ until a load notices…
     writePrefix("OPS");
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-OPS-0026")).toBe(false);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-OPS-0026")).toBe(false);
     // …a manifest load is the detection trigger (stamp revalidation drops the memo).
     expect(engine.manifest("a").config?.prefix).toBe("OPS");
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-OPS-0026")).toBe(true);
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-PROJ-0001")).toBe(false);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-OPS-0026")).toBe(true);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-PROJ-0001")).toBe(false);
 
     // Explicit invalidation drops it too.
     writePrefix("NEW");
     engine.invalidateManifests();
-    expect(anyMatch(engine.idPatterns().anyAdr, "ADR-NEW-0001")).toBe(true);
+    expect(anyMatch(engine.idPatterns().anyRoleId, "DEC-NEW-0001")).toBe(true);
   });
 
   it("two engines over different roots never see each other's prefixes", () => {
     const a = engineWith([["x", { prefix: "AAA" }]]).engine;
     const b = engineWith([["y", { prefix: "BBB" }]]).engine;
-    expect(anyMatch(a.idPatterns().anyAdr, "ADR-AAA-0001")).toBe(true);
-    expect(anyMatch(a.idPatterns().anyAdr, "ADR-BBB-0001")).toBe(false);
-    expect(anyMatch(b.idPatterns().anyAdr, "ADR-BBB-0001")).toBe(true);
+    expect(anyMatch(a.idPatterns().anyRoleId, "DEC-AAA-0001")).toBe(true);
+    expect(anyMatch(a.idPatterns().anyRoleId, "DEC-BBB-0001")).toBe(false);
+    expect(anyMatch(b.idPatterns().anyRoleId, "DEC-BBB-0001")).toBe(true);
   });
 });
 
 describe("expectedIdPrefix — the shared mint/validate derivation", () => {
   it("joins the type's ID start and the initiative's prefix", () => {
-    expect(expectedIdPrefix("ADR", "ERL")).toBe("ADR-ERL");
-    expect(expectedIdPrefix("RFC", "ERL")).toBe("RFC-ERL");
+    expect(expectedIdPrefix("DEC", "ERL")).toBe("DEC-ERL");
+    expect(expectedIdPrefix("Q", "ERL")).toBe("Q-ERL");
     expect(expectedIdPrefix("EVID", "ERL")).toBe("EVID-ERL");
   });
 });

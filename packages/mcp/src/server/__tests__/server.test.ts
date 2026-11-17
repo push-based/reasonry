@@ -45,8 +45,8 @@ describe("the Keeper server over MCP", () => {
     const res = await client.callTool({ name: "get_config", arguments: {} });
     expect(res.isError).toBeFalsy();
 
-    const prompt = await client.getPrompt({ name: "review-document", arguments: { id: "ADR-PROJ-0001" } });
-    expect(prompt.messages[0].content).toMatchObject({ type: "text", text: expect.stringContaining("ADR-PROJ-0001") });
+    const prompt = await client.getPrompt({ name: "review-document", arguments: { id: "DEC-PROJ-0001" } });
+    expect(prompt.messages[0].content).toMatchObject({ type: "text", text: expect.stringContaining("DEC-PROJ-0001") });
 
     expect(client.getInstructions()).toContain("get_config");
   });

@@ -114,22 +114,22 @@ describe("checkFrontmatterBodyAgreement", () => {
   });
 
   it("flags a summary citing a document the body never mentions", () => {
-    const fm = { id: "ADR-PROJ-0001", title: "T", summary: "Builds on ADR-PROJ-0009 and RFC-PROJ-0002." };
-    const w = checkFrontmatterBodyAgreement(fm, "# T\n\nBuilds on ADR-PROJ-0009 only.");
+    const fm = { id: "DEC-PROJ-0001", title: "T", summary: "Builds on DEC-PROJ-0009 and Q-PROJ-0002." };
+    const w = checkFrontmatterBodyAgreement(fm, "# T\n\nBuilds on DEC-PROJ-0009 only.");
     expect(w).toHaveLength(1);
-    expect(w[0]).toContain("RFC-PROJ-0002");
-    expect(w[0]).not.toContain("ADR-PROJ-0009");
+    expect(w[0]).toContain("Q-PROJ-0002");
+    expect(w[0]).not.toContain("DEC-PROJ-0009");
   });
 
   it("does not require the document to cite its own id in the body", () => {
-    const fm = { id: "ADR-PROJ-0001", title: "T", summary: "ADR-PROJ-0001 decides X." };
+    const fm = { id: "DEC-PROJ-0001", title: "T", summary: "DEC-PROJ-0001 decides X." };
     expect(checkFrontmatterBodyAgreement(fm, "# T\n\nDecides X.")).toEqual([]);
   });
 });
 
 describe("checkIntraDocument", () => {
   it("returns every check's findings together", () => {
-    const fm = { id: "EVID-KI-0003", title: "Census", summary: "Extends ADR-KI-0099." };
+    const fm = { id: "EVID-KI-0003", title: "Census", summary: "Extends DEC-KI-0099." };
     const body = [
       "# EVID-KI-0003: Census",
       "",

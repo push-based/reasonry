@@ -10,7 +10,7 @@ import { createEngine } from "../../../kernel/engine.js";
 import { presetConfig } from "@wikiphant/test-utils";
 
 function node(id: string, overrides: Partial<GraphFile["nodes"][string]> = {}) {
-  return { id, doc_type: "adr", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
+  return { id, doc_type: "decision", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
 }
 
 describe("graphCore traversal", () => {
@@ -201,7 +201,7 @@ describe("graphCore edge direction is taken verbatim", () => {
         source_hash: "x",
       },
       nodes: {
-        P: node("P", { doc_type: "rfc", status: "resolved" }),
+        P: node("P", { doc_type: "question", status: "resolved" }),
         Q: node("Q"),
       },
       edges: [{ source: "Q", target: "P", type: "refined_by" }],
@@ -319,7 +319,7 @@ describe("graphCore clusters without a decision, and renamed statuses", () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), "graph-test-"));
     graphPath = join(dir, "graph.json");
-    // Two separate triangles: evidence alone, and evidence with an accepted ADR.
+    // Two separate triangles: evidence alone, and evidence with an accepted decision.
     const graph: GraphFile = {
       meta: {
         schema_version: GRAPH_SCHEMA_VERSION,
@@ -349,20 +349,22 @@ describe("graphCore clusters without a decision, and renamed statuses", () => {
     return r.clusters.map(c => c.nodes.map(n => n.id));
   };
 
-  it("keeps the clusters of live evidence that hold no live ADR", async () => {
-    expect(await clusterIds({ type: "evidence", withoutType: "adr" })).toEqual([["E1", "E2", "E3"]]);
-    expect(await clusterIds({ type: "evidence", withoutType: "adr", withoutStatus: ["rejected"] })).toHaveLength(2);
+  it("keeps the clusters of live evidence that hold no live decision", async () => {
+    expect(await clusterIds({ type: "evidence", withoutType: "decision" })).toEqual([["E1", "E2", "E3"]]);
+    expect(await clusterIds({ type: "evidence", withoutType: "decision", withoutStatus: ["rejected"] })).toHaveLength(
+      2,
+    );
     expect(await clusterIds({ type: "evidence" })).toHaveLength(2);
   });
 
   it("refuses without_type without type, and an unknown type", async () => {
-    await expect(clusterIds({ withoutType: "adr" })).rejects.toThrow('"type" is required');
+    await expect(clusterIds({ withoutType: "decision" })).rejects.toThrow('"type" is required');
     await expect(clusterIds({ type: "nope" })).rejects.toThrow('Unknown type "nope"');
   });
 
-  it("finds contradictions under the workspace's own ADR status names", async () => {
+  it("finds contradictions under the workspace's own decision status names", async () => {
     const config = presetConfig();
-    config.types.adr.statuses = [
+    config.types.decision.statuses = [
       { name: "proposal", live: true },
       { name: "adopted", live: true },
       { name: "dropped", live: false },
@@ -406,7 +408,7 @@ describe("buildGraphCore edge source namespacing", () => {
         "doc_type: plan",
         "title: Plan One",
         "initiative: ini-1",
-        'links: ["ADR-T-0001"]',
+        'links: ["DEC-T-0001"]',
         "---",
         "Body",
       ].join("\n"),
@@ -419,18 +421,18 @@ describe("buildGraphCore edge source namespacing", () => {
         "doc_type: plan",
         "title: Plan Two",
         "initiative: ini-2",
-        'links: ["ADR-T-0002"]',
+        'links: ["DEC-T-0002"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-1.md"),
+      join(docs, "decision-1.md"),
       [
         "---",
-        "id: ADR-T-0001",
-        "doc_type: adr",
-        "title: ADR One",
+        "id: DEC-T-0001",
+        "doc_type: decision",
+        "title: decision One",
         "status: accepted",
         "initiative: ini-1",
         'links: ["PLAN-X"]',
@@ -439,12 +441,12 @@ describe("buildGraphCore edge source namespacing", () => {
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-2.md"),
+      join(docs, "decision-2.md"),
       [
         "---",
-        "id: ADR-T-0002",
-        "doc_type: adr",
-        "title: ADR Two",
+        "id: DEC-T-0002",
+        "doc_type: decision",
+        "title: decision Two",
         "status: accepted",
         "initiative: ini-2",
         "---",
@@ -462,17 +464,17 @@ describe("buildGraphCore edge source namespacing", () => {
       dirs: [join(dir, "docs")],
     });
 
-    expect(Object.keys(graph.nodes).sort()).toEqual(["ADR-T-0001", "ADR-T-0002", "ini-1/PLAN-X", "ini-2/PLAN-X"]);
+    expect(Object.keys(graph.nodes).sort()).toEqual(["DEC-T-0001", "DEC-T-0002", "ini-1/PLAN-X", "ini-2/PLAN-X"]);
 
     // Every edge source resolves to a real node.
     for (const edge of graph.edges) {
       expect(graph.nodes[edge.source], `edge source ${edge.source} should be a node`).toBeDefined();
     }
 
-    // Each plan keeps its own outgoing edge; ADR targets resolve to the namespaced plan.
-    expect(graph.edges).toContainEqual({ source: "ini-1/PLAN-X", target: "ADR-T-0001", type: "related" });
-    expect(graph.edges).toContainEqual({ source: "ini-2/PLAN-X", target: "ADR-T-0002", type: "related" });
-    expect(graph.edges).toContainEqual({ source: "ADR-T-0001", target: "ini-1/PLAN-X", type: "related" });
+    // Each plan keeps its own outgoing edge; decision targets resolve to the namespaced plan.
+    expect(graph.edges).toContainEqual({ source: "ini-1/PLAN-X", target: "DEC-T-0001", type: "related" });
+    expect(graph.edges).toContainEqual({ source: "ini-2/PLAN-X", target: "DEC-T-0002", type: "related" });
+    expect(graph.edges).toContainEqual({ source: "DEC-T-0001", target: "ini-1/PLAN-X", type: "related" });
   });
 });
 
@@ -487,26 +489,26 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
 
     // Predecessor carries the authoritative `succeeded_by` array (no links).
     writeFileSync(
-      join(docs, "adr-pred.md"),
+      join(docs, "decision-pred.md"),
       [
         "---",
-        "id: ADR-T-0001",
-        "doc_type: adr",
+        "id: DEC-T-0001",
+        "doc_type: decision",
         "title: Predecessor",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-T-0002"]',
+        'succeeded_by: ["DEC-T-0002"]',
         "---",
         "Body",
       ].join("\n"),
     );
     // Successor: nothing pointing back at all.
     writeFileSync(
-      join(docs, "adr-succ.md"),
+      join(docs, "decision-succ.md"),
       [
         "---",
-        "id: ADR-T-0002",
-        "doc_type: adr",
+        "id: DEC-T-0002",
+        "doc_type: decision",
         "title: Successor",
         "status: accepted",
         "initiative: ini-1",
@@ -518,25 +520,25 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
     // A separate predecessor/successor pair where the predecessor names the SAME
     // successor twice in `succeeded_by` -> must dedup to exactly one edge.
     writeFileSync(
-      join(docs, "adr-pred2.md"),
+      join(docs, "decision-pred2.md"),
       [
         "---",
-        "id: ADR-T-0003",
-        "doc_type: adr",
+        "id: DEC-T-0003",
+        "doc_type: decision",
         "title: Predecessor Two",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-T-0004", "ADR-T-0004"]',
+        'succeeded_by: ["DEC-T-0004", "DEC-T-0004"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-succ2.md"),
+      join(docs, "decision-succ2.md"),
       [
         "---",
-        "id: ADR-T-0004",
-        "doc_type: adr",
+        "id: DEC-T-0004",
+        "doc_type: decision",
         "title: Successor Two",
         "status: accepted",
         "initiative: ini-1",
@@ -549,26 +551,26 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
     // names the same document in `refined_by` -> two differently-typed edges between
     // the same ordered pair; both coexist, no collision.
     writeFileSync(
-      join(docs, "adr-pred3.md"),
+      join(docs, "decision-pred3.md"),
       [
         "---",
-        "id: ADR-T-0005",
-        "doc_type: adr",
+        "id: DEC-T-0005",
+        "doc_type: decision",
         "title: Predecessor Three",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-T-0006"]',
-        'refined_by: ["ADR-T-0006"]',
+        'succeeded_by: ["DEC-T-0006"]',
+        'refined_by: ["DEC-T-0006"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-succ3.md"),
+      join(docs, "decision-succ3.md"),
       [
         "---",
-        "id: ADR-T-0006",
-        "doc_type: adr",
+        "id: DEC-T-0006",
+        "doc_type: decision",
         "title: Successor Three",
         "status: accepted",
         "initiative: ini-1",
@@ -584,16 +586,16 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
 
   it("(a) synthesizes exactly one successor->predecessor supersedes edge from succeeded_by alone", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    const superEdges = graph.edges.filter(e => e.type === "supersedes" && e.target === "ADR-T-0001");
-    expect(superEdges).toEqual([{ source: "ADR-T-0002", target: "ADR-T-0001", type: "supersedes" }]);
+    const superEdges = graph.edges.filter(e => e.type === "supersedes" && e.target === "DEC-T-0001");
+    expect(superEdges).toEqual([{ source: "DEC-T-0002", target: "DEC-T-0001", type: "supersedes" }]);
   });
 
   it("(b) dedups when succeeded_by names the same successor twice", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const superEdges = graph.edges.filter(
-      e => e.type === "supersedes" && e.source === "ADR-T-0004" && e.target === "ADR-T-0003",
+      e => e.type === "supersedes" && e.source === "DEC-T-0004" && e.target === "DEC-T-0003",
     );
-    expect(superEdges).toEqual([{ source: "ADR-T-0004", target: "ADR-T-0003", type: "supersedes" }]);
+    expect(superEdges).toEqual([{ source: "DEC-T-0004", target: "DEC-T-0003", type: "supersedes" }]);
   });
 
   it("(c) traversal reaches successor<->predecessor over the synthesized edge", async () => {
@@ -607,17 +609,17 @@ describe("buildGraphCore supersession edges from succeeded_by", () => {
       return r.nodes.map(n => n.id);
     };
     // descendants(predecessor) = what builds on it = the successor.
-    expect(await ids("descendants", "ADR-T-0001")).toContain("ADR-T-0002");
+    expect(await ids("descendants", "DEC-T-0001")).toContain("DEC-T-0002");
     // ancestors(successor) = what it builds on = the predecessor.
-    expect(await ids("ancestors", "ADR-T-0002")).toContain("ADR-T-0001");
+    expect(await ids("ancestors", "DEC-T-0002")).toContain("DEC-T-0001");
   });
 
   it("(d) refined_by coexists with a succeeded_by-derived edge without collision", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     // Both are emitted successor -> predecessor; only the type distinguishes
     // them, so the dedupe key must keep both.
-    expect(graph.edges).toContainEqual({ source: "ADR-T-0006", target: "ADR-T-0005", type: "supersedes" });
-    expect(graph.edges).toContainEqual({ source: "ADR-T-0006", target: "ADR-T-0005", type: "refined_by" });
+    expect(graph.edges).toContainEqual({ source: "DEC-T-0006", target: "DEC-T-0005", type: "supersedes" });
+    expect(graph.edges).toContainEqual({ source: "DEC-T-0006", target: "DEC-T-0005", type: "refined_by" });
   });
 });
 
@@ -634,30 +636,30 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
 
     // Flat, untyped links — evidence and related merged into one list.
     writeFileSync(
-      join(docs, "adr-flat.md"),
+      join(docs, "decision-flat.md"),
       [
         "---",
-        "id: ADR-G-0001",
-        "doc_type: adr",
+        "id: DEC-G-0001",
+        "doc_type: decision",
         "title: Flat links",
         "status: accepted",
         "initiative: ini-1",
-        'links: ["ADR-G-0002", "EVID-G-0001"]',
+        'links: ["DEC-G-0002", "EVID-G-0001"]',
         "---",
         "Body",
       ].join("\n"),
     );
     // A second flat-linked doc pointing back, plus at the same evidence.
     writeFileSync(
-      join(docs, "adr-back.md"),
+      join(docs, "decision-back.md"),
       [
         "---",
-        "id: ADR-G-0002",
-        "doc_type: adr",
+        "id: DEC-G-0002",
+        "doc_type: decision",
         "title: Back links",
         "status: accepted",
         "initiative: ini-1",
-        'links: ["ADR-G-0001", "EVID-G-0001"]',
+        'links: ["DEC-G-0001", "EVID-G-0001"]',
         "---",
         "Body",
       ].join("\n"),
@@ -678,25 +680,25 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
 
     // Multi-entry succeeded_by -> one supersedes edge per successor.
     writeFileSync(
-      join(docs, "adr-succeeded.md"),
+      join(docs, "decision-succeeded.md"),
       [
         "---",
-        "id: ADR-G-0003",
-        "doc_type: adr",
+        "id: DEC-G-0003",
+        "doc_type: decision",
         "title: Superseded three ways",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-G-0004", "ADR-G-0005"]',
+        'succeeded_by: ["DEC-G-0004", "DEC-G-0005"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-succ-a.md"),
+      join(docs, "decision-succ-a.md"),
       [
         "---",
-        "id: ADR-G-0004",
-        "doc_type: adr",
+        "id: DEC-G-0004",
+        "doc_type: decision",
         "title: Successor A",
         "status: accepted",
         "initiative: ini-1",
@@ -705,11 +707,11 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-succ-b.md"),
+      join(docs, "decision-succ-b.md"),
       [
         "---",
-        "id: ADR-G-0005",
-        "doc_type: adr",
+        "id: DEC-G-0005",
+        "doc_type: decision",
         "title: Successor B",
         "status: accepted",
         "initiative: ini-1",
@@ -720,29 +722,29 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
 
     // Top-level resolves (forward-side) and refined_by (loser-side).
     writeFileSync(
-      join(docs, "rfc.md"),
+      join(docs, "question.md"),
       [
         "---",
-        "id: RFC-G-0001",
-        "doc_type: rfc",
+        "id: Q-G-0001",
+        "doc_type: question",
         "title: Open question",
         "status: resolved",
         "initiative: ini-1",
-        'refined_by: ["ADR-G-0006"]',
+        'refined_by: ["DEC-G-0006"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(docs, "adr-resolver.md"),
+      join(docs, "decision-resolver.md"),
       [
         "---",
-        "id: ADR-G-0006",
-        "doc_type: adr",
+        "id: DEC-G-0006",
+        "doc_type: decision",
         "title: Resolver",
         "status: accepted",
         "initiative: ini-1",
-        'resolves: ["RFC-G-0001"]',
+        'resolves: ["Q-G-0001"]',
         "---",
         "Body",
       ].join("\n"),
@@ -755,28 +757,28 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
 
   it("produces one edge per entry of a flat links array, typed `related`", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    const fromFlat = graph.edges.filter(e => e.source === "ADR-G-0001");
+    const fromFlat = graph.edges.filter(e => e.source === "DEC-G-0001");
     expect(fromFlat).toHaveLength(2);
-    expect(fromFlat).toContainEqual({ source: "ADR-G-0001", target: "ADR-G-0002", type: "related" });
+    expect(fromFlat).toContainEqual({ source: "DEC-G-0001", target: "DEC-G-0002", type: "related" });
     // The evidence target comes through as `related` too — the flat list is untyped.
-    expect(fromFlat).toContainEqual({ source: "ADR-G-0001", target: "EVID-G-0001", type: "related" });
+    expect(fromFlat).toContainEqual({ source: "DEC-G-0001", target: "EVID-G-0001", type: "related" });
   });
 
   it("emits no typed link edges at all — every links entry is `related`", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    expect(graph.edges).toContainEqual({ source: "ADR-G-0002", target: "ADR-G-0001", type: "related" });
+    expect(graph.edges).toContainEqual({ source: "DEC-G-0002", target: "DEC-G-0001", type: "related" });
     // The evidence target is `related` too; there is no `evidence` edge type any more.
-    expect(graph.edges).toContainEqual({ source: "ADR-G-0002", target: "EVID-G-0001", type: "related" });
+    expect(graph.edges).toContainEqual({ source: "DEC-G-0002", target: "EVID-G-0001", type: "related" });
     const retired = ["evidence", "depends_on", "resolved_by", "absorbs", "absorbed_by", "partially_superseded_by"];
     expect(graph.edges.filter(e => retired.includes(e.type))).toEqual([]);
   });
 
   it("synthesizes one supersedes edge per succeeded_by entry, successor -> predecessor", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    const edges = graph.edges.filter(e => e.type === "supersedes" && e.target === "ADR-G-0003");
+    const edges = graph.edges.filter(e => e.type === "supersedes" && e.target === "DEC-G-0003");
     expect(edges).toHaveLength(2);
-    expect(edges).toContainEqual({ source: "ADR-G-0004", target: "ADR-G-0003", type: "supersedes" });
-    expect(edges).toContainEqual({ source: "ADR-G-0005", target: "ADR-G-0003", type: "supersedes" });
+    expect(edges).toContainEqual({ source: "DEC-G-0004", target: "DEC-G-0003", type: "supersedes" });
+    expect(edges).toContainEqual({ source: "DEC-G-0005", target: "DEC-G-0003", type: "supersedes" });
   });
 
   it("both successors of a multi-entry succeeded_by are reachable by traversal", async () => {
@@ -785,24 +787,24 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
     writeFileSync(graphPath, JSON.stringify(graph));
     const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "descendants", {
       graphPath,
-      id: "ADR-G-0003",
+      id: "DEC-G-0003",
     });
     if (!("nodes" in r)) throw new Error("expected nodes result");
     const ids = r.nodes.map(n => n.id);
-    expect(ids).toContain("ADR-G-0004");
-    expect(ids).toContain("ADR-G-0005");
+    expect(ids).toContain("DEC-G-0004");
+    expect(ids).toContain("DEC-G-0005");
   });
 
   it("synthesizes resolves forward-side and refined_by pre-flipped", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    // resolves: the settling ADR points at what it settled — already oriented
+    // resolves: the settling decision points at what it settled — already oriented
     // "source builds on target".
-    expect(graph.edges).toContainEqual({ source: "ADR-G-0006", target: "RFC-G-0001", type: "resolves" });
-    // refined_by is AUTHORED loser-side on RFC-G-0001, but extractEdges emits it
+    expect(graph.edges).toContainEqual({ source: "DEC-G-0006", target: "Q-G-0001", type: "resolves" });
+    // refined_by is AUTHORED loser-side on Q-G-0001, but extractEdges emits it
     // pre-flipped: refiner -> refined. Nothing downstream reorients it, so this
     // direction is the whole contract.
-    expect(graph.edges).toContainEqual({ source: "ADR-G-0006", target: "RFC-G-0001", type: "refined_by" });
-    expect(graph.edges).not.toContainEqual({ source: "RFC-G-0001", target: "ADR-G-0006", type: "refined_by" });
+    expect(graph.edges).toContainEqual({ source: "DEC-G-0006", target: "Q-G-0001", type: "refined_by" });
+    expect(graph.edges).not.toContainEqual({ source: "Q-G-0001", target: "DEC-G-0006", type: "refined_by" });
   });
 
   it("traversal has the refiner building on the refined doc", async () => {
@@ -811,11 +813,11 @@ describe("buildGraphCore flat links and promoted top-level fields", () => {
     writeFileSync(graphPath, JSON.stringify(graph));
     const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
       graphPath,
-      id: "ADR-G-0006",
+      id: "DEC-G-0006",
       depth: 1,
     });
     if (!("nodes" in r)) throw new Error("expected nodes result");
-    expect(r.nodes.map(n => n.id)).toContain("RFC-G-0001");
+    expect(r.nodes.map(n => n.id)).toContain("Q-G-0001");
   });
 });
 
@@ -839,15 +841,21 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
     const doc = (file: string, lines: string[]) =>
       writeFileSync(join(docs, file), ["---", ...lines, "---", "Body"].join("\n"));
 
-    // A draft ADR gates the two in-progress docs that link to it.
-    doc("adr-gate.md", ["id: ADR-B-0001", "doc_type: adr", "title: Gate", "status: draft", "initiative: ini-1"]);
-    doc("rfc-blocked.md", [
-      "id: RFC-B-0001",
-      "doc_type: rfc",
+    // A draft decision gates the two in-progress docs that link to it.
+    doc("decision-gate.md", [
+      "id: DEC-B-0001",
+      "doc_type: decision",
+      "title: Gate",
+      "status: draft",
+      "initiative: ini-1",
+    ]);
+    doc("question-blocked.md", [
+      "id: Q-B-0001",
+      "doc_type: question",
       "title: Blocked",
       "status: draft",
       "initiative: ini-1",
-      'links: ["ADR-B-0001"]',
+      'links: ["DEC-B-0001"]',
     ]);
     // A report reaches its subject through related_sources, not links.
     doc("rpt.md", [
@@ -856,72 +864,78 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
       "title: Report",
       "status: open",
       "initiative: ini-1",
-      'related_sources: ["ADR-B-0001"]',
+      'related_sources: ["DEC-B-0001"]',
     ]);
 
-    // An accepted ADR gates nothing.
-    doc("adr-accepted.md", [
-      "id: ADR-B-0002",
-      "doc_type: adr",
+    // An accepted decision gates nothing.
+    doc("decision-accepted.md", [
+      "id: DEC-B-0002",
+      "doc_type: decision",
       "title: Settled",
       "status: accepted",
       "initiative: ini-1",
     ]);
-    doc("rfc-unblocked.md", [
-      "id: RFC-B-0002",
-      "doc_type: rfc",
+    doc("question-unblocked.md", [
+      "id: Q-B-0002",
+      "doc_type: question",
       "title: Unblocked",
       "status: draft",
       "initiative: ini-1",
-      'links: ["ADR-B-0002"]',
+      'links: ["DEC-B-0002"]',
     ]);
 
     // The link is authored on the GATING side: only the symmetric-`related`
     // branch of deriveBlockedEdges can find this one.
-    doc("adr-proposed.md", [
-      "id: ADR-B-0003",
-      "doc_type: adr",
+    doc("decision-proposed.md", [
+      "id: DEC-B-0003",
+      "doc_type: decision",
       "title: Proposed",
       "status: draft",
       "initiative: ini-1",
-      'links: ["RFC-B-0003"]',
+      'links: ["Q-B-0003"]',
     ]);
-    doc("rfc-reverse.md", ["id: RFC-B-0003", "doc_type: rfc", "title: Reverse", "status: draft", "initiative: ini-1"]);
+    doc("question-reverse.md", [
+      "id: Q-B-0003",
+      "doc_type: question",
+      "title: Reverse",
+      "status: draft",
+      "initiative: ini-1",
+    ]);
 
     // The retired `depends_on` field, written out longhand. Nothing reads it.
-    doc("rfc-legacy.md", [
-      "id: RFC-B-0004",
-      "doc_type: rfc",
+    doc("question-legacy.md", [
+      "id: Q-B-0004",
+      "doc_type: question",
       "title: Legacy depends_on",
       "status: draft",
       "initiative: ini-1",
-      'depends_on: ["ADR-B-0001"]',
+      'depends_on: ["DEC-B-0001"]',
     ]);
   });
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("derives one blocked_by edge per in-progress doc linked to a not-yet-accepted ADR", async () => {
+  it("derives one blocked_by edge per in-progress doc linked to a not-yet-accepted decision", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     const derived = graph.edges.filter(e => e.type === "blocked_by");
-    expect(derived).toContainEqual({ source: "RFC-B-0001", target: "ADR-B-0001", type: "blocked_by", derived: true });
-    expect(derived).toContainEqual({ source: "RPT-B-0001", target: "ADR-B-0001", type: "blocked_by", derived: true });
+    expect(derived).toContainEqual({ source: "Q-B-0001", target: "DEC-B-0001", type: "blocked_by", derived: true });
+    expect(derived).toContainEqual({ source: "RPT-B-0001", target: "DEC-B-0001", type: "blocked_by", derived: true });
     // Authored on the gating side — reached only because `related` is symmetric.
-    expect(derived).toContainEqual({ source: "RFC-B-0003", target: "ADR-B-0003", type: "blocked_by", derived: true });
+    expect(derived).toContainEqual({ source: "Q-B-0003", target: "DEC-B-0003", type: "blocked_by", derived: true });
     expect(derived).toHaveLength(3);
   });
 
-  it("does not gate on an accepted ADR", async () => {
+  it("does not gate on an accepted decision", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
-    expect(graph.edges.filter(e => e.type === "blocked_by" && e.target === "ADR-B-0002")).toEqual([]);
+    expect(graph.edges.filter(e => e.type === "blocked_by" && e.target === "DEC-B-0002")).toEqual([]);
   });
 
   it("emits no depends_on edge, and a document's depends_on field gates nothing", async () => {
     const graph = await buildGraphCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [docs] });
     // Narrowing DEP_EDGE_TYPES to {related} removed a type the builder cannot emit.
     expect(graph.edges.filter(e => e.type === "depends_on")).toEqual([]);
-    expect(graph.edges.filter(e => e.source === "RFC-B-0004")).toEqual([]);
-    expect(graph.edges.filter(e => e.type === "blocked_by" && e.source === "RFC-B-0004")).toEqual([]);
+    expect(graph.edges.filter(e => e.source === "Q-B-0004")).toEqual([]);
+    expect(graph.edges.filter(e => e.type === "blocked_by" && e.source === "Q-B-0004")).toEqual([]);
   });
 
   it("blocked and gating read the derived edges unchanged", async () => {
@@ -931,15 +945,15 @@ describe("buildGraphCore derives blocked_by from `related` edges", () => {
 
     const blocked = await graphCore(createEngine({ root: dir, config: presetConfig() }), "blocked", { graphPath });
     if (!("blocked" in blocked)) throw new Error("expected blocked result");
-    expect(blocked.blocked.map(b => b.id).sort()).toEqual(["RFC-B-0001", "RFC-B-0003", "RPT-B-0001"]);
-    expect(blocked.blocked.find(b => b.id === "RFC-B-0001")!.gated_by.map(g => g.id)).toEqual(["ADR-B-0001"]);
+    expect(blocked.blocked.map(b => b.id).sort()).toEqual(["Q-B-0001", "Q-B-0003", "RPT-B-0001"]);
+    expect(blocked.blocked.find(b => b.id === "Q-B-0001")!.gated_by.map(g => g.id)).toEqual(["DEC-B-0001"]);
 
     const gating = await graphCore(createEngine({ root: dir, config: presetConfig() }), "gating", { graphPath });
     if (!("gating" in gating)) throw new Error("expected gating result");
-    // ADR-B-0001 blocks the RFC and the report; ADR-B-0003 blocks one doc.
+    // DEC-B-0001 blocks the open question and the report; DEC-B-0003 blocks one doc.
     expect(gating.gating.map(g => [g.id, g.blocks_count])).toEqual([
-      ["ADR-B-0001", 2],
-      ["ADR-B-0003", 1],
+      ["DEC-B-0001", 2],
+      ["DEC-B-0003", 1],
     ]);
   });
 });
@@ -961,8 +975,8 @@ describe("graph.json schema version guard", () => {
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  // A v1-era file: RFC-V-0001 authored `refined_by: [ADR-V-0001]`, stored unflipped.
-  // Read verbatim by this engine that tuple asserts "the RFC builds on the ADR",
+  // A v1-era file: Q-V-0001 authored `refined_by: [DEC-V-0001]`, stored unflipped.
+  // Read verbatim by this engine that tuple asserts "the open question builds on the decision",
   // which is the exact inversion of what the author wrote.
   function legacyGraph(schemaVersion?: number): GraphFile {
     return {
@@ -975,10 +989,10 @@ describe("graph.json schema version guard", () => {
         source_hash: "x",
       },
       nodes: {
-        "RFC-V-0001": node("RFC-V-0001", { doc_type: "rfc", status: "resolved" }),
-        "ADR-V-0001": node("ADR-V-0001"),
+        "Q-V-0001": node("Q-V-0001", { doc_type: "question", status: "resolved" }),
+        "DEC-V-0001": node("DEC-V-0001"),
       },
-      edges: [{ source: "RFC-V-0001", target: "ADR-V-0001", type: "refined_by" }],
+      edges: [{ source: "Q-V-0001", target: "DEC-V-0001", type: "refined_by" }],
     };
   }
 
@@ -992,11 +1006,11 @@ describe("graph.json schema version guard", () => {
     const docs = join(dir, "docs");
     mkdirSync(docs, { recursive: true });
     writeFileSync(
-      join(docs, "adr.md"),
+      join(docs, "decision.md"),
       [
         "---",
-        "id: ADR-V-0100",
-        "doc_type: adr",
+        "id: DEC-V-0100",
+        "doc_type: decision",
         "title: One",
         "status: accepted",
         "initiative: ini-1",
@@ -1011,7 +1025,7 @@ describe("graph.json schema version guard", () => {
   it("refuses an unstamped (pre-versioning) graph.json instead of traversing it", async () => {
     const graphPath = write("legacy-unstamped.json", legacyGraph());
     await expect(
-      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "Q-V-0001" }),
     ).rejects.toThrow(/rebuild_graph required/);
     // Every reader path, not just traversal.
     await expect(
@@ -1025,14 +1039,14 @@ describe("graph.json schema version guard", () => {
   it("refuses a graph.json stamped with an older version", async () => {
     const graphPath = write("legacy-v1.json", legacyGraph(GRAPH_SCHEMA_VERSION - 1));
     await expect(
-      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "Q-V-0001" }),
     ).rejects.toThrow(new RegExp(`built at schema v${GRAPH_SCHEMA_VERSION - 1}`));
   });
 
   it("refuses a graph.json from a newer engine, with a different message", async () => {
     const graphPath = write("future.json", legacyGraph(GRAPH_SCHEMA_VERSION + 1));
     await expect(
-      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "RFC-V-0001" }),
+      graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", { graphPath, id: "Q-V-0001" }),
     ).rejects.toThrow(/newer than this engine/);
   });
 
@@ -1044,18 +1058,18 @@ describe("graph.json schema version guard", () => {
     const graphPath = write("mislabelled.json", legacyGraph(GRAPH_SCHEMA_VERSION));
     const r = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
       graphPath,
-      id: "RFC-V-0001",
+      id: "Q-V-0001",
     });
     if (!("nodes" in r)) throw new Error("expected nodes result");
-    expect(r.nodes.map(n => n.id)).toEqual(["ADR-V-0001"]);
+    expect(r.nodes.map(n => n.id)).toEqual(["DEC-V-0001"]);
     // Correct v2 storage is the opposite tuple, and yields the opposite answer.
     const fixed = write("restamped.json", {
       ...legacyGraph(GRAPH_SCHEMA_VERSION),
-      edges: [{ source: "ADR-V-0001", target: "RFC-V-0001", type: "refined_by" }],
+      edges: [{ source: "DEC-V-0001", target: "Q-V-0001", type: "refined_by" }],
     });
     const ok = await graphCore(createEngine({ root: dir, config: presetConfig() }), "ancestors", {
       graphPath: fixed,
-      id: "RFC-V-0001",
+      id: "Q-V-0001",
     });
     if (!("nodes" in ok)) throw new Error("expected nodes result");
     expect(ok.nodes.map(n => n.id)).toEqual([]);

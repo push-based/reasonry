@@ -1,10 +1,10 @@
 ---
-doc_type: adr
-id: ADR-VT-0004
+doc_type: decision
+id: DEC-VT-0004
 title: "Buy 10 Series C trams in 2027"
 summary: "The transit authority buys 10 Series C trams for delivery in 2027 to raise peak frequency on Lines 2 and 3. All 30 Series A trams stay in service."
 status: superseded
-succeeded_by: [ADR-VT-0005]
+succeeded_by: [DEC-VT-0005]
 initiative: "test-initiative"
 tags: ["topic/rolling-stock", "kind/decision"]
 owners: ["Network Planning"]
@@ -13,9 +13,9 @@ date: 2026-03-15
 links: [EVID-VT-0002]
 ---
 
-# ADR-VT-0004: Buy 10 Series C trams in 2027
+# DEC-VT-0004: Buy 10 Series C trams in 2027
 
-> **Superseded** by ADR-VT-0005.
+> **Superseded** by DEC-VT-0005.
 > The 10-tram order didn't fit the depot.
 
 ## Context
@@ -47,4 +47,4 @@ Rejected at the time: it adds no capacity.
 ## Links
 
 - **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)
-- **Successor:** [ADR-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](ADR-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)
+- **Successor:** [DEC-VT-0005: Buy 6 Series C trams and retire 4 Series A trams](DEC-VT-0005-buy-6-series-c-trams-and-retire-4-series-a-trams.md)

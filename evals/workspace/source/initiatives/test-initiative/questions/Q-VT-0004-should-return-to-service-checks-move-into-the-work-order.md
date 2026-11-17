@@ -1,6 +1,6 @@
 ---
-doc_type: rfc
-id: RFC-VT-0004
+doc_type: question
+id: Q-VT-0004
 title: "Should return-to-service checks move into the maintenance work order?"
 summary: "Return-to-service checks run as a separate step after the maintenance work order closes. This proposes folding them into the work order itself. Option B, a scheduled sweep decoupled from the work order, is adopted, since it keeps work-order turnaround flat while still catching drift within a day."
 status: open
@@ -9,10 +9,10 @@ tags: ["topic/depots", "kind/process"]
 owners: ["Depot Engineering"]
 reviewers: ["Operations Board"]
 date: 2026-09-21
-links: [ADR-VT-0009]
+links: [DEC-VT-0009]
 ---
 
-# RFC-VT-0004: Should return-to-service checks move into the maintenance work order?
+# Q-VT-0004: Should return-to-service checks move into the maintenance work order?
 
 ## Summary
 
@@ -38,7 +38,7 @@ in-flight work orders are handled.
 
 ## Non-Goals
 
-- Changing which checks run. ADR-VT-0009 fixes the set.
+- Changing which checks run. DEC-VT-0009 fixes the set.
 
 ## Proposal
 

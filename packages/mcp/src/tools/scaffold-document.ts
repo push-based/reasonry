@@ -7,12 +7,10 @@ export function scaffoldDocumentTool(engine: Engine): ToolDef {
   return defineTool({
     name: "scaffold_document",
     description:
-      "Create a new ADR, RFC, or evidence document with auto-incremented ID and template body. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
+      "Create a new decision, open question, or evidence document with auto-incremented ID and template body. Dry-run by default. Before you change the corpus, load the `corpus-maintenance` skill with `get_skill`.",
     annotations: { idempotentHint: true },
     schema: {
-      type: z
-        .string()
-        .describe("Document type to create: any type `get_config` lists except report (`evid` also means evidence)"),
+      type: z.string().describe("Document type to create: any type `get_config` lists except report"),
       name: z
         .string()
         .optional()

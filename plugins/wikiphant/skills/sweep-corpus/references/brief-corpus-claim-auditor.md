@@ -31,10 +31,10 @@ surface it and leave the call to the person.
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `superseded_evids` | one of the five | EVIDs that became `superseded` since the previous pass. Older claims might still state their figures |
-| `changed_evids` | one of the five | Binding EVIDs created or changed since the previous pass, or every binding EVID on a first pass. Older claims might contradict their figures |
-| `superseded_adrs` | one of the five | ADRs that became `superseded` since the previous pass. Other documents might still follow their rules |
-| `changed_adrs` | one of the five | Binding ADRs created or changed since the previous pass, or every binding ADR on a first pass. Other documents might still follow the rule they replaced |
+| `superseded_evidence` | one of the five | Evidence documents that became `superseded` since the previous pass. Older claims might still state their figures |
+| `changed_evidence` | one of the five | Binding evidence documents created or changed since the previous pass, or every binding evidence document on a first pass. Older claims might contradict their figures |
+| `superseded_decisions` | one of the five | Decisions that became `superseded` since the previous pass. Other documents might still follow their rules |
+| `changed_decisions` | one of the five | Binding decisions created or changed since the previous pass, or every binding decision on a first pass. Other documents might still follow the rule they replaced |
 | `topic` | one of the five | A named topic, with `claim_class`: `count`, `percentage`, `status`, `named_fact`, or `rule`. Add `expected_value` or `canonical_source` when the caller already holds one |
 | `initiative` | no | A slug. Default: all initiatives |
 
@@ -42,39 +42,40 @@ Return `notes: "missing input"` if all five are missing.
 
 ## Method
 
-1. **Read the statuses.** Call `get_config`. The names here are the preset's: EVID `active` and
-   `superseded`, ADR `accepted`, and so on. Use each status's `live` flag, not its name, to tell a
-   live document from a retired one.
-2. **Build the topics.** For a named `topic`, there is one. For each superseded EVID, read it and
-   each successor in `succeeded_by` with `read_document`. Every key figure the retired EVID states,
-   such as a count, a percentage, a threshold, or a named result, becomes one topic. An EVID retired
-   with no successor has no live owner for its figures: each figure is still a topic, with
-   `confidence: low` and the retirement reason in `notes`. For each changed EVID, read it: every key
-   figure it states becomes one topic, and step 3 checks whether that EVID owns the figure. For
-   each superseded or changed ADR, read it: each rule its Decision sets becomes one topic with
-   `claim_class: rule`, such as a fare model, a limit, or who decides. Name the rule's subject,
-   such as "the fare model", so that step 4 finds the documents that state a different rule.
+1. **Read the statuses.** Call `get_config`. The names here are the preset's: evidence document
+   `active` and `superseded`, decision `accepted`, and so on. Use each status's `live` flag, not its
+   name, to tell a live document from a retired one.
+2. **Build the topics.** For a named `topic`, there is one. For each superseded evidence document,
+   read it and each successor in `succeeded_by` with `read_document`. Every key figure the retired
+   evidence document states, such as a count, a percentage, a threshold, or a named result, becomes
+   one topic. An evidence document retired with no successor has no live owner for its figures: each
+   figure is still a topic, with `confidence: low` and the retirement reason in `notes`. For each
+   changed evidence document, read it: every key figure it states becomes one topic, and step 3
+   checks whether that evidence document owns the figure. For each superseded or changed decision,
+   read it: each rule its Decision sets becomes one topic with `claim_class: rule`, such as a fare
+   model, a limit, or who decides. Name the rule's subject, such as "the fare model", so that step 4
+   finds the documents that state a different rule.
 3. **Resolve the ground truth** for each topic:
    - `status`: the named document's frontmatter `status`, read with `read_document`. That field
      overrides any prose anywhere.
-   - `rule`: the latest binding ADR by `date` that decides the subject, or a binding EVID that
-     shows the rule no longer holds. Walk `succeeded_by` to the live tip. A later binding ADR
-     overrides an earlier one on the same subject even when no `succeeded_by` records it: report
-     the earlier ADR's assertion as `stale`, and name the missing supersession in `notes`.
-   - Anything else: the owner is the binding EVID or ADR that establishes the figure, the latest by
-     `date` when several do. A document binds when it's `live` and isn't an ADR or an RFC in its
-     type's first status
+   - `rule`: the latest binding decision by `date` that decides the subject, or a binding evidence
+     document that shows the rule no longer holds. Walk `succeeded_by` to the live tip. A later
+     binding decision overrides an earlier one on the same subject even when no `succeeded_by`
+     records it: report the earlier decision's assertion as `stale`, and name the missing
+     supersession in `notes`.
+   - Anything else: the owner is the binding evidence document or decision that establishes the
+     figure, the latest by `date` when several do. A document binds when it's `live` and isn't a
+     decision or an open question in its type's first status
      ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)). Find it with `search`
      on the topic and `list_documents` filtered by `doc_type` and the live statuses. Walk
-     `succeeded_by` one hop at a time to the live tip. If a document has several
-     successors, the figure might have been split across them, so check each one. Record the owner
-     and the basis. Two live documents that claim the figure with different values are a finding in
-     their own right: return both with `confidence: low`.
+     `succeeded_by` one hop at a time to the live tip. If a document has several successors, the
+     figure might have been split across them, so check each one. Record the owner and the basis.
+     Two live documents that claim the figure with different values are a finding in their own
+     right: return both with `confidence: low`.
 4. **Find every assertion.**
    - `source/`: `search` on the topic, then `read_document` on each hit. For a rule, search the
-     subject's terms and the replaced ADR's ID: a document that cites the old ADR for its rule is
-     the likeliest drift. Note its status and its
-     `Last changed` date.
+     subject's terms and the replaced decision's ID: a document that cites the old decision for its
+     rule is the likeliest drift. Note its status and its `Last changed` date.
    - `output/`: the index doesn't cover it, so search with your file tools. For a number, search the
      digits and the spelled-out form. For a status, search the document ID with the status word
      near it.
@@ -91,11 +92,11 @@ Return `notes: "missing input"` if all five are missing.
 Return one block per topic. Quote and locate every assertion so the person can check it and fix it.
 
 ```yaml
-trigger: [superseded_evids | changed_evids | superseded_adrs | changed_adrs | topic]
+trigger: [superseded_evidence | changed_evidence | superseded_decisions | changed_decisions | topic]
 topics:
   - claim_class: count | percentage | status | named_fact | rule
     subject: <the topic>
-    from_doc: <superseded or changed EVID or ADR ID> | null
+    from_doc: <superseded or changed evidence document or decision ID> | null
     resolved_via:
       tools: [<the calls you made>]
       output_paths_searched: [<paths or patterns under output/>]
@@ -103,7 +104,7 @@ topics:
     ground_truth:
       value: <the authoritative value, or the frontmatter status>
       source_id: <owner ID> | null
-      basis: <"frontmatter status" | "latest binding EVID owning the figure" | "latest binding ADR deciding the subject" | ...>
+      basis: <"frontmatter status" | "latest binding evidence document owning the figure" | "latest binding decision deciding the subject" | ...>
       confidence: high | medium | low     # low: owner ambiguous or missing
       owner_candidates: [<ID>]            # only when confidence is low
     assertions:

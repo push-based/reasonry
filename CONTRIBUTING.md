@@ -94,7 +94,7 @@ rather than reading files yourself:
 | Server instructions | Asked what the `wikiphant-keeper` server's instructions say, the agent quotes them. If it can't, the harness drops server instructions: record that. |
 | Corpus rules | Asked how to change a document, the agent calls `get_skill` with `corpus-maintenance`, prompted by the server instructions or by the descriptions of tools such as `upsert_document`. |
 | Workspace rules | Asked for the workspace's writing rules, the agent quotes the "When you write" section of `AGENTS.md`. Gemini CLI reads `AGENTS.md` only when `context.fileName` lists it, and VS Code Copilot only with `chat.useAgentsMdFile` turned on. |
-| A skill run | `sweep-corpus` with only step 1, open decisions, reports the open RFCs of `test-initiative`. |
+| A skill run | `sweep-corpus` with only step 1, open decisions, reports the open questions of `test-initiative`. |
 
 Record the result with the harness version and the date in the pull request that changed the
 installer. A failed item is a bug in the installer or a gap in the harness: name which.
@@ -150,7 +150,7 @@ there. These files in `evals/workspace/` wire it together:
 | --- | --- | --- |
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @wikiphant/cli@3 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
+| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @wikiphant/cli@4 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
 | `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
@@ -268,7 +268,7 @@ environment. The **Publish** workflow needs no npm token: each package on npm na
 [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 Consumers pick up a release with their own tools. The plugin starts the engine as
-`@wikiphant/cli@3`, so an engine release within that major version needs no plugin release. Claude
+`@wikiphant/cli@4`, so an engine release within that major version needs no plugin release. Claude
 Code keeps a cached copy of each installed plugin version and replaces the copy only when the
 version changes. To pick up a plugin release in Claude Code, run
 `claude plugin marketplace update wikiphant`, and then run `claude plugin update wikiphant@wikiphant`. In

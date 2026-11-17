@@ -30,7 +30,7 @@ describe("skill registry", () => {
 describe("skill bodies", () => {
   it("list the workspace's own statuses, and only those", () => {
     const config = presetConfig();
-    config.types.adr.statuses = [
+    config.types.decision.statuses = [
       { name: "proposal", live: true },
       { name: "adopted", live: true },
       { name: "dropped", live: false },
@@ -40,9 +40,9 @@ describe("skill bodies", () => {
       expect(body, skill.name).not.toMatch(/`(draft|accepted)`/);
     }
     const nav = getSkillByName("corpus-navigation")!.body(config);
-    expect(nav).toContain("| `adr` | `adopted` | yes | Current. Act on it. |");
-    expect(nav).toContain("| `adr` | `dropped` | no |");
-    expect(nav).toContain("| `adr` | `proposal` | yes | A proposed answer, not yet binding.");
+    expect(nav).toContain("| `decision` | `adopted` | yes | Current. Act on it. |");
+    expect(nav).toContain("| `decision` | `dropped` | no |");
+    expect(nav).toContain("| `decision` | `proposal` | yes | A proposed answer, not yet binding.");
   });
 
   it("give a report's ID without an initiative prefix, as report_issue creates it", () => {
@@ -50,7 +50,7 @@ describe("skill bodies", () => {
     expect(nav).toContain(
       "| `report` | An agent-filed issue about source documents | `RPT-NNNN`, such as `RPT-0001` |",
     );
-    expect(nav).toContain("`ADR-<PREFIX>-NNNN`, such as `ADR-VT-0001`");
+    expect(nav).toContain("`DEC-<PREFIX>-NNNN`, such as `DEC-VT-0001`");
     expect(nav).not.toContain("RPT-<PREFIX>");
   });
 

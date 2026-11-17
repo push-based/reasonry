@@ -37,9 +37,9 @@ function mermaidShape(id: string, title: string, docType: string): string {
   const label = `${id}\\n${title}`;
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "_");
   switch (docType) {
-    case "adr":
+    case "decision":
       return `  ${safeId}["${label}"]`;
-    case "rfc":
+    case "question":
       return `  ${safeId}("${label}")`;
     case "evidence":
       return `  ${safeId}(["${label}"])`;
@@ -56,9 +56,9 @@ function mermaidShape(id: string, title: string, docType: string): string {
 
 function dotShape(docType: string): string {
   switch (docType) {
-    case "adr":
+    case "decision":
       return "box";
-    case "rfc":
+    case "question":
       return "ellipse";
     case "evidence":
       return "oval";

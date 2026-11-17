@@ -9,7 +9,7 @@ tags: ["topic/network", "kind/evidence"]
 owners: ["Network Planning"]
 reviewers: ["Operations Board"]
 date: 2026-05-02
-links: [RFC-VT-0001]
+links: [Q-VT-0001]
 ---
 
 # EVID-VT-0005: Line 3 weekday boardings, Q1 2026
@@ -17,7 +17,7 @@ links: [RFC-VT-0001]
 ## What This Evidence Is
 
 Average weekday boardings on Line 3 from January 1 to March 31, 2026, prepared for the extension
-question in RFC-VT-0001.
+question in Q-VT-0001.
 
 ## Result
 
@@ -29,4 +29,4 @@ Stop validator records, averaged over 63 weekdays.
 
 ## Links
 
-- **Question:** [RFC-VT-0001: Which line should extend first?](../proposals/RFC-VT-0001-which-line-should-extend-first.md)
+- **Question:** [Q-VT-0001: Which line should extend first?](../questions/Q-VT-0001-which-line-should-extend-first.md)

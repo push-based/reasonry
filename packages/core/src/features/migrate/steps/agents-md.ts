@@ -18,6 +18,8 @@ const SHIPPED = new Set([
   "6ecb96bcb666f5d2fd883aab67fb001205bdc8f0081a315891f7481315567cea", // kb-template, before version 1
   "dd1a428d37ef988e7976dcdf17a0aa2c6b1fc2ea08e60d556d09079d84c62261", // kb-template, last version
   "62c84797e13e48874ad750a2af495add99ae56c9f8468c73410f2bf8bc248a6b", // preset, configuration version 1
+  "f893adc2d7669851dcbdc1b890b69946889749041b0a673991739c7622ebc27a", // preset, first version
+  "e6a73a9a19bb6bbc9c61042bc481dce85534c04ed559fc10078ae7c62d209c4b", // preset, last version before engine version 4
 ]);
 
 export const agentsMd: MigrationStep = {

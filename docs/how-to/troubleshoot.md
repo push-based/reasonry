@@ -16,7 +16,7 @@ see the reason, open a terminal in the folder where you start the tool, and run 
 prints the configuration, or the error that stops the server:
 
 ```bash
-npx -y @wikiphant/cli@3 compile
+npx -y @wikiphant/cli@4 compile
 ```
 
 Find your error among these:
@@ -29,7 +29,7 @@ Find your error among these:
   ```
 
   Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
-  the folder isn't a knowledge base yet, run `npx -y @wikiphant/cli@3 init`.
+  the folder isn't a knowledge base yet, run `npx -y @wikiphant/cli@4 init`.
 
 - **An earlier configuration version.** The knowledge base was created for an earlier engine:
 
@@ -38,7 +38,7 @@ Find your error among these:
   ```
 
   Migrate the knowledge base: see
-  [Migrate a knowledge base to Wikiphant engine 3](migrate-a-knowledge-base.md).
+  [Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md).
 
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
@@ -118,15 +118,15 @@ The check counts these warnings in its `xrefs` line, and doesn't list them:
 To list the warnings, validate that area:
 
 ```bash
-npx -y @wikiphant/cli@3 validate --target=xrefs
+npx -y @wikiphant/cli@4 validate --target=xrefs
 ```
 
 The report names each page and the reason. The following lines come from a report on a test
 knowledge base. The excerpt is shortened:
 
 ```text
-- **wiki/rules/fares.md**: ⚠️ ADR-VT-0002 changed after this page was generated (2026-11-16T14:40:07.000Z) — refresh the page
-- **wiki/rules/fares.md**: ⚠️ sources cites superseded ADR-VT-0004 (superseded by ADR-VT-0005) — refresh or re-source this wiki page
+- **wiki/rules/fares.md**: ⚠️ DEC-VT-0002 changed after this page was generated (2026-11-16T14:40:07.000Z) — refresh the page
+- **wiki/rules/fares.md**: ⚠️ sources cites superseded DEC-VT-0004 (superseded by DEC-VT-0005) — refresh or re-source this wiki page
 ```
 
 The first line means that a source changed after the agent wrote the page. The second line means

@@ -51,8 +51,8 @@ the `wikiphant-skills` command copies the skills into the knowledge base's folde
 
 ## Make the engine available
 
-The plugin starts the engine with `npx -y @wikiphant/cli@3 serve` in the knowledge base's folder.
-If the folder already has an engine of major version 3, npx runs that engine. If the folder has
+The plugin starts the engine with `npx -y @wikiphant/cli@4 serve` in the knowledge base's folder.
+If the folder already has an engine of major version 4, npx runs that engine. If the folder has
 none, npx fetches the package from npm.
 
 Before the first release of `@wikiphant/cli` on npm, npx can't fetch the engine, and the command
@@ -100,10 +100,10 @@ steps 3 to 6 in each knowledge base.
 Check the engine first, and then the connection from your AI coding tool:
 
 1. In the knowledge base's folder, print the engine's version. The command prints a version that
-   starts with `3`, such as `3.0.0`:
+   starts with `4`, such as `4.0.0`:
 
    ```bash
-   npx -y @wikiphant/cli@3 --version
+   npx -y @wikiphant/cli@4 --version
    ```
 
 2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which
@@ -142,7 +142,7 @@ git pull && pnpm install
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
 by its major version. A major version can also change the configuration that the engine reads, so
 run the migration afterward: see
-[Migrate a knowledge base to Wikiphant engine 3](migrate-a-knowledge-base.md). The same steps apply to
+[Migrate a knowledge base to Wikiphant engine 4](migrate-a-knowledge-base.md). The same steps apply to
 every later major version.
 
 ## Remove Wikiphant

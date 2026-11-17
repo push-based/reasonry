@@ -5,7 +5,7 @@ hand to subagents. Claude Code installs Wikiphant as a plugin, and the plugin st
 itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, and Kiro install it with the `wikiphant`
 command, which copies the skills and registers the server in each harness's own file.
 
-The plugin works with Wikiphant engine major version 3. The plugin starts the server with
+The plugin works with Wikiphant engine major version 4. The plugin starts the server with
 `npx -y @wikiphant/cli@3 serve`, and npx prefers a matching engine the project already installed.
 
 ## Install for Claude Code

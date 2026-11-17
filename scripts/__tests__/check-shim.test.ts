@@ -16,9 +16,9 @@ let ws: TempWorkspace;
 beforeAll(() => {
   ws = new TempWorkspace();
   ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
-  ws.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-    doc_type: "adr",
-    id: "ADR-PROJ-0001",
+  ws.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+    doc_type: "decision",
+    id: "DEC-PROJ-0001",
     title: "Alpha",
     status: "accepted",
     initiative: "my-initiative",
@@ -38,9 +38,9 @@ describe("scripts/check.ts shim", () => {
     expect(r.stdout).toContain("PASSED — 0 error(s), 0 warning(s)");
     expect(r.status).toBe(0);
 
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Bad",
       status: "nope",
       initiative: "my-initiative",

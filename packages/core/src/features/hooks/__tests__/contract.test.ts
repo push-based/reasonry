@@ -67,7 +67,7 @@ describe("runValidateHook", () => {
   });
 
   it("hands the hook a frozen clone, so a mutation never reaches the engine", () => {
-    const fm = { doc_type: "evidence", links: ["ADR-X-0001"], nested: { when: new Date("2026-01-01") } };
+    const fm = { doc_type: "evidence", links: ["DEC-X-0001"], nested: { when: new Date("2026-01-01") } };
     const r = runValidateHook(
       seen => {
         expect(Object.isFrozen(seen)).toBe(true);
@@ -82,7 +82,7 @@ describe("runValidateHook", () => {
       ctx,
     );
     expect(r.errors).toEqual([]);
-    expect(fm.links).toEqual(["ADR-X-0001"]);
+    expect(fm.links).toEqual(["DEC-X-0001"]);
   });
 });
 
@@ -116,23 +116,27 @@ describe("runParseHook", () => {
 
 describe("module shape and helpers", () => {
   it("accepts functions and safeParse objects, rejects everything else with the key named", () => {
-    const mod = assertHookModuleShape({ evidence: { validate: z.object({}), parse: () => ({}) }, adr: {} });
-    expect(Object.keys(mod)).toEqual(["evidence", "adr"]);
+    const mod = assertHookModuleShape({ evidence: { validate: z.object({}), parse: () => ({}) }, decision: {} });
+    expect(Object.keys(mod)).toEqual(["evidence", "decision"]);
     expect(() => assertHookModuleShape(42)).toThrow("default export must be an object keyed by doc_type, got number");
     expect(() => assertHookModuleShape([])).toThrow("got an array");
-    expect(() => assertHookModuleShape({ adr: 1 })).toThrow('entry "adr" must be an object');
-    expect(() => assertHookModuleShape({ adr: { validate: "x" } })).toThrow(
-      'entry "adr".validate must be a function or an object with safeParse',
+    expect(() => assertHookModuleShape({ decision: 1 })).toThrow('entry "decision" must be an object');
+    expect(() => assertHookModuleShape({ decision: { validate: "x" } })).toThrow(
+      'entry "decision".validate must be a function or an object with safeParse',
     );
-    expect(() => assertHookModuleShape({ adr: { parse: {} } })).toThrow('entry "adr".parse must be a function');
-    expect(() => assertHookModuleShape({ adr: { format: "x" } })).toThrow('entry "adr".format must be a function');
-    expect(Object.keys(assertHookModuleShape({ adr: { format: () => "" } }).adr)).toEqual(["format"]);
+    expect(() => assertHookModuleShape({ decision: { parse: {} } })).toThrow(
+      'entry "decision".parse must be a function',
+    );
+    expect(() => assertHookModuleShape({ decision: { format: "x" } })).toThrow(
+      'entry "decision".format must be a function',
+    );
+    expect(Object.keys(assertHookModuleShape({ decision: { format: () => "" } }).decision)).toEqual(["format"]);
   });
 
   it("runFormatHook returns the rendered string and names the hook on a throw or a non-string", () => {
     const ctx: HookContext = {
-      docType: "adr",
-      id: "ADR-X-0001",
+      docType: "decision",
+      id: "DEC-X-0001",
       path: "p",
       initiative: "x",
       workspaceRoot: "/w",
@@ -148,9 +152,9 @@ describe("module shape and helpers", () => {
         {},
         ctx,
       ),
-    ).toThrow("hook format (adr) threw: Error: boom");
+    ).toThrow("hook format (decision) threw: Error: boom");
     expect(() => runFormatHook((() => 42) as never, {}, {}, ctx)).toThrow(
-      "hook format (adr): returned number instead of a string",
+      "hook format (decision): returned number instead of a string",
     );
     // Input is frozen: a hook cannot change the data it renders.
     expect(() =>
@@ -176,16 +180,19 @@ describe("module shape and helpers", () => {
           state: "loaded",
           diagnostics: [],
           warnings: [],
-          hooks: { adr: { parse: () => ({}) } },
+          hooks: { decision: { parse: () => ({}) } },
         },
       ],
-      ["b", { slug: "b", modulePath: null, state: "broken", diagnostics: ["nope"], warnings: [], hooks: { adr: {} } }],
+      [
+        "b",
+        { slug: "b", modulePath: null, state: "broken", diagnostics: ["nope"], warnings: [], hooks: { decision: {} } },
+      ],
     ]);
-    expect(hooksFor(registry, "x", "adr")).not.toBeNull();
-    expect(hooksFor(registry, "x", "rfc")).toBeNull();
-    expect(hooksFor(registry, "b", "adr")).toBeNull();
-    expect(hooksFor(registry, undefined, "adr")).toBeNull();
-    expect(hooksFor(undefined, "x", "adr")).toBeNull();
+    expect(hooksFor(registry, "x", "decision")).not.toBeNull();
+    expect(hooksFor(registry, "x", "question")).toBeNull();
+    expect(hooksFor(registry, "b", "decision")).toBeNull();
+    expect(hooksFor(registry, undefined, "decision")).toBeNull();
+    expect(hooksFor(undefined, "x", "decision")).toBeNull();
   });
 
   it("sortKeysDeep and frozenClone", () => {

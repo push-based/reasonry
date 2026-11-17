@@ -67,26 +67,26 @@ A type block names a type's label, ID form (`numbered`, `named`, or `fixed`), fo
 and section template. Each status carries a `live` flag. The first status is the one a new document
 starts in.
 
-The engine knows four roles: `adr` (a decision), `rfc` (an open question), `evidence` (the basis
-for a decision), and `report` (a signal about a defect). The role names are fixed and every
+The engine knows four roles: `decision` (a decision), `question` (an open question), `evidence` (the
+basis for a decision), and `report` (a signal about a defect). The role names are fixed and every
 workspace has them; a workspace can add types of its own, such as `charter`, `context`, and `plan`
 in the preset. Status names are the workspace's, with two exceptions the engine acts on:
 
-- `superseded` is required for `adr` and `evidence`. A superseded document names a successor in
+- `superseded` is required for `decision` and `evidence`. A superseded document names a successor in
   `succeeded_by`, or carries a banner with the reason when nothing replaces it, and it counts as
   stale in search and in links.
 - `resolved` is required for `report`. A resolved report carries a `resolution` block.
 
 The preset's sets follow one rule: the product of the knowledge base is an accepted decision, and
-every other document serves one. An ADR is `draft`, `accepted`, `rejected`, or `superseded`; an ADR
-that waits on a condition stays `accepted` with the condition in its body. An RFC is `open`,
-`resolved`, or `rejected`; a question with a proposed answer is an ADR in `draft`. Evidence,
-charters, context, and plans are `active` or `superseded`. A report is `open` or `resolved`, and
-declining a report is `resolved` with `action: no-action-needed`.
+every other document serves one. A decision is `draft`, `accepted`, `rejected`, or `superseded`; a
+decision that waits on a condition stays `accepted` with the condition in its body. An open question
+is `open`, `resolved`, or `rejected`; a question with a proposed answer is a decision in `draft`.
+Evidence, charters, context, and plans are `active` or `superseded`. A report is `open` or
+`resolved`, and declining a report is `resolved` with `action: no-action-needed`.
 
-Wikiphant reads statuses from `get_config` and names only the two fixed ones. A document is
-*provisional* when it's an ADR or an RFC in its type's first status; any other `live` document
-binds.
+The skills read statuses from `get_config` and name only the two fixed ones. A document is
+*provisional* when it's a decision or an open question in its type's first status; any other `live`
+document binds.
 
 ### Documents
 
@@ -95,7 +95,7 @@ status lives only in the frontmatter, `transition_status` never moves a file, an
 inside a type folder is an error. Files at an initiative's root, raw material in `source/raw/` and
 `<initiative>/raw/`, and anything outside type folders aren't documents.
 
-Numbered IDs are global, such as `ADR-VT-0001`. Named and fixed IDs, such as `CHARTER` and
+Numbered IDs are global, such as `DEC-VT-0001`. Named and fixed IDs, such as `CHARTER` and
 `PLAN-ROADMAP`, are per initiative: the store, the graph, and `validate` namespace them as
 `<initiative>/<id>`.
 
@@ -106,7 +106,7 @@ renames they make, so a migration commit doesn't make every document look new. `
 filters on both: `date_since` on the `date` field, `changed_since` on the last commit, counting
 uncommitted changes too.
 
-An ADR in force that waits on an outside condition, such as a ruling or a purchase, names it in
+A decision in force that waits on an outside condition, such as a ruling or a purchase, names it in
 `waits_on`, so `list_documents` with `waiting: true` lists what a sweep has to check.
 
 Git is the history. There is no changelog per initiative, no call log, and no README per folder:
@@ -123,8 +123,8 @@ and creates an empty `AGENTS.md`.
 server builds a short stanza from it for a consumer's own `AGENTS.md`: the consumer's agent records
 the stanza and calls `get_skill('corpus-navigation')` before it relies on the knowledge base.
 
-A deliverable in `output/` can cite any document, a draft ADR, a plan, or a report included. The
-preset's rule "Cite what you build on" asks for the source's `(<doc_type>, <status>)` instead of
+A deliverable in `output/` can cite any document, a draft decision, a plan, or a report included.
+The preset's rule "Cite what you build on" asks for the source's `(<doc_type>, <status>)` instead of
 banning a source, so a reviewer sees the trust level. The removed `author-output-document` skill
 banned those sources; the looser rule was kept on November 4, 2026.
 
@@ -171,7 +171,7 @@ harnesses drop server instructions.
 
 `query_graph` with `command: clusters` and the filters `type`, `without_type`, and
 `without_status` finds documents of one type that converge with no governing document of another,
-such as evidence with no `live` ADR. `wikiphant viz` opens the graph and a status board in a
+such as evidence with no `live` decision. `wikiphant viz` opens the graph and a status board in a
 browser.
 
 ### Versions and migration
@@ -198,7 +198,7 @@ are recognized by sha256, so the migration replaces them without asking.
 ### Delivery
 
 Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with
-`npx -y @wikiphant/cli@3 serve`; npx prefers an engine of that major version the project already
+`npx -y @wikiphant/cli@4 serve`; npx prefers an engine of that major version the project already
 installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor, Gemini CLI,
 OpenCode, and Kiro: it copies the skills and registers the server in each harness's own file, and
 starts a workspace with `wikiphant init` in an empty folder. `ENGINE_MAJOR` in
@@ -215,8 +215,8 @@ The six skills cover the life of a knowledge base:
 
 | Skill | Work |
 | --- | --- |
-| `maintain-source` | Intake of raw material, writing ADRs, RFCs, and evidence, status changes through the challenge gate, and removing a mistaken document |
-| `research-topic` | Read-only research on a topic, an interview over its open axes, then draft ADRs through `maintain-source` |
+| `maintain-source` | Intake of raw material, writing decisions, open questions, and evidence, status changes through the challenge gate, and removing a mistaken document |
+| `research-topic` | Read-only research on a topic, an interview over its open axes, then draft decisions through `maintain-source` |
 | `sweep-corpus` | The regular pass: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates |
 | `maintain-knowledge` | Generate, refresh, and remove wiki pages, and export an OKF bundle |
 | `bootstrap-initiative` | An interview, one approval, and `scaffold_initiative` |
@@ -237,21 +237,21 @@ section rather than restating it.
 
 The cycle produces accepted decisions:
 
-- **An ADR can come from evidence.** When evidence converges on one approach with no binding
-  decision, the agent writes an ADR in `draft` that cites it. Intake looks for this in the topics
-  of new material; the regular pass looks across the corpus.
-- **The challenge gate is an interview.** Before an ADR binds, mechanical lists (reversals,
+- **A decision can come from evidence.** When evidence converges on one approach with no binding
+  decision, the agent writes a decision in `draft` that cites it. Intake looks for this in the
+  topics of new material; the regular pass looks across the corpus.
+- **The challenge gate is an interview.** Before a decision binds, mechanical lists (reversals,
   evidence currency, open threads) and two readers (contradictions with binding decisions, and the
-  ADR's self-consistency) produce findings. The person answers each one, then accepts or rejects
-  the ADR, and the outcome goes into the ADR's `## Challenge` section. The self-consistency reader
-  runs only here.
+  decision's self-consistency) produce findings. The person answers each one, then accepts or
+  rejects the decision, and the outcome goes into the decision's `## Challenge` section. The
+  self-consistency reader runs only here.
 - **One conversation order.** `maintain-source/references/conversation.md` is the order for every
   skill: one question at a time for anything that changes a status or makes a document binding,
   and one batch with lines to strike for the rest.
 - **Search and apply are separate.** `sweep-corpus` finds and proposes; `maintain-source` and
   `maintain-knowledge` apply what the person approves. Triage has four outcomes per type: `resolve`,
-  `record`, `reject`, or `keep` for an RFC, and `accept`, `accept after`, `reject`, or `keep` for an
-  ADR.
+  `record`, `reject`, or `keep` for an open question, and `accept`, `accept after`, `reject`, or
+  `keep` for an decision.
 - **Drift is audited from changed evidence.** The claim auditor checks the key figures of evidence
   that became `superseded`, or was created or changed, since the previous pass; a first pass takes
   all binding evidence.

@@ -25,10 +25,10 @@ describe("TempWorkspace helper (smoke)", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-first.md",
+      "my-initiative/decisions/DEC-PROJ-0001-first.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "First",
         status: "accepted",
         initiative: "my-initiative",
@@ -38,9 +38,9 @@ describe("TempWorkspace helper (smoke)", () => {
       "# Body",
     );
     const all = await getAllDocuments(ws.engine, true);
-    // ADRs are per-initiative → stored id is namespaced (my-initiative/ADR-PROJ-0001).
-    expect(all.some(d => d.id.endsWith("ADR-PROJ-0001"))).toBe(true);
-    const found = await getDocumentById(ws.engine, "ADR-PROJ-0001");
+    // Decisions are per-initiative → stored id is namespaced (my-initiative/DEC-PROJ-0001).
+    expect(all.some(d => d.id.endsWith("DEC-PROJ-0001"))).toBe(true);
+    const found = await getDocumentById(ws.engine, "DEC-PROJ-0001");
     expect(found?.title).toBe("First");
   });
 });

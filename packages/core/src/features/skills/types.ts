@@ -2,7 +2,7 @@
  * Skill definitions baked into the MCP server.
  *
  * Skills are procedural reasoning guides for agents working with the documentation
- * knowledge base. They are NOT domain facts (those live in ADRs/RFCs/EVIDs) and NOT
+ * knowledge base. They are NOT domain facts (those live in decisions/open questions/evidence documents) and NOT
  * synthesized knowledge (that lives in the wiki). A skill tells an agent how to navigate
  * the corpus, how far to trust what it finds, how to report issues, and how to change the
  * corpus. The types, ID rules, and statuses in a body come from the workspace

@@ -1,6 +1,6 @@
 # Working in this knowledge base
 
-A Wikiphant workspace. Decisions (ADR), questions (RFC), and evidence (EVID) live under
+A Wikiphant workspace. Decisions, open questions, and evidence live under
 `source/`, grouped into initiatives. A generated wiki summarizes them, and `output/` holds
 deliverables written on top. People supply the raw material, and you write the documents.
 
@@ -42,12 +42,12 @@ phrasing, give what was observed and when instead.
 was known and when — `(observed: <where> @ <date>)`, `(reported: <who>, <date>)`,
 `(inferred: <from what>)`, or `(assumed)`. A future reader needs to know what to re-check.
 
-**Cite what you build on.** Anything written into `output/` traces each non-obvious claim to the section
-it came from, as `_Source: <ID> §<Section>_`. Where the source is not an accepted ADR, add its
-`(<doc_type>, <status>)` so a reviewer sees the trust level without opening it. Accepted ADRs and
-evidence ground claims; an RFC establishes only that a question is open, never what is true; the wiki
-routes to sources and never grounds a claim by itself. Where evidence and an accepted ADR conflict, the
-ADR wins.
+**Cite what you build on.** Anything written into `output/` traces each non-obvious claim to the
+section it came from, as `_Source: <ID> §<Section>_`. Where the source is not an accepted decision,
+add its `(<doc_type>, <status>)` so a reviewer sees the trust level without opening it. Accepted
+decisions and evidence ground claims; an open question establishes only that a matter is unsettled,
+never what is true; the wiki routes to sources and never grounds a claim by itself. Where evidence
+and an accepted decision conflict, the decision wins.
 
 ## Local rules
 

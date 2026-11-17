@@ -15,7 +15,7 @@ import { bodyLinkFiles } from "../validate/xrefs.js";
 // the engine, dropped when a manifest changes). A fresh non-global-state copy is built
 // at the start of each core call so the /g flag's lastIndex never leaks between calls.
 function buildInlineIdRegex(engine: Engine): RegExp {
-  return new RegExp(engine.idPatterns().anyAdr.source, "g");
+  return new RegExp(engine.idPatterns().anyRoleId.source, "g");
 }
 
 export interface Ref {
@@ -148,7 +148,7 @@ function extractRefs(
     if (!targetId) continue;
     const i = bodyLines.findIndex(l => l.includes(`(${target}`) || l.includes(`]: ${target}`));
     const lineNum = i >= 0 ? fmLineCount + i + 1 : undefined;
-    // A link whose text is the ID itself, such as [ADR-X-0001](ADR-X-0001-y.md), is one reference.
+    // A link whose text is the ID itself, such as [DEC-X-0001](DEC-X-0001-y.md), is one reference.
     if (refs.some(r => r.refType === "inline" && r.targetId === targetId && r.lineNum === lineNum)) continue;
     refs.push({ refType: "inline", targetId, lineNum, context: (i >= 0 ? bodyLines[i].trim() : target).slice(0, 120) });
   }

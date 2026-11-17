@@ -40,7 +40,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
 4. Create the knowledge base:
 
    ```bash
-   npx -y @wikiphant/cli@3 init
+   npx -y @wikiphant/cli@4 init
    ```
 
    The command lists the files that it wrote:
@@ -88,7 +88,7 @@ own list of tags.
 2. Answer the agent's questions. The agent asks a few questions at a time and proposes an answer
    where it can. Use these answers:
    - Name: Team tooling.
-   - Prefix: `TT`. Every numbered document ID carries the prefix, such as `ADR-TT-0001`. You can't
+   - Prefix: `TT`. Every numbered document ID carries the prefix, such as `DEC-TT-0001`. You can't
      change the prefix after the first document.
    - Domain: choosing and changing the team's development tools and working agreements.
    - Goal: keep the team's tooling decisions and the measurements behind them in one place.
@@ -138,14 +138,14 @@ article. The agent reads it and proposes documents.
    ```
 
 4. Read the intake plan. The plan proposes one document for each line of the notes: the
-   measurement becomes evidence (EVID), the agreed rule becomes a decision (ADR), and the open point
-   becomes an open question (RFC). The list in the plan looks similar to this:
+   measurement becomes evidence, the agreed rule becomes a decision, and the open point becomes an
+   open question. The list in the plan looks similar to this:
 
    ```markdown
    ### Documents to create
-   1. Review turnaround time, December 2025 → **EVID** (the measurement: 40 PRs, 26-hour median first-review wait, 9 over 3 days)
-   2. First review within 1 working day → **ADR** (the commitment, linked to the EVID above)
-   3. Reviewer-on-duty rotation → **RFC** (open question — "nobody has chosen")
+   1. Review turnaround time, December 2025 → **Evidence document** (the measurement: 40 PRs, 26-hour median first-review wait, 9 over 3 days)
+   2. First review within 1 working day → **Decision** (the commitment, linked to the evidence document above)
+   3. Reviewer-on-duty rotation → **Open question** (open question — "nobody has chosen")
    ```
 
 5. Approve the plan. The agent writes the documents.
@@ -157,8 +157,8 @@ Notice the three documents in the initiative's folder:
 
 ```text
 source/initiatives/team-tooling/evidence/EVID-TT-0001-review-turnaround-time-december-2025.md
-source/initiatives/team-tooling/decisions/ADR-TT-0001-first-review-within-1-working-day.md
-source/initiatives/team-tooling/proposals/RFC-TT-0001-reviewer-on-duty-rotation.md
+source/initiatives/team-tooling/decisions/DEC-TT-0001-first-review-within-1-working-day.md
+source/initiatives/team-tooling/questions/Q-TT-0001-reviewer-on-duty-rotation.md
 ```
 
 Open the decision. The lines at the top of the file say `status: draft`. A draft is a proposal:
@@ -172,7 +172,7 @@ the rest of the knowledge base, and brings each finding to you.
 1. Ask the agent to accept the decision:
 
    ```text
-   /wikiphant:maintain-source accept ADR-TT-0001
+   /wikiphant:maintain-source accept DEC-TT-0001
    ```
 
 2. Answer the finding. In this knowledge base, the agent finds one thing: the open question about
@@ -193,7 +193,7 @@ the finding and your answer:
 
 | Finding | Sources | Answer |
 | --- | --- | --- |
-| RFC-TT-0001 (reviewer-on-duty rotation) is open on the same ground | RFC-TT-0001 | keep: already named in Alternatives Considered as held open |
+| Q-TT-0001 (reviewer-on-duty rotation) is open on the same ground | Q-TT-0001 | keep: already named in Alternatives Considered as held open |
 
 Outcome: accepted.
 ```
@@ -208,7 +208,7 @@ The engine checks the whole knowledge base in one command.
 1. In a terminal, in the knowledge base's folder, run the check:
 
    ```bash
-   npx -y @wikiphant/cli@3 check
+   npx -y @wikiphant/cli@4 check
    ```
 
    The command prints one line for each area, and ends with `PASSED`:

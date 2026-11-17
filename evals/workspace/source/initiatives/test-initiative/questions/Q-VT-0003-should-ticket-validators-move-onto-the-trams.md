@@ -1,6 +1,6 @@
 ---
-doc_type: rfc
-id: RFC-VT-0003
+doc_type: question
+id: Q-VT-0003
 title: "Should ticket validators move from the stops onto the trams?"
 summary: "Draft: the network's 61 stop validators need replacing by 2028. This RFC asks whether to replace them in place or to fit validators inside the trams instead, and notes that zone fares require validation at the stop."
 status: open
@@ -9,10 +9,10 @@ tags: ["topic/fares", "topic/rolling-stock", "kind/decision"]
 owners: ["Network Planning"]
 reviewers: ["Operations Board"]
 date: 2026-03-03
-links: [ADR-VT-0001]
+links: [DEC-VT-0001]
 ---
 
-# RFC-VT-0003: Should ticket validators move from the stops onto the trams?
+# Q-VT-0003: Should ticket validators move from the stops onto the trams?
 
 ## Summary
 
@@ -22,7 +22,7 @@ asks whether to replace them where they stand or to fit validators inside the tr
 ## Problem Statement
 
 Stop validators break often in winter, and a broken validator leaves riders unable to validate.
-Validators on board stay dry and serve every rider. Under ADR-VT-0001, though, a ticket must
+Validators on board stay dry and serve every rider. Under DEC-VT-0001, though, a ticket must
 record the zone where the trip starts, and only a stop validator knows that.
 
 ## Goals

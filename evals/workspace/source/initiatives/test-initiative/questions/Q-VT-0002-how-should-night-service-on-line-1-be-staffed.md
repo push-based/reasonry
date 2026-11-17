@@ -1,6 +1,6 @@
 ---
-doc_type: rfc
-id: RFC-VT-0002
+doc_type: question
+id: Q-VT-0002
 title: "How should night service on Line 1 be staffed?"
 summary: "A Friday and Saturday night service on Line 1 needs drivers and on-board staff after 11 PM, when the current roster ends. This RFC compares volunteer overtime, a dedicated night crew, and a contracted crew, and asks whether each night tram needs a second staff member for safety."
 status: open
@@ -12,7 +12,7 @@ date: 2026-09-12
 links: [EVID-VT-0004]
 ---
 
-# RFC-VT-0002: How should night service on Line 1 be staffed?
+# Q-VT-0002: How should night service on Line 1 be staffed?
 
 ## Summary
 

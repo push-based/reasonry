@@ -1,5 +1,5 @@
 /**
- * CLI wrapper for the recall harness (RFC-KI-0007, Option B).
+ * CLI wrapper for the recall harness (Q-KI-0007, Option B).
  *
  *   pnpm run eval <gold-set.json> [k]
  *

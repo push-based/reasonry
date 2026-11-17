@@ -15,9 +15,9 @@ describe("graph freshness (status)", () => {
   beforeAll(() => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha",
       status: "accepted",
       initiative: "my-initiative",

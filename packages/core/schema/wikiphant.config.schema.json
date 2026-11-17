@@ -1,5 +1,5 @@
 {
-  "$id": "https://unpkg.com/@wikiphant/core@3/schema/wikiphant.config.schema.json",
+  "$id": "https://unpkg.com/@wikiphant/core@4/schema/wikiphant.config.schema.json",
   "title": "Wikiphant workspace configuration",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
@@ -9,7 +9,7 @@
     },
     "version": {
       "type": "number",
-      "const": 1
+      "const": 2
     },
     "roots": {
       "type": "object",

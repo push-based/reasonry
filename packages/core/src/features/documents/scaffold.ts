@@ -19,7 +19,7 @@ import { expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js"
 import { initialStatus, typeBlock, typeFolder, typeNames } from "../../kernel/config/types.js";
 
 export interface ScaffoldOptions {
-  /** A type the configuration declares; "evid" also means evidence. */
+  /** A type the configuration declares. */
   type: string;
   /**
    * The name part of a named ID, such as "roadmap" for PLAN-ROADMAP in plan/roadmap.md.
@@ -87,8 +87,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const summary = opts.summary ?? null;
   const execute = opts.execute ?? false;
 
-  // "evid" stays as the short name callers have always passed for evidence.
-  const canonicalType = docType === "evid" ? "evidence" : docType;
+  const canonicalType = docType;
   if (canonicalType === "report") throw new Error("Reports are written by report_issue, not scaffold_document");
   const VALID_TYPES = typeNames(engine.config).filter(t => t !== "report");
   const VALID_INITIATIVES = getInitiativeSlugs(engine);
@@ -104,7 +103,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
     validationErrors.push(`initiative must be one of: ${VALID_INITIATIVES.join(", ")}`);
   if (!title) validationErrors.push("title is required");
   // A present-but-corrupt manifest must not silently mint an ID + tags under an
-  // empty fallback vocab (RFC-KI-0009 Option B — the mutation path is where minting
+  // empty fallback vocab (Q-KI-0009 Option B — the mutation path is where minting
   // under a broken manifest is genuinely wrong). Refuse and point at the recovery tool.
   const initLoad = engine.manifest(initiative);
   if (initLoad.state === "invalid") {
@@ -187,19 +186,12 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   }
 
   /**
-   * `type` as the caller passes it → the `doc_type` written into the frontmatter, which
-   * is also the key its template contract lives under in config. Only evidence differs
-   * ("evid" in, "evidence" out); keeping one map means the scaffold cannot emit a
-   * doc_type that no contract covers.
-   */
-
-  /**
    * Build the body from the template contract rather than from a literal here.
    *
    * A hardcoded skeleton is a second declaration of a shape the config already owns,
-   * and the two had already drifted apart: the ADR literal emitted a `## Status`
-   * section that `templates.adr` does not admit and phrased every prompt as a question
-   * inside `## Decision`, which `templates.adr.noQuestionsIn` forbids, while the EVID
+   * and the two had already drifted apart: the decision literal emitted a `## Status`
+   * section that `templates.decision` does not admit and phrased every prompt as a question
+   * inside `## Decision`, which `templates.decision.noQuestionsIn` forbids, while the evidence
    * literal omitted the required `## Links`. Every document this tool created started
    * life failing the checker that runs on it. Projecting the contract makes that class
    * of defect unrepresentable.
@@ -207,7 +199,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
    * Only `required` is emitted. An optional section is optional — the author adds it
    * where it earns its place. This matters most for evidence, whose `optional` list is
    * the union of two mutually exclusive shapes (measurement vs craft reference);
-   * emitting the union would hand every EVID three headings to delete, and the config
+   * emitting the union would hand every evidence document three headings to delete, and the config
    * cannot know which kind is being written.
    *
    * Sections ship empty. What belongs under each heading is a review-time judgement
@@ -229,7 +221,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   // subtree that does not already hold the highest-numbered doc — scaffolding into an
   // empty `decisions/proposed/` restarted the sequence at 0001 and silently collided
   // with the accepted 0001. initDir is the strict superset of the type folders
-  // (decisions/{draft,proposed,accepted,archived}, proposals/, evidence/), so a doc
+  // (decisions/{draft,proposed,accepted,archived}, questions/, evidence/), so a doc
   // misfiled outside the conventional subdirs still holds its number.
   //
   // `floor` lets a retry resume ABOVE a number we just found taken, which guarantees

@@ -1,6 +1,6 @@
 ---
-doc_type: adr
-id: ADR-VT-0006
+doc_type: decision
+id: DEC-VT-0006
 title: "Make every Line 2 stop level-boarding by 2028"
 summary: "Draft: raise the platforms at every Line 2 stop that lacks level boarding, finishing by the end of 2028. Line 2 serves the university and the city hospital, so it carries the most riders who use wheelchairs or walking aids."
 status: draft
@@ -12,7 +12,7 @@ date: 2026-04-02
 links: []
 ---
 
-# ADR-VT-0006: Make every Line 2 stop level-boarding by 2028
+# DEC-VT-0006: Make every Line 2 stop level-boarding by 2028
 
 ## Context
 

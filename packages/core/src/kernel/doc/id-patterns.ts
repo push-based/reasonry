@@ -4,7 +4,7 @@
  * functions of their inputs.
  *
  * A numbered ID is START-PREFIX-NNNN: START from the type block, PREFIX from the
- * initiative's manifest (ADR-VT-0001). A named ID is START-NAME (PLAN-ROADMAP), and a
+ * initiative's manifest (DEC-VT-0001). A named ID is START-NAME (PLAN-ROADMAP), and a
  * fixed one is START alone (CHARTER); both repeat across initiatives.
  */
 
@@ -24,7 +24,7 @@ export function escapeForRegex(s: string): string {
 
 export interface IdPatterns {
   /** Global regex over every decision, question, and evidence ID the workspace's prefixes admit. */
-  anyAdr: RegExp;
+  anyRoleId: RegExp;
   /** Anchored test for "this reference names a decision, question, or evidence ID". */
   roleId: RegExp;
   /** Anchored patterns a wiki page's `sources` entry may match. */
@@ -39,7 +39,7 @@ function prefixPart(prefixes: string[]): string {
 }
 
 /** @param roleStarts the ID starts of the decision, question, and evidence types */
-export function buildAnyAdrPattern(prefixes: string[], roleStarts: string[]): RegExp {
+export function buildAnyRoleIdPattern(prefixes: string[], roleStarts: string[]): RegExp {
   return new RegExp(`\\b((?:${alternation(roleStarts)})-${prefixPart(prefixes)}-\\d{3,4})\\b`, "g");
 }
 
@@ -67,7 +67,7 @@ export function deriveIdPatterns(
   citableRules: IdRule[],
 ): IdPatterns {
   return {
-    anyAdr: buildAnyAdrPattern(prefixes, roleStarts),
+    anyRoleId: buildAnyRoleIdPattern(prefixes, roleStarts),
     roleId: new RegExp(`^(?:${alternation(roleStarts)})-`),
     wikiSource: buildWikiSourceIdPatterns(prefixes, slugs, citableRules),
   };

@@ -33,7 +33,7 @@ to the knowledge base's folder first, and then starts the server.
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @wikiphant/cli@3 serve --reader"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @wikiphant/cli@4 serve --reader"]
        }
      }
    }
@@ -84,7 +84,7 @@ If the stanza covers too much or too little, change the `domain` field in the in
 The consumer's agent files a report when the code and a decision disagree, when two documents
 contradict each other, or when a decision has no evidence. A report is a file in the
 `source/reports/` folder of the clone on your machine, such as
-`source/reports/RPT-0001-adr-vt-0001-drift.md`. Nothing sends the file to the maintainers.
+`source/reports/RPT-0001-dec-vt-0001-drift.md`. Nothing sends the file to the maintainers.
 
 To deliver a report, commit the file in the clone and push it, or open a pull request. The
 maintainers then decide what to do with the report: see
@@ -101,5 +101,5 @@ agent's graph queries fail. The Reader server can't build the graph. Build it in
 each pull:
 
 ```bash
-npx -y @wikiphant/cli@3 graph build
+npx -y @wikiphant/cli@4 graph build
 ```

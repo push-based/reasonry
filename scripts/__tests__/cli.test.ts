@@ -17,9 +17,9 @@ let errs: string[];
 beforeEach(() => {
   ws = new TempWorkspace();
   ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
-  ws.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-    doc_type: "adr",
-    id: "ADR-PROJ-0001",
+  ws.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+    doc_type: "decision",
+    id: "DEC-PROJ-0001",
     title: "Alpha",
     status: "accepted",
     initiative: "my-initiative",
@@ -63,9 +63,9 @@ describe("wikiphant check", () => {
   });
 
   it("fails on a schema error and lists it", async () => {
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Bad",
       status: "not-a-status",
       initiative: "my-initiative",
@@ -79,14 +79,14 @@ describe("wikiphant check", () => {
     const text = logs.join("\n");
     expect(text).toMatch(/\[FAIL\] source      1 error\(s\)/);
     expect(text).toContain("source errors:");
-    expect(text).toContain('ADR-PROJ-0002: Invalid status "not-a-status"');
+    expect(text).toContain('DEC-PROJ-0002: Invalid status "not-a-status"');
     expect(text).toContain("FAILED — 1 error(s)");
   });
 
   it("--strict fails on warnings and says so", async () => {
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0003.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0003",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0003.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0003",
       title: "Warn",
       status: "accepted",
       initiative: "my-initiative",
@@ -106,9 +106,9 @@ describe("wikiphant check", () => {
 describe("wikiphant check and graph.json", () => {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: ws.root, stdio: "ignore" });
   const addDoc = () =>
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Beta",
       status: "accepted",
       initiative: "my-initiative",
@@ -142,7 +142,7 @@ describe("wikiphant check and graph.json", () => {
     expect(text).toContain("  [FAIL] graph       tracked, stale: 1 file(s) changed since it was built");
     expect(text).toContain("graph errors:");
     expect(text).toContain("run `wikiphant graph build` and commit the result");
-    expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/ADR-PROJ-0002.md");
+    expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/DEC-PROJ-0002.md");
     expect(text).toContain("FAILED — 0 error(s), 0 warning(s)");
 
     expect(await main(["graph", "build"], io())).toBe(0);
@@ -169,10 +169,10 @@ describe("wikiphant validate", () => {
   });
 
   it("--files reports findings for the named file and stays exit 0", async () => {
-    const rel = "source/initiatives/my-initiative/decisions/ADR-PROJ-0009.md";
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0009.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0009",
+    const rel = "source/initiatives/my-initiative/decisions/DEC-PROJ-0009.md";
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0009.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0009",
       title: "Bad",
       status: "not-a-status",
       initiative: "my-initiative",
@@ -196,7 +196,7 @@ describe("wikiphant validate", () => {
 
   it("--files is silent for a clean file and for a path outside the corpus", async () => {
     expect(
-      await main(["validate", "--files", "source/initiatives/my-initiative/decisions/ADR-PROJ-0001.md"], io()),
+      await main(["validate", "--files", "source/initiatives/my-initiative/decisions/DEC-PROJ-0001.md"], io()),
     ).toBe(0);
     expect(await main(["validate", "--files", "README.md"], io())).toBe(0);
     expect(logs).toEqual([]);
@@ -209,7 +209,7 @@ describe("wikiphant graph build", () => {
     expect(logs.join("\n")).toMatch(/✅ Graph rebuilt: 1 nodes, 0 edges\. Graph schema v\d+\./);
     const graphPath = join(ws.root, "graph.json");
     expect(existsSync(graphPath)).toBe(true);
-    expect(Object.keys(JSON.parse(readFileSync(graphPath, "utf-8")).nodes)).toEqual(["ADR-PROJ-0001"]);
+    expect(Object.keys(JSON.parse(readFileSync(graphPath, "utf-8")).nodes)).toEqual(["DEC-PROJ-0001"]);
   });
 
   it("is a usage error without the build subcommand", async () => {
@@ -255,7 +255,7 @@ describe("wikiphant compile", () => {
   it("prints the validated configuration as JSON", async () => {
     expect(await main(["compile"], io())).toBe(0);
     const printed = JSON.parse(logs.join(""));
-    expect(printed.config.version).toBe(1);
+    expect(printed.config.version).toBe(2);
     expect(printed.config.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
     expect(Object.keys(printed.config)).toEqual(
       Object.keys(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8"))),
@@ -290,7 +290,7 @@ describe("wikiphant migrate", () => {
     expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBeUndefined();
 
     expect(await main(["migrate", "--execute"], io())).toBe(0);
-    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(1);
+    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(2);
     logs = [];
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/up to date/);

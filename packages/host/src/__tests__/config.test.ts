@@ -76,8 +76,8 @@ describe("discoverConfig + resolveConfig", () => {
           [type]: { ...types[type], statuses: types[type].statuses.filter(s => s.name !== status) },
         },
       });
-    expect(() => resolveConfig(dir, without("adr", "superseded"))).toThrow(
-      /types\.adr\.statuses: Expected a "superseded" status/,
+    expect(() => resolveConfig(dir, without("decision", "superseded"))).toThrow(
+      /types\.decision\.statuses: Expected a "superseded" status/,
     );
     expect(() => resolveConfig(dir, without("report", "resolved"))).toThrow(
       /types\.report\.statuses: Expected a "resolved" status/,
@@ -90,7 +90,7 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*wikiphant migrate/);
     // An old shape with no version gets "migrate", not a list of unknown fields.
     expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/wikiphant migrate/);
-    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*Upgrade wikiphant/);
+    expect(() => resolveConfig(dir, config({ version: 3 }))).toThrow(/version 3.*Upgrade wikiphant/);
   });
 
   it("honors an explicit config path, resolved against the root, and ignores the root's own file", () => {

@@ -4,8 +4,9 @@ How a document moves between statuses, and how it retires. The status names here
 `get_config` lists the names a workspace uses for each type: the first status is where a new
 document starts, and `live: true` marks a status a reader acts on.
 
-A document is *provisional* when it's an ADR or an RFC in its type's first status (in the preset, a
-`draft` ADR or an `open` RFC). Any other document in a `live` status *binds*.
+A document is *provisional* when it's a decision or an open question in its type's first status (in
+the preset, a `draft` decision or an open question in `open`). Any other document in a `live` status
+*binds*.
 
 The status lives in the frontmatter only. A document never moves to another folder when its status
 changes.
@@ -14,24 +15,24 @@ changes.
 
 | Type | From | To | When | What else happens |
 | --- | --- | --- | --- | --- |
-| ADR | `draft` | `accepted` | The person accepts it after the [challenge gate](./challenge-gate.md) | The gate's outcome goes into `## Challenge` |
-| ADR | `draft` | `rejected` | The person declines it | The reason goes into Context |
-| ADR | `accepted` | `superseded` | Another ADR replaces it, or it stopped applying | `succeeded_by`, or a `reason` when nothing replaces it |
-| RFC | `open` | `resolved` | An accepted ADR answers it | `resolves: [<RFC>]` on the ADR. Nothing on the RFC |
-| RFC | `open` | `rejected` | The question is dropped, or another RFC holds it | The reason, and the surviving RFC for a duplicate |
-| EVID | `active` | `superseded` | Newer evidence measures the same thing | `succeeded_by` names the newer EVID |
+| Decision | `draft` | `accepted` | The person accepts it after the [challenge gate](./challenge-gate.md) | The gate's outcome goes into `## Challenge` |
+| Decision | `draft` | `rejected` | The person declines it | The reason goes into Context |
+| Decision | `accepted` | `superseded` | Another decision replaces it, or it stopped applying | `succeeded_by`, or a `reason` when nothing replaces it |
+| Open question | `open` | `resolved` | An accepted decision answers it | `resolves: [<open question>]` on the decision. Nothing on the open question |
+| Open question | `open` | `rejected` | The question is dropped, or another open question holds it | The reason, and the surviving open question for a duplicate |
+| Evidence document | `active` | `superseded` | Newer evidence measures the same thing | `succeeded_by` names the newer evidence document |
 | Report | `open` | `resolved` | The maintainers acted on it, or declined it | A `resolution` block |
 | Charter, context, plan | `active` | `superseded` | The file no longer describes the initiative | `succeeded_by` or a `reason` |
 
-An ADR that waits on an outside condition stays `accepted`. Its `waits_on` field states the
-condition, and `sweep-corpus` checks it on each pass. An ADR that isn't ready stays `draft`.
+A decision that waits on an outside condition stays `accepted`. Its `waits_on` field states the
+condition, and `sweep-corpus` checks it on each pass. A decision that isn't ready stays `draft`.
 
 ## Retiring a document
 
 **Everything is written on the retiring document. Nothing is written on its successor.** The graph
-derives the other direction, and a reverse field would declare one relation twice. RFC resolution is
-the one exception: the answering ADR asserts the relation with `resolves`, so the RFC gets no field
-and no banner.
+derives the other direction, and a reverse field would declare one relation twice. Open question
+resolution is the one exception: the answering decision asserts the relation with `resolves`, so the
+open question gets no field and no banner.
 
 | Pattern | Status | Field on the retiring document | The banner says |
 | --- | --- | --- | --- |

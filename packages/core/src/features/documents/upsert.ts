@@ -4,7 +4,7 @@
  *
  *   - Frontmatter is merged: a given key is set, `null` removes it, everything else is
  *     left as written. `id`, `doc_type`, `initiative`, and `status` are not settable
- *     here; status moves belong to `transition_status`, which also relocates ADRs.
+ *     here; status moves belong to `transition_status`, which also relocates decisions.
  *   - The body is described as `sections` (heading → markdown, `null` removes) or, when
  *     the initiative registers a `format` hook for the type, as `data` that the hook
  *     renders. A formatted body is parsed back with the `parse` hook and must yield the

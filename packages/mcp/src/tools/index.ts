@@ -41,7 +41,7 @@ export function createTools(engine: Engine): ToolDef[] {
     upsertDocumentTool(engine),
     transitionStatusTool(engine),
     rebuildGraphTool(engine),
-    // The maintainer surface can create adr/rfc/evid via scaffold but had no way to
+    // The maintainer surface can create decision/question/evidence via scaffold but had no way to
     // create the fourth document type, so a contradiction found during a challenge gate
     // had to be hand-written from a template that duplicated this tool's own output.
     // reports/ is a directory this surface already owns — review-reports triages it.

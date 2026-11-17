@@ -107,7 +107,7 @@ function frontmatterLineBounds(lines: string[]): [number, number] | null {
  * one. Handles all four shapes — key absent, single-line flow array, block list, and
  * the ID already being present (returns null so the caller can skip the action).
  *
- * A targeted line splice, never parse-and-reserialize: ADR-KI-0006 forbids round-tripping
+ * A targeted line splice, never parse-and-reserialize: DEC-KI-0006 forbids round-tripping
  * frontmatter through a YAML serializer because it would reflow unrelated keys/comments.
  */
 function addSucceededBy(content: string, succeededById: string): string | null {

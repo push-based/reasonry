@@ -1,6 +1,6 @@
 ---
-doc_type: rfc
-id: RFC-VT-0001
+doc_type: question
+id: Q-VT-0001
 title: "Which line should extend first: Line 1 to Northgate Heights or Line 3 to Eastfield?"
 summary: "The city funds one tram extension at a time, and two are ready for planning: Line 1 from Northgate to Northgate Heights, and Line 3 from Millbrook to Eastfield. This RFC asks which to build first and weighs ridership, new housing, and construction cost."
 status: open
@@ -12,7 +12,7 @@ date: 2026-01-20
 links: [EVID-VT-0002]
 ---
 
-# RFC-VT-0001: Which line should extend first: Line 1 to Northgate Heights or Line 3 to Eastfield?
+# Q-VT-0001: Which line should extend first: Line 1 to Northgate Heights or Line 3 to Eastfield?
 
 ## Summary
 

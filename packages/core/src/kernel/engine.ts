@@ -11,7 +11,7 @@
  *     from the manifests' prefixes, dropped together whenever a manifest load is
  *     invalidated.
  *   - feature-owned caches, kept in `slot`s so the kernel never learns their shapes.
- *   - the instance hooks and the git predicate the host loaded (RFC-KI-0038), as
+ *   - the instance hooks and the git predicate the host loaded (Q-KI-0038), as
  *     defaults the cores read when a call does not override them.
  */
 
@@ -106,7 +106,7 @@ export function createEngine(opts: EngineOptions): Engine {
           const prefix = manifests.load(slug).config?.prefix;
           if (prefix) prefixes.push(prefix);
         }
-        const roleStarts = ["adr", "rfc", "evidence"].flatMap(t => config.types[t]?.id.start ?? []);
+        const roleStarts = ["decision", "question", "evidence"].flatMap(t => config.types[t]?.id.start ?? []);
         const citable = Object.entries(config.types)
           .filter(([name]) => name !== "report")
           .map(([, b]) => b.id);

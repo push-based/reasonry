@@ -25,9 +25,9 @@ documents, and the engine doesn't index them.
 
    ```markdown
    ### Documents to create
-   1. Review turnaround time, December 2025 → **EVID** (the measurement: 40 PRs, 26-hour median first-review wait, 9 over 3 days)
-   2. First review within 1 working day → **ADR** (the commitment, linked to the EVID above)
-   3. Reviewer-on-duty rotation → **RFC** (open question — "nobody has chosen")
+   1. Review turnaround time, December 2025 → **Evidence document** (the measurement: 40 PRs, 26-hour median first-review wait, 9 over 3 days)
+   2. First review within 1 working day → **Decision** (the commitment, linked to the evidence document above)
+   3. Reviewer-on-duty rotation → **Open question** (open question — "nobody has chosen")
 
    ### Already captured
    - None.
@@ -61,8 +61,8 @@ The agent ends with a list of what it wrote. For the tutorial's notes, the list 
 
 ```markdown
 - **EVID-TT-0001** — December 2025 PR first-review wait times (median 26h, 9/40 over 3 days)
-- **ADR-TT-0001** (draft) — First review within 1 working day, enforced by the owning team's daily check, links to the EVID
-- **RFC-TT-0001** (open) — Reviewer-on-duty weekly rotation, the unresolved question, links to the ADR
+- **DEC-TT-0001** (draft) — First review within 1 working day, enforced by the owning team's daily check, links to the evidence document
+- **Q-TT-0001** (open) — Reviewer-on-duty weekly rotation, the unresolved question, links to the decision
 ```
 
 Check these points when you review the documents:
@@ -79,8 +79,8 @@ Check these points when you review the documents:
   ## source/raw/2026-01-19-review-turnaround-notes.md (2026-11-16)
 
   - December 2025 PR first-review wait measurement → EVID-TT-0001
-  - First review within 1 working day, enforced by an owning-team daily check → ADR-TT-0001 (draft)
-  - Reviewer-on-duty weekly rotation → RFC-TT-0001 (open)
+  - First review within 1 working day, enforced by an owning-team daily check → DEC-TT-0001 (draft)
+  - Reviewer-on-duty weekly rotation → Q-TT-0001 (open)
   ```
 - The wiki doesn't change. To update the pages that the new documents affect, see
   [Maintain the wiki](maintain-the-wiki.md).

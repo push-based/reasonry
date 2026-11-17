@@ -30,9 +30,9 @@ function writeManifest(slug: string, body: Record<string, unknown>): void {
   ws.writeRaw(manifestPath(slug), JSON.stringify(body, null, 2));
 }
 
-/** anyAdr carries the /g flag — use match(), which ignores lastIndex, not test(). */
-function anyAdrMatches(id: string): boolean {
-  return id.match(ws.engine.idPatterns().anyAdr) !== null;
+/** anyRoleId carries the /g flag — use match(), which ignores lastIndex, not test(). */
+function anyRoleIdMatches(id: string): boolean {
+  return id.match(ws.engine.idPatterns().anyRoleId) !== null;
 }
 
 describe("initiative config — stamp revalidation", () => {
@@ -77,24 +77,24 @@ describe("initiative config — stamp revalidation", () => {
 
   it("a detected manifest change re-derives the ID-pattern caches", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    expect(anyAdrMatches("ADR-PROJ-0001")).toBe(true);
+    expect(anyRoleIdMatches("DEC-PROJ-0001")).toBe(true);
 
     writeManifest("my-initiative", { domain: "d", prefix: "OPSX", tags: [], recommends: [] });
     // The config load is the detection trigger; no explicit clearIdPatternCache().
     ws.engine.manifestConfig("my-initiative");
-    expect(anyAdrMatches("ADR-OPSX-0001")).toBe(true);
-    expect(anyAdrMatches("ADR-PROJ-0001")).toBe(false);
+    expect(anyRoleIdMatches("DEC-OPSX-0001")).toBe(true);
+    expect(anyRoleIdMatches("DEC-PROJ-0001")).toBe(false);
   });
 
   it("invalidateManifests alone refreshes the pattern caches (the recover_initiative path)", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    expect(anyAdrMatches("ADR-PROJ-0001")).toBe(true);
+    expect(anyRoleIdMatches("DEC-PROJ-0001")).toBe(true);
 
     writeManifest("my-initiative", { domain: "d", prefix: "OPSX", tags: [], recommends: [] });
     // recover_initiative rewrites the manifest and calls only this; the invalidation
     // listeners must carry the drop through to the ID-pattern caches.
     ws.engine.invalidateManifests();
-    expect(anyAdrMatches("ADR-OPSX-0001")).toBe(true);
-    expect(anyAdrMatches("ADR-PROJ-0001")).toBe(false);
+    expect(anyRoleIdMatches("DEC-OPSX-0001")).toBe(true);
+    expect(anyRoleIdMatches("DEC-PROJ-0001")).toBe(false);
   });
 });

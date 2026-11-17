@@ -27,7 +27,7 @@ knowledge base.
    open question as resolved:
 
    ```markdown
-   - **RFC-VT-0001 is still `open` but already answered.** ADR-VT-0003 (`accepted`, 2026-05-04) opens: *"RFC-VT-0001 asked which of two candidate extensions to build first: Line 3 from Millbrook to Eastfield, or Line 1 from Northgate to Northgate Heights."* (ADR-VT-0003 §Context)
+   - **Q-VT-0001 is still `open` but already answered.** DEC-VT-0003 (`accepted`, 2026-05-04) opens: *"Q-VT-0001 asked which of two candidate extensions to build first: Line 3 from Millbrook to Eastfield, or Line 1 from Northgate to Northgate Heights."* (DEC-VT-0003 §Context)
    ```
 
 5. Review the plan. Every proposal that changes no status arrives in one numbered list. Each line

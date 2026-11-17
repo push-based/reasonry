@@ -1,6 +1,6 @@
 {
   "name": "@wikiphant/mcp",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "The Wikiphant MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
   "license": "MIT",
   "repository": {

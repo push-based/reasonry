@@ -26,14 +26,14 @@ This example makes the check fail for a decision that names no reviewing team.
 
    ```js
    export default {
-     adr: {
+     decision: {
        validate: (frontmatter) =>
          frontmatter.reviewers?.length
            ? []
            : [
                {
                  severity: "error",
-                 message: "An ADR names at least one reviewing team",
+                 message: "A decision names at least one reviewing team",
                  field: "reviewers",
                },
              ],
@@ -51,7 +51,7 @@ This example makes the check fail for a decision that names no reviewing team.
 3. Run the check:
 
    ```bash
-   npx -y @wikiphant/cli@3 check
+   npx -y @wikiphant/cli@4 check
    ```
 
    Each document that breaks the rule appears as an error that contains `hook validate`. The
@@ -60,7 +60,7 @@ This example makes the check fail for a decision that names no reviewing team.
 
    ```text
    source errors:
-     - ADR-TT-0002: hook validate (adr): reviewers: An ADR names at least one reviewing team
+     - DEC-TT-0002: hook validate (decision): reviewers: A decision names at least one reviewing team
    ```
 
 4. Fix each document that the check lists.
@@ -68,7 +68,7 @@ This example makes the check fail for a decision that names no reviewing team.
    the check reports the graph as `tracked, stale` until you rebuild it:
 
    ```bash
-   npx -y @wikiphant/cli@3 graph build
+   npx -y @wikiphant/cli@4 graph build
    ```
 
    The command confirms that it loaded the module:

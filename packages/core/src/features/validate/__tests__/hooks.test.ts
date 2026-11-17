@@ -1,5 +1,5 @@
 /**
- * Instance hooks in the validation cores (RFC-KI-0038): a registered validate hook's
+ * Instance hooks in the validation cores (Q-KI-0038): a registered validate hook's
  * issues land on the document, a parse hook is exercised at validate time, a broken
  * module is reported once on its manifest, and the source-only surfaces still fail on it.
  */
@@ -122,12 +122,12 @@ describe("validate hooks in validateSourceCore", () => {
     const dir = ws.addInitiative(INIT, { tags: ["topic/x"], hooks: file });
     ws.writeRaw(
       join(dir, file),
-      `export default { evidence: { parse: () => ({ r: Math.random() }) }, adr: { parse: () => { throw new Error("no body"); } } };`,
+      `export default { evidence: { parse: () => ({ r: Math.random() }) }, decision: { parse: () => { throw new Error("no body"); } } };`,
     );
     ws.writeSource(`${INIT}/evidence/EVID-PROJ-0001.md`, evid());
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001.md`, {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001.md`, {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "A",
       status: "draft",
       initiative: INIT,
@@ -138,7 +138,9 @@ describe("validate hooks in validateSourceCore", () => {
     expect(r.issues.find(i => i.id === "EVID-PROJ-0001")!.errors).toEqual([
       "hook parse (evidence): output differs between two runs on the same input (parse hooks must be deterministic)",
     ]);
-    expect(r.issues.find(i => i.id === "ADR-PROJ-0001")!.errors).toEqual(["hook parse (adr) threw: Error: no body"]);
+    expect(r.issues.find(i => i.id === "DEC-PROJ-0001")!.errors).toEqual([
+      "hook parse (decision) threw: Error: no body",
+    ]);
   });
 
   it("runs a report entry on reports, which carry an initiative but live outside its directory", async () => {

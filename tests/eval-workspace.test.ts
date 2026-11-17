@@ -23,7 +23,7 @@ const ANSWERS = join(ROOT, "evals", "fixtures", "legacy-workspace.answers.json")
 const MANUAL_EDITS = join(ROOT, "evals", "fixtures", "legacy-workspace.manual-edits.md");
 
 /** Generated or per-checkout files that no comparison covers. */
-const IGNORED = new Set(["graph.json"]);
+const IGNORED = new Set(["graph.json", "id-renames.md"]);
 
 function files(dir: string): string[] {
   const out: string[] = [];

@@ -1,6 +1,6 @@
 {
   "name": "@wikiphant/host",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for wikiphant",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 ---
-doc_type: adr
-id: ADR-VT-0003
+doc_type: decision
+id: DEC-VT-0003
 title: "Line 3 extends to Eastfield before Line 1 extends to Northgate Heights"
 summary: "The next network extension takes Line 3 from Millbrook to Eastfield, 3 new stops over 2.4 km, with opening planned for 2028. Line 1's extension to Northgate Heights follows, and its planning starts in 2028. Line 3 goes first because it carries the most weekday boardings and Eastfield has a housing development under construction."
 status: accepted
@@ -9,14 +9,14 @@ tags: ["topic/network", "kind/decision"]
 owners: ["Network Planning"]
 reviewers: ["Operations Board"]
 date: 2026-05-04
-links: [RFC-VT-0001, EVID-VT-0002]
+links: [Q-VT-0001, EVID-VT-0002]
 ---
 
-# ADR-VT-0003: Line 3 extends to Eastfield before Line 1 extends to Northgate Heights
+# DEC-VT-0003: Line 3 extends to Eastfield before Line 1 extends to Northgate Heights
 
 ## Context
 
-RFC-VT-0001 asked which of two candidate extensions to build first: Line 3 from Millbrook to
+Q-VT-0001 asked which of two candidate extensions to build first: Line 3 from Millbrook to
 Eastfield, or Line 1 from Northgate to Northgate Heights. The city funds one extension at a time.
 
 EVID-VT-0002 shows Line 3 carrying 21,400 weekday boardings in the first quarter of 2026, the most
@@ -54,5 +54,5 @@ Rejected: the city funds one extension at a time.
 
 ## Links
 
-- **Question:** [RFC-VT-0001: Which line should extend first?](../proposals/RFC-VT-0001-which-line-should-extend-first.md)
+- **Question:** [Q-VT-0001: Which line should extend first?](../questions/Q-VT-0001-which-line-should-extend-first.md)
 - **Evidence:** [EVID-VT-0002: Weekday boardings per line, Q1 2026](../evidence/EVID-VT-0002-weekday-boardings-per-line-q1-2026.md)

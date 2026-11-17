@@ -12,7 +12,7 @@ import { untypedFiles } from "../steps/untyped-files.js";
 import { bareIdLinks } from "../steps/bare-id-links.js";
 import { agentsMd } from "../steps/agents-md.js";
 import { presetDir } from "../../../kernel/config/preset.js";
-import { WikiphantConfigSchema } from "../../../kernel/config/schema.js";
+import { WikiphantConfigSchema, type TypeBlock } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
 function workspace(files: Record<string, string> = {}): string {
@@ -43,7 +43,7 @@ describe("runMigration", () => {
     expect(formatMigrationReport(dry)).not.toMatch(/git-blame-ignore-revs/);
     expect(formatMigrationReport(runMigration(dir, { execute: true }))).toMatch(/git-blame-ignore-revs/);
     const migrated = readJson(join(dir, "wikiphant.config.json"));
-    expect(migrated.version).toBe(1);
+    expect(migrated.version).toBe(2);
     expect(migrated.roots).toEqual({ source: "src", wiki: "w" });
     expect(() => WikiphantConfigSchema.parse(migrated)).not.toThrow();
 
@@ -279,7 +279,7 @@ describe("flat-decisions", () => {
       [`${SRC}/evidence/raw/capture.md`]: "raw\n",
     });
     runMigration(dir, { execute: true });
-    expect(existsSync(join(dir, SRC, "decisions/ADR-AA-0001-a.md"))).toBe(true);
+    expect(existsSync(join(dir, SRC, "decisions/DEC-AA-0001-a.md"))).toBe(true);
     expect(existsSync(join(dir, SRC, "decisions/accepted"))).toBe(false);
     expect(existsSync(join(dir, SRC, "evidence/capture.md"))).toBe(true);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
@@ -298,11 +298,11 @@ describe("flat-decisions", () => {
       ),
     });
     runMigration(dir, { execute: true });
-    expect(readFileSync(join(dir, SRC, "decisions/ADR-AA-0001-a.md"), "utf-8")).toContain(
-      "See [EVID](../evidence/EVID-AA-0001-e.md) and [b](ADR-AA-0002-b.md#why).",
+    expect(readFileSync(join(dir, SRC, "decisions/DEC-AA-0001-a.md"), "utf-8")).toContain(
+      "See [EVID](../evidence/EVID-AA-0001-e.md) and [b](DEC-AA-0002-b.md#why).",
     );
     expect(readFileSync(join(dir, SRC, "evidence/EVID-AA-0001-e.md"), "utf-8")).toContain(
-      "Cited by ADR-AA-0001 and [the old plan](../decisions/ADR-AA-0002-b.md).",
+      "Cited by DEC-AA-0001 and [the old plan](../decisions/DEC-AA-0002-b.md).",
     );
   });
 
@@ -337,11 +337,11 @@ describe("status-sets", () => {
       [`${SRC}/evidence/EVID-AA-0001.md`]: doc("evidence", "EVID-AA-0001", "documented"),
     });
     runMigration(dir, { execute: true });
-    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0001.md`)).toBe("draft");
-    expect(statusOf(dir, `${SRC}/proposals/RFC-AA-0001.md`)).toBe("open");
+    expect(statusOf(dir, `${SRC}/decisions/DEC-AA-0001.md`)).toBe("draft");
+    expect(statusOf(dir, `${SRC}/questions/Q-AA-0001.md`)).toBe("open");
     expect(statusOf(dir, `${SRC}/evidence/EVID-AA-0001.md`)).toBe("active");
     expect(
-      readJson(join(dir, "wikiphant.config.json")).types.adr.statuses.map((s: { name: string }) => s.name),
+      readJson(join(dir, "wikiphant.config.json")).types.decision.statuses.map((s: { name: string }) => s.name),
     ).toEqual(["draft", "accepted", "rejected", "superseded"]);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
@@ -360,11 +360,11 @@ describe("status-sets", () => {
       execute: true,
       answers: { "status-sets": { "ADR-AA-0001": "accept", "ADR-AA-0002": "Nothing replaced it." } },
     });
-    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0001.md`)).toBe("accepted");
-    expect(readFileSync(join(dir, SRC, "decisions/ADR-AA-0002.md"), "utf-8")).toContain(
+    expect(statusOf(dir, `${SRC}/decisions/DEC-AA-0001.md`)).toBe("accepted");
+    expect(readFileSync(join(dir, SRC, "decisions/DEC-AA-0002.md"), "utf-8")).toContain(
       "> ⚠️ **Superseded** on 2026-05-01: Nothing replaced it.",
     );
-    expect(statusOf(dir, `${SRC}/decisions/ADR-AA-0003.md`)).toBe("superseded");
+    expect(statusOf(dir, `${SRC}/decisions/DEC-AA-0003.md`)).toBe("superseded");
   });
 
   it("turns a rejected report into a resolved one with no-action-needed", () => {
@@ -463,8 +463,8 @@ describe("okf-pages", () => {
     });
     const page = readFileSync(join(dir, "wiki/rules/naming.md"), "utf-8");
     expect(page).toContain("type: rule");
-    expect(page).toContain("id: ADR-AA-0001");
-    expect(page).toContain("resource: ../source/initiatives/a/decisions/ADR-AA-0001-x.md");
+    expect(page).toContain("id: DEC-AA-0001");
+    expect(page).toContain("resource: ../source/initiatives/a/decisions/DEC-AA-0001-x.md");
     expect(page).toContain("resource: ../source/initiatives/a/context/charter.md");
     expect(page).toMatch(/at: '?2026-02-03T00:00:00Z'?/);
     expect(page).not.toMatch(/category|last_updated|last_operation|agent_refs/);
@@ -633,5 +633,93 @@ describe("agents-md", () => {
     expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe("# Our rules\n");
     runMigration(dir, { steps: [agentsMd], execute: true, answers: { "agents-md": { "AGENTS.md": "replace" } } });
     expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe(preset());
+  });
+});
+
+describe("plain-type-names", () => {
+  const SRC = "source/initiatives/a";
+  const MANIFEST = { name: "A", prefix: "AA", domain: "Testing.", tags: [], recommends: ["ADR-AA-0001"] };
+  /** The preset as engine version 3 shipped it: the earlier type names, labels, ID starts, and folder. */
+  function version1(change: (types: Record<string, TypeBlock>) => void = () => {}): string {
+    const { decision, question, ...rest } = presetConfig().types;
+    const types: Record<string, TypeBlock> = {
+      adr: { ...decision, label: "ADR", id: { ...decision.id, start: "ADR" } },
+      rfc: { ...question, label: "RFC", id: { ...question.id, start: "RFC" }, folder: "proposals" },
+      ...rest,
+    };
+    change(types);
+    return JSON.stringify({ ...presetConfig(), version: 1, types });
+  }
+  function earlier(config: string, files: Record<string, string>): string {
+    const dir = workspace({ "wikiphant.config.json": config });
+    for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: JSON.stringify(MANIFEST), ...files })) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return dir;
+  }
+  const doc = (type: string, id: string, status: string, body = "") =>
+    `---\ndoc_type: ${type}\nid: ${id}\nstatus: ${status}\ndate: 2026-05-01\n---\n\n# ${id}\n\n${body}\n`;
+  const read = (dir: string, rel: string) => readFileSync(join(dir, rel), "utf-8");
+
+  it("renames the types, the IDs, the files, and the folder, and lists the renamed IDs", () => {
+    const dir = earlier(version1(), {
+      [`${SRC}/decisions/ADR-AA-0001-a.md`]: doc(
+        "adr",
+        "ADR-AA-0001",
+        "accepted",
+        "Settles [the question](../proposals/RFC-AA-0001-q.md). See RFC-AA-0001 and RFC-2119.",
+      ),
+      [`${SRC}/proposals/RFC-AA-0001-q.md`]: doc("rfc", "RFC-AA-0001", "open"),
+      "wiki/rules/r.md":
+        "---\ntype: rule\nsources:\n  - id: RFC-AA-0001\n    resource: ../../source/initiatives/a/proposals/RFC-AA-0001-q.md\n---\n\n_Source: RFC-AA-0001 §Summary (rfc, open)_\n",
+    });
+    runMigration(dir, { execute: true });
+
+    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(presetConfig());
+    const decision = read(dir, `${SRC}/decisions/DEC-AA-0001-a.md`);
+    expect(decision).toContain("doc_type: decision\nid: DEC-AA-0001\n");
+    expect(decision).toContain("Settles [the question](../questions/Q-AA-0001-q.md). See Q-AA-0001 and RFC-2119.");
+    expect(read(dir, `${SRC}/questions/Q-AA-0001-q.md`)).toContain("doc_type: question\nid: Q-AA-0001\n");
+    expect(existsSync(join(dir, SRC, "proposals"))).toBe(false);
+    expect(readJson(join(dir, SRC, "initiative.json")).recommends).toEqual(["DEC-AA-0001"]);
+    const page = read(dir, "wiki/rules/r.md");
+    expect(page).toContain("resource: ../../source/initiatives/a/questions/Q-AA-0001-q.md");
+    expect(page).toContain("_Source: Q-AA-0001 §Summary (question, open)_");
+    const renames = read(dir, "id-renames.md");
+    expect(renames).toContain(`| ADR-AA-0001 | DEC-AA-0001 | ${SRC}/decisions/DEC-AA-0001-a.md |`);
+    expect(renames).toContain(`| RFC-AA-0001 | Q-AA-0001 | ${SRC}/questions/Q-AA-0001-q.md |`);
+
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("keeps an ID start and a folder the workspace set itself", () => {
+    const config = version1(types => {
+      types.adr.id.start = "DR";
+      types.rfc.folder = "rfcs";
+    });
+    const dir = earlier(config, {
+      [`${SRC}/decisions/DR-AA-0001.md`]: doc("adr", "DR-AA-0001", "accepted", "See RFC-AA-0001."),
+      [`${SRC}/rfcs/RFC-AA-0001.md`]: doc("rfc", "RFC-AA-0001", "open"),
+    });
+    runMigration(dir, { execute: true });
+
+    const types = readJson(join(dir, "wikiphant.config.json")).types;
+    expect([types.decision.id.start, types.question.id.start, types.question.folder]).toEqual(["DR", "Q", "rfcs"]);
+    expect(read(dir, `${SRC}/decisions/DR-AA-0001.md`)).toContain("doc_type: decision\nid: DR-AA-0001\n");
+    expect(read(dir, `${SRC}/decisions/DR-AA-0001.md`)).toContain("See Q-AA-0001.");
+    expect(read(dir, `${SRC}/rfcs/Q-AA-0001.md`)).toContain("doc_type: question\nid: Q-AA-0001\n");
+  });
+
+  it("asks when the workspace already has a type with the new name", () => {
+    const dir = earlier(
+      version1(types => {
+        types.decision = types.adr;
+      }),
+      {},
+    );
+    const step = runMigration(dir, { execute: true }).steps.find(s => s.id === "plain-type-names")!;
+    expect(step.questions.map(q => q.key)).toEqual(["wikiphant.config.json"]);
+    expect(readJson(join(dir, "wikiphant.config.json")).version).toBe(1);
   });
 });

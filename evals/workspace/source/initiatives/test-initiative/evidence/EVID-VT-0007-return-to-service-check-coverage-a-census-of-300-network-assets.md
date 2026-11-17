@@ -9,7 +9,7 @@ tags: ["topic/depots", "kind/evidence"]
 owners: ["Depot Engineering"]
 reviewers: ["Operations Board"]
 date: 2026-09-28
-links: [ADR-VT-0009]
+links: [DEC-VT-0009]
 ---
 
 # EVID-VT-0007: Return-to-service check coverage: a census of 300 network assets by check applicability
@@ -19,7 +19,7 @@ links: [ADR-VT-0009]
 
 ## What This Evidence Is
 
-ADR-VT-0009 fixes four return-to-service checks and states that each names an answerable team.
+DEC-VT-0009 fixes four return-to-service checks and states that each names an answerable team.
 Nobody had measured how much of the network the four reach. This is that count.
 
 ## How to Reproduce
@@ -66,7 +66,7 @@ Itemized because an exempt bucket nobody can inspect is an exempt bucket nobody 
 
 ### Validates
 
-- **ADR-VT-0009's four checks reach a clear majority of the network.** 182 of 300 assets clear
+- **DEC-VT-0009's four checks reach a clear majority of the network.** 182 of 300 assets clear
   all four, and a further 66 clear at least one.
 
 ### Does Not Validate
@@ -90,4 +90,4 @@ Depot engineering team count against the asset register, September 2026.
 
 ## Links
 
-- **Related:** ADR-VT-0009.
+- **Related:** DEC-VT-0009.

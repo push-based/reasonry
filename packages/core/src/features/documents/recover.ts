@@ -1,5 +1,5 @@
 /**
- * Initiative manifest recovery (RFC-KI-0009, Option C) — rebuild an initiative.json
+ * Initiative manifest recovery (Q-KI-0009, Option C) — rebuild an initiative.json
  * for a manifest-less or corrupt initiative. Dry-run by default; never clobbers a
  * valid manifest.
  */
@@ -92,7 +92,7 @@ async function recoverInitiativeManifestCore(
       : [charterPrefix, "charter" as const];
   if (!prefix) {
     throw new Error(
-      `No ID prefix for "${slug}": neither its manifest nor its charter holds one. Pass prefix, such as "VT" for ADR-VT-0001.`,
+      `No ID prefix for "${slug}": neither its manifest nor its charter holds one. Pass prefix, such as "VT" for DEC-VT-0001.`,
     );
   }
 
@@ -124,7 +124,7 @@ async function recoverInitiativeManifestCore(
   manifest.recommends = [];
 
   // A manifest that parsed as JSON but failed the schema may still carry a hooks path
-  // (RFC-KI-0038). Recovery cannot infer one from documents, so it is carried over
+  // (Q-KI-0038). Recovery cannot infer one from documents, so it is carried over
   // rather than silently dropped; malformed JSON has nothing to carry.
   if (typeof prior?.hooks === "string" && prior.hooks) manifest.hooks = prior.hooks;
   const content = JSON.stringify(manifest, null, 2) + "\n";

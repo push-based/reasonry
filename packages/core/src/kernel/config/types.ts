@@ -30,10 +30,10 @@ export function isLive(config: WithTypes, type: string, status: string): boolean
 }
 
 /**
- * The status groups the graph reads, from the ADR and RFC blocks: work in
- * progress is a decision or question in its initial status, a gate is an ADR in its initial
- * status, a settled decision is an ADR in a live later status, and a retired decision is an
- * ADR in a status that isn't live.
+ * The status groups the graph reads, from the decision and question blocks: work in
+ * progress is a decision or question in its initial status, a gate is a decision in its initial
+ * status, a settled decision is a decision in a live later status, and a retired decision is a
+ * decision in a status that isn't live.
  */
 export interface GraphStatuses {
   inProgress: Set<string>;
@@ -43,18 +43,18 @@ export interface GraphStatuses {
 }
 
 export function graphStatuses(config: WithTypes): GraphStatuses {
-  const adr = typeBlock(config, "adr")?.statuses ?? [];
-  const starts = [adr[0]?.name, initialStatus(config, "rfc")].filter((s): s is string => Boolean(s));
+  const decision = typeBlock(config, "decision")?.statuses ?? [];
+  const starts = [decision[0]?.name, initialStatus(config, "question")].filter((s): s is string => Boolean(s));
   return {
     inProgress: new Set(starts),
-    gating: new Set(adr.slice(0, 1).map(s => s.name)),
+    gating: new Set(decision.slice(0, 1).map(s => s.name)),
     settled: new Set(
-      adr
+      decision
         .slice(1)
         .filter(s => s.live)
         .map(s => s.name),
     ),
-    retired: new Set(adr.filter(s => !s.live).map(s => s.name)),
+    retired: new Set(decision.filter(s => !s.live).map(s => s.name)),
   };
 }
 
@@ -76,7 +76,7 @@ export function templateContracts(config: WithTypes): Record<string, TemplateCon
 }
 
 /** The roles whose documents the default scans cover: decisions, questions, evidence. */
-const SCANNED_ROLES = ["adr", "rfc", "evidence"];
+const SCANNED_ROLES = ["decision", "question", "evidence"];
 
 /** Folders inside an initiative that hold role documents, in role order, without repeats. */
 export function roleFolders(config: WithTypes): string[] {

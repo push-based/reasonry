@@ -17,8 +17,8 @@ let ws: TempWorkspace;
 let n = 0;
 const uniq = () => `hooks-${Date.now()}-${n++}.mjs`;
 
-const ADR_BODY = [
-  "# ADR-PROJ-0001: Adopt caching layer",
+const DECISION_BODY = [
+  "# DEC-PROJ-0001: Adopt caching layer",
   "",
   "## Context",
   "",
@@ -40,10 +40,10 @@ const ADR_BODY = [
 function seed(extra: Record<string, unknown> = {}): string {
   ws.addInitiative(INIT, { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   return ws.writeSource(
-    `${INIT}/decisions/ADR-PROJ-0001-caching.md`,
+    `${INIT}/decisions/DEC-PROJ-0001-caching.md`,
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Adopt caching layer",
       summary: "We adopt a caching layer.",
       status: "accepted",
@@ -55,7 +55,7 @@ function seed(extra: Record<string, unknown> = {}): string {
       links: [],
       ...extra,
     },
-    ADR_BODY,
+    DECISION_BODY,
   );
 }
 
@@ -68,19 +68,19 @@ describe("create", () => {
   it("previews a numbered document with merged frontmatter and filled sections, writing nothing", async () => {
     seed();
     const r = await upsertDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: INIT,
       title: "Adopt retries",
       frontmatter: { tags: ["kind/decision"], summary: "Retries.", owners: ["Team Alpha"] },
       sections: { Context: "Calls fail.", Decision: "Retry three times." },
     });
     expect(r.action).toBe("create");
-    expect(r.id).toBe("ADR-PROJ-0002");
+    expect(r.id).toBe("DEC-PROJ-0002");
     expect(r.idProvisional).toBe(true);
     expect(r.executed).toBe(false);
     expect(r.errors).toEqual([]);
     expect(r.changes).toEqual([
-      "create ADR-PROJ-0002",
+      "create DEC-PROJ-0002",
       "add frontmatter.tags",
       "set frontmatter.summary",
       "set frontmatter.owners",
@@ -89,15 +89,15 @@ describe("create", () => {
     ]);
     const fm = parseFrontmatter(r.content)!;
     expect(fm).toMatchObject({
-      id: "ADR-PROJ-0002",
-      doc_type: "adr",
+      id: "DEC-PROJ-0002",
+      doc_type: "decision",
       status: "draft",
       tags: ["kind/decision"],
       summary: "Retries.",
       owners: ["Team Alpha"],
     });
     expect(r.content).toContain(
-      "---\n\n# ADR-PROJ-0002: Adopt retries\n\n## Context\n\nCalls fail.\n\n## Decision\n\nRetry three times.\n\n## Consequences\n\n## Alternatives Considered\n",
+      "---\n\n# DEC-PROJ-0002: Adopt retries\n\n## Context\n\nCalls fail.\n\n## Decision\n\nRetry three times.\n\n## Consequences\n\n## Alternatives Considered\n",
     );
     expect(existsSync(r.filePath)).toBe(false);
   });
@@ -105,7 +105,7 @@ describe("create", () => {
   it("writes on execute and claims the ID", async () => {
     seed();
     const r = await upsertDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: INIT,
       title: "Adopt retries",
       frontmatter: { tags: ["kind/decision"] },
@@ -114,17 +114,17 @@ describe("create", () => {
     });
     expect(r.executed).toBe(true);
     expect(r.idProvisional).toBe(false);
-    expect(r.filePath).toBe(join(ws.sourceRoot, INIT, "decisions", "ADR-PROJ-0002-adopt-retries.md"));
+    expect(r.filePath).toBe(join(ws.sourceRoot, INIT, "decisions", "DEC-PROJ-0002-adopt-retries.md"));
     expect(readFileSync(r.filePath, "utf-8")).toBe(r.content);
     // The sequence moved: the next create previews 0003.
-    const next = await upsertDocument(ws.engine, { type: "adr", initiative: INIT, title: "Third" });
-    expect(next.id).toBe("ADR-PROJ-0003");
+    const next = await upsertDocument(ws.engine, { type: "decision", initiative: INIT, title: "Third" });
+    expect(next.id).toBe("DEC-PROJ-0003");
   });
 
   it("refuses a candidate that fails the source rules and writes nothing", async () => {
     seed();
     const r = await upsertDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: INIT,
       title: "Bad tag",
       frontmatter: { tags: ["topic/nope"] },
@@ -140,7 +140,7 @@ describe("create", () => {
     seed();
     ws.writeRaw(join(ws.sourceRoot, INIT, "attachments", "a.json"), '{"k":1}');
     const r = await upsertDocument(ws.engine, {
-      type: "evid",
+      type: "evidence",
       initiative: INIT,
       title: "With attachment",
       frontmatter: { attachments: ["../attachments/a.json"], tags: ["kind/decision"] },
@@ -151,7 +151,7 @@ describe("create", () => {
 
   it("needs type, initiative, and title", async () => {
     seed();
-    await expect(upsertDocument(ws.engine, { type: "adr", initiative: INIT })).rejects.toThrow(
+    await expect(upsertDocument(ws.engine, { type: "decision", initiative: INIT })).rejects.toThrow(
       "create needs type, initiative, and title",
     );
   });
@@ -162,7 +162,7 @@ describe("update", () => {
     const path = seed({ extra_note: "keep me" });
     const before = readFileSync(path, "utf-8");
     const r = await upsertDocument(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       frontmatter: { summary: "New summary.", parcel: "P-1", extra_note: null, tags: ["topic/performance"] },
       execute: true,
     });
@@ -182,17 +182,17 @@ describe("update", () => {
       'status: "accepted"',
     ])
       expect(after).toContain(line);
-    expect(after.slice(after.indexOf("# ADR-PROJ-0001"))).toBe(before.slice(before.indexOf("# ADR-PROJ-0001")));
+    expect(after.slice(after.indexOf("# DEC-PROJ-0001"))).toBe(before.slice(before.indexOf("# DEC-PROJ-0001")));
     expect(r.warnings.some(w => w.includes("parcel"))).toBe(true);
   });
 
   it("patches the file as it is on disk, keeping an edit made after the documents were cached", async () => {
     const path = seed();
-    await getDocumentById(ws.engine, "ADR-PROJ-0001");
+    await getDocumentById(ws.engine, "DEC-PROJ-0001");
     writeFileSync(path, readFileSync(path, "utf-8").replace("Old context.", "Edited outside the engine."));
 
     const r = await upsertDocument(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       frontmatter: { summary: "A new summary." },
       execute: true,
     });
@@ -207,7 +207,7 @@ describe("update", () => {
     const path = seed();
     const before = readFileSync(path, "utf-8");
     const r = await upsertDocument(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       frontmatter: { summary: "We adopt a caching layer.", tags: ["topic/performance"] },
       sections: { Context: "Old context." },
       execute: true,
@@ -220,7 +220,7 @@ describe("update", () => {
   it("patches sections by heading: replace, add, remove; aliases and case are honored", async () => {
     seed();
     const r = await upsertDocument(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       sections: {
         context: "New context.",
         "Open Questions": "- Any?",
@@ -235,9 +235,9 @@ describe("update", () => {
       'add section "Open Questions"',
       'remove section "Consequences"',
     ]);
-    expect(r.content.slice(r.content.indexOf("# ADR"))).toBe(
+    expect(r.content.slice(r.content.indexOf("# DEC"))).toBe(
       [
-        "# ADR-PROJ-0001: Adopt caching layer",
+        "# DEC-PROJ-0001: Adopt caching layer",
         "",
         "## Context",
         "",
@@ -282,28 +282,28 @@ describe("update", () => {
 
   it("retitles the frontmatter and the H1 together", async () => {
     seed();
-    const r = await upsertDocument(ws.engine, { id: "ADR-PROJ-0001", title: "Adopt a cache", execute: true });
+    const r = await upsertDocument(ws.engine, { id: "DEC-PROJ-0001", title: "Adopt a cache", execute: true });
     expect(r.changes).toEqual(["set frontmatter.title"]);
     expect(r.content).toContain('title: "Adopt a cache"');
-    expect(r.content).toContain("# ADR-PROJ-0001: Adopt a cache\n");
+    expect(r.content).toContain("# DEC-PROJ-0001: Adopt a cache\n");
   });
 
   it("refuses immutable keys, mixed body inputs, and unknown ids", async () => {
     seed();
     await expect(
-      upsertDocument(ws.engine, { id: "ADR-PROJ-0001", frontmatter: { status: "proposed" } }),
+      upsertDocument(ws.engine, { id: "DEC-PROJ-0001", frontmatter: { status: "proposed" } }),
     ).rejects.toThrow("frontmatter.status cannot be set by upsert; use transition_status");
     await expect(
-      upsertDocument(ws.engine, { id: "ADR-PROJ-0001", frontmatter: { initiative: "other" } }),
+      upsertDocument(ws.engine, { id: "DEC-PROJ-0001", frontmatter: { initiative: "other" } }),
     ).rejects.toThrow("frontmatter.initiative cannot be set by upsert");
-    await expect(upsertDocument(ws.engine, { id: "ADR-PROJ-0001", sections: {}, data: {} })).rejects.toThrow(
+    await expect(upsertDocument(ws.engine, { id: "DEC-PROJ-0001", sections: {}, data: {} })).rejects.toThrow(
       "pass sections or data, not both",
     );
-    await expect(upsertDocument(ws.engine, { id: "ADR-PROJ-0001", type: "adr" })).rejects.toThrow(
+    await expect(upsertDocument(ws.engine, { id: "DEC-PROJ-0001", type: "decision" })).rejects.toThrow(
       "type and initiative apply to create only",
     );
-    await expect(upsertDocument(ws.engine, { id: "ADR-PROJ-0009" })).rejects.toThrow(
-      "Document not found: ADR-PROJ-0009",
+    await expect(upsertDocument(ws.engine, { id: "DEC-PROJ-0009" })).rejects.toThrow(
+      "Document not found: DEC-PROJ-0009",
     );
   });
 });
@@ -340,7 +340,7 @@ export default {
       ],
     };
     const r = await upsertDocument(ws.engine, {
-      type: "evid",
+      type: "evidence",
       initiative: INIT,
       title: "Parcel survey",
       frontmatter: { tags: ["kind/decision"] },
@@ -363,7 +363,7 @@ export default {
   it("refuses when the round trip differs, when no format hook exists, and when validate rejects", async () => {
     const hooks = await seedHooks();
     const lossy = await upsertDocument(ws.engine, {
-      type: "evid",
+      type: "evidence",
       initiative: INIT,
       title: "Lossy",
       data: { visits: [], extra: 1 },
@@ -376,16 +376,18 @@ export default {
     ]);
 
     const none = await upsertDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: INIT,
       title: "No hook",
       data: { a: 1 },
       hooks,
     });
-    expect(none.errors).toEqual([`no format hook is registered for adr in "${INIT}"; pass sections instead of data`]);
+    expect(none.errors).toEqual([
+      `no format hook is registered for decision in "${INIT}"; pass sections instead of data`,
+    ]);
 
     const rejected = await upsertDocument(ws.engine, {
-      type: "evid",
+      type: "evidence",
       initiative: INIT,
       title: "Rejected",
       frontmatter: { reject: true },
@@ -401,7 +403,7 @@ export default {
   it("refuses to run while a hook module is broken", async () => {
     ws.addInitiative(INIT, { prefix: "PROJ", tags: [], hooks: "missing.mjs" });
     const hooks = await loadHookRegistry(ws.engine);
-    await expect(upsertDocument(ws.engine, { type: "adr", initiative: INIT, title: "X", hooks })).rejects.toThrow(
+    await expect(upsertDocument(ws.engine, { type: "decision", initiative: INIT, title: "X", hooks })).rejects.toThrow(
       /Cannot upsert while a hook module is broken — my-initiative: hooks module not found/,
     );
   });

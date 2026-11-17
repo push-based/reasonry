@@ -9,7 +9,7 @@ import { validateWikiFrontmatter } from "../wiki-schema.js";
 // (default validStatuses) and the per-initiative manifest via loadInitiativeConfig;
 // the wiki source-ID patterns are built lazily from the on-disk initiatives and
 // cached at MODULE level in schema.ts (not cleared by ws.reset()), so the first
-// access must happen while a deterministic initiative ("my-initiative" / ADR-PROJ)
+// access must happen while a deterministic initiative ("my-initiative" / DEC-PROJ)
 // is on disk. A single per-file workspace guarantees that.
 let ws: TempWorkspace;
 
@@ -29,8 +29,8 @@ afterAll(() => {
 // ── Builders ─────────────────────────────────────────────────────────────────
 
 const SOURCE_FULL: Record<string, unknown> = {
-  doc_type: "adr",
-  id: "ADR-PROJ-0001",
+  doc_type: "decision",
+  id: "DEC-PROJ-0001",
   title: "A decision",
   summary: "s",
   status: "accepted",
@@ -42,7 +42,7 @@ const SOURCE_FULL: Record<string, unknown> = {
   links: [],
 };
 
-function adr(over: Record<string, unknown> = {}, omit: string[] = []): Record<string, unknown> {
+function decision(over: Record<string, unknown> = {}, omit: string[] = []): Record<string, unknown> {
   const base: Record<string, unknown> = { ...SOURCE_FULL };
   for (const k of omit) delete base[k];
   return { ...base, ...over };
@@ -57,7 +57,7 @@ const REPORT_FULL: Record<string, unknown> = {
   date: "2026-01-01",
   reporter: "me",
   initiative: "my-initiative",
-  related_sources: ["ADR-PROJ-0001"],
+  related_sources: ["DEC-PROJ-0001"],
 };
 
 function rpt(over: Record<string, unknown> = {}, omit: string[] = []): Record<string, unknown> {
@@ -72,7 +72,7 @@ const WIKI_FULL: Record<string, unknown> = {
   initiative: "my-initiative",
   category: "guide",
   intent: "execute",
-  sources: ["ADR-PROJ-0001"],
+  sources: ["DEC-PROJ-0001"],
   last_updated: "2026-01-01",
   last_operation: "generate",
 };
@@ -86,23 +86,23 @@ function wiki(over: Record<string, unknown> = {}, omit: string[] = []): Record<s
 // ── validateSourceFrontmatter ────────────────────────────────────────────────
 
 describe("validateSourceFrontmatter", () => {
-  it("accepts a fully-populated, valid ADR with no errors or warnings", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr(), "f.md");
+  it("accepts a fully-populated, valid decision with no errors or warnings", () => {
+    const r = validateSourceFrontmatter(ws.engine, decision(), "f.md");
     expect(r.errors).toEqual([]);
     expect(r.warnings).toEqual([]);
   });
 
-  it("takes waits_on on a live ADR, and warns on an ADR that isn't live", () => {
+  it("takes waits_on on a live decision, and warns on a decision that isn't live", () => {
     const live = validateSourceFrontmatter(
       ws.engine,
-      adr({ waits_on: "The council approves the land purchase" }),
+      decision({ waits_on: "The council approves the land purchase" }),
       "f.md",
     );
     expect(live.errors).toEqual([]);
     expect(live.warnings).toEqual([]);
-    const retired = validateSourceFrontmatter(ws.engine, adr({ status: "rejected", waits_on: "x" }), "f.md");
-    expect(retired.warnings).toEqual(['waits_on is read only on a live ADR (this adr is "rejected")']);
-    const empty = validateSourceFrontmatter(ws.engine, adr({ waits_on: "" }), "f.md");
+    const retired = validateSourceFrontmatter(ws.engine, decision({ status: "rejected", waits_on: "x" }), "f.md");
+    expect(retired.warnings).toEqual(['waits_on is read only on a live decision (this decision is "rejected")']);
+    const empty = validateSourceFrontmatter(ws.engine, decision({ waits_on: "" }), "f.md");
     expect(empty.errors.length).toBeGreaterThan(0);
   });
 
@@ -111,24 +111,24 @@ describe("validateSourceFrontmatter", () => {
   // metadata. Retired keys error; anything else merely unrecognised warns.
   describe("non-conventional and retired fields", () => {
     it.each([
-      ["superseded_by", "ADR-PROJ-0002", "succeeded_by (array)"],
-      ["supersedes", ["ADR-PROJ-0002"], "succeeded_by"],
-      ["partially_superseded_by", ["ADR-PROJ-0002"], "succeeded_by"],
-      ["absorbs", ["ADR-PROJ-0002"], "succeeded_by"],
-      ["absorbed_by", ["ADR-PROJ-0002"], "succeeded_by"],
-      ["resolved_by", ["ADR-PROJ-0002"], "resolves"],
-      ["related", ["ADR-PROJ-0002"], "links"],
+      ["superseded_by", "DEC-PROJ-0002", "succeeded_by (array)"],
+      ["supersedes", ["DEC-PROJ-0002"], "succeeded_by"],
+      ["partially_superseded_by", ["DEC-PROJ-0002"], "succeeded_by"],
+      ["absorbs", ["DEC-PROJ-0002"], "succeeded_by"],
+      ["absorbed_by", ["DEC-PROJ-0002"], "succeeded_by"],
+      ["resolved_by", ["DEC-PROJ-0002"], "resolves"],
+      ["related", ["DEC-PROJ-0002"], "links"],
       ["evidence", ["EVID-PROJ-0001"], "links"],
-      ["depends_on", ["ADR-PROJ-0002"], "links"],
+      ["depends_on", ["DEC-PROJ-0002"], "links"],
     ])("errors on the retired field %s and names its replacement", (field, value, replacement) => {
-      const r = validateSourceFrontmatter(ws.engine, { ...adr(), [field]: value }, "f.md");
+      const r = validateSourceFrontmatter(ws.engine, { ...decision(), [field]: value }, "f.md");
       expect(r.errors).toHaveLength(1);
       expect(r.errors[0]).toContain(`Retired field "${field}"`);
       expect(r.errors[0]).toContain(replacement);
     });
 
     it("warns — does not error — on a field it simply does not recognise", () => {
-      const r = validateSourceFrontmatter(ws.engine, { ...adr(), custom_field: "x" }, "f.md");
+      const r = validateSourceFrontmatter(ws.engine, { ...decision(), custom_field: "x" }, "f.md");
       expect(r.errors).toEqual([]);
       expect(r.warnings).toEqual(['Non-conventional field "custom_field" (not in the document schema)']);
     });
@@ -137,10 +137,10 @@ describe("validateSourceFrontmatter", () => {
       const r = validateSourceFrontmatter(
         ws.engine,
         {
-          ...adr(),
-          succeeded_by: ["ADR-PROJ-0002"],
-          resolves: ["RFC-PROJ-0001"],
-          refined_by: ["ADR-PROJ-0003"],
+          ...decision(),
+          succeeded_by: ["DEC-PROJ-0002"],
+          resolves: ["Q-PROJ-0001"],
+          refined_by: ["DEC-PROJ-0003"],
           aliases: ["alt name"],
         },
         "f.md",
@@ -160,7 +160,7 @@ describe("validateSourceFrontmatter", () => {
   });
 
   it("flags a malformed date with the format message", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ date: "06/12/2026" }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ date: "06/12/2026" }), "f.md");
     // A present-but-malformed required field gets its format-specific message;
     // "Missing required field" is reserved for genuinely absent fields.
     expect(r.errors).toContain("Invalid date format (expected YYYY-MM-DD)");
@@ -168,19 +168,19 @@ describe("validateSourceFrontmatter", () => {
   });
 
   it("rejects an invalid status", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ status: "bogus" }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ status: "bogus" }), "f.md");
     expect(r.errors.some(e => e.startsWith('Invalid status "bogus" (expected: '))).toBe(true);
   });
 
   it("requires succeeded_by when status is superseded", () => {
-    const missing = validateSourceFrontmatter(ws.engine, adr({ status: "superseded" }), "f.md");
+    const missing = validateSourceFrontmatter(ws.engine, decision({ status: "superseded" }), "f.md");
     expect(missing.errors).toContain(
       'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
     );
 
     const present = validateSourceFrontmatter(
       ws.engine,
-      adr({ status: "superseded", succeeded_by: ["ADR-PROJ-0002"] }),
+      decision({ status: "superseded", succeeded_by: ["DEC-PROJ-0002"] }),
       "f.md",
     );
     expect(present.errors).not.toContain(
@@ -192,7 +192,7 @@ describe("validateSourceFrontmatter", () => {
   it("accepts a non-empty succeeded_by on a superseded doc", () => {
     const r = validateSourceFrontmatter(
       ws.engine,
-      adr({ status: "superseded", succeeded_by: ["ADR-PROJ-0002"] }),
+      decision({ status: "superseded", succeeded_by: ["DEC-PROJ-0002"] }),
       "f.md",
     );
     expect(r.errors).toEqual([]);
@@ -201,7 +201,7 @@ describe("validateSourceFrontmatter", () => {
   it("accepts multiple successors in succeeded_by", () => {
     const r = validateSourceFrontmatter(
       ws.engine,
-      adr({ status: "superseded", succeeded_by: ["ADR-PROJ-0002", "ADR-PROJ-0003"] }),
+      decision({ status: "superseded", succeeded_by: ["DEC-PROJ-0002", "DEC-PROJ-0003"] }),
       "f.md",
     );
     expect(r.errors).toEqual([]);
@@ -210,7 +210,7 @@ describe("validateSourceFrontmatter", () => {
   it("does not let an empty succeeded_by satisfy the superseded rule", () => {
     // An empty array names no successor; treating it as satisfaction would make
     // the rule trivially bypassable by the scaffold's own default.
-    const r = validateSourceFrontmatter(ws.engine, adr({ status: "superseded", succeeded_by: [] }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ status: "superseded", succeeded_by: [] }), "f.md");
     expect(r.errors).toContain(
       'Status is "superseded" but succeeded_by is missing; name the successor, or add a "> ⚠️ **Superseded** on DATE: reason" banner',
     );
@@ -219,14 +219,14 @@ describe("validateSourceFrontmatter", () => {
   it("allows an accepted doc to carry succeeded_by (the partial-supersession encoding)", () => {
     const r = validateSourceFrontmatter(
       ws.engine,
-      adr({ status: "accepted", succeeded_by: ["ADR-PROJ-0002"] }),
+      decision({ status: "accepted", succeeded_by: ["DEC-PROJ-0002"] }),
       "f.md",
     );
     expect(r.errors).toEqual([]);
   });
 
   it("rejects a non-array succeeded_by", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ succeeded_by: "ADR-PROJ-0002" }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ succeeded_by: "DEC-PROJ-0002" }), "f.md");
     expect(r.errors.some(e => e.startsWith("succeeded_by:"))).toBe(true);
   });
 
@@ -236,7 +236,7 @@ describe("validateSourceFrontmatter", () => {
   it("rejects the retired typed links map", () => {
     const r = validateSourceFrontmatter(
       ws.engine,
-      adr({ links: { related: ["ADR-PROJ-0002"], evidence: ["EVID-PROJ-0001"] } }),
+      decision({ links: { related: ["DEC-PROJ-0002"], evidence: ["EVID-PROJ-0001"] } }),
       "f.md",
     );
     expect(r.errors.some(e => e.startsWith("links"))).toBe(true);
@@ -248,8 +248,8 @@ describe("validateSourceFrontmatter", () => {
     const fm = parseFrontmatter(
       [
         "---",
-        'doc_type: "adr"',
-        'id: "ADR-PROJ-0001"',
+        'doc_type: "decision"',
+        'id: "DEC-PROJ-0001"',
         'title: "Map shape"',
         'summary: "s"',
         'status: "accepted"',
@@ -259,7 +259,7 @@ describe("validateSourceFrontmatter", () => {
         'owners: ["o"]',
         'reviewers: ["r"]',
         "links:",
-        '  related: ["ADR-PROJ-0002"]',
+        '  related: ["DEC-PROJ-0002"]',
         '  evidence: ["EVID-PROJ-0001"]',
         "---",
         "Body",
@@ -275,12 +275,12 @@ describe("validateSourceFrontmatter", () => {
   it("rejects an empty typed links map", () => {
     // `links: {}` used to be tolerated as "present but empty". It is now a
     // shape error like any other map.
-    const r = validateSourceFrontmatter(ws.engine, adr({ links: {} }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ links: {} }), "f.md");
     expect(r.errors.some(e => e.startsWith("links"))).toBe(true);
   });
 
   it("accepts a flat, untyped links array", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ links: ["ADR-PROJ-0002", "EVID-PROJ-0001"] }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ links: ["DEC-PROJ-0002", "EVID-PROJ-0001"] }), "f.md");
     expect(r.errors).toEqual([]);
     expect(r.warnings).toEqual([]);
   });
@@ -288,7 +288,7 @@ describe("validateSourceFrontmatter", () => {
   it("does not warn about a missing links block for an empty flat array", () => {
     // `links: []` is what the scaffold templates emit. It is present-but-empty,
     // not absent.
-    const r = validateSourceFrontmatter(ws.engine, adr({ links: [] }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({ links: [] }), "f.md");
     expect(r.warnings).not.toContain("Missing links block");
     expect(r.errors).toEqual([]);
   });
@@ -296,17 +296,17 @@ describe("validateSourceFrontmatter", () => {
   it("accepts the new top-level resolves and refined_by arrays", () => {
     const r = validateSourceFrontmatter(
       ws.engine,
-      adr({ resolves: ["RFC-PROJ-0001"], refined_by: ["ADR-PROJ-0009"] }),
+      decision({ resolves: ["Q-PROJ-0001"], refined_by: ["DEC-PROJ-0009"] }),
       "f.md",
     );
     expect(r.errors).toEqual([]);
   });
 
   it("rejects non-array resolves / refined_by", () => {
-    const resolves = validateSourceFrontmatter(ws.engine, adr({ resolves: "RFC-PROJ-0001" }), "f.md");
+    const resolves = validateSourceFrontmatter(ws.engine, decision({ resolves: "Q-PROJ-0001" }), "f.md");
     expect(resolves.errors.some(e => e.startsWith("resolves:"))).toBe(true);
 
-    const refined = validateSourceFrontmatter(ws.engine, adr({ refined_by: "ADR-PROJ-0009" }), "f.md");
+    const refined = validateSourceFrontmatter(ws.engine, decision({ refined_by: "DEC-PROJ-0009" }), "f.md");
     expect(refined.errors.some(e => e.startsWith("refined_by:"))).toBe(true);
   });
 
@@ -316,53 +316,65 @@ describe("validateSourceFrontmatter", () => {
   // "unknown ID" xref error much later). The schema is what must reject them.
 
   it("rejects an object entry inside a flat links array", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ links: ["ADR-PROJ-0002", { id: "ADR-PROJ-0003" }] }), "f.md");
+    const r = validateSourceFrontmatter(
+      ws.engine,
+      decision({ links: ["DEC-PROJ-0002", { id: "DEC-PROJ-0003" }] }),
+      "f.md",
+    );
     expect(r.errors.some(e => e.startsWith("links"))).toBe(true);
     // and specifically not the downstream symptom
     expect(r.errors.join("\n")).not.toContain("[object Object]");
   });
 
   it("rejects a links block that is not a flat array", () => {
-    const scalar = validateSourceFrontmatter(ws.engine, adr({ links: "ADR-PROJ-0002" }), "f.md");
+    const scalar = validateSourceFrontmatter(ws.engine, decision({ links: "DEC-PROJ-0002" }), "f.md");
     expect(scalar.errors.some(e => e.startsWith("links"))).toBe(true);
 
-    const nested = validateSourceFrontmatter(ws.engine, adr({ links: { related: "ADR-PROJ-0002" } }), "f.md");
+    const nested = validateSourceFrontmatter(ws.engine, decision({ links: { related: "DEC-PROJ-0002" } }), "f.md");
     expect(nested.errors.some(e => e.startsWith("links"))).toBe(true);
 
     // A map whose values ARE arrays of strings — the exact retired shape — is
     // rejected too, and never reported as an "[object Object]" symptom.
-    const map = validateSourceFrontmatter(ws.engine, adr({ links: { related: [{ id: "ADR-PROJ-0003" }] } }), "f.md");
+    const map = validateSourceFrontmatter(
+      ws.engine,
+      decision({ links: { related: [{ id: "DEC-PROJ-0003" }] } }),
+      "f.md",
+    );
     expect(map.errors.some(e => e.startsWith("links"))).toBe(true);
     expect(map.errors.join("\n")).not.toContain("[object Object]");
   });
 
   it("warns when the tags block is missing for a tag-required type", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({}, ["tags"]), "f.md");
-    expect(r.warnings).toContain("Missing tags block (recommended for adr)");
+    const r = validateSourceFrontmatter(ws.engine, decision({}, ["tags"]), "f.md");
+    expect(r.warnings).toContain("Missing tags block (recommended for decision)");
   });
 
   it("warns when the links block is missing", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({}, ["links"]), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({}, ["links"]), "f.md");
     expect(r.warnings).toContain("Missing links block");
   });
 
   it("warns about missing owners/reviewers for a non-draft doc, but not for a draft", () => {
-    const nonDraft = validateSourceFrontmatter(ws.engine, adr({ status: "accepted" }, ["owners", "reviewers"]), "f.md");
+    const nonDraft = validateSourceFrontmatter(
+      ws.engine,
+      decision({ status: "accepted" }, ["owners", "reviewers"]),
+      "f.md",
+    );
     expect(nonDraft.warnings).toContain("No owners specified (non-draft document)");
     expect(nonDraft.warnings).toContain("No reviewers specified (non-draft document)");
 
-    const draft = validateSourceFrontmatter(ws.engine, adr({ status: "draft" }, ["owners", "reviewers"]), "f.md");
+    const draft = validateSourceFrontmatter(ws.engine, decision({ status: "draft" }, ["owners", "reviewers"]), "f.md");
     expect(draft.warnings).not.toContain("No owners specified (non-draft document)");
     expect(draft.warnings).not.toContain("No reviewers specified (non-draft document)");
   });
 
   it("warns about a field the initiative recommends (summary) when it is omitted", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({}, ["summary"]), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, decision({}, ["summary"]), "f.md");
     expect(r.warnings).toContain("Missing summary (recommended for my-initiative)");
   });
 
   it("warns about a non-standard initiative when validInitiatives is provided", () => {
-    const r = validateSourceFrontmatter(ws.engine, adr({ initiative: "other" }), "f.md", {
+    const r = validateSourceFrontmatter(ws.engine, decision({ initiative: "other" }), "f.md", {
       validInitiatives: ["my-initiative"],
     });
     expect(r.warnings.some(w => w.startsWith('Non-standard initiative: "other" (expected: my-initiative)'))).toBe(true);
@@ -377,18 +389,18 @@ describe("validateSourceFrontmatter", () => {
   });
 
   describe("id prefix vs the initiative's adr_prefix (rule 12)", () => {
-    it("flags an ADR whose id carries another initiative's prefix", () => {
-      const r = validateSourceFrontmatter(ws.engine, adr({ id: "ADR-OPS-0001" }), "f.md");
-      expect(r.errors).toContain('Invalid id "ADR-OPS-0001" for initiative "my-initiative" (expected: ADR-PROJ-NNNN)');
+    it("flags a decision whose id carries another initiative's prefix", () => {
+      const r = validateSourceFrontmatter(ws.engine, decision({ id: "DEC-OPS-0001" }), "f.md");
+      expect(r.errors).toContain('Invalid id "DEC-OPS-0001" for initiative "my-initiative" (expected: DEC-PROJ-NNNN)');
     });
 
-    it("flags a bare RFC id when the initiative mints an infix", () => {
-      const r = validateSourceFrontmatter(ws.engine, adr({ doc_type: "rfc", id: "RFC-0007" }), "f.md");
-      expect(r.errors).toContain('Invalid id "RFC-0007" for initiative "my-initiative" (expected: RFC-PROJ-NNNN)');
+    it("flags a bare open question id when the initiative mints an infix", () => {
+      const r = validateSourceFrontmatter(ws.engine, decision({ doc_type: "question", id: "Q-0007" }), "f.md");
+      expect(r.errors).toContain('Invalid id "Q-0007" for initiative "my-initiative" (expected: Q-PROJ-NNNN)');
     });
 
     it("flags a mis-prefixed evidence id", () => {
-      const r = validateSourceFrontmatter(ws.engine, adr({ doc_type: "evidence", id: "EVID-OPS-0002" }), "f.md");
+      const r = validateSourceFrontmatter(ws.engine, decision({ doc_type: "evidence", id: "EVID-OPS-0002" }), "f.md");
       expect(r.errors).toContain(
         'Invalid id "EVID-OPS-0002" for initiative "my-initiative" (expected: EVID-PROJ-NNNN)',
       );
@@ -396,11 +408,11 @@ describe("validateSourceFrontmatter", () => {
 
     it("accepts ids minted under the initiative's own prefix", () => {
       for (const [docType, id] of [
-        ["adr", "ADR-PROJ-0001"],
-        ["rfc", "RFC-PROJ-0001"],
+        ["decision", "DEC-PROJ-0001"],
+        ["question", "Q-PROJ-0001"],
         ["evidence", "EVID-PROJ-0001"],
       ]) {
-        const r = validateSourceFrontmatter(ws.engine, adr({ doc_type: docType, id }), "f.md");
+        const r = validateSourceFrontmatter(ws.engine, decision({ doc_type: docType, id }), "f.md");
         expect(r.errors.filter(e => e.startsWith("Invalid id"))).toEqual([]);
       }
     });
@@ -426,7 +438,7 @@ describe("validateSourceFrontmatter", () => {
       // "ghost-initiative" has no manifest and no charter on disk → config null.
       const r = validateSourceFrontmatter(
         ws.engine,
-        adr({ id: "ADR-OPS-0001", initiative: "ghost-initiative", tags: [] }),
+        decision({ id: "DEC-OPS-0001", initiative: "ghost-initiative", tags: [] }),
         "f.md",
       );
       expect(r.errors.filter(e => e.startsWith("Invalid id"))).toEqual([]);
@@ -503,11 +515,11 @@ describe("validateReportFrontmatter", () => {
   });
 
   it("errors when related_sources reference ids absent from the source index", () => {
-    const r = validateReportFrontmatter(rpt({ related_sources: ["ADR-PROJ-0001", "ADR-PROJ-9999"] }), {
-      sourceIdIndex: new Set(["ADR-PROJ-0001"]),
+    const r = validateReportFrontmatter(rpt({ related_sources: ["DEC-PROJ-0001", "DEC-PROJ-9999"] }), {
+      sourceIdIndex: new Set(["DEC-PROJ-0001"]),
     });
-    expect(r.errors).toContain('related_sources ID "ADR-PROJ-9999" not found in source documents');
-    expect(r.errors).not.toContain('related_sources ID "ADR-PROJ-0001" not found in source documents');
+    expect(r.errors).toContain('related_sources ID "DEC-PROJ-9999" not found in source documents');
+    expect(r.errors).not.toContain('related_sources ID "DEC-PROJ-0001" not found in source documents');
   });
 
   // ── links is not a report field, in any shape ──────────────────────────────
@@ -519,13 +531,13 @@ describe("validateReportFrontmatter", () => {
   // field. Every case below must name `links` in the message.
 
   it("rejects a map-shaped links block on a report, naming the field", () => {
-    const r = validateReportFrontmatter(rpt({ links: { related: ["ADR-PROJ-0001"] } }));
+    const r = validateReportFrontmatter(rpt({ links: { related: ["DEC-PROJ-0001"] } }));
     expect(r.errors.some(e => e.startsWith("links:"))).toBe(true);
     expect(r.errors.some(e => /related_sources, not links/.test(e))).toBe(true);
   });
 
   it("rejects a flat links array on a report too — the field does not apply", () => {
-    const r = validateReportFrontmatter(rpt({ links: ["ADR-PROJ-0001"] }));
+    const r = validateReportFrontmatter(rpt({ links: ["DEC-PROJ-0001"] }));
     expect(r.errors.some(e => e.startsWith("links:"))).toBe(true);
   });
 
@@ -543,7 +555,7 @@ describe("validateReportFrontmatter", () => {
   it("rejects a report's links block through the source-validation entry point as well", () => {
     // validateSourceFrontmatter delegates on doc_type: report, so the rule holds
     // wherever a document is validated, not only on the direct report path.
-    const r = validateSourceFrontmatter(ws.engine, rpt({ links: { related: ["ADR-PROJ-0001"] } }), "f.md");
+    const r = validateSourceFrontmatter(ws.engine, rpt({ links: { related: ["DEC-PROJ-0001"] } }), "f.md");
     expect(r.errors.some(e => e.startsWith("links:"))).toBe(true);
     expect(r.warnings).not.toContain("Missing links block");
   });
@@ -604,28 +616,28 @@ describe("validateWikiFrontmatter", () => {
   });
 
   it("flags a source ID that does not match any known pattern", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["ADR-PROJ-0001", "ADR-NOPE-9999"] }), {
+    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-NOPE-9999"] }), {
       parentDir: "guides",
     });
-    expect(r.errors.some(e => e.startsWith('Invalid source ID format: "ADR-NOPE-9999"'))).toBe(true);
+    expect(r.errors.some(e => e.startsWith('Invalid source ID format: "DEC-NOPE-9999"'))).toBe(true);
     // the valid one is not flagged
-    expect(r.errors.some(e => e.startsWith('Invalid source ID format: "ADR-PROJ-0001"'))).toBe(false);
+    expect(r.errors.some(e => e.startsWith('Invalid source ID format: "DEC-PROJ-0001"'))).toBe(false);
   });
 
   it("warns about duplicate source IDs", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["ADR-PROJ-0001", "ADR-PROJ-0001"] }), {
+    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0001"] }), {
       parentDir: "guides",
     });
-    expect(r.warnings).toContain('Duplicate source ID: "ADR-PROJ-0001"');
+    expect(r.warnings).toContain('Duplicate source ID: "DEC-PROJ-0001"');
   });
 
   it("warns about sources missing from the source index when checkSources is on", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["ADR-PROJ-0001", "ADR-PROJ-0002"] }), {
+    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0002"] }), {
       parentDir: "guides",
       checkSources: true,
-      sourceIdIndex: new Set(["ADR-PROJ-0001"]),
+      sourceIdIndex: new Set(["DEC-PROJ-0001"]),
     });
-    expect(r.warnings).toContain('Source ID "ADR-PROJ-0002" not found in source/ documents');
-    expect(r.warnings.some(w => /Source ID "ADR-PROJ-0001" not found/.test(w))).toBe(false);
+    expect(r.warnings).toContain('Source ID "DEC-PROJ-0002" not found in source/ documents');
+    expect(r.warnings.some(w => /Source ID "DEC-PROJ-0001" not found/.test(w))).toBe(false);
   });
 });

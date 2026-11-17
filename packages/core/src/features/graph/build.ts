@@ -22,7 +22,7 @@ export interface BuildGraphOptions {
   dirs?: string[];
   includeWiki?: boolean;
   /**
-   * Instance hooks (RFC-KI-0038), loaded by the host. A registered `parse` hook's
+   * Instance hooks (Q-KI-0038), loaded by the host. A registered `parse` hook's
    * output and a document's attachments land on its node under `ext`. A registry with
    * a broken entry refuses the build: a graph that silently omits declared data is
    * worse than no graph.
@@ -63,7 +63,7 @@ function buildSourceNodes(engine: Engine, docs: ParsedDocument[], hookOpts: Node
     const id = canonicalNodeId(engine, fm);
     if (!id) continue;
 
-    // Instance data (RFC-KI-0038): attachments and the registered parse hook. An
+    // Instance data (Q-KI-0038): attachments and the registered parse hook. An
     // error here is the build's, not the document's — validate reports the same
     // condition on the document; the build must not write a graph missing declared
     // data. `ext` is spread in, never set to undefined, so a workspace without hooks
@@ -174,7 +174,7 @@ function extractEdges(
     // Reports list the decisions they concern in `related_sources` (not `links`);
     // surface them as `related` edges so the graph — and the blocked/dependency
     // derivation — can see report → subject. Fixes the recall gap where a report's
-    // tie to a draft ADR lived only in a frontmatter field the builder ignored.
+    // tie to a draft decision lived only in a frontmatter field the builder ignored.
     if (Array.isArray(fm.related_sources)) {
       for (const rawTarget of fm.related_sources) {
         if (typeof rawTarget !== "string") continue;

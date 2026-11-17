@@ -25,7 +25,15 @@ describe("config ↔ code drift guard", () => {
   });
 
   it("the preset declares every role and the per-initiative types the scans cover", () => {
-    expect(Object.keys(preset.types)).toEqual(["adr", "rfc", "evidence", "charter", "context", "plan", "report"]);
+    expect(Object.keys(preset.types)).toEqual([
+      "decision",
+      "question",
+      "evidence",
+      "charter",
+      "context",
+      "plan",
+      "report",
+    ]);
   });
 
   it("no link-type vocabulary is declared: links is a flat, untyped list of IDs", () => {
@@ -35,6 +43,7 @@ describe("config ↔ code drift guard", () => {
   });
 
   it("the role types carry the template contracts the validator checks", () => {
-    for (const t of ["adr", "rfc", "evidence"]) expect(preset.types[t].template?.required.length).toBeGreaterThan(0);
+    for (const t of ["decision", "question", "evidence"])
+      expect(preset.types[t].template?.required.length).toBeGreaterThan(0);
   });
 });

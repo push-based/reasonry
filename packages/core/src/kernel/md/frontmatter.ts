@@ -50,7 +50,7 @@ function normalizeFrontmatter(data: Record<string, unknown>): Frontmatter {
     const val = normalizeValue(raw);
 
     if (key === "links" && Array.isArray(val)) {
-      // `links: [ADR-X, EVID-Y]` — the only accepted shape. This case is NOT
+      // `links: [DEC-X, EVID-Y]` — the only accepted shape. This case is NOT
       // redundant with the generic Array.isArray branch below: that one applies
       // normalizeValue (Date → string only), while link entries additionally
       // coerce number/boolean scalars to strings, so an unquoted numeric-looking

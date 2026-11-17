@@ -10,15 +10,7 @@ export { expectedIdPrefix, escapeForRegex } from "./id-patterns.js";
 // tags against the owning initiative's vocabulary only.
 
 export const REQUIRED_FIELDS = ["doc_type", "id", "title", "status", "initiative", "date"] as const;
-export const TAGS_REQUIRED_TYPES = ["adr", "rfc", "evidence"] as const;
-
-/** Static ID patterns for the un-prefixed forms. The prefix-derived patterns
- *  (any ADR/RFC/EVID id the workspace admits, wiki source ids) live on the engine:
- *  `engine.idPatterns()`. */
-export const ID_PATTERNS: { rfc: RegExp; evidence: RegExp } = {
-  rfc: /^RFC-\d{4}$/,
-  evidence: /^EVID-\d{4}$/,
-};
+export const TAGS_REQUIRED_TYPES = ["decision", "question", "evidence"] as const;
 
 // ── Report-specific constants ───────────────────────────────────────────────
 

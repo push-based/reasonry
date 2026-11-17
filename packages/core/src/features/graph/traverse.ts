@@ -1,8 +1,8 @@
 /**
  * Adjacency construction and breadth-first traversal over the stored edges.
  *
- * Edges point from the declaring document to its target (a new ADR `supersedes`
- * the old one, an ADR cites `evidence`), so forward = what a doc builds on
+ * Edges point from the declaring document to its target (a new decision `supersedes`
+ * the old one, a decision cites `evidence`), so forward = what a doc builds on
  * (ancestors) and reverse = what builds on the doc (descendants, impact).
  */
 
@@ -13,7 +13,7 @@ import type { AdjacencyMaps } from "./types.js";
 // the full transitive closure. The default depth differentiates the two, which
 // were previously byte-identical (EVID-KI-0009 item 1). Depth 1 is deliberate:
 // on the `related`-dense corpus a hub reaches ~90% of nodes by depth 2 and the
-// whole graph by depth 3 (RFC-KI-0014 measurement), so only depth 1 yields a
+// whole graph by depth 3 (Q-KI-0014 measurement), so only depth 1 yields a
 // bounded, signal-bearing set. Callers override with an explicit `depth`.
 const IMPACT_DEFAULT_DEPTH = 1;
 

@@ -38,7 +38,7 @@ Workflow:
 3. Use 'read_document' to get full content
 4. Use 'query_graph' for impact analysis when needed
 
-Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documents (ADR-*, RFC-*, EVID-*) are the governed record.`,
+Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documents (DEC-*, Q-*, EVID-*) are the governed record.`,
     },
   );
 

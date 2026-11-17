@@ -7,7 +7,7 @@ import type { InitiativeConfigLoad } from "../manifest.js";
 import { validateSourceFrontmatter } from "../../../features/validate/source-schema.js";
 import { scaffoldDocument } from "../../../features/documents/scaffold.js";
 
-// RFC-KI-0009 Option B — harden the manifest loader + stop silently disabling the
+// Q-KI-0009 Option B — harden the manifest loader + stop silently disabling the
 // tag gate. The loader now distinguishes *absent* (a legitimate, by-design degrade)
 // from *present-but-invalid* (corruption that must be surfaced). The value path is
 // unchanged (no throw), so the diagnostic is a side-channel; two runtime consumers
@@ -43,11 +43,11 @@ function writeCharter(slug: string, adrPrefix: string): void {
   ws.reset();
 }
 
-/** A frontmatter object for an otherwise-valid ADR (a TAGS-required type). */
-function adrDoc(initiative: string, tags: string[]): Record<string, unknown> {
+/** A frontmatter object for an otherwise-valid decision (a TAGS-required type). */
+function decisionDoc(initiative: string, tags: string[]): Record<string, unknown> {
   return {
-    doc_type: "adr",
-    id: "ADR-PROJ-9999",
+    doc_type: "decision",
+    id: "DEC-PROJ-9999",
     title: "Test decision",
     status: "accepted",
     initiative,
@@ -83,7 +83,7 @@ describe("loadInitiativeConfigResult state machine", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative");
-    writeCharter("my-initiative", "ADR-CHART");
+    writeCharter("my-initiative", "DEC-CHART");
 
     const r = ws.engine.manifest("my-initiative");
     expect(r.state).toBe("absent");
@@ -105,7 +105,7 @@ describe("loadInitiativeConfigResult state machine", () => {
   it("4. malformed JSON → 'invalid', diagnostics mention JSON, config null (no throw)", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    writeCharter("my-initiative", "ADR-CHART"); // fallback source present
+    writeCharter("my-initiative", "DEC-CHART"); // fallback source present
     corruptManifest("my-initiative", "{ not valid json ][");
 
     let r!: InitiativeConfigLoad;
@@ -148,7 +148,7 @@ describe("loadInitiativeConfig wrapper never throws", () => {
   it("7a. invalid manifest with a charter → returns null, the same as the result-shaped API (no throw)", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    writeCharter("my-initiative", "ADR-CHART");
+    writeCharter("my-initiative", "DEC-CHART");
     corruptManifest("my-initiative", "{ broken");
 
     let cfg: unknown = "unset";
@@ -181,7 +181,7 @@ describe("tag gate reacts to manifest state", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
     corruptManifest("my-initiative", "{ broken json");
 
-    const { errors } = validateSourceFrontmatter(ws.engine, adrDoc("my-initiative", ["topic/x"]), "test.md", {
+    const { errors } = validateSourceFrontmatter(ws.engine, decisionDoc("my-initiative", ["topic/x"]), "test.md", {
       validInitiatives: ["my-initiative"],
     });
     expect(errors.some(e => e.includes("manifest (initiative.json) is invalid"))).toBe(true);
@@ -194,7 +194,7 @@ describe("tag gate reacts to manifest state", () => {
 
     const { errors } = validateSourceFrontmatter(
       ws.engine,
-      adrDoc("my-initiative", ["any/tag", "free-form"]),
+      decisionDoc("my-initiative", ["any/tag", "free-form"]),
       "test.md",
       { validInitiatives: ["my-initiative"] },
     );
@@ -210,7 +210,7 @@ describe("tag gate reacts to manifest state", () => {
 
     const { errors } = validateSourceFrontmatter(
       ws.engine,
-      adrDoc("my-initiative", ["topic/not-in-vocab"]),
+      decisionDoc("my-initiative", ["topic/not-in-vocab"]),
       "test.md",
       { validInitiatives: ["my-initiative"] },
     );
@@ -227,7 +227,12 @@ describe("scaffoldDocument reacts to manifest state", () => {
     corruptManifest("my-initiative", "{ broken");
 
     await expect(
-      scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Should refuse", execute: false }),
+      scaffoldDocument(ws.engine, {
+        type: "decision",
+        initiative: "my-initiative",
+        title: "Should refuse",
+        execute: false,
+      }),
     ).rejects.toThrow(/initiative\.json is invalid/);
   });
 
@@ -236,12 +241,12 @@ describe("scaffoldDocument reacts to manifest state", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
 
     const r = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Works",
       execute: false,
     });
-    expect(r.id).toMatch(/^ADR-PROJ-\d{4}$/);
+    expect(r.id).toMatch(/^DEC-PROJ-\d{4}$/);
     expect(r.executed).toBe(false);
   });
 
@@ -249,10 +254,10 @@ describe("scaffoldDocument reacts to manifest state", () => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     removeManifest("my-initiative");
-    writeCharter("my-initiative", "ADR-CHART");
+    writeCharter("my-initiative", "DEC-CHART");
 
     await expect(
-      scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Absent", execute: false }),
+      scaffoldDocument(ws.engine, { type: "decision", initiative: "my-initiative", title: "Absent", execute: false }),
     ).rejects.toThrow(/initiative must be one of/);
   });
 });

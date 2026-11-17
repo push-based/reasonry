@@ -20,8 +20,8 @@ For each page, call `read_document` on each entry in `sources`, and classify it:
 
 | Source | Action |
 | --- | --- |
-| Provisional: an ADR or an RFC in its type's first status (in the preset, a `draft` ADR or an `open` RFC) | Keep, and mark what it feeds as provisional |
-| Binding: any other `live` source, such as an `accepted` ADR or an `active` EVID or charter | Keep, and read the current content. `Last changed` shows when it changed |
+| Provisional: a decision or an open question in its type's first status (in the preset, a `draft` decision or an `open` question) | Keep, and mark what it feeds as provisional |
+| Binding: any other `live` source, such as an `accepted` decision or an `active` evidence document or charter | Keep, and read the current content. `Last changed` shows when it changed |
 | Binding, with `succeeded_by`: a partial supersession | Keep it for the part its banner leaves to it, and re-derive the rest from the successors |
 | `superseded` | Follow `succeeded_by` to the end of the chain and re-derive from the live successors. Several successors mean the source was split: read all of them |
 | Retired with no successor, or rejected | Remove the citation and what it fed |

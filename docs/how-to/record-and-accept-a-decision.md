@@ -15,14 +15,14 @@ nobody has sorted yet, use [Add raw material](add-raw-material.md).
 1. Ask for the document, with the initiative and the subject:
 
    ```text
-   /wikiphant:maintain-source create an ADR in INITIATIVE: SUBJECT
+   /wikiphant:maintain-source create a decision in INITIATIVE: SUBJECT
    ```
 
 2. If the agent asks, confirm the type. The type follows what the content does:
-   - A decision (ADR) commits to an approach.
-   - An open question (RFC) holds a question that nobody has settled. A question with a proposed
-     answer is a draft decision, not an open question.
-   - Evidence (EVID) measures or audits something.
+   - A decision commits to an approach.
+   - An open question holds a question that nobody has settled. A question with a proposed answer
+     is a draft decision, not an open question.
+   - Evidence measures or audits something.
    - A small choice that is cheap to reverse needs no document.
 3. Read what the agent found on the same subject. If a document already holds the content, the
    agent updates that document and creates nothing.
@@ -52,12 +52,12 @@ the knowledge base, and you answer each finding. Wikiphant calls this the challe
    [tutorial](../tutorials/first-knowledge-base.md), shortened:
 
    ```markdown
-   **Subject:** ADR-TT-0001 — First review within 1 working day
+   **Subject:** DEC-TT-0001 — First review within 1 working day
 
-   **Sources:** EVID-TT-0001 (evidence, active), RFC-TT-0001 (rfc, open)
+   **Sources:** EVID-TT-0001 (evidence, active), Q-TT-0001 (question, open)
 
    **Options:**
-   1. **Accept** — move ADR-TT-0001 to `accepted`.
+   1. **Accept** — move DEC-TT-0001 to `accepted`.
    2. **Defer** — keep it in `draft` pending something unsettled.
    3. **Reject** — decline it.
    ```
@@ -70,7 +70,7 @@ The agent applies the fixes, changes the status, and records the outcome in the 
 
 | Finding | Sources | Answer |
 | --- | --- | --- |
-| RFC-TT-0001 (reviewer-on-duty rotation) is open on the same ground | RFC-TT-0001 | keep: already named in Alternatives Considered as held open |
+| Q-TT-0001 (reviewer-on-duty rotation) is open on the same ground | Q-TT-0001 | keep: already named in Alternatives Considered as held open |
 
 Outcome: accepted.
 ```
@@ -100,8 +100,8 @@ reason goes into the banner.
 
 ## Settle an open question
 
-An accepted decision settles an open question (RFC). Record and accept the decision, and tell the
-agent which question it answers. The agent adds the question's ID to the decision's `resolves`
+An accepted decision settles an open question. Record and accept the decision, and tell the agent
+which question it answers. The agent adds the question's ID to the decision's `resolves`
 field and sets the question's status to `resolved`. If the decision answers only part of the
 question, the question stays open, and the agent narrows its text.
 

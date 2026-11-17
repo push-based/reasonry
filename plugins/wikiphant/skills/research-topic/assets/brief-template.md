@@ -3,7 +3,7 @@
 **Initiative:** <slug>
 **Date:** YYYY-MM-DD
 **Boundary:** <what this brief does not try to settle>
-**Feeds:** <new ADR | RFC | exploration only>
+**Feeds:** <new decision | open question | exploration only>
 
 ---
 
@@ -14,10 +14,10 @@ discovery path, not the document's importance.
 
 | ID | Type / status | Entry | Why it is in the set |
 | -- | ------------- | ----- | -------------------- |
-| ADR-PROJ-0012 | adr / accepted | seeded, structural | Establishes the current rule |
+| DEC-PROJ-0012 | decision / accepted | seeded, structural | Establishes the current rule |
 | EVID-PROJ-0031 | evidence / active | lexical, seeded | Measurement both branches cite |
 | EVID-PROJ-0044 | evidence / active | lexical only | Vocabulary gap — see Coverage |
-| ADR-PROJ-0005 | adr / accepted | topological | Hub; read as context, not expanded |
+| DEC-PROJ-0005 | decision / accepted | topological | Hub; read as context, not expanded |
 
 ---
 
@@ -61,7 +61,7 @@ be presented as something the corpus already says.
 
 | Candidate rule | Source |
 | -------------- | ------ |
-| <use X when Y> | ADR-PROJ-0012 §Decision |
+| <use X when Y> | DEC-PROJ-0012 §Decision |
 
 ### Invented — would be the author's own construction
 
@@ -81,15 +81,15 @@ What was read, what was not, and why. An unrecorded prune is indistinguishable f
 
 | ID | Reason |
 | -- | ------ |
-| ADR-PROJ-0005 | hub — read as context, expanding would import its whole neighbourhood |
-| ADR-PROJ-0019 | off-boundary |
-| ADR-PROJ-0003 | stale — superseded by ADR-PROJ-0028, which is in the set |
+| DEC-PROJ-0005 | hub — read as context, expanding would import its whole neighbourhood |
+| DEC-PROJ-0019 | off-boundary |
+| DEC-PROJ-0003 | stale — superseded by DEC-PROJ-0028, which is in the set |
 
 **Entry-point disagreement:** <documents one entry found and another missed, and what that implies —
 usually a vocabulary gap worth recording>
 
-**Open questions already on record:** <open RFCs on this topic — evidence that a question exists,
-never a source for what is true>
+**Open questions already on record:** <open questions on this topic — evidence that a question
+exists, never a source for what is true>
 
 **Saturation:** reached \| stopped early because <reason>
 
@@ -102,7 +102,7 @@ graph links.
 
 | A | B | The forced choice | Test passed on |
 | - | - | ----------------- | -------------- |
-| ADR-PROJ-0012 | ADR-PROJ-0028 | <the choice> | <the concrete situation> |
+| DEC-PROJ-0012 | DEC-PROJ-0028 | <the choice> | <the concrete situation> |
 
 **Calibration**
 

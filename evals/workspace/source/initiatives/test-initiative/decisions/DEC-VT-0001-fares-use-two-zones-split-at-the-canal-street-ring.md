@@ -1,6 +1,6 @@
 ---
-doc_type: adr
-id: ADR-VT-0001
+doc_type: decision
+id: DEC-VT-0001
 title: "Fares use two zones split at the Canal Street ring"
 summary: "The tram network charges by zone: an inner zone inside the Canal Street ring and an outer zone beyond it. A trip inside one zone costs 1.80 marks, and a trip that crosses the ring costs 2.60 marks. A ticket stays valid for 60 minutes, transfers included. Chosen over a flat fare because outer-zone trips run longer and cost more to operate."
 status: accepted
@@ -12,7 +12,7 @@ date: 2026-02-10
 links: [EVID-VT-0002]
 ---
 
-# ADR-VT-0001: Fares use two zones split at the Canal Street ring
+# DEC-VT-0001: Fares use two zones split at the Canal Street ring
 
 ## Context
 

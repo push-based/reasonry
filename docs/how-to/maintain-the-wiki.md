@@ -28,8 +28,8 @@ Generate the pages the first time, and after a large change to the initiative.
 
    | # | Page Path | Type | Reader Question | Canonical Sources |
    | --- | --- | --- | --- | --- |
-   | 1 | `wiki/team-tooling/overview.md` | initiative | Where does the team-tooling initiative stand, and where do I start? | team-tooling/CHARTER, ADR-TT-0001 |
-   | 2 | `wiki/team-tooling/rules/code-review-turnaround.md` | rule | What does the team require for pull-request review turnaround, and what's still open about it? | ADR-TT-0001 |
+   | 1 | `wiki/team-tooling/overview.md` | initiative | Where does the team-tooling initiative stand, and where do I start? | team-tooling/CHARTER, DEC-TT-0001 |
+   | 2 | `wiki/team-tooling/rules/code-review-turnaround.md` | rule | What does the team require for pull-request review turnaround, and what's still open about it? | DEC-TT-0001 |
    ```
 
    The plan also lists the pages that the agent decided against, with the reason for each one.
@@ -48,7 +48,7 @@ To add one page, name its subject, or pass a page candidate from a review pass:
 
 A page is out of date in two cases: a source changed after the page was written, or the page cites
 a document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
-line. To list the warnings, run `npx -y @wikiphant/cli@3 validate --target=xrefs`. For the wording
+line. To list the warnings, run `npx -y @wikiphant/cli@4 validate --target=xrefs`. For the wording
 of each warning, see
 [The check warns about stale wiki pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
 

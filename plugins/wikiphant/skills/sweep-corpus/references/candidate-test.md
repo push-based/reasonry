@@ -29,9 +29,9 @@ A cluster is a candidate only if all of these hold:
 1. All members sit in one initiative.
 2. At least one signal fired.
 3. The implied document doesn't exist. `find_references` on the members and `search` on the thesis
-   return no governing ADR or RFC for an `adr` or `rfc` candidate, and no aggregating context
-   document, report, or wiki page for a `context` or `report` candidate. Record the check in
-   `why_missing`.
+   return no governing decision or open question for a `decision` or `question` candidate, and no
+   aggregating context document, report, or wiki page for a `context` or `report` candidate. Record
+   the check in `why_missing`.
 4. The cluster neither contradicts nor repeats itself (see the "Route out" section).
 
 The member count weights the score and never disqualifies a candidate: 2 members, or 1 document
@@ -43,16 +43,17 @@ The following table lists the signals, strongest first. Record every signal that
 
 | Signal | The artifact | How you find it | Default type |
 | --- | --- | --- | --- |
-| `stated-gap` | A live document says that no decision covers a subject, such as "no ADR covers X" or "X is still undecided" | Grep the live bodies for such statements and quote the line. The members are the stating documents and the documents on that subject. A quoted statement is an artifact, not text similarity | `adr`, or `rfc` when the text says the options are still open |
-| `evidence-cluster` | A cluster of live EVIDs with no live ADR, whose EVIDs assert one approach, technique, or constraint | `query_graph` with `command: clusters`, `type: evidence`, `without_type: adr`, and `initiative`. It returns clusters of 2 or more live EVIDs with no live ADR. Read the EVIDs and judge whether they share one approach | `adr` |
-| `hub-less-cluster` | A trustworthy community whose highest-ranked member is not an ADR or RFC | `query_graph` `clusters` and `centrality`, both with `initiative` | `adr` for an EVID hub, `rfc` for open work |
+| `stated-gap` | A live document says that no decision covers a subject, such as "no decision covers X" or "X is still undecided" | Grep the live bodies for such statements and quote the line. The members are the stating documents and the documents on that subject. A quoted statement is an artifact, not text similarity | `decision`, or `question` when the text says the options are still open |
+| `evidence-cluster` | A cluster of live evidence documents with no live decision, whose evidence documents assert one approach, technique, or constraint | `query_graph` with `command: clusters`, `type: evidence`, `without_type: decision`, and `initiative`. It returns clusters of 2 or more live evidence documents with no live decision. Read the evidence documents and judge whether they share one approach | `decision` |
+| `hub-less-cluster` | A trustworthy community whose highest-ranked member is not a decision or open question | `query_graph` `clusters` and `centrality`, both with `initiative` | `decision` for an evidence document hub, `question` for open work |
 | `bridge-gap` | A cited ID or alias in the member sets of two communities with at most one edge between them | Intersect the communities' cited-ID sets; count edges with `find_references` | `context` or `report` |
 | `orphan-set` | A cited ID or alias shared by 3 or more orphans | `query_graph` `orphans` with `initiative`, then intersect. Drop an orphan with its own link fields set: a forward-linked leaf, not a stranded document | `report` or `context` |
-| `phantom-term` | A quoted or title-cased multi-word term in 3 or more ADR or RFC bodies that no document title or ID names | Grep the bodies; `search` the term; confirm no hit's title or ID names it | `context` |
+| `phantom-term` | A quoted or title-cased multi-word term in 3 or more decision or open question bodies that no document title or ID names | Grep the bodies; `search` the term; confirm no hit's title or ID names it | `context` |
 
 Don't build evidence clusters by hand: the cluster query is deterministic, and a hand-built cluster
-isn't. If the query reports `trustworthy: false`, a cluster still counts only when its EVIDs also
-share a cited ID or an `aliases` entry. Record which, and give no `trustworthy` component.
+isn't. If the query reports `trustworthy: false`, a cluster still counts only when its evidence
+documents also share a cited ID or an `aliases` entry. Record which, and give no `trustworthy`
+component.
 
 For `phantom-term`, `find_references` has no input. A `search` on the term with no title or ID match
 is the verified absence.
@@ -63,8 +64,8 @@ Each signal names a default type, and the members decide:
 
 | Type | When | Becomes, after the person approves |
 | --- | --- | --- |
-| `adr` | Evidence or a community with no decision over it | An ADR in `draft`, through `maintain-source` |
-| `rfc` | Open work with no question that holds it | An RFC in `open`, through `maintain-source` |
+| `decision` | Evidence or a community with no decision over it | A decision in `draft`, through `maintain-source` |
+| `question` | Open work with no question that holds it | An open question in `open`, through `maintain-source` |
 | `context` | A concept both sides assume, or a join between clusters | A page candidate for `maintain-knowledge` generate § One page |
 | `report` | A narrative that spans the members, not a decision | A page candidate for `maintain-knowledge` generate § One page |
 
@@ -165,25 +166,25 @@ still look fine: a failed sample means the method drifted, and the other rows sh
 
 ## Worked examples
 
-- **Missing ADR, one signal.** The cluster query returns `EVID-PROJ-0012`, `EVID-PROJ-0019`, and
-  `EVID-PROJ-0023`, `trustworthy: true`. All three assert a review gate before merge, with the
-  threshold unsettled. `find_references` on each returns only the other EVIDs, and
-  `search("review gate threshold")` returns no ADR. Score: 0.058 + 0.125 + 0.20 + 0.20 = 0.583,
-  `medium`, type `adr`.
-- **Missing ADR, two signals.** The same EVIDs and two context documents form a trustworthy community
-  whose top-ranked member is `EVID-PROJ-0004`, so `hub-less-cluster` fires too. Five members:
-  0.117 + 0.208 + 0.20 + 0.20 = 0.725, `high`.
-- **Missing ADR, stated.** A plan says "no decision covers the rollback window yet", and one EVID
-  measures it. No cluster holds them, and `search("rollback window")` returns no ADR. `stated-gap`
-  fires with 2 members: 0.058 + 0.083 + 0 + 0.20 = 0.341, `low`, type `adr`. The band ranks it low,
-  and it stays a candidate.
-- **Governed, dropped.** Three EVIDs share an alias, and `find_references` shows `ADR-PROJ-0009`
-  cites all three. The document exists, so there is no candidate.
+- **Missing decision, one signal.** The cluster query returns `EVID-PROJ-0012`, `EVID-PROJ-0019`,
+  and `EVID-PROJ-0023`, `trustworthy: true`. All three assert a review gate before merge, with the
+  threshold unsettled. `find_references` on each returns only the other evidence documents, and
+  `search("review gate threshold")` returns no decision. Score: 0.058 + 0.125 + 0.20 + 0.20 = 0.583,
+  `medium`, type `decision`.
+- **Missing decision, two signals.** The same evidence documents and two context documents form a
+  trustworthy community whose top-ranked member is `EVID-PROJ-0004`, so `hub-less-cluster` fires
+  too. Five members: 0.117 + 0.208 + 0.20 + 0.20 = 0.725, `high`.
+- **Missing decision, stated.** A plan says "no decision covers the rollback window yet", and one
+  evidence document measures it. No cluster holds them, and `search("rollback window")` returns no
+  decision. `stated-gap` fires with 2 members: 0.058 + 0.083 + 0 + 0.20 = 0.341, `low`, type
+  `decision`. The band ranks it low, and it stays a candidate.
+- **Governed, dropped.** Three evidence documents share an alias, and `find_references` shows
+  `DEC-PROJ-0009` cites all three. The document exists, so there is no candidate.
 - **Text only, dropped.** Four onboarding documents read alike but share no cited ID, alias,
   community, or term.
-- **Missing link.** `ADR-PROJ-0005` (initiative `my-initiative`) and `RFC-OPS-0001` (initiative
+- **Missing link.** `DEC-PROJ-0005` (initiative `my-initiative`) and `Q-OPS-0001` (initiative
   `other-initiative`) both cite `EVID-PROJ-0002` in prose, and neither links the other: `shared-id`,
   `medium`. If they also share a trustworthy community, two signals make it `high`.
-- **Route out.** Two live ADRs in different initiatives cite the same EVID and prescribe
-  incompatible review-gate thresholds for the same flow. The shared ID makes them a pair, and the
-  clash sends them to `route_out`.
+- **Route out.** Two live decisions in different initiatives cite the same evidence document and
+  prescribe incompatible review-gate thresholds for the same flow. The shared ID makes them a pair,
+  and the clash sends them to `route_out`.

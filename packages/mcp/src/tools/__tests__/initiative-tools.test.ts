@@ -6,7 +6,7 @@ import { recoverInitiativeTool } from "../recover-initiative.js";
 import { validateTool } from "../validate.js";
 import type { ToolResult } from "../../tool-types.js";
 
-// Handler-level coverage for the two tool surfaces added by RFC-KI-0009:
+// Handler-level coverage for the two tool surfaces added by Q-KI-0009:
 // - recover_initiative (a new mutation tool)
 // - validate's `target: "initiative"` rendering branch
 // The engine cores are covered elsewhere; here we drive the thin MCP wrappers

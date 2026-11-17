@@ -156,7 +156,7 @@ Per page:
 3. Write the frontmatter: `type`, `title`, `summary`, `initiative`, `intent` when it differs from
    the type's default, `sources` as `{ id, resource }` with `resource` the source file's path
    from the wiki root, as the engine writes it (such as
-   `../source/initiatives/<slug>/decisions/ADR-<PREFIX>-0001.md`), and
+   `../source/initiatives/<slug>/decisions/DEC-<PREFIX>-0001.md`), and
    `generated: { at: <now, with offset>, by: "process:maintain-knowledge" }`.
 4. Reconcile `sources` with the body: every cited ID is in `sources`, and nothing in `sources` is
    unused.
@@ -169,9 +169,9 @@ Per page:
 
 After all pages are written, review the set:
 
-- **Coverage verification** — call `query_graph` with `command: "coverage"` to confirm no tier-1 ADR was missed.
+- **Coverage verification** — call `query_graph` with `command: "coverage"` to confirm no tier-1 decision was missed.
 - **Overlap check** — do any two pages answer substantially the same question? If so, merge before finalizing.
-- **Quality bar** — does each page synthesize across sources, or did any degrade into single-ADR summaries? Rewrite if needed.
+- **Quality bar** — does each page synthesize across sources, or did any degrade into single-decision summaries? Rewrite if needed.
 - **Thin page check** — any page with <3 substantive paragraphs likely failed the candidacy test. Consider merging.
 - **Contradiction coverage** — were all contradictions from Step 2 surfaced in the appropriate pages?
 - **Source/frontmatter reconciliation** — does each page's `sources` array exactly match the source IDs materially used in the body and related sources section?

@@ -1,15 +1,15 @@
 {
-  "$schema": "https://unpkg.com/@wikiphant/core@3/schema/wikiphant.config.schema.json",
-  "version": 1,
+  "$schema": "https://unpkg.com/@wikiphant/core@4/schema/wikiphant.config.schema.json",
+  "version": 2,
   "roots": {
     "source": "source/initiatives",
     "wiki": "wiki"
   },
   "types": {
-    "adr": {
-      "label": "ADR",
+    "decision": {
+      "label": "Decision",
       "id": {
-        "start": "ADR",
+        "start": "DEC",
         "form": "numbered"
       },
       "folder": "decisions",
@@ -52,13 +52,13 @@
         ]
       }
     },
-    "rfc": {
-      "label": "RFC",
+    "question": {
+      "label": "Question",
       "id": {
-        "start": "RFC",
+        "start": "Q",
         "form": "numbered"
       },
-      "folder": "proposals",
+      "folder": "questions",
       "statuses": [
         {
           "name": "open",

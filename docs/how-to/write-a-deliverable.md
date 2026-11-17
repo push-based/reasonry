@@ -25,9 +25,9 @@ derive it again. A person owns a deliverable and edits it by hand.
    _Source: DOCUMENT_ID §SECTION_
    ```
 
-   For example, a claim from the Decision section of the accepted decision `ADR-TT-0001` ends with
-   `_Source: ADR-TT-0001 §Decision_`. If the source isn't an accepted decision, the citation adds
-   the document's type and status, such as `_Source: RFC-TT-0001 §Open Questions (rfc, open)_`. A
+   For example, a claim from the Decision section of the accepted decision `DEC-TT-0001` ends with
+   `_Source: DEC-TT-0001 §Decision_`. If the source isn't an accepted decision, the citation adds
+   the document's type and status, such as `_Source: Q-TT-0001 §Open Questions (question, open)_`. A
    reader then sees how far to trust the claim.
 
 3. Check what each claim builds on. The same rule says which documents can support a claim:

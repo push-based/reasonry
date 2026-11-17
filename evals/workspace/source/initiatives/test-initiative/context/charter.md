@@ -19,8 +19,8 @@ transit authority settles questions about routes, fares, and vehicles in meeting
 end up scattered across minutes and email threads. Planners re-argue settled questions, and new
 staff can't tell which rule still holds.
 
-This initiative records those decisions as ADRs, the open questions as RFCs, and the measurements
-behind them as evidence, so that each rule has one current source.
+This initiative records those decisions, the open questions, and the measurements behind them as
+documents, so that each rule has one current source.
 
 Veltmark, its transit authority, and its tram network are invented. The corpus exists as a fixture
 for Wikiphant evaluations. No document describes a real city, operator, vehicle, or person.

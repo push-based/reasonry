@@ -32,10 +32,10 @@ only settled knowledge grounds it.
 
 | Source | Admissible |
 | --- | --- |
-| An ADR in a `live` status after its first, such as `accepted` | Yes |
-| An EVID in a `live` status | Yes, with the qualifier `(evidence, <status>)` |
+| A decision in a `live` status after its first, such as `accepted` | Yes |
+| An evidence document in a `live` status | Yes, with the qualifier `(evidence, <status>)` |
 | `context/` documents | For terminology only |
-| An ADR in its first status, an RFC, a `plan/` document, a report, a wiki page | No. A wiki page routes to its sources; cite those |
+| A decision in its first status, an open question, a `plan/` document, a report, a wiki page | No. A wiki page routes to its sources; cite those |
 
 Statuses and the `live` flag come from `get_config`.
 
@@ -65,10 +65,10 @@ graph, or an index.
 
 1. Call `get_config` with the initiative for its statuses and tags.
 2. List the admissible sources: `list_documents` per type and `live` status, narrowed by `topic`
-   when given. Read the decisions in full. Before you word a candidate from an EVID, read its
-   `### Does Not Validate` section, and word only the claim the evidence supports: a narrow finding
-   turned into a broad rule is the most common sourcing error. Before you word a candidate from a
-   decision, read the documents in its `refined_by` and `links`: a later document might have
+   when given. Read the decisions in full. Before you word a candidate from an evidence document,
+   read its `### Does Not Validate` section, and word only the claim the evidence supports: a narrow
+   finding turned into a broad rule is the most common sourcing error. Before you word a candidate
+   from a decision, read the documents in its `refined_by` and `links`: a later document might have
    narrowed it.
 3. For each decision point, ask: is it something an agent does or must not do while working on the
    code? If yes, pick its kind.
@@ -85,7 +85,7 @@ candidates:
     name: <short kebab-case name>
     wording: <the rule or the workflow's purpose, one to three sentences, paraphrased from the sources>
     sources:
-      - { id: <ID>, section: <heading>, trust: "<(evidence, active) | accepted ADR>" }
+      - { id: <ID>, section: <heading>, trust: "<(evidence, active) | accepted decision>" }
     why_this_kind: <one sentence>
 tool_gaps:
   - { need: <what the agent can't find>, suggestion: <the kind of tool> }
@@ -94,6 +94,6 @@ skipped:
 notes: <or null>
 ```
 
-No candidates is a valid answer. If most or all candidates rest on something other than an ADR in a
-`live` status after its first, say so in `notes`: the person then knows the artifact enforces
+No candidates is a valid answer. If most or all candidates rest on something other than a decision
+in a `live` status after its first, say so in `notes`: the person then knows the artifact enforces
 evidence, not decisions.

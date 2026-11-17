@@ -1,7 +1,8 @@
-# Migrate a knowledge base to Wikiphant engine 3
+# Migrate a knowledge base to Wikiphant engine 4
 
-Wikiphant engine 3 reads a configuration file, a folder layout, statuses, and a wiki format that differ
-from those of earlier engines. The `wikiphant migrate` command rewrites a knowledge base from an
+Wikiphant engine 4 reads a configuration file, type names, and document IDs that differ from those
+of engine 3, which was named docs-mcp. Earlier engines also differ in the folder layout, the
+statuses, and the wiki format. The `wikiphant migrate` command rewrites a knowledge base from any
 earlier engine to match, and keeps its documents. The `migrate-initiative` skill runs the command
 with you.
 
@@ -10,11 +11,30 @@ Migrate when one of these applies:
 - The engine refuses the knowledge base, and its error names `wikiphant migrate`:
 
   ```text
-  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 0 (no version field), and this engine reads version 1. Run `wikiphant migrate` to upgrade the workspace.
+  wikiphant: /path/to/team-kb holds docs-mcp.config.json, the configuration of an earlier engine. Run `wikiphant migrate` to upgrade the workspace.
   ```
 
 - The knowledge base carries its own copy of an engine, or skills from before Wikiphant.
 - You want to move one initiative from an earlier knowledge base into a current one.
+
+## What engine 4 changes
+
+The following table lists what the migration changes in a knowledge base that engine 3 read:
+
+| What | Engine 3 | Engine 4 |
+| --- | --- | --- |
+| Configuration file | `docs-mcp.config.json` | `wikiphant.config.json`, with `version: 2` |
+| Decision type | `adr`, label ADR, IDs such as `ADR-VT-0001` | `decision`, label Decision, IDs such as `DEC-VT-0001` |
+| Open question type | `rfc`, label RFC, IDs such as `RFC-VT-0001`, folder `proposals/` | `question`, label Question, IDs such as `Q-VT-0001`, folder `questions/` |
+| Engine command | `npx -y @docs-mcp/cli@3 COMMAND` | `npx -y @wikiphant/cli@4 COMMAND` |
+
+The evidence type keeps its name and its IDs, such as `EVID-VT-0001`. The statuses don't change.
+
+For each document whose ID changes, the migration renames the file, and writes the ID that
+replaces it in every Markdown file and `initiative.json` file that names the earlier one. The
+`id-renames.md` file in the knowledge base's folder lists each earlier ID with its replacement, so
+that you can find a document from a reference that someone wrote before the migration. If you
+changed a type's label, ID start, or folder in the configuration, the migration keeps your value.
 
 ## Before you begin
 
@@ -67,26 +87,35 @@ folder:
 1. Run the dry run. The command writes nothing, and exits with code `3` while questions remain:
 
    ```bash
-   npx -y @wikiphant/cli@3 migrate .
+   npx -y @wikiphant/cli@4 migrate .
    ```
 
    The report has one block for each step of the migration. A line that starts with `write`,
    `move`, or `delete` is a planned change, and a line that starts with `ask` is a question. The
-   following excerpt comes from a run on wikiphant's test knowledge base in its earlier layout. The
-   excerpt is shortened:
+   following excerpt comes from a run on Wikiphant's test knowledge base in a layout from before
+   engine 3. The excerpt is shortened. A question about a document names the ID that the document
+   has when the step runs, which is the earlier ID:
 
    ```text
    Planned (dry run, nothing written; pass --execute to apply):
 
+   config-file-name: Name the workspace configuration wikiphant.config.json
+     move   docs-mcp.config.json -> wikiphant.config.json: renamed: the engine reads wikiphant.config.json
+
    status-sets: Give each built-in type its own statuses and move documents onto them
      write  source/initiatives/test-initiative/proposals/RFC-VT-0003-should-ticket-validators-move-onto-the-trams.md: status draft → open
-     ask    ADR-VT-0008: ADR-VT-0008 was blocked. An ADR that waits on a condition is accepted, with the condition in its body. Answer "accept" once the body states the condition, or "draft" to keep the decision unsettled.
+     ask    ADR-VT-0008: ADR-VT-0008 was blocked. A decision that waits on a condition is accepted, with the condition in its body. Answer "accept" once the body states the condition, or "draft" to keep the decision unsettled.
 
    workspace-files: Lay out the workspace's own files as the preset does
      delete wiki/README.md: removed the README a workspace template shipped; the root README describes the layers
 
    initiative-domain: Name the work each initiative governs
      ask    test-initiative: Which work needs the "test-initiative" knowledge base? Answer with one phrase, such as "planning the tram network".
+
+   plain-type-names: Name the document types decision and question
+     write  wikiphant.config.json: renamed the adr and rfc types to decision and question, and set version 2
+     move   source/initiatives/test-initiative/proposals/RFC-VT-0003-should-ticket-validators-move-onto-the-trams.md -> source/initiatives/test-initiative/questions/Q-VT-0003-should-ticket-validators-move-onto-the-trams.md: renamed with the document's ID or its type's folder
+     write  id-renames.md: listed 11 renamed ID(s)
 
    6 question(s) need a human decision. Record each answer in a JSON file, { "<step>": { "<key>": "<answer>" } }, and pass it with --answers. Until then those items stay unchanged.
    ```
@@ -110,13 +139,13 @@ folder:
    `ANSWERS_FILE` with the path of your file:
 
    ```bash
-   npx -y @wikiphant/cli@3 migrate . --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@4 migrate . --answers ANSWERS_FILE
    ```
 
 4. Apply the migration:
 
    ```bash
-   npx -y @wikiphant/cli@3 migrate . --execute --answers ANSWERS_FILE
+   npx -y @wikiphant/cli@4 migrate . --execute --answers ANSWERS_FILE
    ```
 
 5. Run the dry run one more time with the same answers. The command reports that nothing is left:
@@ -130,13 +159,13 @@ folder:
 6. Rebuild the graph:
 
    ```bash
-   npx -y @wikiphant/cli@3 graph build
+   npx -y @wikiphant/cli@4 graph build
    ```
 
 7. Check the knowledge base, and fix the errors that the migration caused:
 
    ```bash
-   npx -y @wikiphant/cli@3 check
+   npx -y @wikiphant/cli@4 check
    ```
 
 8. Commit the migration as a separate commit. Put the content of the answers file in the commit
@@ -175,17 +204,27 @@ migration commit:
   `.claude/skills/` and `.claude/agents/`. The Wikiphant skills replace them, and an earlier skill
   that shares a name with a Wikiphant skill, such as `maintain-source`, can load in place of the
   Wikiphant one.
-- **Pre-commit hook.** A hook that runs the earlier engine rejects the migrated documents. Point
-  the hook at the current engine: see
+- **Pre-commit hook and CI.** A hook or a CI job that runs the earlier engine rejects the migrated
+  documents. Replace each `@docs-mcp/cli@3` with `@wikiphant/cli@4`: see
   [Add a pre-commit hook](check-a-knowledge-base.md#add-a-pre-commit-hook).
+- **Tool permissions.** In Claude Code, the plugin's tools have the prefix
+  `mcp__plugin_wikiphant_wikiphant-keeper__`. Update each allowlist that names the earlier prefix,
+  such as the `permissions` block of `.claude/settings.json` and the `--allowedTools` flag of a
+  scheduled run.
+- **Hook modules.** A hook module has one entry for each document type. Rename an `adr` entry to
+  `decision` and an `rfc` entry to `question`. Until you do, the hooks don't run for those
+  documents, and the check warns that the entry isn't a configured document type.
+- **References outside the knowledge base.** Other repositories, tickets, and messages keep the
+  earlier IDs. To find the document behind an earlier ID, search the `id-renames.md` file.
 - **Edit hooks.** Remove the hooks of your AI coding tool that call the earlier engine after each
   edit, such as an entry in `.claude/settings.json` or `.codex/hooks.json`, together with the
   scripts they run.
 - **Server registrations.** Remove MCP server entries that start the earlier engine, such as an
   entry in the knowledge base's `.mcp.json` file. With the plugin installed, a second server gives
   the agent two sets of the same tools.
-- **Prose.** A migration doesn't rewrite sentences. After a status answer, read the document:
-  for example, an ADR that moved from `blocked` to `accepted` can still call itself blocked in its
+- **Prose.** A migration doesn't rewrite sentences: a document that says "this ADR" still says so
+  after the migration. After a status answer, read the document: for
+  example, a decision that moved from `blocked` to `accepted` can still call itself blocked in its
   summary.
 - **Wiki pages.** After the migration, the check can count warnings in its `xrefs` line for pages
   whose sources changed before the migration. To list those pages, see

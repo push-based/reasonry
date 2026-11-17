@@ -42,7 +42,7 @@ import { TempWorkspace } from "@wikiphant/test-utils";
 
 /** Build a one-key frontmatter block the way scaffold.ts does, and read it back. */
 function roundTrip(value: string): unknown {
-  const md = `---\ndoc_type: adr\nid: ADR-PROJ-0001\ntitle: ${yamlString(value)}\n---\n\nbody\n`;
+  const md = `---\ndoc_type: decision\nid: DEC-PROJ-0001\ntitle: ${yamlString(value)}\n---\n\nbody\n`;
   return parseFrontmatter(md)?.title;
 }
 
@@ -99,7 +99,7 @@ describe("yamlString — round-trip through parseFrontmatter", () => {
     // early, js-yaml rejects the document, and parseFrontmatter's catch returns null.
     // The document does not read back with a mangled title — it reads back with no
     // frontmatter at all, so it has no id and no doc_type downstream.
-    const naive = `---\ndoc_type: adr\nid: ADR-PROJ-0001\ntitle: "He said "no" twice"\n---\n\nbody\n`;
+    const naive = `---\ndoc_type: decision\nid: DEC-PROJ-0001\ntitle: "He said "no" twice"\n---\n\nbody\n`;
     expect(parseFrontmatter(naive)).toBeNull();
   });
 });
@@ -116,14 +116,14 @@ describe("walk.ts — traversal edges", () => {
     decisionsDir = join(ws.sourceRoot, "my-initiative", "decisions");
 
     ws.writeSource(
-      "my-initiative/decisions/accepted/ADR-PROJ-0001-alpha.md",
-      { doc_type: "adr", id: "ADR-PROJ-0001", title: "Alpha", status: "accepted", initiative: "my-initiative" },
+      "my-initiative/decisions/accepted/DEC-PROJ-0001-alpha.md",
+      { doc_type: "decision", id: "DEC-PROJ-0001", title: "Alpha", status: "accepted", initiative: "my-initiative" },
       "# Alpha",
     );
     // A second nested directory: the walk descends into every directory.
     ws.writeSource(
-      "my-initiative/decisions/README/ADR-PROJ-0002-beta.md",
-      { doc_type: "adr", id: "ADR-PROJ-0002", title: "Beta", status: "accepted", initiative: "my-initiative" },
+      "my-initiative/decisions/README/DEC-PROJ-0002-beta.md",
+      { doc_type: "decision", id: "DEC-PROJ-0002", title: "Beta", status: "accepted", initiative: "my-initiative" },
       "# Beta",
     );
     // Non-.md siblings, including an upper-case extension.
@@ -134,7 +134,7 @@ describe("walk.ts — traversal edges", () => {
     // the unterminated scalar. A distinct input class from "no frontmatter at all".
     ws.writeRaw(
       join(decisionsDir, "accepted", "broken.md"),
-      `---\ntitle: "unterminated\nid: ADR-PROJ-0003\n---\n\nbody\n`,
+      `---\ntitle: "unterminated\nid: DEC-PROJ-0003\n---\n\nbody\n`,
     );
     ws.reset();
   });
@@ -146,8 +146,8 @@ describe("walk.ts — traversal edges", () => {
     // README/ is descended into; broken.md is collected (the parse happens later); the
     // three non-.md files are dropped.
     expect(files.map(f => f.replace(decisionsDir + "/", "")).sort()).toEqual([
-      "README/ADR-PROJ-0002-beta.md",
-      "accepted/ADR-PROJ-0001-alpha.md",
+      "README/DEC-PROJ-0002-beta.md",
+      "accepted/DEC-PROJ-0001-alpha.md",
       "accepted/broken.md",
     ]);
   });
@@ -156,23 +156,23 @@ describe("walk.ts — traversal edges", () => {
     const docs = await walkMarkdown([decisionsDir]);
     // broken.md is silently discarded by the `if (!frontmatter) continue` guard —
     // no throw, no diagnostic, and the rest of the directory still arrives.
-    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
   });
 
   it("returns a document once per directory when the directory list overlaps", async () => {
     const accepted = join(decisionsDir, "accepted");
     const docs = await walkMarkdown([decisionsDir, accepted]);
-    // No dedup by path: ADR-PROJ-0001 lives under both entries, so it comes back
+    // No dedup by path: DEC-PROJ-0001 lives under both entries, so it comes back
     // twice. Callers that concatenate scan roots (refs.ts merges the initiative dirs
     // with an explicit `dirs` option) can double-count as a result.
-    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0001", "DEC-PROJ-0002"]);
   });
 
   it("matches findFileById ids exactly, including case", async () => {
-    expect((await findFileById(ws.engine, "ADR-PROJ-0001"))?.frontmatter.id).toBe("ADR-PROJ-0001");
+    expect((await findFileById(ws.engine, "DEC-PROJ-0001"))?.frontmatter.id).toBe("DEC-PROJ-0001");
     // `frontmatter.id === targetId` — no normalization on either side.
-    expect(await findFileById(ws.engine, "adr-proj-0001")).toBeNull();
-    expect(await findFileById(ws.engine, " ADR-PROJ-0001")).toBeNull();
+    expect(await findFileById(ws.engine, "dec-proj-0001")).toBeNull();
+    expect(await findFileById(ws.engine, " DEC-PROJ-0001")).toBeNull();
   });
 });
 

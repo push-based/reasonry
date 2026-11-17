@@ -1,7 +1,7 @@
 # Mode: transition
 
 Change a document's status, with everything that comes with it: the frontmatter, the banner, the
-references, and for an ADR, the challenge gate. This mode also applies two kinds of plan that
+references, and for a decision, the challenge gate. This mode also applies two kinds of plan that
 `sweep-corpus` produces: triage outcomes and consolidation plans.
 
 Each status change is one question to the person ([conversation.md](../conversation.md)), even
@@ -13,7 +13,7 @@ inside a plan. Apply it only after the answer.
 | --- | --- | --- |
 | The document's status changes | A status move from [statuses.md](../lifecycle/statuses.md) | Steps 2–5 |
 | A successor took over part of the document, which still governs the rest | Partial supersession, no status change | [statuses.md](../lifecycle/statuses.md) § Not a retirement |
-| An accepted ADR answers an RFC | RFC resolution | Step 4 |
+| An accepted decision answers an open question | Open question resolution | Step 4 |
 | A report was acted on or declined | Closing a report | Step 4 |
 | The document should never have existed | Removal | [mode-remove.md](./mode-remove.md) |
 
@@ -24,7 +24,7 @@ A document that was once valid retires; it isn't removed.
 Check the move against [statuses.md](../lifecycle/statuses.md) § Moves per type and the type's
 statuses in `get_config`. If the move isn't listed, say why and name the move that gets there.
 
-## 3. Accepting an ADR: run the gate
+## 3. Accepting a decision: run the gate
 
 For `draft → accepted`, run the [challenge gate](../lifecycle/challenge-gate.md) first. The gate
 ends with the person's answer and the `## Challenge` section. Carry on only if the answer is
@@ -41,9 +41,9 @@ Then finish what the tool doesn't write:
 | Move | By hand |
 | --- | --- |
 | Supersede, absorb, retire | Replace the one-line banner with the scoped one ([statuses.md](../lifecycle/statuses.md) § Retiring a document) |
-| Reject an ADR | State the reason in Context |
-| Resolve an RFC | Add `resolves: [<RFC>]` to the ADR if it isn't there. That field is the only record of the resolution: the RFC gets no field and no banner. Make sure the ADR's Decision answers the question. If the ADR answers only part of the RFC, keep the RFC open and update its body instead |
-| Reject an RFC | State the reason at the top of the body. For a duplicate, name the RFC that holds the question |
+| Reject a decision | State the reason in Context |
+| Resolve an open question | Add `resolves: [<open question>]` to the decision if it isn't there. That field is the only record of the resolution: the open question gets no field and no banner. Make sure the decision's Decision section answers the question. If the decision answers only part of the open question, keep the open question open and update its body instead |
+| Reject an open question | State the reason at the top of the body. For a duplicate, name the open question that holds the question |
 | Close a report | Call `transition_status` with `to_status: resolved` and `resolution` ([statuses.md](../lifecycle/statuses.md) § Closing a report). Do the work the report asks for first, in the mode that does it |
 
 ## 5. Clean up
@@ -58,14 +58,14 @@ one at a time:
 
 | Type | Outcome | Apply it as |
 | --- | --- | --- |
-| ADR | `accept` | Step 3: the full gate, whatever the row's pre-verdict ([challenge-gate.md](../lifecycle/challenge-gate.md) § A pre-verdict from a triage pass), then the move |
-| ADR | `accept after` | No status change. Write the condition, with its owner as a role, into the ADR's `waits_on` field through `upsert_document`; the next pass checks it |
-| ADR | `reject` | Move to `rejected`, reason in Context |
-| ADR | `keep` | No change. Report the reason and the next step, one line each |
-| RFC | `resolve` | RFC resolution with the ADR the outcome names |
-| RFC | `record` | The answer exists but no ADR holds it: write the ADR in [create mode](./mode-create.md), then resolve the RFC with it |
-| RFC | `reject` | Move to `rejected`. For a duplicate, name the surviving RFC |
-| RFC | `keep` | No change. Report the reason and the next step |
+| Decision | `accept` | Step 3: the full gate, whatever the row's pre-verdict ([challenge-gate.md](../lifecycle/challenge-gate.md) § A pre-verdict from a triage pass), then the move |
+| Decision | `accept after` | No status change. Write the condition, with its owner as a role, into the decision's `waits_on` field through `upsert_document`; the next pass checks it |
+| Decision | `reject` | Move to `rejected`, reason in Context |
+| Decision | `keep` | No change. Report the reason and the next step, one line each |
+| Open question | `resolve` | Open question resolution with the decision the outcome names |
+| Open question | `record` | The answer exists but no decision holds it: write the decision in [create mode](./mode-create.md), then resolve the open question with it |
+| Open question | `reject` | Move to `rejected`. For a duplicate, name the surviving open question |
+| Open question | `keep` | No change. Report the reason and the next step |
 
 ## Applying a consolidation plan
 
@@ -91,6 +91,6 @@ would remove a decision from a group nobody reviewed.
 | Field | Value |
 | --- | --- |
 | Document | The ID and its new status, or "no change" with the reason |
-| Gate | For an accepted or rejected ADR, the outcome recorded in `## Challenge` |
+| Gate | For an accepted or rejected decision, the outcome recorded in `## Challenge` |
 | Side effects | Fields written, banner text, references repointed |
 | Validation | The `validate` result |

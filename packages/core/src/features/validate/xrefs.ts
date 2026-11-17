@@ -114,7 +114,7 @@ function docIsLive(engine: Engine, fm: Frontmatter): boolean {
 
 /**
  * Whether citing a document points a reader at content that no longer holds: its status
- * isn't live and isn't `resolved`. A resolved RFC or report finished its job and records
+ * isn't live and isn't `resolved`. A resolved question or report finished its job and records
  * how the question was settled, so a link to it is history; a superseded or rejected
  * document was replaced or refused.
  */
@@ -234,7 +234,7 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
     }
   }
 
-  // Wiki-source-drift check (RFC-KI-0005): a wiki page whose `sources` cite a source
+  // Wiki-source-drift check (Q-KI-0005): a wiki page whose `sources` cite a source
   // document that has since been superseded is stale — it was synthesized
   // from a decision that has since been replaced. Mirrors the source-side stale_ref
   // check above. Detection only: regeneration stays a human/skill concern, and this runs

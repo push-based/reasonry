@@ -2,13 +2,13 @@
 
 This page lists the `wikiphant` command of the engine, the `wikiphant-skills` installer of the plugin, and the
 tools of the two MCP servers. The engine's own help is the authority for the commands:
-`npx -y @wikiphant/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
+`npx -y @wikiphant/cli@4 --help` prints every command with its options, and `COMMAND --help` prints
 one command.
 
 ## The Wikiphant command
 
-Run the command in the workspace's root as `npx -y @wikiphant/cli@3 COMMAND`. The command needs
-Node.js 22.18 or later. The following output is the help of version 3.0.0:
+Run the command in the workspace's root as `npx -y @wikiphant/cli@4 COMMAND`. The command needs
+Node.js 22.18 or later. The following output is the help of version 4.0.0:
 
 ```text
 usage: wikiphant <command> [options]
@@ -183,7 +183,7 @@ This request creates a draft decision with the next free ID in the workspace of 
 
 ```json
 {
-  "type": "adr",
+  "type": "decision",
   "initiative": "team-tooling",
   "title": "A reviewer on duty rotates each week",
   "frontmatter": {
@@ -205,7 +205,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @wikiphant/cli@3 upsert --spec=REQUEST_FILE
+npx -y @wikiphant/cli@4 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document
@@ -214,11 +214,11 @@ follows them:
 ```text
 🔍 Preview (dry run)
 
-**ID:** ADR-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
-**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/ADR-TT-0002-a-reviewer-on-duty-rotates-each-week.md
+**ID:** DEC-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
+**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/DEC-TT-0002-a-reviewer-on-duty-rotates-each-week.md
 
 **Changes:**
-- create ADR-TT-0002
+- create DEC-TT-0002
 - set frontmatter.summary
 - add frontmatter.tags
 - set frontmatter.owners

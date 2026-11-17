@@ -56,7 +56,7 @@ function entry(fields: Partial<DocumentEntry>): DocumentEntry {
     id: "",
     path: "/tmp/x.md",
     relativePath: "x.md",
-    doc_type: "adr",
+    doc_type: "decision",
     title: "",
     summary: "",
     status: "accepted",
@@ -80,10 +80,10 @@ function entry(fields: Partial<DocumentEntry>): DocumentEntry {
  */
 function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string } {
   const titleDoc = w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-title-hit.md",
+    "my-initiative/decisions/DEC-PROJ-0001-title-hit.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Wolverine review",
       summary: "A capacity plan for the team",
       status: "accepted",
@@ -94,10 +94,10 @@ function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string
     "# Capacity\n\nNothing else here.",
   );
   const bodyDoc = w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0002-body-hit.md",
+    "my-initiative/decisions/DEC-PROJ-0002-body-hit.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Storage layout",
       summary: "How storage is laid out",
       status: "accepted",
@@ -115,10 +115,10 @@ function seedFieldWeights(w: TempWorkspace): { titleDoc: string; bodyDoc: string
 function seedRarity(w: TempWorkspace): void {
   for (let i = 1; i <= 6; i++) {
     w.writeSource(
-      `my-initiative/decisions/ADR-PROJ-010${i}-common.md`,
+      `my-initiative/decisions/DEC-PROJ-010${i}-common.md`,
       {
-        doc_type: "adr",
-        id: `ADR-PROJ-010${i}`,
+        doc_type: "decision",
+        id: `DEC-PROJ-010${i}`,
         title: `Platform note ${i}`,
         summary: "Platform notes about the platform",
         status: "accepted",
@@ -130,10 +130,10 @@ function seedRarity(w: TempWorkspace): void {
     );
   }
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0200-rare.md",
+    "my-initiative/decisions/DEC-PROJ-0200-rare.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0200",
+      doc_type: "decision",
+      id: "DEC-PROJ-0200",
       title: "Narwhal capacity review",
       summary: "Capacity planning for narwhal workloads",
       status: "accepted",
@@ -150,10 +150,10 @@ function seedRarity(w: TempWorkspace): void {
 function seedFilters(w: TempWorkspace): void {
   w.addInitiative("other-initiative", { prefix: "OPS", tags: ["topic/ops"], recommends: [] });
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-a.md",
+    "my-initiative/decisions/DEC-PROJ-0001-a.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Wolverine review",
       summary: "Wolverine capacity",
       status: "accepted",
@@ -164,10 +164,10 @@ function seedFilters(w: TempWorkspace): void {
     "# Wolverine review\n\nBody text.",
   );
   w.writeSource(
-    "my-initiative/proposals/RFC-PROJ-0001-b.md",
+    "my-initiative/questions/Q-PROJ-0001-b.md",
     {
-      doc_type: "rfc",
-      id: "RFC-PROJ-0001",
+      doc_type: "question",
+      id: "Q-PROJ-0001",
       title: "Wolverine proposal",
       summary: "Wolverine proposal",
       status: "proposed",
@@ -178,10 +178,10 @@ function seedFilters(w: TempWorkspace): void {
     "# Wolverine proposal\n\nBody text.",
   );
   w.writeSource(
-    "other-initiative/decisions/ADR-OPS-0001-c.md",
+    "other-initiative/decisions/DEC-OPS-0001-c.md",
     {
-      doc_type: "adr",
-      id: "ADR-OPS-0001",
+      doc_type: "decision",
+      id: "DEC-OPS-0001",
       title: "Wolverine runbook",
       summary: "Wolverine runbook",
       status: "accepted",
@@ -205,7 +205,7 @@ describe("encodeTerms — tokenization and the LatinBalance folding", () => {
     const enc = makeEncoder(cfg());
     expect(encodeTerms(enc, "Platform search architecture")).toEqual(["platform", "searkh", "arkhetektore"]);
     // "0001" is a bare number → dropped before it ever reaches the encoder.
-    expect(encodeTerms(enc, "ADR-PROJ-0001")).toEqual(["atr", "prok"]);
+    expect(encodeTerms(enc, "DEC-PROJ-0001")).toEqual(["tek", "prok"]);
   });
 
   it("drops single-character tokens and bare numbers, keeping short mixed tokens", () => {
@@ -237,8 +237,8 @@ describe("encodeTerms — tokenization and the LatinBalance folding", () => {
 
 describe("buildTermStats — what the IDF pass counts", () => {
   const docs = [
-    entry({ id: "ADR-PROJ-0001", title: "Structured logging", tags: ["topic/omitted"] }),
-    entry({ id: "ADR-PROJ-0002", body: "structure", aliases: ["zephyrpost"] }),
+    entry({ id: "DEC-PROJ-0001", title: "Structured logging", tags: ["topic/omitted"] }),
+    entry({ id: "DEC-PROJ-0002", body: "structure", aliases: ["zephyrpost"] }),
     // No id and no text: contributes no token, but still counts towards docCount.
     entry({ id: "", title: "" }),
   ];
@@ -246,12 +246,12 @@ describe("buildTermStats — what the IDF pass counts", () => {
   it("indexes the configured fields plus aliases, and never the tags", () => {
     const stats = buildTermStats(docs, cfg());
 
-    expect(stats.tokens).toEqual(["atr", "lokemk", "prok", "sepherpost", "stroktore", "stroktoret"]);
+    expect(stats.tokens).toEqual(["lokemk", "prok", "sepherpost", "stroktore", "stroktoret", "tek"]);
     // `id` is a configured index field, so both id tokens are shared by the two docs
     // that have one; "topic/omitted" would fold to "topek"/"omettet" and is absent.
-    expect([...stats.postings.get("atr")!]).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
-    expect([...stats.postings.get("lokemk")!]).toEqual(["ADR-PROJ-0001"]);
-    expect([...stats.postings.get("sepherpost")!]).toEqual(["ADR-PROJ-0002"]);
+    expect([...stats.postings.get("tek")!]).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
+    expect([...stats.postings.get("lokemk")!]).toEqual(["DEC-PROJ-0001"]);
+    expect([...stats.postings.get("sepherpost")!]).toEqual(["DEC-PROJ-0002"]);
     expect(stats.tokens).not.toContain("topek");
   });
 
@@ -351,7 +351,7 @@ describe("resolveCharset / makeEncoder", () => {
 describe("buildIndex — alias folding", () => {
   it("folds aliases into the body FIELD without mutating the source entry", async () => {
     const doc = entry({
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       title: "Mail relay design",
       body: "Relay body.",
       aliases: ["zephyrpost"],
@@ -363,7 +363,7 @@ describe("buildIndex — alias folding", () => {
     expect(doc.body).toBe("Relay body.");
 
     const hit = (await index.searchAsync("zephyrpost", { limit: 10 })) as unknown as FieldResultList;
-    expect(hit).toEqual([{ field: "body", result: ["ADR-PROJ-0001"] }]);
+    expect(hit).toEqual([{ field: "body", result: ["DEC-PROJ-0001"] }]);
   });
 });
 
@@ -377,7 +377,7 @@ describe("search — the score is derived from the field `resolution`", () => {
     // fieldWeight = resolution / maxResolution: title 9/9 = 1, body 3/9 = 1/3. Both
     // documents sit at position 0 of their own field list, so no positional decay
     // applies, and the blend rescales back onto the whole-query pass's magnitude.
-    expect(ids(results)).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(results)).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
     expect(results[0].score).toBe(1);
     expect(results[1].score).toBeCloseTo(1 / 3, 12);
     expect(results[0].match).toEqual({ title: ["wolverine"] });
@@ -388,10 +388,10 @@ describe("search — the score is derived from the field `resolution`", () => {
 describe("search — alias hits enter at body weight and stay out of the snippet", () => {
   it("scores an alias-only hit like a body hit and returns a clean summary and stored body", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0003-relay.md",
+      "my-initiative/decisions/DEC-PROJ-0003-relay.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0003",
+        doc_type: "decision",
+        id: "DEC-PROJ-0003",
         title: "Mail relay design",
         summary: "Relay capacity planning",
         status: "accepted",
@@ -405,7 +405,7 @@ describe("search — alias hits enter at body weight and stay out of the snippet
     ws.reset();
 
     const results = await search(ws.engine, "zephyrpost", cfg(), { limit: 10 });
-    expect(ids(results)).toEqual(["ADR-PROJ-0003"]);
+    expect(ids(results)).toEqual(["DEC-PROJ-0003"]);
     // Same 3/9 body weight a real body occurrence earns — the alias is folded into the
     // body field, so it can never outrank a genuine title match.
     expect(results[0].score).toBeCloseTo(1 / 3, 12);
@@ -413,7 +413,7 @@ describe("search — alias hits enter at body weight and stay out of the snippet
     expect(results[0].summary).toBe("Relay capacity planning");
 
     // The store's copy of the body is the un-folded one.
-    const stored = (await getAllDocuments(ws.engine)).find(d => d.id === "ADR-PROJ-0003")!;
+    const stored = (await getAllDocuments(ws.engine)).find(d => d.id === "DEC-PROJ-0003")!;
     expect(stored.body).not.toContain("zephyrpost");
     expect(stored.aliases).toEqual(["zephyrpost"]);
   });
@@ -435,12 +435,12 @@ describe("search — wholeQueryWeight at 0, 0.5 and 1", () => {
 
     // alpha = 0: rank is driven entirely by term rarity, so the one document carrying
     // the rare term wins outright.
-    expect(rankOf(pureIdf, "ADR-PROJ-0200")).toBe(0);
+    expect(rankOf(pureIdf, "DEC-PROJ-0200")).toBe(0);
     // alpha = 0.5 (the shipped default): the blend lifts it to second — a document
     // matching only the rare term earns at most (1 - alpha) from the whole-query pass.
-    expect(rankOf(blended, "ADR-PROJ-0200")).toBe(1);
+    expect(rankOf(blended, "DEC-PROJ-0200")).toBe(1);
     // alpha = 1: IDF off, and the rare document sinks below all six common ones.
-    expect(rankOf(wholeOnly, "ADR-PROJ-0200")).toBe(6);
+    expect(rankOf(wholeOnly, "DEC-PROJ-0200")).toBe(6);
 
     // The blend also changes how many documents clear minScore: at alpha = 0 the
     // common documents are squeezed down and the sixth of them falls under 0.15.
@@ -463,8 +463,8 @@ describe("search — the `suggest` flag", () => {
     // With suggest on, the whole-query pass returns partial matches and the corpus-wide
     // term carries the top spot. With it off no document holds both terms, the
     // whole-query pass contributes nothing, and the IDF pass alone decides the order.
-    expect(rankOf(suggesting, "ADR-PROJ-0200")).toBe(1);
-    expect(rankOf(strict, "ADR-PROJ-0200")).toBe(0);
+    expect(rankOf(suggesting, "DEC-PROJ-0200")).toBe(1);
+    expect(rankOf(strict, "DEC-PROJ-0200")).toBe(0);
     expect(suggesting).toHaveLength(7);
     expect(strict).toHaveLength(6);
   });
@@ -473,10 +473,10 @@ describe("search — the `suggest` flag", () => {
 describe("search — the `match` map", () => {
   beforeEach(() => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-narwhal.md",
+      "my-initiative/decisions/DEC-PROJ-0001-narwhal.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Narwhal review",
         summary: "Narwhal capacity",
         status: "accepted",
@@ -487,10 +487,10 @@ describe("search — the `match` map", () => {
       "# Narwhal review\n\nBody.",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0002-platform.md",
+      "my-initiative/decisions/DEC-PROJ-0002-platform.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0002",
+        doc_type: "decision",
+        id: "DEC-PROJ-0002",
         title: "Platform review",
         summary: "Platform capacity",
         status: "accepted",
@@ -506,7 +506,7 @@ describe("search — the `match` map", () => {
   it("records the RAW query string, once per matched field, for a whole-query hit", async () => {
     const results = await search(ws.engine, "narwhal platform", cfg(), { limit: 10 });
     // One entry per field, and the value is the untouched query — not the matched word.
-    expect(results.find(r => r.id === "ADR-PROJ-0001")!.match).toEqual({
+    expect(results.find(r => r.id === "DEC-PROJ-0001")!.match).toEqual({
       title: ["narwhal platform"],
       summary: ["narwhal platform"],
       body: ["narwhal platform"],
@@ -519,12 +519,12 @@ describe("search — the `match` map", () => {
     // "narwhal", the word they typed, rather than "marfhal". Part of the exported
     // SearchResult contract (the `search` MCP tool renders only id/title/snippet/score).
     const results = await search(ws.engine, "narwhal platform", cfg(), { limit: 10, suggest: false });
-    expect(results.find(r => r.id === "ADR-PROJ-0001")!.match).toEqual({
+    expect(results.find(r => r.id === "DEC-PROJ-0001")!.match).toEqual({
       title: ["narwhal"],
       summary: ["narwhal"],
       body: ["narwhal"],
     });
-    expect(results.find(r => r.id === "ADR-PROJ-0002")!.match).toEqual({
+    expect(results.find(r => r.id === "DEC-PROJ-0002")!.match).toEqual({
       title: ["platform"],
       summary: ["platform"],
       body: ["platform"],
@@ -540,10 +540,10 @@ describe("search — minScore is an inclusive floor", () => {
 
     const baseline = await search(ws.engine, "wolverine", cfg(), { limit: 10 });
     const weakest = baseline[baseline.length - 1];
-    expect(weakest.id).toBe("ADR-PROJ-0002");
+    expect(weakest.id).toBe("DEC-PROJ-0002");
 
     const atFloor = await search(ws.engine, "wolverine", { ...cfg(), minScore: weakest.score }, { limit: 10 });
-    expect(ids(atFloor)).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(atFloor)).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
 
     const aboveFloor = await search(
       ws.engine,
@@ -551,14 +551,14 @@ describe("search — minScore is an inclusive floor", () => {
       { ...cfg(), minScore: weakest.score + 1e-9 },
       { limit: 10 },
     );
-    expect(ids(aboveFloor)).toEqual(["ADR-PROJ-0001"]);
+    expect(ids(aboveFloor)).toEqual(["DEC-PROJ-0001"]);
   });
 });
 
 describe("search — the limit boundary", () => {
   it("returns nothing for limit 0", async () => {
     seedFieldWeights(ws);
-    expect(ids(await search(ws.engine, "wolverine", cfg()))).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(await search(ws.engine, "wolverine", cfg()))).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
     // 0 is not nullish, so it does not fall through to the default of 20.
     expect(await search(ws.engine, "wolverine", cfg(), { limit: 0 })).toEqual([]);
   });
@@ -569,14 +569,14 @@ describe("search — the limit boundary", () => {
     // Array.slice(0, limit) as an offset from the end — so limit -1 returns nothing, not
     // everything but the weakest hit.
     expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: -1 }))).toEqual([]);
-    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 20 }))).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 20 }))).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
   });
 });
 
-/** Mark the ADR status `accepted` as not live, so its documents take the retired penalty. */
+/** Mark the decision status `accepted` as not live, so its documents take the retired penalty. */
 function retireAccepted(ws: TempWorkspace): void {
   const config = presetConfig();
-  for (const s of config.types.adr.statuses) if (s.name === "accepted") s.live = false;
+  for (const s of config.types.decision.statuses) if (s.name === "accepted") s.live = false;
   ws.writeRaw(join(ws.root, "wikiphant.config.json"), JSON.stringify(config));
   ws.reloadConfig();
 }
@@ -587,7 +587,7 @@ describe("search — the retired penalty follows the live flag, whatever the sta
     // Both fixtures are `accepted`, live in the shipped config; retire it for this test.
     retireAccepted(ws);
     const penalised = await search(ws.engine, "wolverine", { ...cfg(), retiredPenalty: 0.5 }, { limit: 10 });
-    expect(ids(penalised)).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(penalised)).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
     expect(penalised[0].score).toBe(0.5);
     expect(penalised[1].score).toBeCloseTo(1 / 6, 12);
   });
@@ -609,23 +609,23 @@ describe("search — native tag filters", () => {
     // Controls — each filter on its own narrows correctly.
     invalidateIndex(ws.engine);
     expect(ids(await search(ws.engine, "wolverine", cfg(), { initiative: "my-initiative", limit: 10 })).sort()).toEqual(
-      ["ADR-PROJ-0001", "RFC-PROJ-0001"],
+      ["DEC-PROJ-0001", "Q-PROJ-0001"],
     );
     invalidateIndex(ws.engine);
-    expect(ids(await search(ws.engine, "wolverine", cfg(), { docType: "adr", limit: 10 })).sort()).toEqual([
-      "ADR-OPS-0001",
-      "ADR-PROJ-0001",
+    expect(ids(await search(ws.engine, "wolverine", cfg(), { docType: "decision", limit: 10 })).sort()).toEqual([
+      "DEC-OPS-0001",
+      "DEC-PROJ-0001",
     ]);
 
-    // Combining them narrows to ADR-PROJ-0001, the only my-initiative ADR — the restricts
+    // Combining them narrows to DEC-PROJ-0001, the only my-initiative decision — the restricts
     // are AND'd over the documents' own fields, not OR'd through FlexSearch's tag object.
     invalidateIndex(ws.engine);
     const combined = await search(ws.engine, "wolverine", cfg(), {
       initiative: "my-initiative",
-      docType: "adr",
+      docType: "decision",
       limit: 10,
     });
-    expect(ids(combined).sort()).toEqual(["ADR-PROJ-0001"]);
+    expect(ids(combined).sort()).toEqual(["DEC-PROJ-0001"]);
 
     invalidateIndex(ws.engine);
     const withStatus = await search(ws.engine, "wolverine", cfg(), {
@@ -633,7 +633,7 @@ describe("search — native tag filters", () => {
       status: "accepted",
       limit: 10,
     });
-    expect(ids(withStatus).sort()).toEqual(["ADR-PROJ-0001"]);
+    expect(ids(withStatus).sort()).toEqual(["DEC-PROJ-0001"]);
   });
 
   it("returns nothing for a filter value no document carries", async () => {
@@ -642,7 +642,7 @@ describe("search — native tag filters", () => {
     // Control — the same filter key with a value one document does carry narrows to it.
     invalidateIndex(ws.engine);
     expect(ids(await search(ws.engine, "wolverine", cfg(), { status: "proposed", limit: 10 }))).toEqual([
-      "RFC-PROJ-0001",
+      "Q-PROJ-0001",
     ]);
 
     // An unsatisfiable restrict yields the empty set: the AND post-filter drops every
@@ -656,10 +656,10 @@ describe("search — native tag filters", () => {
   it("returns nothing for a provenance restrict no document satisfies", async () => {
     seedFilters(ws);
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0002-derived.md",
+      "my-initiative/decisions/DEC-PROJ-0002-derived.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0002",
+        doc_type: "decision",
+        id: "DEC-PROJ-0002",
         title: "Wolverine notes",
         summary: "Wolverine notes",
         status: "accepted",
@@ -674,10 +674,10 @@ describe("search — native tag filters", () => {
     // Control — the one grade a document actually carries filters correctly.
     invalidateIndex(ws.engine);
     expect(ids(await search(ws.engine, "wolverine", cfg(), { provenance: "provenance/derived", limit: 10 }))).toEqual([
-      "ADR-PROJ-0002",
+      "DEC-PROJ-0002",
     ]);
 
-    // The trust filter (RFC-KI-0008): asking for owner-validated documents in a corpus
+    // The trust filter (Q-KI-0008): asking for owner-validated documents in a corpus
     // that holds none now returns the empty set, not every document unmarked.
     invalidateIndex(ws.engine);
     expect(
@@ -693,7 +693,7 @@ describe("search — a stale index against a fresher document store", () => {
     const { bodyDoc } = seedFieldWeights(ws);
 
     invalidateIndex(ws.engine);
-    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 10 }))).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 10 }))).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
 
     // Delete the file and refresh ONLY the document store: the cached index still
     // holds the deleted id (30s TTL not elapsed), so the id comes back from
@@ -701,7 +701,7 @@ describe("search — a stale index against a fresher document store", () => {
     rmSync(bodyDoc);
     await getAllDocuments(ws.engine, true);
 
-    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 10 }))).toEqual(["ADR-PROJ-0001"]);
+    expect(ids(await search(ws.engine, "wolverine", cfg(), { limit: 10 }))).toEqual(["DEC-PROJ-0001"]);
   });
 });
 

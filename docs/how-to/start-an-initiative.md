@@ -25,7 +25,7 @@ documents at this point: you add it as raw material after the initiative exists.
    where your material supports one. You settle these values:
    - **Name:** The initiative's name. The agent takes the folder name from it.
    - **Prefix:** The part of every numbered ID that names the initiative, such as `PAY` in
-     `ADR-PAY-0001`. A prefix consists of uppercase letters and digits, and starts with a letter.
+     `DEC-PAY-0001`. A prefix consists of uppercase letters and digits, and starts with a letter.
      Keep it to 2 to 4 letters, so that the IDs stay short. You can't change the prefix after the
      first document.
    - **Domain:** One phrase that says which work needs this knowledge base, such as "planning the
@@ -51,7 +51,7 @@ Initiative created and validated clean.
 |---|---|
 | Initiative | `team-tooling` — "Team tooling", prefix `TT`, domain: choosing and changing the team's development tools and working agreements |
 | Files | `source/initiatives/team-tooling/initiative.json`, `AGENTS.md` (empty — no local rules), `context/charter.md` (filled with goal, scope, owners/reviewers = Platform team) |
-| ID shapes | `ADR-TT-0001`, `RFC-TT-0001`, `EVID-TT-0001` — prefix `TT` is now permanent |
+| ID shapes | `DEC-TT-0001`, `Q-TT-0001`, `EVID-TT-0001` — prefix `TT` is now permanent |
 | Validation | No errors, no warnings |
 | Next step | None — no material was supplied this run. `graph.json` also changed; nothing has been committed. |
 ```

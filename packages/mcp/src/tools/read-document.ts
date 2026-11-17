@@ -39,7 +39,7 @@ export function readDocumentTool(engine: Engine): ToolDef {
       "Read a document by its ID. Returns full frontmatter metadata, when the file last changed in git, and the markdown body. This is the correct tool for ID-based lookup — use this instead of search when you know the document ID.",
     annotations: { readOnlyHint: true, idempotentHint: true },
     schema: {
-      id: z.string().describe("Document ID (e.g. ADR-PROJ-0043, RFC-PROJ-0001, wiki/my-initiative/overview)"),
+      id: z.string().describe("Document ID (e.g. DEC-PROJ-0043, Q-PROJ-0001, wiki/my-initiative/overview)"),
     },
     handler: async args => {
       const doc = await getDocumentById(engine, args.id);

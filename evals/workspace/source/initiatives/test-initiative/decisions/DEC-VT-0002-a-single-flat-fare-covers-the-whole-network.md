@@ -1,6 +1,6 @@
 ---
-doc_type: adr
-id: ADR-VT-0002
+doc_type: decision
+id: DEC-VT-0002
 title: "A single flat fare covers the whole network"
 summary: "Every trip on the tram network costs one flat fare of 2.00 marks, whatever its length. A ticket stays valid for 60 minutes, transfers included. Riders and drivers found zone boundaries hard to explain, and one price speeds up boarding."
 status: accepted
@@ -12,7 +12,7 @@ date: 2026-06-18
 links: []
 ---
 
-# ADR-VT-0002: A single flat fare covers the whole network
+# DEC-VT-0002: A single flat fare covers the whole network
 
 ## Context
 

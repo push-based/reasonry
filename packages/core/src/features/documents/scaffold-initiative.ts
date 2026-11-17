@@ -21,7 +21,7 @@ export const INITIATIVE_TEMPLATE_DIR = "templates/initiative";
 export interface ScaffoldInitiativeOptions {
   slug: string;
   name: string;
-  /** The initiative's part of every numbered ID: "VT" in ADR-VT-0001. */
+  /** The initiative's part of every numbered ID: "VT" in DEC-VT-0001. */
   prefix: string;
   /** One phrase on which work needs this knowledge base. */
   domain: string;

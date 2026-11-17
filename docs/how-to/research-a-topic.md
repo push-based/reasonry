@@ -31,11 +31,11 @@ If the decision is already made, record it instead: see
 
    |  | Branch A — Zones | Branch B — Flat fare |
    | --- | --- | --- |
-   | Documents | ADR-VT-0001 (accepted, 2026-02-10) | ADR-VT-0002 (accepted, 2026-06-18) |
-   | Evidence weight | One active EVID cited (EVID-VT-0002), showing outer trips average 6.2 km vs. 2.9 km inside the ring | No evidence document cited or linked. |
+   | Documents | DEC-VT-0001 (accepted, 2026-02-10) | DEC-VT-0002 (accepted, 2026-06-18) |
+   | Evidence weight | One active evidence document cited (EVID-VT-0002), showing outer trips average 6.2 km vs. 2.9 km inside the ring | No evidence document cited or linked. |
 
-   **Discriminating situation:** A rider boards at an outer stop and crosses the ring. ADR-VT-0001
-   charges 2.60 marks; ADR-VT-0002 charges 2.20 marks. A ticket machine can only be configured one way.
+   **Discriminating situation:** A rider boards at an outer stop and crosses the ring. DEC-VT-0001
+   charges 2.60 marks; DEC-VT-0002 charges 2.20 marks. A ticket machine can only be configured one way.
    ```
 
    The brief has three more sections:

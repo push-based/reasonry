@@ -16,7 +16,7 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
         .regex(/^[A-Z][A-Z0-9]*$/)
         .optional()
         .describe(
-          'The initiative\'s ID prefix, such as "VT" for ADR-VT-0001, when neither the manifest nor the charter holds one',
+          'The initiative\'s ID prefix, such as "VT" for DEC-VT-0001, when neither the manifest nor the charter holds one',
         ),
       domain: z
         .string()

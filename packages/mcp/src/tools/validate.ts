@@ -85,7 +85,7 @@ export function validateTool(engine: Engine): ToolDef {
         ),
     },
     handler: async args => {
-      // Instance hooks (RFC-KI-0038) are loaded per call, never at server startup, so an
+      // Instance hooks (Q-KI-0038) are loaded per call, never at server startup, so an
       // edited module is picked up here and a broken one is reported on its manifest.
       const { registry, committable, warnings: hostWarnings } = await loadWorkspaceHooks(engine);
       const result = await validate(engine, args.target, {

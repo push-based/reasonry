@@ -1,6 +1,6 @@
 ---
-doc_type: adr
-id: ADR-VT-0009
+doc_type: decision
+id: DEC-VT-0009
 title: "Return-to-service checks: what runs, when, and who is answerable"
 summary: "Every network asset that comes back from maintenance clears a fixed set of return-to-service checks before it carries passengers again. The checks run at two occasions, the nightly depot inspection and the quarterly asset audit, and each names the team answerable for it."
 status: accepted
@@ -12,7 +12,7 @@ date: 2026-09-14
 links: []
 ---
 
-# ADR-VT-0009: Return-to-service checks: what runs, when, and who is answerable
+# DEC-VT-0009: Return-to-service checks: what runs, when, and who is answerable
 
 ## Context
 

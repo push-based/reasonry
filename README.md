@@ -30,7 +30,7 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
    [Make the engine available](docs/how-to/install-wikiphant.md#make-the-engine-available).
 
    ```bash
-   npx -y @wikiphant/cli@3 init
+   npx -y @wikiphant/cli@4 init
    ```
 
 4. Install the plugin for the folder:
@@ -56,15 +56,15 @@ tutorial, with some fields and sections left out:
 
 ```markdown
 ---
-id: ADR-TT-0001
+id: DEC-TT-0001
 title: "First review within 1 working day"
 status: accepted
 tags: ["topic/code-review","topic/working-agreements"]
 owners: ["Platform team"]
-links: ["EVID-TT-0001","RFC-TT-0001"]
+links: ["EVID-TT-0001","Q-TT-0001"]
 ---
 
-# ADR-TT-0001: First review within 1 working day
+# DEC-TT-0001: First review within 1 working day
 
 ## Decision
 
@@ -75,7 +75,7 @@ links: ["EVID-TT-0001","RFC-TT-0001"]
 
 | Finding | Sources | Answer |
 | --- | --- | --- |
-| RFC-TT-0001 (reviewer-on-duty rotation) is open on the same ground | RFC-TT-0001 | keep: already named in Alternatives Considered as held open |
+| Q-TT-0001 (reviewer-on-duty rotation) is open on the same ground | Q-TT-0001 | keep: already named in Alternatives Considered as held open |
 
 Outcome: accepted.
 ```
@@ -86,9 +86,8 @@ person answered.
 A knowledge base holds five kinds of document:
 
 - **Decision:** One decision, the reason for it, and what it replaced. The file's ID starts with
-  `ADR`, for architecture decision record.
-- **Open question:** Something that the team hasn't settled. The ID starts with `RFC`, for request
-  for comments.
+  `DEC`.
+- **Open question:** Something that the team hasn't settled. The ID starts with `Q`.
 - **Evidence:** A finding, a measurement, or a source that a decision can cite. The ID starts with
   `EVID`.
 - **Report:** A note that something in the knowledge base looks wrong.
@@ -148,7 +147,7 @@ The quick start creates a knowledge base. If your situation differs, start here:
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
 - **You have a knowledge base from before Wikiphant.** Follow
-  [Migrate a knowledge base to Wikiphant engine 3](docs/how-to/migrate-a-knowledge-base.md).
+  [Migrate a knowledge base to Wikiphant engine 4](docs/how-to/migrate-a-knowledge-base.md).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
 - **You want to change Wikiphant itself.** Read [Contributing to Wikiphant](CONTRIBUTING.md).
