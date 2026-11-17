@@ -184,12 +184,10 @@ describe("wikiphant validate", () => {
     });
     expect(await main(["validate", "--files", rel], io())).toBe(0);
     const text = logs.join("\n");
-    expect(text).toContain("wikiphant validate-file: 1 error(s), 0 warning(s) in 1 file(s)");
+    expect(text).toContain("wikiphant validate --files: 1 error(s), 0 warning(s) in 1 file(s)");
     expect(text).toContain(`\n${rel}`);
     expect(text).toContain('  ❌ Invalid status "not-a-status"');
-    expect(text).toContain(
-      "Fix against the frontmatter schemas in packages/core/src/features/validate/source-schema.ts",
-    );
+    expect(text).toContain("For links between documents, run `wikiphant validate`.");
     // --strict turns the findings into a failure.
     expect(await main(["validate", "--files", "--strict", rel], io())).toBe(1);
   });

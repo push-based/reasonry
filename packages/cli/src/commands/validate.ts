@@ -107,7 +107,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       if (error) {
         // Surface the failure rather than pretending the tree is clean.
         console.log(
-          `wikiphant validate-file: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
+          `wikiphant validate --files: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
         );
         return 0;
       }
@@ -155,8 +155,8 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     }
 
     const out: string[] = hits.length
-      ? [`wikiphant validate-file: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
-      : ["wikiphant validate-file: hook module problems"];
+      ? [`wikiphant validate --files: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
+      : ["wikiphant validate --files: hook module problems"];
     if (preface.length) out.push("", ...preface);
     for (const h of hits) {
       out.push(`\n${h.file}`);
@@ -164,7 +164,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       for (const w of h.warnings) out.push(`  ⚠️  ${w}`);
     }
     out.push(
-      `\nFix against the frontmatter schemas in packages/core/src/features/validate/source-schema.ts (source) and wiki-schema.ts (wiki). (xref/link checks: run the full \`validate\` tool.)`,
+      "\nThis form checks each file's frontmatter and hooks. For links between documents, run `wikiphant validate`.",
     );
     console.log(out.join("\n"));
 
@@ -172,7 +172,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     return strict && (errorCount > 0 || warnCount > 0 || brokenHooks) ? 1 : 0;
   } catch (err) {
     // A guard must never wedge the editor: report and exit clean.
-    console.log(`wikiphant validate-file: skipped (${err instanceof Error ? err.message : String(err)})`);
+    console.log(`wikiphant validate --files: skipped (${err instanceof Error ? err.message : String(err)})`);
     return 0;
   }
 }

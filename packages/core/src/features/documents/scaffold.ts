@@ -88,7 +88,7 @@ async function scaffoldCore(engine: Engine, opts: ScaffoldOptions): Promise<Scaf
   const execute = opts.execute ?? false;
 
   const canonicalType = docType;
-  if (canonicalType === "report") throw new Error("Reports are written by report_issue, not scaffold_document");
+  if (canonicalType === "report") throw new Error("Reports are written by report_issue");
   const VALID_TYPES = typeNames(engine.config).filter(t => t !== "report");
   const VALID_INITIATIVES = getInitiativeSlugs(engine);
   const validationErrors: string[] = [];

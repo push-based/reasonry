@@ -337,7 +337,7 @@ function assertRequest(opts: UpsertOptions): void {
     if (opts.frontmatter && key in opts.frontmatter) {
       throw new Error(
         key === "status"
-          ? "frontmatter.status cannot be set by upsert; use transition_status, which also relocates the file"
+          ? "frontmatter.status cannot be set by upsert; use transition_status"
           : `frontmatter.${key} cannot be set by upsert`,
       );
     }
