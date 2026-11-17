@@ -1114,11 +1114,9 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
     expect(drift.map(i => i.file)).toEqual([join("wiki", "indexes.md")]);
   });
 
-  // `dirs` scopes the document index but not the wiki sweep, which always reads
-  // getWikiRoot(). So a narrowed run still walks every wiki page, yet can only judge
-  // the citations whose target survived the narrowing — drift detection silently
-  // becomes partial rather than being scoped along with it.
-  it("sweeps the whole wiki but only judges citations inside the narrowed index", () => {
+  // `dirs` narrows the source documents that a run judges. The index and the wiki sweep
+  // cover the whole workspace, so a link or a citation that leaves the folder resolves.
+  it("judges the documents in the narrowed folders against the whole workspace", () => {
     ws.writeSource(
       `${INIT}/questions/DEC-PROJ-0004-arch.md`,
       decision({
@@ -1131,14 +1129,25 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
     ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0004"] }));
     ws.reset();
 
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0005-cites.md`,
+      decision({ id: "DEC-PROJ-0005", links: ["DEC-PROJ-0004"] }),
+      "",
+      { conform: false },
+    );
+    ws.reset();
+
+    const all = validateXrefsCore(ws.engine);
     const scoped = validateXrefsCore(ws.engine, { dirs: [join(ws.sourceRoot, INIT, "decisions")] });
 
-    expect(scoped.totalDocuments).toBe(1);
-    const drift = scoped.issues.filter(i => i.type === "wiki_source_drift");
-    expect(drift).toHaveLength(1);
-    expect(drift[0].message).toContain("superseded DEC-PROJ-0002");
-    // DEC-PROJ-0004 is archived and cited, but fell outside `dirs`, so it is unjudged.
-    expect(scoped.issues.some(i => i.message.includes("DEC-PROJ-0004"))).toBe(false);
+    expect(scoped.totalDocuments).toBeLessThan(all.totalDocuments);
+    // DEC-PROJ-0004 sits outside `dirs`: the link to it resolves, and the citation of it is judged.
+    const about0005 = (r: typeof all) => r.issues.filter(i => i.id === "DEC-PROJ-0005");
+    expect(about0005(scoped).map(i => i.type)).toEqual(["stale_ref"]);
+    expect(about0005(scoped)).toEqual(about0005(all));
+    const drift = scoped.issues.filter(i => i.type === "wiki_source_drift").map(i => i.message);
+    expect(drift.some(m => m.includes("superseded DEC-PROJ-0002"))).toBe(true);
+    expect(drift.some(m => m.includes("superseded DEC-PROJ-0004"))).toBe(true);
   });
 });
 

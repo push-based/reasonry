@@ -4,7 +4,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { extractBody, parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { getSourceDirs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -128,21 +128,32 @@ function xrefScanDirs(engine: Engine): string[] {
 
 export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): XrefValidationResult {
   let index: Map<string, DocRecord>;
+  // `dirs` narrows the documents that the run judges. The index always holds every document,
+  // so that a link from a judged document to a document in another folder resolves.
+  let judged = (_path: string) => true;
 
   if (opts?.graphPath) {
     const result = loadGraphIndex(opts.graphPath);
     index = result.index;
   } else {
-    const scanDirs = opts?.dirs?.length ? opts.dirs : xrefScanDirs(engine);
-    const activeDirs = scanDirs.filter(d => dirExistsSync(d));
-    if (!activeDirs.length) return { totalDocuments: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
+    const none = { totalDocuments: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
+    if (opts?.dirs?.length) {
+      const dirs = opts.dirs.filter(d => dirExistsSync(d)).map(d => resolve(d) + sep);
+      if (!dirs.length) return none;
+      judged = path => dirs.some(d => resolve(engine.resolvePath(path)).startsWith(d));
+    }
+    const activeDirs = [...new Set([...xrefScanDirs(engine), ...(opts?.dirs ?? [])])].filter(d => dirExistsSync(d));
+    if (!activeDirs.length) return none;
     const result = buildXrefIndex(engine, activeDirs);
     index = result.index;
   }
 
   const issues: XrefIssue[] = [];
+  let totalDocuments = 0;
 
   for (const [docId, doc] of index) {
+    if (!judged(doc.path)) continue;
+    totalDocuments++;
     const relPath = engine.relativePath(doc.path);
 
     for (const [linkType, refs] of Object.entries(doc.links)) {
@@ -305,5 +316,5 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
   const errorCount = issues.filter(i => i.severity === "error").length;
   const warnCount = issues.filter(i => i.severity === "warning").length;
 
-  return { totalDocuments: index.size, totalErrors: errorCount, totalWarnings: warnCount, issues };
+  return { totalDocuments, totalErrors: errorCount, totalWarnings: warnCount, issues };
 }
