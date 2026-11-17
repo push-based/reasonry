@@ -132,7 +132,9 @@ attachments:
 
 A path is relative to the document, and the file must stay inside the initiative's folder. A URL
 entry needs a `key`. The engine parses a local JSON file of up to 1 MB and gives the hook its
-content. Every other file and every URL is a link only: the engine never opens a URL.
+content. Every other file and every URL is a link only: the engine never opens a URL. A JSON file
+of more than 1 MB is an error, unless its entry sets `load: lazy`, such as
+`- { path: ../attachments/export.json, load: lazy }`. The engine then treats the file as a link.
 
 The hook reads the attachments from the `attachments` field of the context object, under the
 filename or the entry's `key`. For the preceding example, the field holds the following records.

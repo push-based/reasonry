@@ -230,6 +230,10 @@ The engine checks the whole knowledge base in one command.
    git commit -m "Add the team tooling initiative and its first decision"
    ```
 
+   The commit includes the `graph.json` file, which the agent built from the documents. Because
+   git tracks the file, the check also compares it with the documents: see
+   [Keep the graph current](../how-to/check-a-knowledge-base.md#keep-the-graph-current).
+
 ## What you built
 
 You have a knowledge base that answers three questions for one subject: what the team decided, on

@@ -175,14 +175,23 @@ function main(argv) {
     for (const [name, t] of Object.entries(TARGETS)) console.log(`${name.padEnd(9)} skills in ${t.skills}, server in ${t.mcp[0]}`);
     return;
   }
+  const usage = "usage: wikiphant-skills install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant-skills targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).";
+  if (argv.includes("--help") || argv.includes("-h")) return console.log(usage);
   if (argv[0] !== "install" || !opt("--target")) {
-    console.error("usage: wikiphant-skills install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant-skills targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).");
+    console.error(usage);
     process.exitCode = 2;
     return;
   }
   const project = resolve(opt("--dir") ?? ".");
   const dryRun = argv.includes("--dry-run");
-  for (const name of opt("--target").split(",").map((n) => n.trim())) {
+  const names = opt("--target").split(",").map((n) => n.trim());
+  const unknown = names.filter((n) => !TARGETS[n]);
+  if (unknown.length) {
+    console.error(`wikiphant-skills: unknown target ${unknown.join(", ")} (known: ${Object.keys(TARGETS).join(", ")})`);
+    process.exitCode = 2;
+    return;
+  }
+  for (const name of names) {
     const written = install(name, project, { dryRun });
     console.log(`\n== ${name} → ${project}${dryRun ? " (dry run)" : ""}`);
     for (const p of written) console.log(`   ${p}`);

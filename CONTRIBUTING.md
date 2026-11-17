@@ -1,7 +1,7 @@
 # Contributing to Wikiphant
 
 Every part of the Wikiphant plugin lives under `plugins/wikiphant/`. Edit the files there. The plugin
-has no build step, and its checks need Node.js 20 or later and Claude Code.
+has no build step, and its checks need Node.js 22.18 or later and Claude Code.
 
 The repository also holds the Wikiphant engine (`packages/`, `scripts/`, and the pnpm, Nx, and
 TypeScript configuration) and a knowledge-base workspace with a fictional eval corpus in

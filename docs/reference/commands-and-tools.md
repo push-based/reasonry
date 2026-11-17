@@ -133,7 +133,7 @@ resolve IDs.
 ## Commands of query_graph
 
 The `query_graph` tool takes a `command`, and for some commands the `id` of a document. The
-`initiative` parameter narrows every command to one initiative:
+`initiative` parameter narrows every command except `path` and `status` to one initiative:
 
 - `ancestors`: The documents that the document builds on. Needs `id`.
 - `descendants`: Every document that builds on the document, directly or through others. Needs

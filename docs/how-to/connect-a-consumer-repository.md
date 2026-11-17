@@ -66,7 +66,7 @@ rule from each initiative's `domain` field, and calls it the activation stanza.
 
    **KB-01.** Before work in one of these domains, consult the knowledge base first and ground the work in what it says:
 
-   - `team-tooling`: Choosing and changing the team's development tools and working agreements.
+   - `team-tooling`: choosing and changing the team's development tools and working agreements
 
    Before that work, call the knowledge base's `get_skill` tool with `corpus-navigation`. It says how to search, how far to trust what you find, and when to report a problem.
    ```

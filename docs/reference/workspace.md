@@ -16,7 +16,7 @@ The following listing shows the files and folders of a workspace with one initia
 the initiative's folder name:
 
 ```text
-wikiphant.config.json       The workspace's configuration: types, statuses, ID rules, search
+wikiphant.config.json      The workspace's configuration: types, statuses, ID rules, search
 AGENTS.md                  The workspace's rules for agents
 CLAUDE.md                  Imports AGENTS.md for Claude Code
 README.md                  What the folder is, for a person who opens it
@@ -267,7 +267,7 @@ each warning by a name:
 
 - `wiki_page_stale`: A page's source changed after the page was generated.
 - `wiki_source_drift`: A page cites a source that was superseded or rejected.
-- `stale_ref`: The `links` field of a live document names a retired document.
+- `stale_ref`: The `links` field of a live document names a superseded or rejected document.
 - `self_superseded_ref`: The `links` field of a document names a document that it superseded.
 
 The validation report prints a message for each warning, and doesn't print the name. The following

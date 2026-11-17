@@ -75,6 +75,9 @@ If git tracks `graph.json`, the check also fails when that file is out of date: 
 A pre-commit hook runs the check before each commit. If the check fails, git doesn't create the
 commit.
 
+If the knowledge base still has warnings, leave out `--strict` in step 1 until you fix them,
+because one warning blocks every commit.
+
 1. Create the `.githooks/pre-commit` file with this content:
 
    ```sh
@@ -96,9 +99,6 @@ commit.
    ```
 
 4. Commit the `.githooks/pre-commit` file.
-
-If the knowledge base still has warnings, leave out `--strict` until you fix them, because one
-warning blocks every commit.
 
 ## Keep the graph current
 

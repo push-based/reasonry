@@ -32,7 +32,8 @@ the engine's preset. A knowledge base can rename them.
 
 ## Documents
 
-- **Document:** One Markdown file with an ID and a status, in an initiative.
+- **Document:** One Markdown file with an ID and a status, in an initiative or, for a report, in
+  the `source/reports/` folder.
 - **Decision:** One decision, the reason for it, and what it replaced. Example ID: `DEC-TT-0001`.
 - **Open question:** Something that the team hasn't settled. The type's name in the configuration
   is `question`. Example ID: `Q-TT-0001`.

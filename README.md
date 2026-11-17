@@ -133,7 +133,7 @@ your side. The following table lists the tasks that come up most often:
 | Map what a topic needs you to decide                   | `/wikiphant:research-topic`       | [Research a topic](docs/how-to/research-a-topic.md)                         |
 | Find contradictions, gaps, and outdated conclusions    | `/wikiphant:sweep-corpus`         | [Run a review pass](docs/how-to/run-a-review-pass.md)                       |
 | Write or refresh the wiki pages                        | `/wikiphant:maintain-knowledge`   | [Maintain the wiki](docs/how-to/maintain-the-wiki.md)                       |
-| Check the files before a commit                        | `wikiphant check`               | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)             |
+| Check the files before a commit                        | `npx -y @push-based/wikiphant@1 check` | [Check a knowledge base](docs/how-to/check-a-knowledge-base.md)             |
 
 If something doesn't work, see [Troubleshoot Wikiphant](docs/how-to/troubleshoot.md). For every guide
 and reference page, see the [documentation index](docs/README.md).

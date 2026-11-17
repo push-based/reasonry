@@ -96,7 +96,7 @@ with `FAILED`, and its output lists the files that changed:
 
 graph errors:
   - graph.json is tracked by git but no longer matches the corpus — run `wikiphant graph build` and commit the result
-  - changed: wiki/rules/fares.md
+  - changed: wiki/test-initiative/rules/fares.md
 ```
 
 Rebuild the graph and commit the result, or stop tracking the file: see
@@ -120,8 +120,8 @@ The report names each page and the reason. The following lines come from a repor
 knowledge base. The excerpt is shortened:
 
 ```text
-- **wiki/rules/fares.md**: ⚠️ DEC-VT-0002 changed after this page was generated (2026-11-16T14:40:07.000Z) — refresh the page
-- **wiki/rules/fares.md**: ⚠️ sources cites superseded DEC-VT-0004 (superseded by DEC-VT-0005) — refresh or re-source this wiki page
+- **wiki/test-initiative/rules/fares.md**: ⚠️ DEC-VT-0002 changed after this page was generated (2026-11-16T14:40:07.000Z) — refresh the page
+- **wiki/test-initiative/rules/fares.md**: ⚠️ sources cites superseded DEC-VT-0004 (superseded by DEC-VT-0005) — refresh or re-source this wiki page
 ```
 
 The first line means that a source changed after the agent wrote the page. The second line means

@@ -180,8 +180,8 @@ Add an entry for the type:
 ```
 
 A page of this type has `type: faq` in its frontmatter and belongs in the `wiki/SLUG/faq/` folder,
-where `SLUG` is the initiative's folder name. The validation reports a page of the type in any
-other folder as an error.
+where `SLUG` is the initiative's folder name. The validation reports a page of the type in a
+folder with another name as an error.
 
 The `maintain-knowledge` skill has editorial guidance for the 4 types of the preset only. When
 you ask for a page of your own type, tell the agent what the page is for and how to structure it,
