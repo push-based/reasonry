@@ -10,7 +10,8 @@ the check at the end of this guide to see whether your harness reads what the co
 
 ## Install Wikiphant for the harness
 
-The `wikiphant-skills` command installs Wikiphant for a harness. Run it with npx:
+The `wikiphant-skills` command installs Wikiphant for a harness. The command needs Node.js 22.18 or
+later. Run it with npx:
 
 1. List the harnesses that the command supports. Each line starts with the name of a target, and
    names the files that the target gets:

@@ -144,7 +144,7 @@ The quick start creates a knowledge base. If your situation differs, start here:
 
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
-- **You have a knowledge base from before Wikiphant.** Follow
+- **You have a knowledge base that docs-mcp read.** docs-mcp is the engine's earlier name. Follow
   [Migrate a knowledge base from docs-mcp](docs/how-to/migrate-a-knowledge-base.md).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).

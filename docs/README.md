@@ -21,11 +21,8 @@ A tutorial is a lesson that takes you to a first result, one step at a time:
 A how-to guide gives the steps for one task. The guides are listed in the order a team usually
 needs them:
 
-- [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, make the engine available, and
-  update both.
-- [Migrate a knowledge base from docs-mcp](how-to/migrate-a-knowledge-base.md): Bring a
-  knowledge base from an earlier engine up to the contract Wikiphant reads, and clean up what the
-  migration leaves.
+- [Install Wikiphant](how-to/install-wikiphant.md): Install the plugin, check the installation,
+  update it, and remove it.
 - [Start an initiative](how-to/start-an-initiative.md): Add a project or topic with its own ID
   prefix, tags, and rules.
 - [Add raw material](how-to/add-raw-material.md): Turn notes, a transcript, or an article into
@@ -54,6 +51,9 @@ needs them:
   checks as a JavaScript module.
 - [Use Wikiphant in another harness](how-to/use-wikiphant-in-another-harness.md): Run the skills in
   Codex, GitHub Copilot, Cursor, Gemini CLI, OpenCode, or Kiro.
+- [Migrate a knowledge base from docs-mcp](how-to/migrate-a-knowledge-base.md): Bring a
+  knowledge base that docs-mcp read up to the contract Wikiphant reads, and clean up what the
+  migration leaves.
 - [Troubleshoot Wikiphant](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
   doesn't load, and a check that fails.
 
@@ -62,8 +62,9 @@ needs them:
 A reference page describes what exists, for you to look up while you work:
 
 - [Skills](reference/skills.md): The 6 skills, their modes, and what each one asks you.
-- [Commands and tools](reference/commands-and-tools.md): The `wikiphant` command, the `wikiphant`
-  installer, the tools of the two MCP servers with their parameters, and the upsert request.
+- [Commands and tools](reference/commands-and-tools.md): The `wikiphant` command, the
+  `wikiphant-skills` installer, the tools of the two MCP servers with their parameters, and the
+  upsert request.
 - [Workspace](reference/workspace.md): The folder layout, the document types and statuses, and the
   configuration files.
 - [Document fields](reference/document-fields.md): The frontmatter fields and the body sections of

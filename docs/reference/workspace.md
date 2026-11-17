@@ -123,7 +123,7 @@ field are errors that name the file and the field, and the engine supplies no de
 The `wikiphant.config.json` file describes the whole workspace. It has these fields:
 
 - `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
-- `version`: The version of the configuration's format. The engine reads version `1`, and
+- `version`: The version of the configuration's format. The engine reads version `2`, and
   `wikiphant migrate` brings an earlier workspace up to it.
 - `roots`: The folders of the source documents and of the wiki.
 - `types`: The document types.

@@ -52,18 +52,8 @@ The following table shows where each target puts the skills and the server regis
 | `opencode` | `.agents/skills/` | `mcp` in `opencode.json` |
 | `kiro` | `.kiro/skills/` | `mcpServers` in `.kiro/settings/mcp.json` |
 
-The self-test (`node bin/wikiphant-skills.mjs --self-test`) installs every target twice into a
-temporary workspace and checks that the skills are there, that the server is registered once, and
-that other entries in shared files survive. It also checks that `.mcp.json` starts the engine major
-version the installer names.
-
 ## Briefs
 
 A skill that needs a focused read-only reader keeps its instructions in `references/brief-*.md`.
 The skill starts a subagent with the brief; in a harness without subagents, it follows the brief
 itself. Read-only behavior rests on the brief's text.
-
-## Release a change
-
-For the release steps, see [Release the engine and the plugin](../../CONTRIBUTING.md#release-the-engine-and-the-plugin) in
-`CONTRIBUTING.md`.

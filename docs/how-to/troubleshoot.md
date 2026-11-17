@@ -65,18 +65,18 @@ If `/wikiphant:` offers no skills in Claude Code, the plugin isn't turned on for
 the plugin with project scope in the knowledge base's folder, and start Claude Code again: see
 [Install the plugin in Claude Code](install-wikiphant.md#install-the-plugin-in-claude-code).
 
-In another AI coding tool, run `wikiphant-skills install` again for that tool, and check that the
-tool reads the skills folder that the command wrote: see [Use Wikiphant in another
-harness](use-wikiphant-in-another-harness.md).
+In another AI coding tool, run the `install` command again for that tool, and check that the tool
+reads the skills folder that the command wrote: see
+[Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
 
-## An earlier skill runs in place of the Wikiphant skill
+## Another skill runs in place of the Wikiphant skill
 
 The agent follows a procedure that names tools and statuses that the engine doesn't have. The cause
-is a skill from before Wikiphant that has the same name as a Wikiphant skill, such as `maintain-source`.
-A knowledge base from before Wikiphant can carry such skills in `.claude/skills/`. Your user-level
-skills folder and the skills synced from your Claude account can hold them too.
+is another skill that has the same name as a Wikiphant skill, such as `maintain-source`. Such a
+skill can be in the knowledge base's `.claude/skills/` folder, in your user-level skills folder, or
+among the skills synced from your Claude account.
 
-Delete the earlier skills, and run the Wikiphant skill by its full name, such as
+Delete or rename the other skill, and run the Wikiphant skill by its full name, such as
 `/wikiphant:maintain-source`.
 
 ## A commit fails in the pre-commit hook after a migration
@@ -132,12 +132,6 @@ update the pages, see [Refresh stale pages](maintain-the-wiki.md#refresh-stale-p
 If the first warning names every page after a migration, with the time of the migration commit,
 that commit's hash is missing from the `.git-blame-ignore-revs` file. Add the hash: see the last
 step of [Migrate from the command line](migrate-a-knowledge-base.md#migrate-from-the-command-line).
-
-## A change to the engine doesn't show
-
-An engine that you linked from a clone runs from the build in the clone's `dist/` folders. After
-you pull or edit the clone, build it with `pnpm install` or `pnpm build`, and then restart the
-`wikiphant-keeper` server in your AI coding tool.
 
 ## A skill asks for permission to read files outside the knowledge base
 

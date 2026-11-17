@@ -188,7 +188,7 @@ there. These files in `evals/workspace/` wire it together:
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
 | `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @wikiphant/cli@1 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
-| `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
+| `wiki/` | The wiki layer: `index.md` with the OKF version and no pages. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
 An installed plugin is a cached copy. While you edit `plugins/wikiphant/`, start Claude Code with

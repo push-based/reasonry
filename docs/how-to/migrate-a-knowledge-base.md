@@ -42,7 +42,7 @@ changed a type's label, ID start, or folder in the configuration, the migration 
 
 Prepare the knowledge base and your machine:
 
-- Install the plugin and make the engine available: see [Install Wikiphant](install-wikiphant.md).
+- Install the plugin: see [Install Wikiphant](install-wikiphant.md).
 - Commit or stash your work, so that the knowledge base's git checkout has no uncommitted changes.
   The migration changes the files in place, and git is the only way to undo it.
 - Optional: Create a branch for the migration, so that you can review the result as a pull

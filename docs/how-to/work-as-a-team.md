@@ -75,8 +75,7 @@ npx -y @wikiphant/cli@1 graph build
 
 A check in continuous integration keeps a failing document off the main branch. The following
 GitHub Actions workflow runs the check on every pull request, and on every push to the main
-branch. The workflow needs `@wikiphant/cli` on npm, so it works only after that package's first
-release:
+branch:
 
 ```yaml
 name: check

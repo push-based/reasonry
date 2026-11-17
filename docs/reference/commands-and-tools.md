@@ -66,8 +66,6 @@ Claude Code. Run it as `npx -y @push-based/wikiphant-skills COMMAND`. It has the
   skills into the project, registers the `wikiphant-keeper` server in the harness's own file, and
   starts a workspace if the project has none. `--dry-run` shows the files without writing them.
 - `wikiphant-skills targets`: Lists the harnesses that the command supports.
-- `wikiphant-skills --self-test`: Installs every target two times into a temporary folder and checks the
-  result.
 
 For the files that each harness gets, see
 [Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the

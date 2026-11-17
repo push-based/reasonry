@@ -9,10 +9,7 @@ This repository holds three parts that work together:
 - **A workspace** is one knowledge base: its configuration, its documents, and its own rules.
   `evals/workspace/` is the workspace the evals run in.
 
-This document describes how the three parts divide the work and why. It replaces the decision log
-of the decoupling refactor that ended on November 4, 2026. The log and the
-refactor's state document aren't in this repository's history: a rewrite on November 4, 2026,
-removed them with the rest of the repository's Russian text.
+This document describes how the three parts divide the work and why.
 
 ## Principles
 
@@ -125,11 +122,10 @@ the stanza and calls `get_skill('corpus-navigation')` before it relies on the kn
 
 A deliverable in `output/` can cite any document, a draft decision, a plan, or a report included.
 The preset's rule "Cite what you build on" asks for the source's `(<doc_type>, <status>)` instead of
-banning a source, so a reviewer sees the trust level. The removed `author-output-document` skill
-banned those sources; the looser rule was kept on November 4, 2026.
+banning a source, so a reviewer sees the trust level.
 
 Rules have a precedence, written in the preset's `AGENTS.md`: the person's decision on a specific
-change, then the initiative's `AGENTS.md`, then the workspace's `AGENTS.md`, then wikiphant's
+change, then the initiative's `AGENTS.md`, then the workspace's `AGENTS.md`, then the plugin's
 procedure defaults, then the code and configuration, then examples in the corpus. The closer rule
 wins, not the stricter one. The workspace's writing rules are its `AGENTS.md` section "When you
 write": the harness reads that file in every session, and a workspace can change the rules. The
@@ -181,9 +177,9 @@ needs an engine major version above the last release, raised once per release. A
 change also needs a `wikiphant migrate` step.
 
 The contract is what the engine's own tools take and return, not how the MCP protocol answers
-around them. Moving to MCP TypeScript SDK 2, a call to a tool that doesn't exist started failing
-with protocol error `-32602` instead of returning a result with `isError: true`. That behavior
-belongs to the SDK, no skill depends on it, and it didn't raise the major version.
+around them. For example, the MCP SDK decides whether a call to a tool that doesn't exist fails
+with protocol error `-32602` or returns a result with `isError: true`. That behavior belongs to the
+SDK, no skill depends on it, and a change to it doesn't raise the major version.
 
 `wikiphant migrate` reads the workspace's files directly, so it works on a workspace the engine
 refuses. It's a dry run by default; `--execute` writes. Each step decides whether it applies, and a
@@ -251,7 +247,7 @@ The cycle produces accepted decisions:
 - **Search and apply are separate.** `sweep-corpus` finds and proposes; `maintain-source` and
   `maintain-knowledge` apply what the person approves. Triage has four outcomes per type: `resolve`,
   `record`, `reject`, or `keep` for an open question, and `accept`, `accept after`, `reject`, or
-  `keep` for an decision.
+  `keep` for a decision.
 - **Drift is audited from changed evidence.** The claim auditor checks the key figures of evidence
   that became `superseded`, or was created or changed, since the previous pass; a first pass takes
   all binding evidence.
@@ -261,7 +257,7 @@ The cycle produces accepted decisions:
 ## The boundary test
 
 `tests/engine-plugin-boundary.test.ts` belongs to neither side. It fails when a file in
-`packages/` names `plugins/wikiphant`, a legacy `.claude/skills` or `.claude/agents` path, or a skill
+`packages/` names `plugins/wikiphant`, a `.claude/skills` or `.claude/agents` path, or a skill
 or brief of the plugin; when a file in the plugin names `packages/`, `src/`, `scripts/`, or `tsx`;
 and when the plugin names a tool the engine's registry lacks. It allows no exceptions. It
 recognizes a tool as `mcp__<server>__<name>` or a backticked `verb_noun` name, so a renamed
@@ -271,7 +267,7 @@ one-word tool such as `search` could slip through.
 
 The evals run against `evals/workspace/`, which is the preset plus `test-initiative`, a fictional
 tram network with planted defects. `tests/eval-workspace.test.ts` keeps it equal to the preset
-outside the initiative, and checks that migrating the frozen pre-refactor copy in
+outside the initiative, and checks that migrating the frozen docs-mcp workspace in
 `evals/fixtures/legacy-workspace/` reproduces it except for the edits listed in
 `evals/fixtures/legacy-workspace.manual-edits.md`.
 
@@ -280,8 +276,7 @@ outside the initiative, and checks that migrating the frozen pre-refactor copy i
   Wikiphant, in a copy of the workspace outside the repository, and saves the answers. You score them
   by hand against `evals/fixtures/test-initiative-answer-key.md`, which sits outside the workspace
   so that no agent reads it. `tests/answer-key.test.ts` checks that every document and quote the key
-  names exists. `claude plugin eval` would score automatically; it was in early access and
-  unavailable when the runner was written.
+  names exists.
 
 The skill eval on November 4, 2026 (5 cases, $8.49) found 22 of the answer key's 26 planted defects,
 2 more in part, and called none of the 9 held tensions a defect. It missed SC2, a plan that still

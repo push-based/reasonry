@@ -10,13 +10,13 @@ The command needs Node.js 22.18 or later. To start a workspace in an empty folde
 installing the package, use npx:
 
 ```bash
-npx -y @wikiphant/cli init
+npx -y @wikiphant/cli@1 init
 ```
 
 To list every command and its options, ask for help:
 
 ```bash
-npx -y @wikiphant/cli --help
+npx -y @wikiphant/cli@1 --help
 ```
 
 The commands are `init`, `serve`, `check`, `validate`, `graph build`, `upsert`, `viz`, `migrate`,

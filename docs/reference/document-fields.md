@@ -62,7 +62,8 @@ The validation reports these conditions as errors:
 - A document is in a subfolder of its type's folder.
 - A superseded document has neither a `succeeded_by` field nor a banner in its body that gives the
   reason.
-- A field has a name that an earlier engine version used, such as `superseded_by` or `depends_on`.
+- A field has a name that docs-mcp used, such as `superseded_by` or `depends_on`. For the
+  migration, see [Migrate a knowledge base from docs-mcp](../how-to/migrate-a-knowledge-base.md).
 
 The validation reports these conditions as warnings:
 

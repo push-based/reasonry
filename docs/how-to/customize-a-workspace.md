@@ -235,7 +235,7 @@ hook module to the initiative: see [Add a hook to an initiative](add-a-hook-to-a
 Your values stay in your files, and an engine release doesn't change them. If a major version
 changes the shape of the configuration, `wikiphant migrate` converts your file and asks about
 anything that it can't convert: see
-[Migrate a knowledge base from docs-mcp](migrate-a-knowledge-base.md).
+[The wikiphant command](../reference/commands-and-tools.md#the-wikiphant-command).
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with the preset. To get a copy of the preset, run
