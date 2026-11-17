@@ -1,8 +1,9 @@
-# Run skills on a schedule
+# Run skills on a schedule with Claude Code
 
 Some work on a knowledge base repeats, such as the weekly review pass. You can start that work
 from a scheduler with a headless run of Claude Code: a run that reads its prompt from a file,
-works without a person in the conversation, and prints its answer.
+works without a person in the conversation, and prints its answer. This page gives the commands
+for Claude Code. For another tool, see [Use another tool](#use-another-tool).
 
 Every Wikiphant skill asks you before it changes a status or writes a document, and a headless run
 has nobody to answer. Split the work in two:
@@ -20,7 +21,9 @@ gate reports its findings and leaves the decision as a draft.
 Make sure that the machine that runs the schedule has the following:
 
 - Claude Code, and Node.js 22.18 or later.
-- A clone of the Wikiphant repository. The run loads the plugin from the clone.
+- The Wikiphant plugin, installed in the knowledge base: see
+  [Install Wikiphant](install-wikiphant.md). A headless run loads an installed plugin, and it
+  doesn't prompt to install one.
 
 ## Write the prompt
 
@@ -46,22 +49,20 @@ prompt, or let the script that starts the run fill it in.
 
 ## Start the run
 
-In the knowledge base's folder, start the run with the prompt file as input and the report file as
-output:
+In the knowledge base's folder, start the run with the prompt file as input. The command saves the
+report as raw material, in a file that carries the date of the run:
 
 ```bash
-claude -p --plugin-dir WIKIPHANT_DIR/plugins/wikiphant --add-dir WIKIPHANT_DIR/plugins/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > REPORT_FILE
+claude -p --add-dir ~/.claude/plugins/cache/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > "source/raw/$(date +%F)-review-pass.md"
 ```
 
-Replace `WIKIPHANT_DIR` with the path of the clone of the Wikiphant repository, `PROMPT_FILE` with the
-prompt's path, and `REPORT_FILE` with the path for the report.
+Replace `PROMPT_FILE` with the prompt's path.
 
 The options do the following:
 
 - `-p` makes the run headless.
-- `--plugin-dir` loads Wikiphant from the clone. A headless run doesn't prompt to install a plugin.
-- `--add-dir` lets the run read the skills' own files, which are in the clone and not in the
-  knowledge base.
+- `--add-dir` lets the run read the skills' own files. Claude Code keeps an installed plugin in the
+  `~/.claude/plugins/cache/` folder, which is outside the knowledge base.
 - `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run
   doesn't stop at a permission prompt.
 - `--max-budget-usd` caps what the run can spend, in US dollars.
@@ -93,13 +94,14 @@ The script needs three things:
 
 The approved tools include the ones that change documents, and the prompt is the only thing that
 keeps the run from calling them. After each run, confirm that the run changed no file. The
-following command prints nothing when the working tree is unchanged:
+following command lists what changed in the working tree:
 
 ```bash
 git status --short
 ```
 
-If git tracks `graph.json`, the rebuild in the script leaves one line, ` M graph.json`. Any other
+The output has one line for the report, such as `?? source/raw/2026-01-19-review-pass.md`. If git
+tracks `graph.json`, the rebuild in the script leaves a second line, ` M graph.json`. Any other
 line names a file that the run changed in spite of the prompt.
 
 For more safety, run the scheduled job in a copy of the knowledge base, such as a separate clone
@@ -128,4 +130,19 @@ fictional tram operator. The excerpt is shortened:
 
 After you read the report, run the skill in an interactive session with the same scope. The agent
 finds the same items again, asks you each question, and applies your answers: see
-[Run a review pass](run-a-review-pass.md).
+[Run a review pass](run-a-review-pass.md). Commit the report with the changes that it led to, so
+that the knowledge base keeps what each pass found.
+
+## Use another tool
+
+The same split works in any AI coding tool that has a headless mode. The parts are the same:
+
+- Install the skills and the `wikiphant-keeper` server for the tool: see
+  [Use Wikiphant in another harness](use-wikiphant-in-another-harness.md).
+- Use the same prompt. It names the limits and the skill, and neither depends on the tool.
+- In the tool's own configuration, approve the tools of the `wikiphant-keeper` server, so that the
+  run doesn't stop at a permission prompt.
+- Start the tool's headless mode in the knowledge base's folder, and save its output in the
+  `source/raw/` folder.
+
+For the headless mode and the permission settings, see the tool's own documentation.

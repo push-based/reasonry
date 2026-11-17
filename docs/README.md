@@ -43,8 +43,8 @@ needs them:
   pre-commit hook, and view the graph and the status board.
 - [Work on a knowledge base as a team](how-to/work-as-a-team.md): Use branches and pull requests,
   resolve two documents with the same ID, and agree on the team's rules.
-- [Run skills on a schedule](how-to/run-skills-on-a-schedule.md): Start a review pass from a
-  scheduler with a headless run that reports and changes nothing.
+- [Run skills on a schedule with Claude Code](how-to/run-skills-on-a-schedule.md): Start a review
+  pass from a scheduler with a headless run that reports and changes no document.
 - [Customize a workspace](how-to/customize-a-workspace.md): Change the statuses, the required
   sections, the document types, the wiki page types, the tags, and the rules for agents.
 - [Add a hook to an initiative](how-to/add-a-hook-to-an-initiative.md): Add one initiative's own

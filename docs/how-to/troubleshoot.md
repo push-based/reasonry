@@ -139,7 +139,7 @@ Approve the read. A skill starts read-only agents, and it keeps their instructio
 folder, which is outside the knowledge base.
 
 A headless run can't ask. Give the run access to the plugin's folder with the `--add-dir` flag:
-see [Run skills on a schedule](run-skills-on-a-schedule.md).
+see [Run skills on a schedule with Claude Code](run-skills-on-a-schedule.md).
 
 ## The agent doesn't follow the knowledge base's rules
 

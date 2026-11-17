@@ -33,9 +33,6 @@ The `wikiphant-skills install` command writes project files for one or more harn
 npx -y @push-based/wikiphant-skills install --target codex,copilot --dir PROJECT_DIR
 ```
 
-In a clone of this repository, the same command is
-`node plugins/wikiphant/bin/wikiphant-skills.mjs install`.
-
 If the folder has no `wikiphant.config.json`, the command starts a workspace there with `wikiphant
 init`. To preview the files without writing them, add `--dry-run`. To update an installation, run
 the command again: it replaces the skills and the `wikiphant-keeper` server entry it wrote earlier
