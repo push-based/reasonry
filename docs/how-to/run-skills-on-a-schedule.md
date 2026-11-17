@@ -49,14 +49,17 @@ prompt, or let the script that starts the run fill it in.
 
 ## Start the run
 
-In the knowledge base's folder, start the run with the prompt file as input. The command saves the
-report as raw material, in a file that carries the date of the run:
+In the knowledge base's folder, start the run with the prompt file as input. The following
+commands save the report as raw material, in a file that carries the date of the run:
 
 ```bash
-claude -p --add-dir ~/.claude/plugins/cache/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > "source/raw/$(date +%F)-review-pass.md"
+report=$(mktemp)
+claude -p --add-dir ~/.claude/plugins/cache/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > "$report" && mv "$report" "source/raw/$(date +%F)-review-pass.md"
 ```
 
-Replace `PROMPT_FILE` with the prompt's path.
+Replace `PROMPT_FILE` with the prompt's path. The report goes to a temporary file first, so that
+the run doesn't read its own unfinished report, and so that a run that fails leaves no file in the
+knowledge base.
 
 The options do the following:
 
@@ -79,7 +82,7 @@ every Monday at 9 AM. Replace `KB_DIR` with the knowledge base's path:
 
 The script needs three things:
 
-- The `claude` command from the preceding section.
+- The two commands from the preceding section.
 - The full paths of `claude` and `node`, or a `PATH` setting, because a scheduler starts with a
   small environment.
 - A rebuild of the graph before the `claude` command. The prompt forbids the run to write files,
