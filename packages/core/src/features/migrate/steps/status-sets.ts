@@ -20,7 +20,7 @@ import { posix } from "node:path";
 import type { MigrationFiles } from "../files.js";
 import type { MigrationStep, StepContext } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 type Json = Record<string, unknown>;
 type Status = { name: string; live: boolean };
 
@@ -71,6 +71,9 @@ const RENAMES: Record<string, Record<string, string>> = {
   plan: { draft: "active", documented: "active", archived: "superseded" },
 };
 
+/** The names step plain-type-names gave the decision and question types. */
+const CURRENT_NAME: Record<string, string> = { adr: "decision", rfc: "question" };
+
 const sameNames = (statuses: Status[], names: string[]) =>
   statuses.length === names.length && statuses.every((s, i) => s.name === names[i]);
 
@@ -100,7 +103,10 @@ export const statusSets: MigrationStep = {
       files.write(CONFIG, `${JSON.stringify(config, null, 2)}\n`, `new status sets for ${changedTypes.join(", ")}`);
     }
 
-    const allowed = (type: string) => ((config.types?.[type]?.statuses as Status[] | undefined) ?? []).map(s => s.name);
+    // A document can still carry an earlier type name in a workspace whose configuration
+    // step plain-type-names already renamed: read the block under its current name.
+    const block = (type: string) => config.types?.[type] ?? config.types?.[CURRENT_NAME[type]];
+    const allowed = (type: string) => ((block(type)?.statuses as Status[] | undefined) ?? []).map(s => s.name);
     // Reports live in <source>/../reports, beside the initiatives.
     const roots = [config.roots.source, posix.normalize(`${config.roots.source}/../reports`)];
     for (const root of roots) {
@@ -134,7 +140,7 @@ function migrateDocument(
     if (answer !== "accept" && answer !== "draft") {
       ctx.ask(
         id,
-        `${id} was blocked. An ADR that waits on a condition is accepted, with the condition in its body. ` +
+        `${id} was blocked. A decision that waits on a condition is accepted, with the condition in its body. ` +
           `Answer "accept" once the body states the condition, or "draft" to keep the decision unsettled.`,
       );
       return;

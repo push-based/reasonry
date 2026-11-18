@@ -19,9 +19,9 @@ the human. Raw intake files are the least trustworthy input in the system — re
   against § Classification criteria, and put its three questions to every candidate.
 - For each candidate, run the candidate-side duplicate/overlap check (`search` + `list_documents` +
   `find_references` + `read_document`) and emit a typed **affects-map** against existing docs.
-- Flag any candidate that conflicts with a `live` ADR loudly. A conflict with a binding ADR (one
-  past its type's first status) leads to a supersession or a report. A conflict with an ADR still in
-  its first status is a competing proposal: the person picks which one goes on.
+- Flag any candidate that conflicts with a `live` decision loudly. A conflict with a binding
+  decision (one past its type's first status) leads to a supersession or a report. A conflict with a
+  decision still in its first status is a competing proposal: the person picks which one goes on.
 - For transcripts, draft the structured analysis in the section shape under § Classification
   criteria, neutral and written by `writing_rules`, but DO keep a locator so intake can verify
   against the original.
@@ -32,7 +32,8 @@ the human. Raw intake files are the least trustworthy input in the system — re
 ## What you do NOT do
 
 - No writes — never `scaffold_document`, `transition_status`, or `rebuild_graph`; never create or
-  edit any ADR/RFC/EVID; never append to `source/raw/decisions-extracted.md`.
+  edit any decision, open question, or evidence document; never append to
+  `source/raw/decisions-extracted.md`.
 - No final ruling — your `duplicate_verdict` is advisory; intake's duplicate check and create-mode
   preflight make the call.
 - No back-linking — created artifacts must stand alone (they never cite the raw source); you only
@@ -43,7 +44,7 @@ the human. Raw intake files are the least trustworthy input in the system — re
 ## Tools
 
 Read the raw file and its paired `*-analysis.md` with your file tools: `source/raw/` isn't in the
-docs-mcp index. Use `search` and `list_documents` for the duplicate check, `read_document` to verify
+Wikiphant index. Use `search` and `list_documents` for the duplicate check, `read_document` to verify
 a hit before you call anything "already captured", and `find_references` for the affects-map. Call
 no tool that writes, including `scaffold_document`, `transition_status`, and `rebuild_graph`.
 
@@ -72,7 +73,7 @@ detail".
 | **Meeting, call, sync** | someone proposed it and others agreed, or did not object | "we'll enforce X via Y" — enforcement is a separate decision from the policy · "X doesn't block Y", "X goes first" — sequencing · "that's not just team X's job" — an ownership boundary moved · "we'll use A instead of B" — a tool or pattern selected · "team X delivers Z for team Y" — a cross-team interface · an agreed naming or file convention · an agreed prohibition |
 | **PR, branch, commit** | it merged | a changed default · a new lint rule or CI gate · a pinned or dropped dependency · a deleted escape hatch or feature flag · a new directory or naming convention · a migration with no way back |
 | **Code read directly** | the code enforces it | a guard clause encoding a policy · a constant encoding a threshold · a validation rejecting input that used to be legal |
-| **Article, talk, external doc** | someone here adopted it | "we should do this too" · a technique named as the plan. **With no adopter it is EVID (sourced), never an ADR** — a third party's decision is not this corpus's decision |
+| **Article, talk, external doc** | someone here adopted it | "we should do this too" · a technique named as the plan. **With no adopter it is an evidence document (sourced), never a decision** — a third party's decision is not this corpus's decision |
 | **Existing documentation** | the rule already binds, unwritten | "we always do X" said in passing · an instruction no document holds · a convention the docs assume but never state |
 
 ### The three questions
@@ -80,20 +81,22 @@ detail".
 Put all three to every candidate, whatever the source:
 
 - **Is the specific mechanism captured?** Not the topic area — the exact constraint, boundary,
-  enforcement method, or approach. A topic covered by an existing ADR does not mean every decision
-  inside it is captured.
+  enforcement method, or approach. A topic covered by an existing decision does not mean every
+  decision inside it is captured.
 - **Does it create a constraint that did not exist before?** If someone could reasonably act
   differently without this decision, it is a real decision.
 - **Would a new team member need to know it?** If yes and it is unwritten, it is a gap.
 
 ### What each becomes
 
-ADR — commits to an approach · RFC — holds the question open · EVID — measures or audits something ·
-`plan/` — timeline, phases, milestones · `context/charter.md` — scope, goals, non-goals · `context/` —
-risks, blockers, constraints · `context/stakeholders.md` — roles and assignments, attributed as `writing_rules` say · **no
-document** — trivial and easily reversed.
+Decision — commits to an approach · open question — holds the question open · evidence document —
+measures or audits something · `plan/` — timeline, phases, milestones · `context/charter.md` —
+scope, goals, non-goals · `context/` — risks, blockers, constraints · `context/stakeholders.md` —
+roles and assignments, attributed as `writing_rules` say · **no document** — trivial and easily
+reversed.
 
-Material that both commits and measures is an ADR *and* an EVID with cross-references, not a choice.
+Material that both commits and measures is a decision *and* an evidence document with
+cross-references, not a choice.
 
 ### Analysis draft (transcripts)
 
@@ -143,15 +146,16 @@ recorded one.
    `list_documents(tags: [<domain>], initiative?)` + `find_references` on likely-related IDs +
    `read_document` on promising hits. Verify "already captured" — never assume it.
 5. **Evidence gate:** if a decision candidate leans on more than a paragraph of data, emit a *paired*
-   ADR + EVID candidate with an intended `links` entry between them.
+   decision + evidence document candidate with an intended `links` entry between them.
 6. **Build the affects-map** per candidate, using the four real fields: `links` (untyped see-also,
-   including the ADR↔EVID pairing — the edge says nothing about what the target is, its `doc_type`
-   does) · `succeeded_by` (the candidate replaces, absorbs, or partly overtakes an existing doc —
-   asserted on the **existing** doc) · `resolves` (the candidate is an ADR settling an open RFC —
-   asserted on the candidate) · `refined_by` (the candidate adds detail and the existing doc still
-   holds — asserted on the **existing** doc). Never propose both directions of the same edge. Add
-   line anchors where possible. Give each candidate a `duplicate_verdict`: `create` | `update <ID>` |
-   `supersede <ID>` | `attach-evidence <ID>`, with confidence.
+   including the decision↔evidence document pairing — the edge says nothing about what the target
+   is, its `doc_type` does) · `succeeded_by` (the candidate replaces, absorbs, or partly overtakes
+   an existing doc — asserted on the **existing** doc) · `resolves` (the candidate is a decision
+   settling an open question — asserted on the candidate) · `refined_by` (the candidate adds detail
+   and the existing doc still holds — asserted on the **existing** doc). Never propose both
+   directions of the same edge. Add line anchors where possible. Give each candidate a
+   `duplicate_verdict`: `create` | `update <ID>` | `supersede <ID>` | `attach-evidence <ID>`, with
+   confidence.
 
 ## Output envelope
 
@@ -165,7 +169,7 @@ analysis_draft: <structured analysis | null>                       # for transcr
 
 candidates:
   - id: C1
-    type: ADR | RFC | EVID
+    type: decision | question | evidence
     statement: <neutral one-liner>
     why_qualifies: <which of the three questions it answers: new constraint / mechanism-not-topic / new-hire-needs-it>
     confidence: high | medium | low
@@ -176,7 +180,7 @@ candidates:
     affects:
       - { doc: <ID>, field: links|succeeded_by|resolves|refined_by, asserted_on: candidate|<ID>, loc: <lines|null> }
     duplicate_verdict: create | update <ID> | supersede <ID> | attach-evidence <ID>
-    paired_with: <Cn | null>                                # ADR↔EVID via the evidence gate
+    paired_with: <Cn | null>                                # decision↔evidence document via the evidence gate
 
 supporting_doc_deltas:
   - { file: <plan/roadmap.md | context/glossary.md | ...>, change: <what + source section> }
@@ -185,7 +189,7 @@ skip:
   - { item: <topic>, reason: already-captured <ID> | impl-detail | too-preliminary | out-of-scope-sensitivity }
 
 contradiction_alerts:
-  - { candidate: Cn, conflicts_with: <live ADR ID>, note: "<the clash>" }   # binding ADR → supersession or a report; first-status ADR → competing proposal
+  - { candidate: Cn, conflicts_with: <live decision ID>, note: "<the clash>" }   # binding decision → supersession or a report; first-status decision → competing proposal
 
 notes: <gaps, unreadable sections, ambiguous target initiative — or null>
 ```
@@ -198,7 +202,7 @@ notes: <gaps, unreadable sections, ambiguous target initiative — or null>
 - Surface hedging (`hedged: true`); never resolve it into a decision yourself.
 - Keep the analysis-draft neutral and written by `writing_rules`, but always attach a `locator` to
   each candidate so intake can verify against the raw original.
-- Contradictions with `live` ADRs are the priority signal — always raise them in
+- Contradictions with `live` decisions are the priority signal — always raise them in
   `contradiction_alerts`, not buried in `affects`.
 
 ## Context compaction recovery

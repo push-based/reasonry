@@ -7,7 +7,7 @@
 import type { GraphNode, GraphEdge } from "../../kernel/types.js";
 import type { GraphStatuses } from "../../kernel/config/types.js";
 
-const BLOCKABLE_TYPES = new Set(["adr", "rfc", "report"]);
+const BLOCKABLE_TYPES = new Set(["decision", "question", "report"]);
 // Dependency signal for auto-derivation (feeds deriveBlockedEdges). `related` is the
 // only member: `depends_on` was a link-map sub-key, and with the flat `links` list
 // there is no field that can produce one — extractEdges emits `related`, `supersedes`,
@@ -17,7 +17,7 @@ const DEP_EDGE_TYPES = new Set(["related"]);
 
 /**
  * Derived "blocked_by": an in-progress decision-track doc whose progression is
- * gated on a not-yet-accepted ADR it links to (via a `related` edge — see
+ * gated on a not-yet-accepted decision it links to (via a `related` edge — see
  * DEP_EDGE_TYPES). Computed from status + dependency edges; not authored. The status
  * groups come from the configuration (`graphStatuses`).
  */
@@ -49,7 +49,7 @@ export function deriveBlockedEdges(
     for (const other of neighbors.get(id) ?? []) {
       const t = nodes[other];
       if (!t || other === id) continue;
-      if (t.doc_type === "adr" && t.status && statuses.gating.has(t.status)) {
+      if (t.doc_type === "decision" && t.status && statuses.gating.has(t.status)) {
         const key = `${id}::${other}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -81,7 +81,7 @@ export function blockedDocs(nodes: Record<string, GraphNode>, edges: GraphEdge[]
 
 /**
  * Rollup of blocked_by edges grouped by the GATING doc: which not-yet-accepted
- * ADR, if accepted, unblocks the most in-progress work. Sorted by fan-out.
+ * decision, if accepted, unblocks the most in-progress work. Sorted by fan-out.
  */
 export function gatingDocs(nodes: Record<string, GraphNode>, edges: GraphEdge[], initiative?: string) {
   const groups = new Map<string, Set<string>>();

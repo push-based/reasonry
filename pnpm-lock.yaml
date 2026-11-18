@@ -8,25 +8,25 @@ importers:
 
   .:
     dependencies:
-      '@docs-mcp/cli':
+      '@push-based/wikiphant':
         specifier: workspace:*
         version: link:packages/cli
-      '@docs-mcp/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:packages/core
-      '@docs-mcp/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:packages/host
-      '@docs-mcp/mcp':
+      '@push-based/wikiphant-mcp':
         specifier: workspace:*
         version: link:packages/mcp
     devDependencies:
-      '@docs-mcp/test-utils':
-        specifier: workspace:*
-        version: link:packages/test-utils
       '@nx/js':
         specifier: 23.2.1
         version: 23.2.1(@babel/traverse@7.29.14(supports-color@7.2.0))(nx@23.2.1)(supports-color@7.2.0)
+      '@push-based/wikiphant-test-utils':
+        specifier: workspace:*
+        version: link:packages/test-utils
       '@types/node':
         specifier: ^22.19.17
         version: 22.19.17
@@ -64,18 +64,18 @@ importers:
         specifier: ^4.1.2
         version: 4.1.10(@types/node@22.19.17)(@vitest/coverage-v8@4.1.10)(vite@8.1.3(@types/node@22.19.17)(esbuild@0.27.7)(tsx@4.21.0)(yaml@2.9.0))
       zod:
-        specifier: ^4.3.6
-        version: 4.3.6
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/cli:
     dependencies:
-      '@docs-mcp/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
-      '@docs-mcp/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:../host
-      '@docs-mcp/mcp':
+      '@push-based/wikiphant-mcp':
         specifier: workspace:*
         version: link:../mcp
 
@@ -127,29 +127,29 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0
       zod:
-        specifier: ^4.3.6
-        version: 4.3.6
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/host:
     dependencies:
-      '@docs-mcp/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
 
   packages/mcp:
     dependencies:
-      '@docs-mcp/core':
-        specifier: workspace:*
-        version: link:../core
-      '@docs-mcp/host':
-        specifier: workspace:*
-        version: link:../host
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
+      '@push-based/wikiphant-core':
+        specifier: workspace:*
+        version: link:../core
+      '@push-based/wikiphant-host':
+        specifier: workspace:*
+        version: link:../host
       zod:
-        specifier: ^4.3.6
-        version: 4.3.6
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@modelcontextprotocol/client':
         specifier: ^2.4.0
@@ -157,10 +157,10 @@ importers:
 
   packages/test-utils:
     dependencies:
-      '@docs-mcp/core':
+      '@push-based/wikiphant-core':
         specifier: workspace:*
         version: link:../core
-      '@docs-mcp/host':
+      '@push-based/wikiphant-host':
         specifier: workspace:*
         version: link:../host
 
@@ -2814,8 +2814,8 @@ packages:
     resolution: {integrity: sha512-7dSzzRQ++CKnNI/krKnYRV7JKKPUXMEh61soaHKg9mrWEhzFWhFnxPxGl+69cD1Ou63C13NUPCnmIcrvqCuM6w==}
     engines: {node: '>=12'}
 
-  zod@4.3.6:
-    resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
@@ -3530,8 +3530,8 @@ snapshots:
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
-      '@babel/parser': 7.29.7
-      '@babel/types': 7.29.7
+      '@babel/parser': 7.29.14
+      '@babel/types': 7.29.14
 
   '@babel/traverse@7.29.14(supports-color@7.2.0)':
     dependencies:
@@ -3702,16 +3702,16 @@ snapshots:
       eventsource-parser: 3.1.1
       jose: 6.2.15
       pkce-challenge: 5.0.1
-      zod: 4.3.6
+      zod: 4.6.7
 
   '@modelcontextprotocol/core@2.4.0':
     dependencies:
-      zod: 4.3.6
+      zod: 4.6.7
 
   '@modelcontextprotocol/server@2.4.0':
     dependencies:
       '@modelcontextprotocol/core': 2.4.0
-      zod: 4.3.6
+      zod: 4.6.7
 
   '@napi-rs/wasm-runtime@0.2.4':
     dependencies:
@@ -5662,6 +5662,6 @@ snapshots:
       y18n: 5.0.8
       yargs-parser: 21.1.1
 
-  zod@4.3.6: {}
+  zod@4.6.7: {}
 
   zwitch@2.0.4: {}

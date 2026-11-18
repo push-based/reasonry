@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { join } from "node:path";
-import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { initiativeDir } from "../../config/layout.js";
 import { allTypeFolders } from "../../config/types.js";
 import {
@@ -21,9 +21,9 @@ import {
 
 let ws: TempWorkspace;
 let decisionsDir: string;
-let proposalsDir: string;
+let questionsDir: string;
 let contextDir: string;
-let adr0001Path: string;
+let decision0001Path: string;
 
 beforeAll(() => {
   ws = new TempWorkspace();
@@ -38,12 +38,12 @@ beforeAll(() => {
     recommends: ["summary"],
   });
 
-  // Accepted ADR (nested subdir → exercises recursion).
-  adr0001Path = ws.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-alpha.md",
+  // Accepted decision (nested subdir → exercises recursion).
+  decision0001Path = ws.writeSource(
+    "my-initiative/decisions/DEC-PROJ-0001-alpha.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha decision",
       status: "accepted",
       initiative: "my-initiative",
@@ -52,12 +52,12 @@ beforeAll(() => {
     },
     "Decision body alpha",
   );
-  // Draft ADR in a sibling subdir.
+  // Draft decision in a sibling subdir.
   ws.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0002-beta.md",
+    "my-initiative/decisions/DEC-PROJ-0002-beta.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Beta decision",
       status: "draft",
       initiative: "my-initiative",
@@ -67,12 +67,12 @@ beforeAll(() => {
     "Decision body beta",
   );
 
-  // Proposal (RFC) + a markdown file with NO frontmatter (must be skipped by walkMarkdown).
+  // Proposal (Open question) + a markdown file with NO frontmatter (must be skipped by walkMarkdown).
   ws.writeSource(
-    "my-initiative/proposals/RFC-0001-gamma.md",
+    "my-initiative/questions/Q-0001-gamma.md",
     {
-      doc_type: "rfc",
-      id: "RFC-0001",
+      doc_type: "question",
+      id: "Q-0001",
       title: "Gamma proposal",
       status: "proposed",
       initiative: "my-initiative",
@@ -81,7 +81,7 @@ beforeAll(() => {
     },
     "Proposal body gamma",
   );
-  ws.writeRaw(join(proposalsRoot(), "notes.md"), "Just plain notes, no frontmatter here.\n");
+  ws.writeRaw(join(questionsRoot(), "notes.md"), "Just plain notes, no frontmatter here.\n");
 
   // Context doc in context/, a type folder like any other.
   ws.writeSource(
@@ -125,15 +125,15 @@ beforeAll(() => {
   ws.reset();
 
   decisionsDir = decisionsRoot();
-  proposalsDir = proposalsRoot();
+  questionsDir = questionsRoot();
   contextDir = join(initiativeDir(ws.sourceRoot, "my-initiative"), "context");
 });
 
 function decisionsRoot(): string {
   return join(ws.sourceRoot, "my-initiative", "decisions");
 }
-function proposalsRoot(): string {
-  return join(ws.sourceRoot, "my-initiative", "proposals");
+function questionsRoot(): string {
+  return join(ws.sourceRoot, "my-initiative", "questions");
 }
 
 afterAll(() => {
@@ -159,7 +159,7 @@ describe("getSourceDirs", () => {
   it("yields every type folder for every initiative plus the shared reports dir", () => {
     const dirs = getSourceDirs(ws.engine);
     const folders = allTypeFolders(ws.engine.config);
-    expect(folders).toEqual(["decisions", "proposals", "evidence", "context", "plan"]);
+    expect(folders).toEqual(["decisions", "questions", "evidence", "context", "plan"]);
     // 2 initiatives * 5 type folders + 1 reports dir
     expect(dirs.length).toBe(2 * folders.length + 1);
     for (const sub of folders) {
@@ -179,13 +179,13 @@ describe("dirExists", () => {
     expect(await dirExists(join(ws.sourceRoot, "no-such-dir"))).toBe(false);
   });
   it("is false when the path is a file, not a directory", async () => {
-    expect(await dirExists(adr0001Path)).toBe(false);
+    expect(await dirExists(decision0001Path)).toBe(false);
   });
 });
 
 describe("fileExists", () => {
   it("is true for an existing file", async () => {
-    expect(await fileExists(adr0001Path)).toBe(true);
+    expect(await fileExists(decision0001Path)).toBe(true);
   });
   it("is false for a directory", async () => {
     expect(await fileExists(decisionsDir)).toBe(false);
@@ -199,8 +199,8 @@ describe("collectFiles", () => {
   it("recursively collects markdown", async () => {
     const files = await collectFiles(decisionsDir);
     expect(files.length).toBe(2);
-    expect(files.some(f => f.endsWith("ADR-PROJ-0001-alpha.md"))).toBe(true);
-    expect(files.some(f => f.endsWith("ADR-PROJ-0002-beta.md"))).toBe(true);
+    expect(files.some(f => f.endsWith("DEC-PROJ-0001-alpha.md"))).toBe(true);
+    expect(files.some(f => f.endsWith("DEC-PROJ-0002-beta.md"))).toBe(true);
   });
 
   it("returns an empty array for a non-existent directory", async () => {
@@ -209,8 +209,8 @@ describe("collectFiles", () => {
 
   it("honors a skip pattern", async () => {
     const files = await collectFiles(decisionsDir, /alpha/);
-    expect(files.some(f => f.endsWith("ADR-PROJ-0001-alpha.md"))).toBe(false);
-    expect(files.some(f => f.endsWith("ADR-PROJ-0002-beta.md"))).toBe(true);
+    expect(files.some(f => f.endsWith("DEC-PROJ-0001-alpha.md"))).toBe(false);
+    expect(files.some(f => f.endsWith("DEC-PROJ-0002-beta.md"))).toBe(true);
     expect(files.length).toBe(1);
   });
 });
@@ -220,24 +220,24 @@ describe("walkMarkdown", () => {
     const docs = await walkMarkdown([decisionsDir]);
     expect(docs.length).toBe(2);
     const ids = docs.map(d => d.frontmatter.id).sort();
-    expect(ids).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
-    const alpha = docs.find(d => d.frontmatter.id === "ADR-PROJ-0001")!;
-    expect(alpha.path).toBe(adr0001Path);
+    expect(ids).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
+    const alpha = docs.find(d => d.frontmatter.id === "DEC-PROJ-0001")!;
+    expect(alpha.path).toBe(decision0001Path);
     expect(alpha.body).toContain("Decision body alpha");
     expect(alpha.raw.startsWith("---")).toBe(true);
   });
 
   it("skips markdown files without frontmatter", async () => {
-    const docs = await walkMarkdown([proposalsDir]);
-    // proposals/ holds RFC-0001 (valid) + notes.md (no frontmatter → skipped)
+    const docs = await walkMarkdown([questionsDir]);
+    // questions/ holds Q-0001 (valid) + notes.md (no frontmatter → skipped)
     expect(docs.length).toBe(1);
-    expect(docs[0].frontmatter.id).toBe("RFC-0001");
+    expect(docs[0].frontmatter.id).toBe("Q-0001");
   });
 
   it("applies an optional path filter", async () => {
     const docs = await walkMarkdown([decisionsDir], p => p.includes("0001"));
     expect(docs.length).toBe(1);
-    expect(docs[0].frontmatter.id).toBe("ADR-PROJ-0001");
+    expect(docs[0].frontmatter.id).toBe("DEC-PROJ-0001");
   });
 
   it("silently skips directories that do not exist", async () => {
@@ -246,17 +246,17 @@ describe("walkMarkdown", () => {
   });
 
   it("aggregates across multiple directories", async () => {
-    const docs = await walkMarkdown([decisionsDir, proposalsDir]);
-    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002", "RFC-0001"]);
+    const docs = await walkMarkdown([decisionsDir, questionsDir]);
+    expect(docs.map(d => d.frontmatter.id).sort()).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002", "Q-0001"]);
   });
 });
 
 describe("findFileById", () => {
-  it("resolves an ADR by exact id across the default scan dirs", async () => {
-    const found = await findFileById(ws.engine, "ADR-PROJ-0001");
+  it("resolves a decision by exact id across the default scan dirs", async () => {
+    const found = await findFileById(ws.engine, "DEC-PROJ-0001");
     expect(found).not.toBeNull();
-    expect(found!.frontmatter.id).toBe("ADR-PROJ-0001");
-    expect(found!.path).toBe(adr0001Path);
+    expect(found!.frontmatter.id).toBe("DEC-PROJ-0001");
+    expect(found!.path).toBe(decision0001Path);
   });
 
   it("resolves an evidence doc in another initiative", async () => {
@@ -270,7 +270,7 @@ describe("findFileById", () => {
   });
 
   it("returns null for an unknown id", async () => {
-    expect(await findFileById(ws.engine, "ADR-PROJ-9999")).toBeNull();
+    expect(await findFileById(ws.engine, "DEC-PROJ-9999")).toBeNull();
   });
 
   it("finds a context doc, because context/ is a type folder", async () => {
@@ -278,10 +278,10 @@ describe("findFileById", () => {
   });
 
   it("honors explicit scan dirs", async () => {
-    // Restricting to proposals/ hides the ADR but exposes the RFC.
-    expect(await findFileById(ws.engine, "ADR-PROJ-0001", [proposalsDir])).toBeNull();
-    const rfc = await findFileById(ws.engine, "RFC-0001", [proposalsDir]);
-    expect(rfc?.frontmatter.id).toBe("RFC-0001");
+    // Restricting to questions/ hides the decision but exposes the open question.
+    expect(await findFileById(ws.engine, "DEC-PROJ-0001", [questionsDir])).toBeNull();
+    const question = await findFileById(ws.engine, "Q-0001", [questionsDir]);
+    expect(question?.frontmatter.id).toBe("Q-0001");
   });
 
   it("finds a context doc when its dir is passed explicitly", async () => {
@@ -295,12 +295,12 @@ describe("type folders come from the configuration", () => {
     const local = new TempWorkspace();
     try {
       const config = presetConfig();
-      config.types.adr.folder = "adrs";
-      local.writeRaw(join(local.root, "docs-mcp.config.json"), JSON.stringify(config));
+      config.types.decision.folder = "records";
+      local.writeRaw(join(local.root, "wikiphant.config.json"), JSON.stringify(config));
       local.reloadConfig();
       local.addInitiative("my-initiative");
       const dirs = getSourceDirs(local.engine);
-      expect(dirs).toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "adrs"));
+      expect(dirs).toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "records"));
       expect(dirs).not.toContain(join(initiativeDir(local.sourceRoot, "my-initiative"), "decisions"));
     } finally {
       local.cleanup();

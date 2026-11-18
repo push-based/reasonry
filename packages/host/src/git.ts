@@ -2,7 +2,7 @@
  * Git-backed helpers the host layer supplies to the core as plain values.
  *
  * The core never shells out. Where a core rule needs to know what git would commit
- * (attachments and hook modules, RFC-KI-0038), the host builds a predicate here and
+ * (attachments and hook modules), the host builds a predicate here and
  * passes it down. Outside a git work tree there is no commit boundary to enforce, so
  * the predicate is absent and the caller prints one warning instead.
  */
@@ -81,7 +81,12 @@ export function uncommittedFiles(root: string): { files: string[]; error?: strin
     // maxBuffer raised well above the 1 MB default: a working tree with many
     // pending changes can emit megabytes of porcelain, and the default would
     // throw ENOBUFS — which must NOT be silently swallowed.
-    out = execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+    // --untracked-files=all lists each file of a new folder; the default lists only the folder.
+    out = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], {
+      cwd: root,
+      encoding: "utf-8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
   } catch (err) {
     return { files: [], error: err instanceof Error ? err.message : String(err) };
   }

@@ -1,5 +1,5 @@
 /**
- * CLI wrapper for the recall harness (RFC-KI-0007, Option B).
+ * CLI wrapper for the recall harness.
  *
  *   pnpm run eval <gold-set.json> [k]
  *
@@ -7,9 +7,9 @@
  * Advisory only — reads search output, mutates nothing, and is not part of any
  * authoring or CI-gating flow.
  */
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { parseConfigFlag } from "@docs-mcp/host/config.js";
-import { search } from "@docs-mcp/core/features/search/search.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { parseConfigFlag } from "@push-based/wikiphant-host/config.js";
+import { search } from "@push-based/wikiphant-core/features/search/search.js";
 import { computeRecall, formatReport, loadGoldSet } from "./recall-harness.js";
 
 async function main(): Promise<void> {

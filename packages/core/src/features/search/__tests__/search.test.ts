@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { search, invalidateIndex, type SearchResult } from "../search.js";
 import { getAllDocuments } from "../../documents/store.js";
 import type { ResolvedConfig } from "../../../kernel/config/resolve.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // index-builder.search / invalidateIndex
@@ -29,12 +29,12 @@ function seed(w: TempWorkspace): void {
     recommends: ["summary"],
   });
 
-  // 1) my-initiative / adr / accepted
+  // 1) my-initiative / decision / accepted
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-platform-search.md",
+    "my-initiative/decisions/DEC-PROJ-0001-platform-search.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Platform search architecture",
       summary: "How the platform indexes documents for retrieval",
       status: "accepted",
@@ -45,12 +45,12 @@ function seed(w: TempWorkspace): void {
     "# Platform search architecture\n\nThe search subsystem builds a FlexSearch index.",
   );
 
-  // 2) my-initiative / rfc / proposed
+  // 2) my-initiative / question / proposed
   w.writeSource(
-    "my-initiative/proposals/RFC-PROJ-0001-platform-migration.md",
+    "my-initiative/questions/Q-PROJ-0001-platform-migration.md",
     {
-      doc_type: "rfc",
-      id: "RFC-PROJ-0001",
+      doc_type: "question",
+      id: "Q-PROJ-0001",
       title: "Platform migration proposal",
       summary: "A proposal to migrate the platform to a new host",
       status: "proposed",
@@ -61,12 +61,12 @@ function seed(w: TempWorkspace): void {
     "# Platform migration proposal\n\nMigrate incrementally.",
   );
 
-  // 3) other-initiative / adr / accepted
+  // 3) other-initiative / decision / accepted
   w.writeSource(
-    "other-initiative/decisions/ADR-OPS-0001-platform-ops.md",
+    "other-initiative/decisions/DEC-OPS-0001-platform-ops.md",
     {
-      doc_type: "adr",
-      id: "ADR-OPS-0001",
+      doc_type: "decision",
+      id: "DEC-OPS-0001",
       title: "Platform operations runbook",
       summary: "Operating the platform in production environments",
       status: "accepted",
@@ -98,10 +98,10 @@ afterEach(() => ws?.cleanup());
 describe("search — matching by field", () => {
   it("matches a document by a distinctive title token", async () => {
     const results = await search(ws.engine, "architecture", cfg());
-    const hit = byId(results, "ADR-PROJ-0001");
+    const hit = byId(results, "DEC-PROJ-0001");
     expect(hit).toBeDefined();
     expect(hit!.title).toBe("Platform search architecture");
-    expect(hit!.doc_type).toBe("adr");
+    expect(hit!.doc_type).toBe("decision");
     expect(hit!.status).toBe("accepted");
     expect(hit!.initiative).toBe("my-initiative");
     expect(hit!.score).toBeGreaterThan(0);
@@ -112,7 +112,7 @@ describe("search — matching by field", () => {
 
   it("matches a document by a distinctive summary token", async () => {
     const results = await search(ws.engine, "retrieval", cfg());
-    const hit = byId(results, "ADR-PROJ-0001");
+    const hit = byId(results, "DEC-PROJ-0001");
     expect(hit).toBeDefined();
     expect(Object.keys(hit!.match)).toContain("summary");
     expect(hit!.summary).toContain("indexes documents");
@@ -160,38 +160,38 @@ describe("search — native tag filters (opts)", () => {
     const results = await search(ws.engine, "platform", cfg(), { initiative: "my-initiative" });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every(r => r.initiative === "my-initiative")).toBe(true);
-    expect(byId(results, "ADR-PROJ-0001")).toBeDefined();
-    expect(byId(results, "RFC-PROJ-0001")).toBeDefined();
+    expect(byId(results, "DEC-PROJ-0001")).toBeDefined();
+    expect(byId(results, "Q-PROJ-0001")).toBeDefined();
     // other-initiative doc filtered out
-    expect(byId(results, "ADR-OPS-0001")).toBeUndefined();
+    expect(byId(results, "DEC-OPS-0001")).toBeUndefined();
   });
 
   it("narrows to a single doc_type", async () => {
-    const results = await search(ws.engine, "platform", cfg(), { docType: "rfc" });
+    const results = await search(ws.engine, "platform", cfg(), { docType: "question" });
     expect(results.length).toBeGreaterThan(0);
-    expect(results.every(r => r.doc_type === "rfc")).toBe(true);
-    expect(byId(results, "RFC-PROJ-0001")).toBeDefined();
-    expect(byId(results, "ADR-PROJ-0001")).toBeUndefined();
+    expect(results.every(r => r.doc_type === "question")).toBe(true);
+    expect(byId(results, "Q-PROJ-0001")).toBeDefined();
+    expect(byId(results, "DEC-PROJ-0001")).toBeUndefined();
   });
 
   it("narrows to a single status", async () => {
     const results = await search(ws.engine, "platform", cfg(), { status: "accepted" });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every(r => r.status === "accepted")).toBe(true);
-    expect(byId(results, "RFC-PROJ-0001")).toBeUndefined(); // proposed
+    expect(byId(results, "Q-PROJ-0001")).toBeUndefined(); // proposed
   });
 
   it("narrows to a status set with OR semantics", async () => {
     const results = await search(ws.engine, "platform", cfg(), { status: ["accepted", "proposed"] });
-    expect(byId(results, "ADR-PROJ-0001")).toBeDefined(); // accepted
-    expect(byId(results, "RFC-PROJ-0001")).toBeDefined(); // proposed
+    expect(byId(results, "DEC-PROJ-0001")).toBeDefined(); // accepted
+    expect(byId(results, "Q-PROJ-0001")).toBeDefined(); // proposed
   });
 
   it("excludes statuses", async () => {
     const results = await search(ws.engine, "platform", cfg(), { excludeStatus: ["proposed"] });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every(r => r.status !== "proposed")).toBe(true);
-    expect(byId(results, "RFC-PROJ-0001")).toBeUndefined();
+    expect(byId(results, "Q-PROJ-0001")).toBeUndefined();
   });
 
   it("ANDs status and excludeStatus", async () => {
@@ -213,8 +213,8 @@ describe("search — native tag filters (opts)", () => {
     const results = await search(ws.engine, "platform", cfg(), { tags: ["topic/ops"] });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every(r => r.tags.includes("topic/ops"))).toBe(true);
-    expect(byId(results, "ADR-OPS-0001")).toBeDefined();
-    expect(byId(results, "ADR-PROJ-0001")).toBeUndefined();
+    expect(byId(results, "DEC-OPS-0001")).toBeDefined();
+    expect(byId(results, "DEC-PROJ-0001")).toBeUndefined();
   });
 
   it("returns nothing when a tag filter matches no document", async () => {
@@ -251,10 +251,10 @@ describe("search — status penalties", () => {
     // Unique term "quokka" appears only in this superseded doc's title + summary,
     // so it is the sole match and its raw score is high enough that score*0.1 > minScore.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0009-quokka.md",
+      "my-initiative/decisions/DEC-PROJ-0009-quokka.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0009",
+        doc_type: "decision",
+        id: "DEC-PROJ-0009",
         title: "Quokka legacy blueprint",
         summary: "The quokka blueprint has been retired",
         status: "superseded",
@@ -269,12 +269,12 @@ describe("search — status penalties", () => {
     // Baseline: no penalties. Build index once (this call), reuse for the penalized
     // call — penalties/minScore are applied post-search so the shared index is fine.
     const unpenalized = await search(ws.engine, "quokka", { ...cfg(), retiredPenalty: 1 });
-    const base = byId(unpenalized, "ADR-PROJ-0009");
+    const base = byId(unpenalized, "DEC-PROJ-0009");
     expect(base).toBeDefined();
 
     // Default config penalises superseded by ×0.1.
     const penalized = await search(ws.engine, "quokka", cfg());
-    const dem = byId(penalized, "ADR-PROJ-0009");
+    const dem = byId(penalized, "DEC-PROJ-0009");
     expect(dem).toBeDefined();
     expect(dem!.status).toBe("superseded");
     expect(dem!.score).toBeLessThan(base!.score);
@@ -285,10 +285,10 @@ describe("search — status penalties", () => {
     // Unique term "wombat" only in the body → low raw score (body weight). After the
     // ×0.1 superseded penalty it falls under minScore (0.15) and is dropped.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0010-wombat.md",
+      "my-initiative/decisions/DEC-PROJ-0010-wombat.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0010",
+        doc_type: "decision",
+        id: "DEC-PROJ-0010",
         title: "Retired subsystem",
         status: "superseded",
         initiative: "my-initiative",
@@ -300,10 +300,10 @@ describe("search — status penalties", () => {
     ws.reset();
 
     const unpenalized = await search(ws.engine, "wombat", { ...cfg(), retiredPenalty: 1 });
-    expect(byId(unpenalized, "ADR-PROJ-0010")).toBeDefined();
+    expect(byId(unpenalized, "DEC-PROJ-0010")).toBeDefined();
 
     const penalized = await search(ws.engine, "wombat", cfg());
-    expect(byId(penalized, "ADR-PROJ-0010")).toBeUndefined();
+    expect(byId(penalized, "DEC-PROJ-0010")).toBeUndefined();
   });
 });
 
@@ -338,7 +338,7 @@ describe("search — bodyExcerpt fallback", () => {
 
   it("leaves bodyExcerpt empty when a summary is present", async () => {
     const results = await search(ws.engine, "architecture", cfg());
-    const hit = byId(results, "ADR-PROJ-0001");
+    const hit = byId(results, "DEC-PROJ-0001");
     expect(hit).toBeDefined();
     expect(hit!.summary.length).toBeGreaterThan(0);
     expect(hit!.bodyExcerpt).toBe("");
@@ -348,25 +348,25 @@ describe("search — bodyExcerpt fallback", () => {
 describe("search — currency annotation (currentId)", () => {
   it("annotates a superseded hit with its current replacement id", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0020-platypus.md",
+      "my-initiative/decisions/DEC-PROJ-0020-platypus.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0020",
+        doc_type: "decision",
+        id: "DEC-PROJ-0020",
         title: "Platypus legacy design",
         summary: "The platypus design has been retired",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/search"],
         date: "2025-05-01",
-        succeeded_by: ["ADR-PROJ-0021"],
+        succeeded_by: ["DEC-PROJ-0021"],
       },
       "# Platypus legacy design\n\nOld.",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0021-platypus-current.md",
+      "my-initiative/decisions/DEC-PROJ-0021-platypus-current.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0021",
+        doc_type: "decision",
+        id: "DEC-PROJ-0021",
         title: "Current platform design",
         status: "accepted",
         initiative: "my-initiative",
@@ -377,14 +377,14 @@ describe("search — currency annotation (currentId)", () => {
     );
     ws.reset();
 
-    const hit = byId(await search(ws.engine, "platypus", cfg()), "ADR-PROJ-0020");
+    const hit = byId(await search(ws.engine, "platypus", cfg()), "DEC-PROJ-0020");
     expect(hit).toBeDefined();
     expect(hit!.status).toBe("superseded");
-    expect(hit!.currentId).toBe("ADR-PROJ-0021");
+    expect(hit!.currentId).toBe("DEC-PROJ-0021");
   });
 
   it("leaves currentId undefined for a current (non-superseded) hit", async () => {
-    const hit = byId(await search(ws.engine, "architecture", cfg()), "ADR-PROJ-0001");
+    const hit = byId(await search(ws.engine, "architecture", cfg()), "DEC-PROJ-0001");
     expect(hit).toBeDefined();
     expect(hit!.status).toBe("accepted");
     expect(hit!.currentId).toBeUndefined();
@@ -392,41 +392,41 @@ describe("search — currency annotation (currentId)", () => {
 
   it("follows a multi-hop succeeded_by chain to the latest replacement", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0030-axolotl.md",
+      "my-initiative/decisions/DEC-PROJ-0030-axolotl.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0030",
+        doc_type: "decision",
+        id: "DEC-PROJ-0030",
         title: "Axolotl v1 design",
         summary: "The axolotl v1 design is superseded",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/search"],
         date: "2025-01-01",
-        succeeded_by: ["ADR-PROJ-0031"],
+        succeeded_by: ["DEC-PROJ-0031"],
       },
       "# Axolotl v1\n\nOld.",
     );
     // Mid/end of the chain deliberately do NOT contain the query term — resolveCurrentId
     // walks the doc store, not query matches, so only the head doc needs to match.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0031-interim.md",
+      "my-initiative/decisions/DEC-PROJ-0031-interim.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0031",
+        doc_type: "decision",
+        id: "DEC-PROJ-0031",
         title: "Interim design revision",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/search"],
         date: "2025-06-01",
-        succeeded_by: ["ADR-PROJ-0032"],
+        succeeded_by: ["DEC-PROJ-0032"],
       },
       "# Interim design revision\n\nAlso old.",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0032-final.md",
+      "my-initiative/decisions/DEC-PROJ-0032-final.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0032",
+        doc_type: "decision",
+        id: "DEC-PROJ-0032",
         title: "Final accepted design",
         status: "accepted",
         initiative: "my-initiative",
@@ -437,38 +437,38 @@ describe("search — currency annotation (currentId)", () => {
     );
     ws.reset();
 
-    const hit = byId(await search(ws.engine, "axolotl", cfg()), "ADR-PROJ-0030");
+    const hit = byId(await search(ws.engine, "axolotl", cfg()), "DEC-PROJ-0030");
     expect(hit).toBeDefined();
-    expect(hit!.currentId).toBe("ADR-PROJ-0032");
+    expect(hit!.currentId).toBe("DEC-PROJ-0032");
   });
 
   it("terminates without annotating on a supersession cycle", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0040-tarsier.md",
+      "my-initiative/decisions/DEC-PROJ-0040-tarsier.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0040",
+        doc_type: "decision",
+        id: "DEC-PROJ-0040",
         title: "Tarsier design A",
         summary: "The tarsier design A is superseded",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/search"],
         date: "2025-02-01",
-        succeeded_by: ["ADR-PROJ-0041"],
+        succeeded_by: ["DEC-PROJ-0041"],
       },
       "# Tarsier A\n\nCycle.",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0041-tarsier-b.md",
+      "my-initiative/decisions/DEC-PROJ-0041-tarsier-b.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0041",
+        doc_type: "decision",
+        id: "DEC-PROJ-0041",
         title: "Tarsier design B",
         status: "superseded",
         initiative: "my-initiative",
         tags: ["topic/search"],
         date: "2025-03-01",
-        succeeded_by: ["ADR-PROJ-0040"],
+        succeeded_by: ["DEC-PROJ-0040"],
       },
       "# Tarsier B\n\nCycle back.",
     );
@@ -476,19 +476,19 @@ describe("search — currency annotation (currentId)", () => {
 
     // A 2-cycle resolves back to the start, so no valid current replacement exists;
     // the cycle guard must return (not hang) and leave currentId unset.
-    const hit = byId(await search(ws.engine, "tarsier", cfg()), "ADR-PROJ-0040");
+    const hit = byId(await search(ws.engine, "tarsier", cfg()), "DEC-PROJ-0040");
     expect(hit).toBeDefined();
     expect(hit!.currentId).toBeUndefined();
   });
 });
 
-describe("search — aliases (RFC-KI-0007)", () => {
+describe("search — aliases", () => {
   it("finds a document by an alias term absent from its title/summary/body", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0050-auth.md",
+      "my-initiative/decisions/DEC-PROJ-0050-auth.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0050",
+        doc_type: "decision",
+        id: "DEC-PROJ-0050",
         title: "Authentication architecture",
         summary: "How the platform authenticates users",
         status: "accepted",
@@ -502,7 +502,7 @@ describe("search — aliases (RFC-KI-0007)", () => {
     ws.reset();
 
     // "zephyrpost" appears only as an alias — folded into the indexed body.
-    const hit = byId(await search(ws.engine, "zephyrpost", cfg()), "ADR-PROJ-0050");
+    const hit = byId(await search(ws.engine, "zephyrpost", cfg()), "DEC-PROJ-0050");
     expect(hit).toBeDefined();
     expect(hit!.title).toBe("Authentication architecture");
   });
@@ -533,13 +533,13 @@ describe("search — aliases (RFC-KI-0007)", () => {
   });
 });
 
-describe("search — provenance native filter (RFC-KI-0008)", () => {
+describe("search — provenance native filter", () => {
   it("restricts results to docs carrying the requested provenance tag", async () => {
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0060-fp.md",
+      "my-initiative/decisions/DEC-PROJ-0060-fp.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0060",
+        doc_type: "decision",
+        id: "DEC-PROJ-0060",
         title: "Platform ledger design",
         summary: "Owner-validated platform ledger",
         status: "accepted",
@@ -550,10 +550,10 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
       "# Platform ledger\n\nDesign.",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0061-derived.md",
+      "my-initiative/decisions/DEC-PROJ-0061-derived.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0061",
+        doc_type: "decision",
+        id: "DEC-PROJ-0061",
         title: "Platform ledger notes",
         summary: "Derived platform ledger notes",
         status: "accepted",
@@ -566,9 +566,9 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     ws.reset();
 
     const fp = await search(ws.engine, "platform", cfg(), { provenance: "provenance/first-party" });
-    expect(byId(fp, "ADR-PROJ-0060")).toBeDefined();
-    expect(byId(fp, "ADR-PROJ-0061")).toBeUndefined(); // different provenance grade
-    expect(byId(fp, "ADR-PROJ-0001")).toBeUndefined(); // base seed doc: no provenance tag
+    expect(byId(fp, "DEC-PROJ-0060")).toBeDefined();
+    expect(byId(fp, "DEC-PROJ-0061")).toBeUndefined(); // different provenance grade
+    expect(byId(fp, "DEC-PROJ-0001")).toBeUndefined(); // base seed doc: no provenance tag
     expect(fp.every(r => r.tags.includes("provenance/first-party"))).toBe(true);
   });
 
@@ -576,10 +576,10 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // Four strong (title) matches with NO provenance tag.
     for (const n of [70, 71, 72, 73]) {
       ws.writeSource(
-        `my-initiative/decisions/ADR-PROJ-00${n}-strong.md`,
+        `my-initiative/decisions/DEC-PROJ-00${n}-strong.md`,
         {
-          doc_type: "adr",
-          id: `ADR-PROJ-00${n}`,
+          doc_type: "decision",
+          id: `DEC-PROJ-00${n}`,
           title: "Platform subsystem design",
           summary: "Platform subsystem design overview",
           status: "accepted",
@@ -592,10 +592,10 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     }
     // One WEAK match (query term only in the body) that IS owner-validated.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0074-weak-fp.md",
+      "my-initiative/decisions/DEC-PROJ-0074-weak-fp.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0074",
+        doc_type: "decision",
+        id: "DEC-PROJ-0074",
         title: "Ledger reconciliation",
         summary: "Reconciliation routine",
         status: "accepted",
@@ -610,7 +610,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // Native provenance filter: searchAsync restricts to first-party BEFORE the limit,
     // so the weak-but-validated doc is returned even with a tight limit.
     const native = await search(ws.engine, "platform", cfg(), { provenance: "provenance/first-party", limit: 3 });
-    expect(byId(native, "ADR-PROJ-0074")).toBeDefined();
+    expect(byId(native, "DEC-PROJ-0074")).toBeDefined();
 
     // The `tags` OR-restrict is enforced in the same pre-limit filter, so the same
     // doc survives there too (it used to be lost to a post-limit filter). Unlike the
@@ -619,7 +619,7 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // zero the threshold so this test pins only the filter-vs-limit ordering.
     const zeroFloor = { ...cfg(), minScore: 0 };
     const tagFilter = await search(ws.engine, "platform", zeroFloor, { tags: ["provenance/first-party"], limit: 3 });
-    expect(byId(tagFilter, "ADR-PROJ-0074")).toBeDefined();
+    expect(byId(tagFilter, "DEC-PROJ-0074")).toBeDefined();
     expect(tagFilter.length).toBeLessThanOrEqual(3);
   });
 
@@ -627,10 +627,10 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // Four strong (title) matches, all accepted.
     for (const n of [80, 81, 82, 83]) {
       ws.writeSource(
-        `my-initiative/decisions/ADR-PROJ-00${n}-strong.md`,
+        `my-initiative/decisions/DEC-PROJ-00${n}-strong.md`,
         {
-          doc_type: "adr",
-          id: `ADR-PROJ-00${n}`,
+          doc_type: "decision",
+          id: `DEC-PROJ-00${n}`,
           title: "Platform subsystem design",
           summary: "Platform subsystem design overview",
           status: "accepted",
@@ -643,10 +643,10 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     }
     // One WEAK match (query term only in the body) that is proposed.
     ws.writeSource(
-      "my-initiative/proposals/RFC-PROJ-0084-weak.md",
+      "my-initiative/questions/Q-PROJ-0084-weak.md",
       {
-        doc_type: "rfc",
-        id: "RFC-PROJ-0084",
+        doc_type: "question",
+        id: "Q-PROJ-0084",
         title: "Ledger consolidation",
         summary: "Consolidation proposal",
         status: "proposed",
@@ -664,26 +664,26 @@ describe("search — provenance native filter (RFC-KI-0008)", () => {
     // normalized against the strong matches and would fall below the default floor.
     const zeroFloor = { ...cfg(), minScore: 0 };
     const bySet = await search(ws.engine, "platform", zeroFloor, { status: ["proposed"], limit: 3 });
-    expect(byId(bySet, "RFC-PROJ-0084")).toBeDefined();
+    expect(byId(bySet, "Q-PROJ-0084")).toBeDefined();
 
     const byExclude = await search(ws.engine, "platform", zeroFloor, { excludeStatus: ["accepted"], limit: 3 });
-    expect(byId(byExclude, "RFC-PROJ-0084")).toBeDefined();
+    expect(byId(byExclude, "Q-PROJ-0084")).toBeDefined();
   });
 });
 
 describe("search — IDF relevance blend (wholeQueryWeight)", () => {
   /**
    * A corpus where one term is corpus-wide and one is rare. Every document says
-   * "platform", only ADR-PROJ-0101 says "narwhal". A query carrying both terms must
+   * "platform", only DEC-PROJ-0101 says "narwhal". A query carrying both terms must
    * rank the rare-term document first — that is the whole point of the IDF pass.
    */
   function seedRarity(w: TempWorkspace): void {
     for (let i = 1; i <= 6; i++) {
       w.writeSource(
-        `my-initiative/decisions/ADR-PROJ-020${i}-platform-note-${i}.md`,
+        `my-initiative/decisions/DEC-PROJ-020${i}-platform-note-${i}.md`,
         {
-          doc_type: "adr",
-          id: `ADR-PROJ-020${i}`,
+          doc_type: "decision",
+          id: `DEC-PROJ-020${i}`,
           title: `Platform note ${i}`,
           summary: "Platform platform platform notes about the platform",
           status: "accepted",
@@ -695,10 +695,10 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
       );
     }
     w.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0101-narwhal.md",
+      "my-initiative/decisions/DEC-PROJ-0101-narwhal.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0101",
+        doc_type: "decision",
+        id: "DEC-PROJ-0101",
         title: "Narwhal capacity review",
         summary: "Capacity planning for narwhal workloads",
         status: "accepted",
@@ -725,7 +725,7 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
     // The claim is comparative, not absolute. A document matching ONLY the rare term
     // earns at most (1 - wholeQueryWeight), because the whole-query pass contributes
     // nothing to it — so the blend improves its rank without guaranteeing it wins.
-    expect(rankOf(blended, "ADR-PROJ-0101")).toBeLessThan(rankOf(idfOff, "ADR-PROJ-0101"));
+    expect(rankOf(blended, "DEC-PROJ-0101")).toBeLessThan(rankOf(idfOff, "DEC-PROJ-0101"));
   });
 
   it("wholeQueryWeight = 1 disables the IDF pass", async () => {
@@ -740,12 +740,12 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
   });
 
   it("keeps the status penalty applied after the blend", async () => {
-    // ADR-OPS-0001 is accepted; make a rejected twin with the same distinctive term.
+    // DEC-OPS-0001 is accepted; make a rejected twin with the same distinctive term.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0301-zebrafish.md",
+      "my-initiative/decisions/DEC-PROJ-0301-zebrafish.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0301",
+        doc_type: "decision",
+        id: "DEC-PROJ-0301",
         title: "Zebrafish indexing",
         summary: "Zebrafish indexing approach",
         status: "rejected",
@@ -758,12 +758,12 @@ describe("search — IDF relevance blend (wholeQueryWeight)", () => {
     ws.reset();
 
     const penalised = await search(ws.engine, "zebrafish", cfg(), { limit: 10 });
-    const hit = byId(penalised, "ADR-PROJ-0301");
+    const hit = byId(penalised, "DEC-PROJ-0301");
     expect(hit).toBeDefined(); // demote, do not hide
 
     invalidateIndex(ws.engine);
     const unpenalised = await search(ws.engine, "zebrafish", { ...cfg(), retiredPenalty: 1 }, { limit: 10 });
-    expect(byId(unpenalised, "ADR-PROJ-0301")!.score).toBeGreaterThan(hit!.score);
+    expect(byId(unpenalised, "DEC-PROJ-0301")!.score).toBeGreaterThan(hit!.score);
   });
 
   it("returns results for a query whose terms are all corpus-wide", async () => {
@@ -789,10 +789,10 @@ describe("invalidateIndex", () => {
 
     // Write a new doc with a unique term WITHOUT resetting caches.
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0007-narwhal.md",
+      "my-initiative/decisions/DEC-PROJ-0007-narwhal.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0007",
+        doc_type: "decision",
+        id: "DEC-PROJ-0007",
         title: "Narwhal platform notes",
         status: "accepted",
         initiative: "my-initiative",
@@ -806,11 +806,11 @@ describe("invalidateIndex", () => {
     // the new doc is not yet searchable (30s index TTL not elapsed).
     await getAllDocuments(ws.engine, true);
     const stale = await search(ws.engine, "narwhal", cfg());
-    expect(byId(stale, "ADR-PROJ-0007")).toBeUndefined();
+    expect(byId(stale, "DEC-PROJ-0007")).toBeUndefined();
 
     // Explicitly invalidate the index → next search rebuilds from current docs.
     invalidateIndex(ws.engine);
     const fresh = await search(ws.engine, "narwhal", cfg());
-    expect(byId(fresh, "ADR-PROJ-0007")).toBeDefined();
+    expect(byId(fresh, "DEC-PROJ-0007")).toBeDefined();
   });
 });

@@ -6,14 +6,14 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 
 // Covers the graphCore analysis commands NOT exercised by graph.test.ts:
 // orphans, coverage, blocked, gating. (status lives in graph-freshness.test.ts.)
 // Follows the same in-memory GraphFile + temp graphPath pattern.
 
 function node(id: string, overrides: Partial<GraphFile["nodes"][string]> = {}) {
-  return { id, doc_type: "adr", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
+  return { id, doc_type: "decision", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
 }
 
 function writeGraph(dir: string, nodes: GraphFile["nodes"], edges: GraphFile["edges"]): string {
@@ -161,7 +161,7 @@ describe("graphCore orphans", () => {
     expect(iso).toEqual({
       id: "ISO",
       title: "Title ISO",
-      doc_type: "adr",
+      doc_type: "decision",
       status: "accepted",
       path: "ISO.md",
       isolated: true,
@@ -288,7 +288,7 @@ describe("graphCore blocked and gating", () => {
 
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), "graph-blocked-"));
-    // Two not-yet-accepted ADRs gate in-progress work:
+    // Two not-yet-accepted decisions gate in-progress work:
     //   D1 (draft) gates R1 and R2; D2 (proposed) gates R1.
     // R1 is ini-1, R2 is ini-2 (used to exercise the initiative filter, which
     // filters on the BLOCKED doc's initiative).
@@ -296,9 +296,9 @@ describe("graphCore blocked and gating", () => {
       dir,
       {
         R1: node("R1", { doc_type: "report", status: "open", initiative: "ini-1", title: "Report One" }),
-        R2: node("R2", { doc_type: "rfc", status: "draft", initiative: "ini-2", title: "RFC Two" }),
-        D1: node("D1", { doc_type: "adr", status: "draft", initiative: "ini-1", title: "Draft One" }),
-        D2: node("D2", { doc_type: "adr", status: "proposed", initiative: "ini-1", title: "Proposed Two" }),
+        R2: node("R2", { doc_type: "question", status: "draft", initiative: "ini-2", title: "Open question Two" }),
+        D1: node("D1", { doc_type: "decision", status: "draft", initiative: "ini-1", title: "Draft One" }),
+        D2: node("D2", { doc_type: "decision", status: "proposed", initiative: "ini-1", title: "Proposed Two" }),
       },
       [
         { source: "R1", target: "D1", type: "blocked_by", derived: true },
@@ -310,7 +310,7 @@ describe("graphCore blocked and gating", () => {
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("blocked groups gating ADRs by the blocked doc", async () => {
+  it("blocked groups gating decisions by the blocked doc", async () => {
     const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "blocked", { graphPath });
     if (!("blocked" in result)) throw new Error("expected blocked result");
     expect(result.command).toBe("blocked");
@@ -338,7 +338,7 @@ describe("graphCore blocked and gating", () => {
     expect(result.blocked[0].gated_by.map(g => g.id)).toEqual(["D1", "D2"]);
   });
 
-  it("gating rolls up by the gating ADR and sorts by fan-out", async () => {
+  it("gating rolls up by the gating decision and sorts by fan-out", async () => {
     const result = await graphCore(createEngine({ root: dir, config: presetConfig() }), "gating", { graphPath });
     if (!("gating" in result)) throw new Error("expected gating result");
     expect(result.command).toBe("gating");
@@ -357,7 +357,7 @@ describe("graphCore blocked and gating", () => {
       initiative: "ini-1",
     });
     if (!("gating" in result)) throw new Error("expected gating result");
-    // R2 (ini-2) is excluded, so D1 now only blocks R1: both ADRs fan out to 1.
+    // R2 (ini-2) is excluded, so D1 now only blocks R1: both decisions fan out to 1.
     expect(result.gating.map(g => g.id).sort()).toEqual(["D1", "D2"]);
     for (const g of result.gating) {
       expect(g.blocks_count).toBe(1);

@@ -30,7 +30,7 @@ import { createEngine } from "../../../kernel/engine.js";
 import { readFileSync, writeFileSync, rmSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { graphCore, queryGraph } from "../query.js";
 import { buildGraphCore, rebuildGraph } from "../build.js";
 import { buildAdjacency } from "../traverse.js";
@@ -56,7 +56,7 @@ afterAll(() => {
 });
 
 function node(id: string, overrides: Partial<GraphNode> = {}): GraphNode {
-  return { id, doc_type: "adr", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
+  return { id, doc_type: "decision", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
 }
 
 /** Write a graph.json fixture into the temp workspace and return its path. */
@@ -106,18 +106,18 @@ describe("viz rendering", () => {
     graphPath = writeGraph(
       "viz.json",
       {
-        "RFC-0001": node("RFC-0001", { doc_type: "rfc", title: "Beta" }),
-        "ADR-PROJ-0001": node("ADR-PROJ-0001", { title: "Alpha" }),
+        "Q-0001": node("Q-0001", { doc_type: "question", title: "Beta" }),
+        "DEC-PROJ-0001": node("DEC-PROJ-0001", { title: "Alpha" }),
         "EVID-0001": node("EVID-0001", { doc_type: "evidence", title: "Gamma" }),
         "wiki/guides/one": node("wiki/guides/one", { doc_type: "wiki", title: "Guide" }),
         "my-initiative/PLAN-Q1": node("my-initiative/PLAN-Q1", { doc_type: "plan", title: "Plan" }),
         "MISC-1": node("MISC-1", { doc_type: "not-a-known-type", title: "Fallback" }),
       },
       [
-        { source: "ADR-PROJ-0001", target: "RFC-0001", type: "resolves" },
-        rel("ADR-PROJ-0001", "EVID-0001"),
-        { source: "wiki/guides/one", target: "ADR-PROJ-0001", type: "sources" },
-        rel("my-initiative/PLAN-Q1", "ADR-PROJ-0001"),
+        { source: "DEC-PROJ-0001", target: "Q-0001", type: "resolves" },
+        rel("DEC-PROJ-0001", "EVID-0001"),
+        { source: "wiki/guides/one", target: "DEC-PROJ-0001", type: "sources" },
+        rel("my-initiative/PLAN-Q1", "DEC-PROJ-0001"),
         rel("MISC-1", "EVID-0001"),
       ],
     );
@@ -127,16 +127,16 @@ describe("viz rendering", () => {
     expect(await diagram({ graphPath })).toBe(
       [
         "flowchart LR",
-        `  RFC-0001("RFC-0001\\nBeta")`,
-        `  ADR-PROJ-0001["ADR-PROJ-0001\\nAlpha"]`,
+        `  Q-0001("Q-0001\\nBeta")`,
+        `  DEC-PROJ-0001["DEC-PROJ-0001\\nAlpha"]`,
         `  EVID-0001(["EVID-0001\\nGamma"])`,
         `  wiki_guides_one{{"wiki/guides/one\\nGuide"}}`,
         `  my-initiative_PLAN-Q1[/"my-initiative/PLAN-Q1\\nPlan"/]`,
         `  MISC-1["MISC-1\\nFallback"]`,
-        "  ADR-PROJ-0001 -->|resolves| RFC-0001",
-        "  ADR-PROJ-0001 -->|related| EVID-0001",
-        "  wiki_guides_one -->|sources| ADR-PROJ-0001",
-        "  my-initiative_PLAN-Q1 -->|related| ADR-PROJ-0001",
+        "  DEC-PROJ-0001 -->|resolves| Q-0001",
+        "  DEC-PROJ-0001 -->|related| EVID-0001",
+        "  wiki_guides_one -->|sources| DEC-PROJ-0001",
+        "  my-initiative_PLAN-Q1 -->|related| DEC-PROJ-0001",
         "  MISC-1 -->|related| EVID-0001",
       ].join("\n"),
     );
@@ -147,16 +147,16 @@ describe("viz rendering", () => {
       [
         "digraph G {",
         "  rankdir=LR;",
-        `  RFC_0001 [label="RFC-0001\\nBeta", shape=ellipse];`,
-        `  ADR_PROJ_0001 [label="ADR-PROJ-0001\\nAlpha", shape=box];`,
+        `  Q_0001 [label="Q-0001\\nBeta", shape=ellipse];`,
+        `  DEC_PROJ_0001 [label="DEC-PROJ-0001\\nAlpha", shape=box];`,
         `  EVID_0001 [label="EVID-0001\\nGamma", shape=oval];`,
         `  wiki_guides_one [label="wiki/guides/one\\nGuide", shape=hexagon];`,
         `  my_initiative_PLAN_Q1 [label="my-initiative/PLAN-Q1\\nPlan", shape=parallelogram];`,
         `  MISC_1 [label="MISC-1\\nFallback", shape=box];`,
-        `  ADR_PROJ_0001 -> RFC_0001 [label="resolves"];`,
-        `  ADR_PROJ_0001 -> EVID_0001 [label="related"];`,
-        `  wiki_guides_one -> ADR_PROJ_0001 [label="sources"];`,
-        `  my_initiative_PLAN_Q1 -> ADR_PROJ_0001 [label="related"];`,
+        `  DEC_PROJ_0001 -> Q_0001 [label="resolves"];`,
+        `  DEC_PROJ_0001 -> EVID_0001 [label="related"];`,
+        `  wiki_guides_one -> DEC_PROJ_0001 [label="sources"];`,
+        `  my_initiative_PLAN_Q1 -> DEC_PROJ_0001 [label="related"];`,
         `  MISC_1 -> EVID_0001 [label="related"];`,
         "}",
       ].join("\n"),
@@ -166,36 +166,36 @@ describe("viz rendering", () => {
   it("sanitizes node ids differently per format — Mermaid keeps hyphens, DOT does not", async () => {
     // Two different character classes: mermaidShape strips [^a-zA-Z0-9_-] (hyphen
     // survives), dotShape's call site strips [^a-zA-Z0-9_] (hyphen becomes "_").
-    // So the same document is `ADR-PROJ-0001` in one diagram and `ADR_PROJ_0001` in
+    // So the same document is `DEC-PROJ-0001` in one diagram and `DEC_PROJ_0001` in
     // the other. Anything that "unifies" the two regexes breaks one renderer.
     const mermaid = await diagram({ graphPath });
     const dot = await diagram({ graphPath, vizFormat: "dot" });
-    expect(mermaid).toContain("ADR-PROJ-0001 -->|resolves| RFC-0001");
-    expect(mermaid).not.toContain("ADR_PROJ_0001");
-    expect(dot).toContain("ADR_PROJ_0001 -> RFC_0001");
-    expect(dot).not.toContain("ADR-PROJ-0001 ->");
+    expect(mermaid).toContain("DEC-PROJ-0001 -->|resolves| Q-0001");
+    expect(mermaid).not.toContain("DEC_PROJ_0001");
+    expect(dot).toContain("DEC_PROJ_0001 -> Q_0001");
+    expect(dot).not.toContain("DEC-PROJ-0001 ->");
     // The `/` in a wiki or per-initiative id is illegal in both, so both collapse it.
     expect(mermaid).toContain("wiki_guides_one{{");
     expect(dot).toContain("wiki_guides_one [");
   });
 
   it("walks both directions from a node and defaults to depth 2", async () => {
-    // Undirected walk: from the RFC it reaches the ADR that resolves it (reverse),
-    // then that ADR's evidence (forward) and both docs that reference it (reverse).
+    // Undirected walk: from the open question it reaches the decision that resolves it (reverse),
+    // then that decision's evidence (forward) and both docs that reference it (reverse).
     // MISC-1 sits at depth 3 and is excluded, and so is its edge — subEdges keeps an
     // edge only when BOTH endpoints made it into the neighbourhood.
-    expect(await diagram({ graphPath, id: "RFC-0001" })).toBe(
+    expect(await diagram({ graphPath, id: "Q-0001" })).toBe(
       [
         "flowchart LR",
-        `  RFC-0001("RFC-0001\\nBeta")`,
-        `  ADR-PROJ-0001["ADR-PROJ-0001\\nAlpha"]`,
+        `  Q-0001("Q-0001\\nBeta")`,
+        `  DEC-PROJ-0001["DEC-PROJ-0001\\nAlpha"]`,
         `  EVID-0001(["EVID-0001\\nGamma"])`,
         `  wiki_guides_one{{"wiki/guides/one\\nGuide"}}`,
         `  my-initiative_PLAN-Q1[/"my-initiative/PLAN-Q1\\nPlan"/]`,
-        "  ADR-PROJ-0001 -->|resolves| RFC-0001",
-        "  ADR-PROJ-0001 -->|related| EVID-0001",
-        "  wiki_guides_one -->|sources| ADR-PROJ-0001",
-        "  my-initiative_PLAN-Q1 -->|related| ADR-PROJ-0001",
+        "  DEC-PROJ-0001 -->|resolves| Q-0001",
+        "  DEC-PROJ-0001 -->|related| EVID-0001",
+        "  wiki_guides_one -->|sources| DEC-PROJ-0001",
+        "  my-initiative_PLAN-Q1 -->|related| DEC-PROJ-0001",
       ].join("\n"),
     );
   });
@@ -204,12 +204,12 @@ describe("viz rendering", () => {
   // fixture whose discovery order differs from every other order. Here the neighbourhood
   // is two nodes wide, so this test pins only the depth cut.
   it("honours an explicit depth", async () => {
-    expect(await diagram({ graphPath, id: "RFC-0001", depth: 1 })).toBe(
+    expect(await diagram({ graphPath, id: "Q-0001", depth: 1 })).toBe(
       [
         "flowchart LR",
-        `  RFC-0001("RFC-0001\\nBeta")`,
-        `  ADR-PROJ-0001["ADR-PROJ-0001\\nAlpha"]`,
-        "  ADR-PROJ-0001 -->|resolves| RFC-0001",
+        `  Q-0001("Q-0001\\nBeta")`,
+        `  DEC-PROJ-0001["DEC-PROJ-0001\\nAlpha"]`,
+        "  DEC-PROJ-0001 -->|resolves| Q-0001",
       ].join("\n"),
     );
   });
@@ -458,7 +458,7 @@ describe("centrality scores", () => {
     // Scores are a distribution over every scored node.
     expect(result.ranked.reduce((sum, r) => sum + r.score, 0)).toBeCloseTo(1, 12);
     // Titles and doc types are joined back from the node record.
-    expect(result.ranked[0]).toMatchObject({ id: "H", title: "Title H", doc_type: "adr" });
+    expect(result.ranked[0]).toMatchObject({ id: "H", title: "Title H", doc_type: "decision" });
   });
 });
 
@@ -480,7 +480,7 @@ describe("shortest path edge cases", () => {
       from: "A",
       to: "A",
       length: 0,
-      path: [{ id: "A", title: "Title A", doc_type: "adr" }],
+      path: [{ id: "A", title: "Title A", doc_type: "decision" }],
     });
   });
 
@@ -496,92 +496,92 @@ describe("shortest path edge cases", () => {
 
 describe("contradictions selection rules", () => {
   const nodes: Record<string, GraphNode> = {
-    "ADR-A": node("ADR-A", { initiative: "ini-1" }),
-    "ADR-B": node("ADR-B", { status: "superseded", initiative: "ini-2" }),
-    "ADR-C": node("ADR-C", { status: "archived", initiative: "ini-1" }),
+    "DEC-A": node("DEC-A", { initiative: "ini-1" }),
+    "DEC-B": node("DEC-B", { status: "superseded", initiative: "ini-2" }),
+    "DEC-C": node("DEC-C", { status: "archived", initiative: "ini-1" }),
     "EVID-1": node("EVID-1", { doc_type: "evidence", status: "superseded", initiative: "ini-1" }),
   };
 
   it("only considers `related` edges — a supersedes edge produces no pair", async () => {
     // The structural edge types (supersedes / resolves / refined_by) record an ordered
     // succession, which is agreement about history, not a contradiction.
-    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "supersedes" }], STATUSES)).toEqual([]);
-    expect(contradictions(nodes, [{ source: "ADR-A", target: "ADR-B", type: "refined_by" }], STATUSES)).toEqual([]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES)).toEqual([["ADR-A", "ADR-B"]]);
+    expect(contradictions(nodes, [{ source: "DEC-A", target: "DEC-B", type: "supersedes" }], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [{ source: "DEC-A", target: "DEC-B", type: "refined_by" }], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("DEC-A", "DEC-B")], STATUSES)).toEqual([["DEC-A", "DEC-B"]]);
   });
 
   it("treats only superseded / rejected as conflicting statuses", async () => {
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-C")], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("DEC-A", "DEC-C")], STATUSES)).toEqual([]);
     for (const status of ["superseded", "rejected"]) {
-      const conflicting = { ...nodes, "ADR-C": node("ADR-C", { status, initiative: "ini-1" }) };
-      expect(contradictions(conflicting, [rel("ADR-A", "ADR-C")], STATUSES), status).toEqual([["ADR-A", "ADR-C"]]);
+      const conflicting = { ...nodes, "DEC-C": node("DEC-C", { status, initiative: "ini-1" }) };
+      expect(contradictions(conflicting, [rel("DEC-A", "DEC-C")], STATUSES), status).toEqual([["DEC-A", "DEC-C"]]);
     }
   });
 
   it("keeps a pair when EITHER endpoint matches the initiative filter", async () => {
     // Unlike the traversal commands, which drop nodes outside the initiative, the filter
     // here is a disjunction: an ini-1 query returns a pair whose conflicting doc is ini-2.
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-1")).toEqual([["ADR-A", "ADR-B"]]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-2")).toEqual([["ADR-A", "ADR-B"]]);
-    expect(contradictions(nodes, [rel("ADR-A", "ADR-B")], STATUSES, "ini-3")).toEqual([]);
+    expect(contradictions(nodes, [rel("DEC-A", "DEC-B")], STATUSES, "ini-1")).toEqual([["DEC-A", "DEC-B"]]);
+    expect(contradictions(nodes, [rel("DEC-A", "DEC-B")], STATUSES, "ini-2")).toEqual([["DEC-A", "DEC-B"]]);
+    expect(contradictions(nodes, [rel("DEC-A", "DEC-B")], STATUSES, "ini-3")).toEqual([]);
   });
 
-  // The evidence guard tests EITHER endpoint's doc_type, so a reciprocal ADR/EVID link is
+  // The evidence guard tests EITHER endpoint's doc_type, so a reciprocal decision/evidence document link is
   // filtered in both directions — the case the guard exists to prevent no longer comes
   // back through the reverse edge.
   it("excludes an evidence pair in either direction", async () => {
-    expect(contradictions(nodes, [rel("ADR-A", "EVID-1")], STATUSES)).toEqual([]);
-    expect(contradictions(nodes, [rel("ADR-A", "EVID-1"), rel("EVID-1", "ADR-A")], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("DEC-A", "EVID-1")], STATUSES)).toEqual([]);
+    expect(contradictions(nodes, [rel("DEC-A", "EVID-1"), rel("EVID-1", "DEC-A")], STATUSES)).toEqual([]);
   });
 });
 
 // ── derived blocked_by: the taxonomy's negative space ────────────────────────
 
 describe("deriveBlockedEdges taxonomy", () => {
-  it("gates only in-progress adr/rfc/report docs on a draft-or-proposed ADR", async () => {
+  it("gates only in-progress decision/question/report docs on a draft-or-proposed decision", async () => {
     const nodes: Record<string, GraphNode> = {
-      "ADR-GATE": node("ADR-GATE", { status: "draft" }),
+      "DEC-GATE": node("DEC-GATE", { status: "draft" }),
       // `blocked` is a conflict status elsewhere but is NOT an in-progress status here.
-      "RFC-STATUS-BLOCKED": node("RFC-STATUS-BLOCKED", { doc_type: "rfc", status: "blocked" }),
+      "Q-STATUS-BLOCKED": node("Q-STATUS-BLOCKED", { doc_type: "question", status: "blocked" }),
       "PLAN-DRAFT": node("PLAN-DRAFT", { doc_type: "plan", status: "draft" }),
       "EVID-DRAFT": node("EVID-DRAFT", { doc_type: "evidence", status: "draft" }),
-      "RFC-OK": node("RFC-OK", { doc_type: "rfc", status: "draft" }),
-      // A gating doc must be an ADR: a draft RFC gates nothing.
-      "RFC-GATE": node("RFC-GATE", { doc_type: "rfc", status: "draft" }),
-      "RFC-VIA-RFC": node("RFC-VIA-RFC", { doc_type: "rfc", status: "draft" }),
-      "ADR-ARCHIVED": node("ADR-ARCHIVED", { status: "archived" }),
-      "RFC-VIA-ARCHIVED": node("RFC-VIA-ARCHIVED", { doc_type: "rfc", status: "draft" }),
-      "RFC-SELF": node("RFC-SELF", { doc_type: "rfc", status: "draft" }),
+      "Q-OK": node("Q-OK", { doc_type: "question", status: "draft" }),
+      // A gating doc must be a decision: a draft open question gates nothing.
+      "Q-GATE": node("Q-GATE", { doc_type: "question", status: "draft" }),
+      "Q-VIA-QUESTION": node("Q-VIA-QUESTION", { doc_type: "question", status: "draft" }),
+      "DEC-ARCHIVED": node("DEC-ARCHIVED", { status: "archived" }),
+      "Q-VIA-ARCHIVED": node("Q-VIA-ARCHIVED", { doc_type: "question", status: "draft" }),
+      "Q-SELF": node("Q-SELF", { doc_type: "question", status: "draft" }),
     };
     const derived = deriveBlockedEdges(
       nodes,
       [
-        rel("RFC-STATUS-BLOCKED", "ADR-GATE"),
-        rel("PLAN-DRAFT", "ADR-GATE"),
-        rel("EVID-DRAFT", "ADR-GATE"),
-        rel("RFC-OK", "ADR-GATE"),
-        rel("RFC-VIA-RFC", "RFC-GATE"),
-        rel("RFC-VIA-ARCHIVED", "ADR-ARCHIVED"),
-        rel("RFC-SELF", "RFC-SELF"),
+        rel("Q-STATUS-BLOCKED", "DEC-GATE"),
+        rel("PLAN-DRAFT", "DEC-GATE"),
+        rel("EVID-DRAFT", "DEC-GATE"),
+        rel("Q-OK", "DEC-GATE"),
+        rel("Q-VIA-QUESTION", "Q-GATE"),
+        rel("Q-VIA-ARCHIVED", "DEC-ARCHIVED"),
+        rel("Q-SELF", "Q-SELF"),
       ],
       STATUSES,
     );
-    expect(derived).toEqual([{ source: "RFC-OK", target: "ADR-GATE", type: "blocked_by", derived: true }]);
+    expect(derived).toEqual([{ source: "Q-OK", target: "DEC-GATE", type: "blocked_by", derived: true }]);
   });
 
   it("does not route a dependency through an evidence document", async () => {
     // Evidence is dropped from the dependency pool entirely, so it cannot act as a hop
-    // between a blockable doc and the ADR that would gate it.
+    // between a blockable doc and the decision that would gate it.
     const nodes: Record<string, GraphNode> = {
-      "ADR-GATE": node("ADR-GATE", { status: "draft" }),
+      "DEC-GATE": node("DEC-GATE", { status: "draft" }),
       "EVID-1": node("EVID-1", { doc_type: "evidence" }),
-      "RFC-1": node("RFC-1", { doc_type: "rfc", status: "draft" }),
+      "Q-1": node("Q-1", { doc_type: "question", status: "draft" }),
     };
-    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "EVID-1"), rel("EVID-1", "ADR-GATE")], STATUSES)).toEqual([]);
-    // Linked directly, the same RFC is gated — so the empty result above is the evidence
+    expect(deriveBlockedEdges(nodes, [rel("Q-1", "EVID-1"), rel("EVID-1", "DEC-GATE")], STATUSES)).toEqual([]);
+    // Linked directly, the same open question is gated — so the empty result above is the evidence
     // exclusion, not a missing status/type condition.
-    expect(deriveBlockedEdges(nodes, [rel("RFC-1", "ADR-GATE")], STATUSES)).toEqual([
-      { source: "RFC-1", target: "ADR-GATE", type: "blocked_by", derived: true },
+    expect(deriveBlockedEdges(nodes, [rel("Q-1", "DEC-GATE")], STATUSES)).toEqual([
+      { source: "Q-1", target: "DEC-GATE", type: "blocked_by", derived: true },
     ]);
   });
 
@@ -593,8 +593,8 @@ describe("deriveBlockedEdges taxonomy", () => {
     const nodes: Record<string, GraphNode> = {
       Z: node("Z", { status: "draft" }),
       A: node("A", { status: "draft" }),
-      R1: node("R1", { doc_type: "rfc", status: "draft" }),
-      R2: node("R2", { doc_type: "rfc", status: "draft" }),
+      R1: node("R1", { doc_type: "question", status: "draft" }),
+      R2: node("R2", { doc_type: "question", status: "draft" }),
     };
     const result = gatingDocs(nodes, [
       { source: "R1", target: "Z", type: "blocked_by", derived: true },
@@ -677,17 +677,17 @@ describe("checkStatus", () => {
   beforeAll(() => {
     statusWs = new TempWorkspace();
     statusWs.addInitiative("my-initiative", { prefix: "PROJ" });
-    statusWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    statusWs.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha",
       status: "accepted",
       initiative: "my-initiative",
       date: "2026-01-01",
     });
-    statusWs.writeSource("my-initiative/proposals/RFC-0001.md", {
-      doc_type: "rfc",
-      id: "RFC-0001",
+    statusWs.writeSource("my-initiative/questions/Q-0001.md", {
+      doc_type: "question",
+      id: "Q-0001",
       title: "Beta",
       status: "draft",
       initiative: "my-initiative",
@@ -699,7 +699,7 @@ describe("checkStatus", () => {
 
   it("stays fresh across a touch and names the workspace-relative files whose content changed", async () => {
     const graph = await buildGraphCore(statusWs.engine);
-    const touched = join(statusWs.sourceRoot, "my-initiative", "proposals", "RFC-0001.md");
+    const touched = join(statusWs.sourceRoot, "my-initiative", "questions", "Q-0001.md");
     const future = new Date(Date.now() + 60_000);
     utimesSync(touched, future, future);
     expect(await checkStatus(statusWs.engine, "graph.json", graph.meta)).toEqual({ fresh: true, changed: [] });
@@ -707,7 +707,7 @@ describe("checkStatus", () => {
     writeFileSync(touched, readFileSync(touched, "utf-8").replace('title: "Beta"', 'title: "Beta 2"'));
     expect(await checkStatus(statusWs.engine, "graph.json", graph.meta)).toEqual({
       fresh: false,
-      changed: ["source/initiatives/my-initiative/proposals/RFC-0001.md"],
+      changed: ["source/initiatives/my-initiative/questions/Q-0001.md"],
     });
   });
 
@@ -715,10 +715,10 @@ describe("checkStatus", () => {
     // The recorded fingerprint names every file the build read, so a file that no
     // longer exists is reported by comparing the maps, not by re-walking the corpus.
     const graph = await buildGraphCore(statusWs.engine);
-    rmSync(join(statusWs.sourceRoot, "my-initiative", "proposals", "RFC-0001.md"));
+    rmSync(join(statusWs.sourceRoot, "my-initiative", "questions", "Q-0001.md"));
     expect(await checkStatus(statusWs.engine, "graph.json", graph.meta)).toEqual({
       fresh: false,
-      changed: ["source/initiatives/my-initiative/proposals/RFC-0001.md"],
+      changed: ["source/initiatives/my-initiative/questions/Q-0001.md"],
     });
   });
 
@@ -740,18 +740,18 @@ describe("buildGraphCore scan surface", () => {
   beforeAll(() => {
     buildWs = new TempWorkspace();
     buildWs.addInitiative("my-initiative", { prefix: "PROJ" });
-    buildWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    buildWs.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha",
       status: "accepted",
       initiative: "my-initiative",
       date: "2026-01-01",
-      links: ["RFC-0001"],
+      links: ["Q-0001"],
     });
-    buildWs.writeSource("my-initiative/proposals/RFC-0001.md", {
-      doc_type: "rfc",
-      id: "RFC-0001",
+    buildWs.writeSource("my-initiative/questions/Q-0001.md", {
+      doc_type: "question",
+      id: "Q-0001",
       title: "Beta",
       status: "draft",
       initiative: "my-initiative",
@@ -771,7 +771,7 @@ describe("buildGraphCore scan surface", () => {
       type: "guide",
       intent: "execute",
       sources: [
-        { id: "ADR-PROJ-0001", resource: "x" },
+        { id: "DEC-PROJ-0001", resource: "x" },
         { id: "CHARTER", resource: "x" },
       ],
       last_updated: "2026-01-04",
@@ -784,7 +784,7 @@ describe("buildGraphCore scan surface", () => {
       summary: "s",
       type: "guide",
       intent: "orient",
-      sources: [{ id: "ADR-PROJ-0001", resource: "x" }],
+      sources: [{ id: "DEC-PROJ-0001", resource: "x" }],
       last_updated: "2026-01-04",
       last_operation: "generate",
       initiative: "my-initiative",
@@ -809,7 +809,7 @@ describe("buildGraphCore scan surface", () => {
     const graph = await buildGraphCore(buildWs.engine);
     expect(graph.meta.scanned_dirs).toEqual([
       "source/initiatives/my-initiative/decisions",
-      "source/initiatives/my-initiative/proposals",
+      "source/initiatives/my-initiative/questions",
       "source/initiatives/my-initiative/evidence",
       "source/initiatives/my-initiative/context",
       "source/initiatives/my-initiative/plan",
@@ -821,8 +821,8 @@ describe("buildGraphCore scan surface", () => {
   it("namespaces the charter, ids the wiki page by its path, and skips index/sources-less pages", async () => {
     const graph = await buildGraphCore(buildWs.engine);
     expect(Object.keys(graph.nodes).sort()).toEqual([
-      "ADR-PROJ-0001",
-      "RFC-0001",
+      "DEC-PROJ-0001",
+      "Q-0001",
       "my-initiative/CHARTER",
       "wiki/guides/one",
     ]);
@@ -837,14 +837,14 @@ describe("buildGraphCore scan surface", () => {
       date: undefined,
       wiki_type: "guide",
       intent: "execute",
-      sources: ["ADR-PROJ-0001", "CHARTER"],
+      sources: ["DEC-PROJ-0001", "CHARTER"],
       path: "wiki/guides/one.md",
     });
     // The wiki page names the charter by its RAW id; the builder re-resolves it against
     // the namespaced node so the edge does not dangle.
     expect(graph.edges).toEqual([
-      { source: "ADR-PROJ-0001", target: "RFC-0001", type: "related" },
-      { source: "wiki/guides/one", target: "ADR-PROJ-0001", type: "sources" },
+      { source: "DEC-PROJ-0001", target: "Q-0001", type: "related" },
+      { source: "wiki/guides/one", target: "DEC-PROJ-0001", type: "sources" },
       { source: "wiki/guides/one", target: "my-initiative/CHARTER", type: "sources" },
     ]);
     expect(graph.meta.node_count).toBe(4);
@@ -854,28 +854,28 @@ describe("buildGraphCore scan surface", () => {
   it("drops the wiki when explicit dirs are given, unless includeWiki is set", async () => {
     const decisions = join(buildWs.sourceRoot, "my-initiative", "decisions");
     const scoped = await buildGraphCore(buildWs.engine, { dirs: [decisions] });
-    expect(Object.keys(scoped.nodes)).toEqual(["ADR-PROJ-0001"]);
+    expect(Object.keys(scoped.nodes)).toEqual(["DEC-PROJ-0001"]);
     expect(scoped.meta.scanned_dirs).toEqual(["source/initiatives/my-initiative/decisions"]);
-    // The link to RFC-0001 still becomes an edge — a target outside the scanned dirs is
+    // The link to Q-0001 still becomes an edge — a target outside the scanned dirs is
     // kept as a dangling id, never dropped.
-    expect(scoped.edges).toEqual([{ source: "ADR-PROJ-0001", target: "RFC-0001", type: "related" }]);
+    expect(scoped.edges).toEqual([{ source: "DEC-PROJ-0001", target: "Q-0001", type: "related" }]);
 
     const withWiki = await buildGraphCore(buildWs.engine, { dirs: [decisions], includeWiki: true });
-    expect(Object.keys(withWiki.nodes)).toEqual(["ADR-PROJ-0001", "wiki/guides/one"]);
+    expect(Object.keys(withWiki.nodes)).toEqual(["DEC-PROJ-0001", "wiki/guides/one"]);
     expect(withWiki.meta.scanned_dirs).toEqual(["source/initiatives/my-initiative/decisions", "wiki"]);
   });
 
   it("counts derived edges in meta.edge_count and writes graph.json at the cwd", async () => {
-    // A draft RFC linked from a doc that links a draft ADR: one authored edge plus one
+    // A draft open question linked from a doc that links a draft decision: one authored edge plus one
     // synthesized blocked_by, and edge_count is stamped after the derivation.
-    buildWs.writeSource("my-initiative/decisions/ADR-PROJ-0002.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    buildWs.writeSource("my-initiative/decisions/DEC-PROJ-0002.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Gate",
       status: "draft",
       initiative: "my-initiative",
       date: "2026-01-05",
-      links: ["RFC-0001"],
+      links: ["Q-0001"],
     });
     buildWs.reset();
 
@@ -885,7 +885,7 @@ describe("buildGraphCore scan surface", () => {
     const onDisk = loadGraph(join(buildWs.root, "graph.json"));
     expect(onDisk.meta.edge_count).toBe(onDisk.edges.length);
     expect(onDisk.edges.filter(e => e.derived)).toEqual([
-      { source: "RFC-0001", target: "ADR-PROJ-0002", type: "blocked_by", derived: true },
+      { source: "Q-0001", target: "DEC-PROJ-0002", type: "blocked_by", derived: true },
     ]);
     // queryGraph defaults to "graph.json" relative to the cwd, which is what the MCP
     // tool layer relies on.
@@ -908,9 +908,9 @@ describe("buildGraphCore related_sources entry handling", () => {
     const reportWs = new TempWorkspace();
     try {
       reportWs.addInitiative("my-initiative", { prefix: "PROJ" });
-      reportWs.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+      reportWs.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Alpha",
         status: "accepted",
         initiative: "my-initiative",
@@ -923,28 +923,28 @@ describe("buildGraphCore related_sources entry handling", () => {
         status: "open",
         initiative: "my-initiative",
         date: "2026-01-02",
-        related_sources: ["ADR-PROJ-0001", 12345, { first: "map" }, { second: "map" }],
+        related_sources: ["DEC-PROJ-0001", 12345, { first: "map" }, { second: "map" }],
       });
       // The same shapes in `links`, which does guard: the number is coerced to a string
       // by the parser and the maps are dropped outright.
-      reportWs.writeSource("my-initiative/proposals/RFC-0001.md", {
-        doc_type: "rfc",
-        id: "RFC-0001",
+      reportWs.writeSource("my-initiative/questions/Q-0001.md", {
+        doc_type: "question",
+        id: "Q-0001",
         title: "Beta",
         status: "draft",
         initiative: "my-initiative",
         date: "2026-01-03",
-        links: ["ADR-PROJ-0001", 12345, { first: "map" }],
+        links: ["DEC-PROJ-0001", 12345, { first: "map" }],
       });
 
       const graph = await buildGraphCore(reportWs.engine);
       // Only the string entry becomes an edge; the number and both maps are skipped.
       expect(graph.edges.filter(e => e.source === "RPT-0001")).toEqual([
-        { source: "RPT-0001", target: "ADR-PROJ-0001", type: "related" },
+        { source: "RPT-0001", target: "DEC-PROJ-0001", type: "related" },
       ]);
-      expect(graph.edges.filter(e => e.source === "RFC-0001")).toEqual([
-        { source: "RFC-0001", target: "ADR-PROJ-0001", type: "related" },
-        { source: "RFC-0001", target: "12345", type: "related" },
+      expect(graph.edges.filter(e => e.source === "Q-0001")).toEqual([
+        { source: "Q-0001", target: "DEC-PROJ-0001", type: "related" },
+        { source: "Q-0001", target: "12345", type: "related" },
       ]);
     } finally {
       reportWs.cleanup();

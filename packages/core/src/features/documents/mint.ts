@@ -16,7 +16,7 @@
  * dropped in by hand.
  *
  * The chain is module-level and therefore shared by EVERY minting caller (scaffold
- * and report alike). Splitting it into a per-module lock would let an ADR scaffold
+ * and report alike). Splitting it into a per-module lock would let a decision scaffold
  * and an RPT report interleave their scans, which is the exact race it exists to
  * prevent.
  */

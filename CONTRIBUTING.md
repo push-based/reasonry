@@ -1,9 +1,9 @@
 # Contributing to Wikiphant
 
 Every part of the Wikiphant plugin lives under `plugins/wikiphant/`. Edit the files there. The plugin
-has no build step, and its checks need Node.js 20 or later and Claude Code.
+has no build step, and its checks need Node.js 22.18 or later and Claude Code.
 
-The repository also holds the docs-mcp engine (`packages/`, `scripts/`, and the pnpm, Nx, and
+The repository also holds the Wikiphant engine (`packages/`, `scripts/`, and the pnpm, Nx, and
 TypeScript configuration) and a knowledge-base workspace with a fictional eval corpus in
 `evals/workspace/`. For the engine, see [Work with the engine](#work-with-the-engine). For the
 rules that keep the engine and the plugin apart, see [AGENTS.md](AGENTS.md).
@@ -27,7 +27,7 @@ cd evals/workspace && claude --plugin-dir ../../plugins/wikiphant
 To try the installer for another harness without writing files, add `--dry-run`:
 
 ```bash
-node plugins/wikiphant/bin/wikiphant.mjs install --target codex --dir PROJECT_DIR --dry-run
+node plugins/wikiphant/bin/wikiphant-skills.mjs install --target codex --dir PROJECT_DIR --dry-run
 ```
 
 Replace `PROJECT_DIR` with the knowledge-base workspace.
@@ -51,14 +51,14 @@ The last installs every harness target twice into a temporary workspace and chec
 the server registration:
 
 ```bash
-node plugins/wikiphant/bin/wikiphant.mjs --self-test
+node plugins/wikiphant/bin/wikiphant-skills.mjs --self-test
 ```
 
 ## Check a harness
 
-Claude Code is checked on every change: see [Try a change](#try-a-change). The `wikiphant install`
-targets for other harnesses need a manual check in the harness itself, after a change to the
-installer, to the server registration, or to how skills load. The self-test proves the files are
+Claude Code is checked on every change: see [Try a change](#try-a-change). The `wikiphant-skills
+install` targets for other harnesses need a manual check in the harness itself, after a change to
+the installer, to the server registration, or to how skills load. The self-test proves the files are
 written; this check proves the harness reads them.
 
 ### Prepare a workspace
@@ -66,18 +66,18 @@ written; this check proves the harness reads them.
 To prepare a workspace for the check, follow these steps:
 
 1. Create an empty folder outside this repository and initialize git in it.
-2. Optional: Before the first release of `@docs-mcp/cli`, `npx` can't fetch the engine. To give
-   the folder this repository's engine, follow
-   [Make the engine available](docs/how-to/install-wikiphant.md#make-the-engine-available).
+2. Optional: To check the engine of this repository and not the release on npm, link it into the
+   folder: follow
+   [Use this repository's engine in another folder](#use-this-repositorys-engine-in-another-folder).
 3. Install Wikiphant for the harness. Replace `TARGET` with `codex`, `copilot`, `cursor`, `gemini`,
    `opencode`, or `kiro`, and `PROJECT_DIR` with the folder:
 
    ```bash
-   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs install --target TARGET --dir PROJECT_DIR
+   node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant-skills.mjs install --target TARGET --dir PROJECT_DIR
    ```
 
-   The command starts a workspace with `docs-mcp init`, copies the skills, and registers the
-   `docs-mcp` server.
+   The command starts a workspace with `wikiphant init`, copies the skills, and registers the
+   `wikiphant-keeper` server.
 4. Create an initiative so the corpus isn't empty: copy
    `WIKIPHANT_DIR/evals/workspace/source/initiatives/test-initiative/` into
    `PROJECT_DIR/source/initiatives/`.
@@ -90,18 +90,18 @@ rather than reading files yourself:
 | Item | Pass when |
 | --- | --- |
 | Skills | The agent lists the 6 Wikiphant skills: `bootstrap-initiative`, `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`, and `migrate-initiative`. |
-| Server | The `docs-mcp` server is connected and exposes 16 tools, including `get_config`, `get_skill`, and `validate`. |
-| Server instructions | Asked what the `docs-mcp` server's instructions say, the agent quotes them. If it can't, the harness drops server instructions: record that. |
+| Server | The `wikiphant-keeper` server is connected and exposes 16 tools, including `get_config`, `get_skill`, and `validate`. |
+| Server instructions | Asked what the `wikiphant-keeper` server's instructions say, the agent quotes them. If it can't, the harness drops server instructions: record that. |
 | Corpus rules | Asked how to change a document, the agent calls `get_skill` with `corpus-maintenance`, prompted by the server instructions or by the descriptions of tools such as `upsert_document`. |
 | Workspace rules | Asked for the workspace's writing rules, the agent quotes the "When you write" section of `AGENTS.md`. Gemini CLI reads `AGENTS.md` only when `context.fileName` lists it, and VS Code Copilot only with `chat.useAgentsMdFile` turned on. |
-| A skill run | `sweep-corpus` with only step 1, open decisions, reports the open RFCs of `test-initiative`. |
+| A skill run | `sweep-corpus` with only step 1, open decisions, reports the open questions of `test-initiative`. |
 
 Record the result with the harness version and the date in the pull request that changed the
 installer. A failed item is a bug in the installer or a gap in the harness: name which.
 
 ## Work with the engine
 
-This repository is the source of the docs-mcp engine. The engine validates the eval corpus and
+This repository is the source of the Wikiphant engine. The engine validates the eval corpus and
 runs the MCP server that the skills call. It needs Node.js 22.18 or later
 and pnpm 11.
 
@@ -130,7 +130,7 @@ pnpm check
 ```
 
 ```bash
-pnpm mcp:internal
+pnpm mcp:keeper
 ```
 
 `pnpm check` and the `pnpm mcp` scripts run in `evals/workspace/`. `pnpm check` validates the
@@ -138,33 +138,61 @@ workspace's `source/` and `wiki/`. `graph.json` is generated
 and git ignores it. To build it, run this command in `evals/workspace/`:
 
 ```bash
-node ../../packages/cli/bin/docs-mcp.js graph build
+node ../../packages/cli/bin/wikiphant.js graph build
 ```
+
+### Use this repository's engine in another folder
+
+`npx -y @push-based/wikiphant@1` runs the engine that a folder has in `node_modules`, and fetches
+the release from npm only when the folder has none. To run your working copy of the engine in a
+workspace outside this repository, link it into that workspace. Replace `WIKIPHANT_DIR` with the
+absolute path of this repository:
+
+1. In this repository, build the engine:
+
+   ```bash
+   pnpm install
+   ```
+
+2. In the workspace's folder, create the folders that npx reads:
+
+   ```bash
+   mkdir -p node_modules/@push-based node_modules/.bin
+   ```
+
+3. Link the engine package:
+
+   ```bash
+   ln -s WIKIPHANT_DIR/packages/cli node_modules/@push-based/wikiphant
+   ```
+
+4. Link the `wikiphant` command:
+
+   ```bash
+   ln -s ../@push-based/wikiphant/bin/wikiphant.js node_modules/.bin/wikiphant
+   ```
+
+5. Add `node_modules/` to the workspace's `.gitignore` file, so that git doesn't track the links.
+
+The link works while the version in `packages/cli/package.json` has the major version that the
+command names. After a change to the engine, run `pnpm install` again, and restart the
+`wikiphant-keeper` server, because a running server keeps the earlier build.
 
 ### Use the eval workspace
 
-`evals/workspace/` is a docs-mcp workspace, so you can run the skills against the eval corpus
+`evals/workspace/` is a Wikiphant workspace, so you can run the skills against the eval corpus
 there. These files in `evals/workspace/` wire it together:
 
 | File | Role | First-use step |
 | --- | --- | --- |
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `docs-mcp` server with `npx -y @docs-mcp/cli@3 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
-| `wiki/` | The wiki layer: `index.md` with the OKF version and no pages yet. `maintain-knowledge` writes pages. | None |
+| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @push-based/wikiphant@1 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
+| `wiki/` | The wiki layer: `index.md` with the OKF version and no pages. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
 An installed plugin is a cached copy. While you edit `plugins/wikiphant/`, start Claude Code with
 `--plugin-dir ../../plugins/wikiphant` to load the working copy instead.
-
-### Engine origin
-
-The engine came from kb-template `main` at commit `b82ffdc` (2026-11-03). This repository is the
-source of the engine since then: change the engine here, not in kb-template. kb-template's
-`visualization/`, `scripts/viz.ts`, and `scripts/build-viz-meta.mjs` became the `docs-mcp viz`
-command: the pages are in `packages/cli/viz/` and the server is
-`packages/cli/src/commands/viz.ts`. To run it, enter `docs-mcp viz [--port=<n>]` in a workspace
-and open the URL it prints.
 
 ## Run the evals
 
@@ -237,8 +265,8 @@ release groups in `nx.json`:
 
 | Group | Packages | Version | Tag |
 | --- | --- | --- | --- |
-| `engine` | `@docs-mcp/core`, `@docs-mcp/host`, `@docs-mcp/mcp`, and `@docs-mcp/cli` | One version that the 4 packages share | `PACKAGE_NAME@X.Y.Z` for each package |
-| `plugin` | `@push-based/wikiphant` | Its own version, in `plugins/wikiphant/package.json` and in `plugins/wikiphant/.claude-plugin/plugin.json` | `wikiphant--vX.Y.Z`, the tag that `claude plugin tag` creates |
+| `engine` | `@push-based/wikiphant-core`, `@push-based/wikiphant-host`, `@push-based/wikiphant-mcp`, and `@push-based/wikiphant` | One version that the 4 packages share | `PACKAGE_NAME@X.Y.Z` for each package |
+| `plugin` | `@push-based/wikiphant-skills` | Its own version, in `plugins/wikiphant/package.json` and in `plugins/wikiphant/.claude-plugin/plugin.json` | `wikiphant--vX.Y.Z`, the tag that `claude plugin tag` creates |
 
 A commit counts toward a group when the commit changes a file in one of the group's packages. A
 `feat` commit raises the minor version, a `fix` commit raises the patch version, and a breaking
@@ -268,8 +296,8 @@ environment. The **Publish** workflow needs no npm token: each package on npm na
 [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 Consumers pick up a release with their own tools. The plugin starts the engine as
-`@docs-mcp/cli@3`, so an engine release within that major version needs no plugin release. Claude
-Code keeps a cached copy of each installed plugin version and replaces the copy only when the
-version changes. To pick up a plugin release in Claude Code, run
-`claude plugin marketplace update wikiphant`, and then run `claude plugin update wikiphant@wikiphant`. In
-other harnesses, run `wikiphant install` again.
+`@push-based/wikiphant@1`, so an engine release within that major version needs no plugin release.
+Claude Code keeps a cached copy of each installed plugin version and replaces the copy only when the
+version changes. To pick up a plugin release in Claude Code, run `claude plugin marketplace update
+wikiphant`, and then run `claude plugin update wikiphant@wikiphant`. In other harnesses, run
+`wikiphant-skills install` again.

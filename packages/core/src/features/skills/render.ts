@@ -5,8 +5,8 @@
 import type { SkillConfig } from "./types.js";
 
 const ROLE_NOTES: Record<string, string> = {
-  adr: "A decision",
-  rfc: "An open question",
+  decision: "A decision",
+  question: "An open question",
   evidence: "Proof: a measurement, test, or analysis",
   report: "An agent-filed issue about source documents",
 };
@@ -34,14 +34,14 @@ export function trustTable(config: SkillConfig): string {
   const rows = Object.entries(config.types).flatMap(([name, b]) =>
     b.statuses.map((s, i) => {
       let reading: string;
-      if (!s.live && name === "rfc")
-        reading = "Closed. An ADR that names it in `resolves` answered it, or it was dropped.";
+      if (!s.live && name === "question")
+        reading = "Closed. A decision that names it in `resolves` answered it, or it was dropped.";
       else if (!s.live && name === "report") reading = "Closed: the maintainers acted on it or declined it.";
       else if (!s.live)
         reading = "History. Don't apply it; follow `succeeded_by`, or read the banner for why it was retired.";
-      else if (i === 0 && name === "adr")
+      else if (i === 0 && name === "decision")
         reading = "A proposed answer, not yet binding. Note it; don't treat it as settled.";
-      else if (i === 0 && (name === "rfc" || name === "report")) reading = "Open: nobody has answered it yet.";
+      else if (i === 0 && (name === "question" || name === "report")) reading = "Open: nobody has answered it yet.";
       else reading = "Current. Act on it.";
       return `| \`${name}\` | \`${s.name}\` | ${s.live ? "yes" : "no"} | ${reading} |`;
     }),

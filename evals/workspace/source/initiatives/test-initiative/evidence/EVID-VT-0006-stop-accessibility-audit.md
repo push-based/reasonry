@@ -9,7 +9,7 @@ tags: ["topic/accessibility", "kind/evidence"]
 owners: ["Network Planning"]
 reviewers: ["Operations Board"]
 date: 2026-10-05
-links: [ADR-VT-0006]
+links: [DEC-VT-0006]
 ---
 
 # EVID-VT-0006: Stop accessibility audit
@@ -35,7 +35,7 @@ Stops shared by two lines count once, on the line that serves them first.
 ## Interpretation
 
 At the rate of the last 3 years, about 4 stops a year, the network finishes in 2032, two years
-after the charter deadline. ADR-VT-0006 covers Line 2 only. No decision covers the other lines.
+after the charter deadline. DEC-VT-0006 covers Line 2 only. No decision covers the other lines.
 
 ## Source & Provenance
 
@@ -43,4 +43,4 @@ Site visits to every stop, with platform height measured against the Series B fl
 
 ## Links
 
-- **Related:** [ADR-VT-0006: Make every Line 2 stop level-boarding by 2028](../decisions/ADR-VT-0006-make-every-line-2-stop-level-boarding-by-2028.md)
+- **Related:** [DEC-VT-0006: Make every Line 2 stop level-boarding by 2028](../decisions/DEC-VT-0006-make-every-line-2-stop-level-boarding-by-2028.md)

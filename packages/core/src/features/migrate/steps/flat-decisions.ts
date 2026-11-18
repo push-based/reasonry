@@ -8,11 +8,10 @@
  * file's new folder. The later step `bare-id-links` turns links to documents into bare IDs.
  * A name collision asks a question keyed by the old path.
  */
-import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
+import { relink } from "../links.js";
 
-const CONFIG = "docs-mcp.config.json";
-const LINK = /\[([^[\]\n]*)\]\(([^()\s]+)\)/g;
+const CONFIG = "wikiphant.config.json";
 
 type TypeBlock = { folder?: string };
 
@@ -26,7 +25,8 @@ export const flatDecisions: MigrationStep = {
     };
     const sourceRoot = config.roots?.source;
     if (!sourceRoot || !config.types) return;
-    const folders = new Set(Object.values(config.types).flatMap(b => (b.folder ? [b.folder] : [])));
+    // `proposals` was the folder of open questions before step plain-type-names renamed it.
+    const folders = new Set([...Object.values(config.types).flatMap(b => (b.folder ? [b.folder] : [])), "proposals"]);
 
     // Plan the moves: <source>/<initiative>/<folder>/<sub...>/<file> → <source>/<initiative>/<folder>/<file>.
     const moves = new Map<string, string>();
@@ -51,19 +51,8 @@ export const flatDecisions: MigrationStep = {
       if (!path.endsWith(".md")) continue;
       const text = files.read(path);
       if (text === null) continue;
-      const newPath = moves.get(path) ?? path;
-      let changed = 0;
-      const next = text.replace(LINK, (whole, label: string, target: string) => {
-        if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#") || target.startsWith("/")) return whole;
-        const [file, anchor] = target.split("#", 2);
-        const resolved = posix.normalize(posix.join(posix.dirname(path), file));
-        const dest = moves.get(resolved) ?? resolved;
-        if (dest === resolved && newPath === path) return whole;
-        changed += 1;
-        const rel = posix.relative(posix.dirname(newPath), dest);
-        return `[${label}](${rel}${anchor !== undefined ? `#${anchor}` : ""})`;
-      });
-      if (changed && next !== text) files.write(path, next, `rewrote ${changed} link(s) to moved documents`);
+      const next = relink(text, path, moves);
+      if (next !== text) files.write(path, next, "rewrote links to moved documents");
     }
     for (const [from, to] of moves) files.move(from, to, "moved out of a status subfolder");
   },

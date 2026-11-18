@@ -13,7 +13,7 @@
  * of the distribution reports nothing. Those stay review-time rules, and the semantic
  * read stays with a reviewer reading the whole document.
  *
- * The contract per doc_type lives in config (`templates` in docs-mcp.config.json,
+ * The contract per doc_type lives in config (`templates` in wikiphant.config.json,
  * defaults in config.schema.ts), so a deployment can retune ceilings and declare its
  * own conventional sections without forking the engine.
  */
@@ -229,7 +229,7 @@ export function checkTemplateConformance(
   if (contract.maxLines && totalLines > contract.maxLines) {
     warnings.push(
       `Template: ${totalLines} lines exceeds the ${contract.maxLines}-line ceiling for ${docType} — ` +
-        `split it, or move the argument to an RFC and the measurement to an EVID`,
+        `split it, or move the argument to an open question and the measurement to an evidence document`,
     );
   }
 

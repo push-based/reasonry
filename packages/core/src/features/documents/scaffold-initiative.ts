@@ -21,7 +21,7 @@ export const INITIATIVE_TEMPLATE_DIR = "templates/initiative";
 export interface ScaffoldInitiativeOptions {
   slug: string;
   name: string;
-  /** The initiative's part of every numbered ID: "VT" in ADR-VT-0001. */
+  /** The initiative's part of every numbered ID: "VT" in DEC-VT-0001. */
   prefix: string;
   /** One phrase on which work needs this knowledge base. */
   domain: string;
@@ -78,7 +78,7 @@ export async function scaffoldInitiative(
   if (owner) throw new Error(`The prefix "${prefix}" belongs to the initiative "${owner}".`);
   const templateDir = join(engine.root, INITIATIVE_TEMPLATE_DIR);
   if (!existsSync(templateDir)) {
-    throw new Error(`The workspace has no ${INITIATIVE_TEMPLATE_DIR}/. Run docs-mcp migrate to add it.`);
+    throw new Error(`The workspace has no ${INITIATIVE_TEMPLATE_DIR}/. Run wikiphant migrate to add it.`);
   }
 
   const values = { name, prefix, slug, domain, date: today() };

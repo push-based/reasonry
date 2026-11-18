@@ -1,14 +1,14 @@
 /**
- * Turn a raw config object (the parsed JSON of docs-mcp.config.json) into the resolved
+ * Turn a raw config object (the parsed JSON of wikiphant.config.json) into the resolved
  * config an engine runs on: version checked, schema enforced, roots absolute against the
  * workspace root. Pure; discovery of the file lives in the host.
  */
 
 import { isAbsolute, join } from "node:path";
-import { CONFIG_VERSION, DocsMcpConfigSchema, type DocsMcpConfig } from "./schema.js";
+import { CONFIG_VERSION, WikiphantConfigSchema, type WikiphantConfig } from "./schema.js";
 
 /** Resolved config with roots as absolute paths. */
-export interface ResolvedConfig extends Omit<DocsMcpConfig, "roots"> {
+export interface ResolvedConfig extends Omit<WikiphantConfig, "roots"> {
   roots: {
     source: string;
     wiki: string;
@@ -24,7 +24,7 @@ export class ConfigError extends Error {
  * The version is checked before the schema, so a workspace written for another contract
  * gets "migrate" or "upgrade" instead of a list of unknown fields.
  */
-export function resolveConfig(root: string, fileConfig: unknown, source = "docs-mcp.config.json"): ResolvedConfig {
+export function resolveConfig(root: string, fileConfig: unknown, source = "wikiphant.config.json"): ResolvedConfig {
   if (typeof fileConfig !== "object" || fileConfig === null || Array.isArray(fileConfig)) {
     throw new ConfigError(`${source}: expected a JSON object`);
   }
@@ -32,16 +32,16 @@ export function resolveConfig(root: string, fileConfig: unknown, source = "docs-
   if (version === undefined || (typeof version === "number" && version < CONFIG_VERSION)) {
     throw new ConfigError(
       `${source}: the workspace uses configuration version ${version ?? "0 (no version field)"}, ` +
-        `and this engine reads version ${CONFIG_VERSION}. Run \`docs-mcp migrate\` to upgrade the workspace.`,
+        `and this engine reads version ${CONFIG_VERSION}. Run \`wikiphant migrate\` to upgrade the workspace.`,
     );
   }
   if (typeof version === "number" && version > CONFIG_VERSION) {
     throw new ConfigError(
       `${source}: the workspace uses configuration version ${version}, ` +
-        `and this engine reads version ${CONFIG_VERSION}. Upgrade docs-mcp.`,
+        `and this engine reads version ${CONFIG_VERSION}. Upgrade wikiphant.`,
     );
   }
-  const result = DocsMcpConfigSchema.safeParse(fileConfig);
+  const result = WikiphantConfigSchema.safeParse(fileConfig);
   if (!result.success) {
     const issues = result.error.issues.map(i => {
       const keys = i.code === "unrecognized_keys" ? i.keys : [];

@@ -18,7 +18,7 @@ export const corpusMaintenance: Skill = {
     "rebuild_graph",
     "maintain",
   ],
-  internalOnly: true,
+  keeperOnly: true,
   body: config => `# Skill: Maintaining the corpus
 
 Read this before you create, change, or retire a document. The corpus is the product:
@@ -35,7 +35,7 @@ size ceilings. You don't need to know them, and writing them from memory is how 
 
 - **Create a document** with \`scaffold_document\` or \`upsert_document\`. They write correct
   frontmatter and the body skeleton, and a new document starts in its type's first status,
-  such as ${initialStatusOf(config, "adr")} for an ADR.
+  such as ${initialStatusOf(config, "decision")} for a decision.
 - **Create an initiative** with \`scaffold_initiative\`.
 - **Change a status** with \`transition_status\`. It rewrites the status and date and, when a
   document is retired, records \`succeeded_by\` and the banner. A document retired with no

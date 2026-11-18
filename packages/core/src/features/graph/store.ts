@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { getInitiativeSlugs, walkMarkdown } from "../../kernel/fs/walk.js";
+import { getInitiativeSlugs, getSourceDirs, walkMarkdown } from "../../kernel/fs/walk.js";
 import { initiativeDir } from "../../kernel/config/layout.js";
 import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { GraphMeta, GraphFile, ParsedDocument } from "../../kernel/types.js";
@@ -73,7 +73,7 @@ export function computeSourceHash(engine: Engine, filePaths: string[]): string {
 
 /**
  * Every file the graph depends on: the scanned markdown, plus each document's declared
- * attachments and each initiative's declared hook module (RFC-KI-0038). The build and
+ * attachments and each initiative's declared hook module. The build and
  * `checkStatus` must fingerprint the same set, or a hooked graph reads as permanently
  * stale (or, worse, an edited attachment never does). Paths are resolved lexically:
  * a missing file hashes as `:0`, which is a change like any other.
@@ -101,10 +101,14 @@ export async function checkStatus(
   const relWiki = wikiRoot ? engine.relativePath(wikiRoot) : null;
   // scanned_dirs are stored workspace-relative so graph.json is portable; they are
   // anchored on the engine's root here, never on the process's directory.
-  const sourceDirs = (relWiki ? meta.scanned_dirs.filter(d => d !== relWiki) : meta.scanned_dirs).map(d =>
+  const recorded = (relWiki ? meta.scanned_dirs.filter(d => d !== relWiki) : meta.scanned_dirs).map(d =>
     engine.resolvePath(d),
   );
   const hasWiki = relWiki && meta.scanned_dirs.includes(relWiki);
+  // The folders that a build covers today count too, so that an initiative or a type folder
+  // added after the build makes the graph stale. A build of named folders records no wiki, and
+  // it is compared with those folders only.
+  const sourceDirs = hasWiki || !relWiki ? [...new Set([...recorded, ...getSourceDirs(engine)])] : recorded;
 
   const sourceDocs = await walkMarkdown(sourceDirs);
   const wikiDocs = hasWiki && wikiRoot ? await walkMarkdown([wikiRoot], undefined, WIKI_SKIP_FILES) : [];
@@ -117,8 +121,8 @@ export async function checkStatus(
   // Every path whose recorded and current hashes differ: edited, added (no recorded
   // hash), or deleted (no current hash). A file written by an engine that recorded no
   // per-file map can only say that the digest differs, so everything is reported.
-  const recorded = meta.fingerprint ?? {};
-  const paths = new Set([...Object.keys(recorded), ...Object.keys(current)]);
-  const changed = [...paths].filter(p => recorded[p] !== current[p]).sort();
+  const before = meta.fingerprint ?? {};
+  const paths = new Set([...Object.keys(before), ...Object.keys(current)]);
+  const changed = [...paths].filter(p => before[p] !== current[p]).sort();
   return { fresh: false, changed };
 }

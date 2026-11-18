@@ -6,7 +6,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 const TEMPLATE = "templates/initiative/initiative.json";
 
 /** The manifest with `domain` placed right after `prefix`. */

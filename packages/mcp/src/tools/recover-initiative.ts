@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { recoverInitiativeManifest } from "@docs-mcp/core/features/documents/recover.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { recoverInitiativeManifest } from "@push-based/wikiphant-core/features/documents/recover.js";
 
 export function recoverInitiativeTool(engine: Engine): ToolDef {
   return defineTool({
@@ -16,7 +16,7 @@ export function recoverInitiativeTool(engine: Engine): ToolDef {
         .regex(/^[A-Z][A-Z0-9]*$/)
         .optional()
         .describe(
-          'The initiative\'s ID prefix, such as "VT" for ADR-VT-0001, when neither the manifest nor the charter holds one',
+          'The initiative\'s ID prefix, such as "VT" for DEC-VT-0001, when neither the manifest nor the charter holds one',
         ),
       domain: z
         .string()

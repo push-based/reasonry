@@ -6,7 +6,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "docs-mcp.config.json";
+const CONFIG = "wikiphant.config.json";
 
 export const changelogs: MigrationStep = {
   id: "changelogs",

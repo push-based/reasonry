@@ -1,7 +1,7 @@
 # Mode: export
 
 Ship a topic's knowledge as one Open Knowledge Format (OKF) v0.2 bundle for a named consumer that
-can't reach the docs-mcp server. Run it only on an explicit request, such as "export the knowledge
+can't reach the Wikiphant Keeper server. Run it only on an explicit request, such as "export the knowledge
 on <topic> for <consumer>". Working on a topic the corpus covers is not a request to export it.
 
 The wiki pages are already OKF concepts, so a bundle is a selection of them, cut and rewritten for
@@ -21,8 +21,8 @@ spec's.
    and `query_graph` around the strongest hits.
 2. **Resolve to the current state.** Follow `succeeded_by` to the live end of every thread.
    Documents in a status that isn't `live` never contribute. Material in a first status, such as an
-   open RFC or a draft ADR, stays out by default: list it separately so the person can opt a concept
-   in as `status: draft`.
+   open question or a draft decision, stays out by default: list it separately so the person can opt
+   a concept in as `status: draft`.
 3. Cut the material into concepts, one per rule, architecture, standard, or procedure the consumer
    needs. Start from the existing pages and re-cut where the consumer needs a different cut. List
    each concept with its type, the pages and documents that feed it, and its scope in one line. List
@@ -54,8 +54,8 @@ reserved and never hold a concept (§3.1).
 **Body:**
 
 1. State what holds now and how to apply it, in the consumer's terms. Carry concrete values, names,
-   and code identifiers over exactly. No ADR genre: no Context, Decision, or Consequences headings,
-   no banners, no challenge records.
+   and code identifiers over exactly. Not the form of a decision document: no Context, Decision, or Consequences
+   headings, no banners, no challenge records.
 2. Link other concepts with absolute bundle-relative links such as `[Title](/path.md)`, the form §6.1
    recommends. Every link resolves inside the bundle. No `[[wikilinks]]`, and no path that leaves the
    bundle.
@@ -86,7 +86,7 @@ The note in `index.md`, with its slots filled:
 | Conformance (§11) | Every non-reserved `.md` file has parseable frontmatter with a non-empty `type`, and the reserved files follow §8 and §9 |
 | Links | Every link resolves inside the bundle; none leaves it; no `[[…]]` |
 | Identity | No concept has an `id`, `owners`, `reviewers`, or `links` key |
-| Genre | No ADR headings, banners, or challenge text; no engine IDs in bodies unless opted in |
+| Genre | No headings of a decision document, banners, or challenge text; no engine IDs in bodies unless opted in |
 | Current state | No concept states a retired rule as live; every exclusion is in `log.md` with its reason |
 
 Write the result into the `log.md` entry. Hand over only when every check passes. If a check
@@ -98,5 +98,5 @@ Show the person the bundle tree and the validation result. The bundle stays in `
 delivering it elsewhere is the person's act. Never add it to a published package. A rejected bundle
 is deleted and rebuilt, never edited.
 
-Shipping a bundle to a consumer is a decision worth recording: suggest an ADR in `maintain-source`
-that names the consumer and accepts the loss of fidelity.
+Shipping a bundle to a consumer is a choice worth recording: suggest a decision in
+`maintain-source` that names the consumer and accepts the loss of fidelity.

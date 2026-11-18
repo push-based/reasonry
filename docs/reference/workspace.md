@@ -2,11 +2,11 @@
 
 A workspace is one knowledge base, seen as files: a folder in git that holds the configuration,
 the documents, and the workspace's own rules. This page describes the layout and the values of a
-workspace that `docs-mcp init` creates from the engine's preset. A workspace owns these values and
+workspace that `wikiphant init` creates from the engine's preset. A workspace owns these values and
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @docs-mcp/cli@3 compile`. To change them, see
+`npx -y @push-based/wikiphant@1 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
@@ -16,7 +16,7 @@ The following listing shows the files and folders of a workspace with one initia
 the initiative's folder name:
 
 ```text
-docs-mcp.config.json       The workspace's configuration: types, statuses, ID rules, search
+wikiphant.config.json      The workspace's configuration: types, statuses, ID rules, search
 AGENTS.md                  The workspace's rules for agents
 CLAUDE.md                  Imports AGENTS.md for Claude Code
 README.md                  What the folder is, for a person who opens it
@@ -29,9 +29,9 @@ source/
       AGENTS.md            The initiative's own rules
       context/             The charter and background documents
       plan/                Plans, such as a roadmap
-      decisions/           Decisions (ADR)
-      proposals/           Open questions (RFC)
-      evidence/            Evidence (EVID)
+      decisions/           Decisions
+      questions/           Open questions
+      evidence/            Evidence
       raw/                 Raw material for this initiative
   raw/                     Raw material, analyses, research briefs, and the intake record
   reports/                 Reports about problems in the knowledge base
@@ -45,7 +45,7 @@ templates/
   initiative/              The skeleton that the engine copies for an initiative
 ```
 
-`docs-mcp init` creates the `docs-mcp.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
+`wikiphant init` creates the `wikiphant.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
 `wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/` and
 `output/documents/` folders. Every other file and folder appears when the first initiative,
 document, report, or export needs it.
@@ -60,8 +60,8 @@ The following table lists the document types of the preset. `PREFIX` is the init
 
 | Type | ID | Folder | Statuses |
 | --- | --- | --- | --- |
-| Decision (`adr`) | `ADR-PREFIX-0001` | `decisions/` | `draft`, `accepted`, `rejected`, `superseded` |
-| Open question (`rfc`) | `RFC-PREFIX-0001` | `proposals/` | `open`, `resolved`, `rejected` |
+| Decision (`decision`) | `DEC-PREFIX-0001` | `decisions/` | `draft`, `accepted`, `rejected`, `superseded` |
+| Open question (`question`) | `Q-PREFIX-0001` | `questions/` | `open`, `resolved`, `rejected` |
 | Evidence (`evidence`) | `EVID-PREFIX-0001` | `evidence/` | `active`, `superseded` |
 | Charter (`charter`) | `CHARTER`, one for each initiative | `context/` | `active`, `superseded` |
 | Context (`context`) | `CONTEXT-NAME` | `context/` | `active`, `superseded` |
@@ -88,9 +88,10 @@ readers act on the document, or retired. The following table lists the statuses 
 
 The skills and this documentation use two more words, which follow from the statuses:
 
-- A *provisional* document is a decision or an open question in its first status: a `draft` ADR or
-  an `open` RFC. It records a proposal or a question, and nobody has to follow it.
-- A *binding* document is any other live document, such as an `accepted` ADR or `active` evidence.
+- A *provisional* document is a decision or an open question in its first status: a `draft`
+  decision or an `open` question. It records a proposal or a question, and nobody has to follow it.
+- A *binding* document is any other live document, such as an `accepted` decision or `active`
+  evidence.
 
 A superseded document names its successor in the `succeeded_by` field. If nothing replaces it, a
 banner in its body gives the reason. Search ranks every retired document lower.
@@ -119,11 +120,11 @@ field are errors that name the file and the field, and the engine supplies no de
 
 ### The workspace's configuration
 
-The `docs-mcp.config.json` file describes the whole workspace. It has these fields:
+The `wikiphant.config.json` file describes the whole workspace. It has these fields:
 
 - `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
-- `version`: The version of the configuration's format. The engine reads version `1`, and
-  `docs-mcp migrate` brings an earlier workspace up to it.
+- `version`: The version of the configuration's format. The engine reads version `2`, and
+  `wikiphant migrate` brings an earlier workspace up to it.
 - `roots`: The folders of the source documents and of the wiki.
 - `types`: The document types.
 - `wiki`: The wiki page types, in `wiki.types`.
@@ -134,10 +135,10 @@ with the other 6 types:
 
 ```json
   "types": {
-    "adr": {
-      "label": "ADR",
+    "decision": {
+      "label": "Decision",
       "id": {
-        "start": "ADR",
+        "start": "DEC",
         "form": "numbered"
       },
       "folder": "decisions",
@@ -234,7 +235,7 @@ The following table lists the fields of the manifest:
 | `domain` | Yes | One phrase that says which work needs this knowledge base. The engine builds the activation stanza for consumers from it |
 | `tags` | Yes | The tag list. A decision, an open question, or a piece of evidence takes its tags from this list |
 | `recommends` | Yes | The frontmatter fields that the validation recommends for each decision, open question, and piece of evidence |
-| `hooks` | No | The path of a module, relative to the initiative's folder, that adds the initiative's own validation and parsing for a document type. See [Add a hook to an initiative](../how-to/add-a-hook-to-an-initiative.md) |
+| `hooks` | No | The path of a module, relative to the initiative's folder, that adds the initiative's own validation and parsing for a document type. See [Add an initiative's own checks with a hook](../how-to/customize-a-workspace.md#add-an-initiatives-own-checks-with-a-hook) |
 
 ## Rules for agents
 
@@ -266,19 +267,19 @@ each warning by a name:
 
 - `wiki_page_stale`: A page's source changed after the page was generated.
 - `wiki_source_drift`: A page cites a source that was superseded or rejected.
-- `stale_ref`: The `links` field of a live document names a retired document.
+- `stale_ref`: The `links` field of a live document names a superseded or rejected document.
 - `self_superseded_ref`: The `links` field of a document names a document that it superseded.
 
 The validation report prints a message for each warning, and doesn't print the name. The following
-messages, in the order of the preceding list, come from a workspace in which `ADR-TT-0002`
-superseded `ADR-TT-0001`:
+messages, in the order of the preceding list, come from a workspace in which `DEC-TT-0002`
+superseded `DEC-TT-0001`:
 
 ```text
-ADR-TT-0001 changed after this page was generated (2026-11-16T14:39:37.000Z) — refresh the page
-sources cites superseded ADR-TT-0001 (superseded by ADR-TT-0002) — refresh or re-source this wiki page
-links references superseded ADR-TT-0001 (superseded by ADR-TT-0002)
-links references ADR-TT-0001, which ADR-TT-0002 itself supersedes — drop it (the supersession record already captures the relationship)
+DEC-TT-0001 changed after this page was generated (2026-11-16T14:39:37.000Z) — refresh the page
+sources cites superseded DEC-TT-0001 (superseded by DEC-TT-0002) — refresh or re-source this wiki page
+links references superseded DEC-TT-0001 (superseded by DEC-TT-0002)
+links references DEC-TT-0001, which DEC-TT-0002 itself supersedes — drop it (the supersession record already captures the relationship)
 ```
 
 To act on the first two, see [Refresh stale pages](../how-to/maintain-the-wiki.md#refresh-stale-pages).
-A review pass collects the other two: see [Run a review pass](../how-to/run-a-review-pass.md).
+A review pass collects the other two: see [Run a review pass](../how-to/research-and-review.md#run-a-review-pass).

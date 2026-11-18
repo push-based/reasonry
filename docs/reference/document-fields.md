@@ -2,7 +2,7 @@
 
 This page lists the frontmatter fields and the body sections of each kind of document, as the
 engine's validation reads them. The section lists are the ones in the engine's preset. Your
-workspace's lists are in its `docs-mcp.config.json` file: see
+workspace's lists are in its `wikiphant.config.json` file: see
 [Customize a workspace](../how-to/customize-a-workspace.md).
 
 The agent writes these fields through the engine's tools. Use this page when you read a document,
@@ -15,8 +15,8 @@ decision from the [tutorial](../tutorials/first-knowledge-base.md):
 
 ```yaml
 ---
-doc_type: adr
-id: ADR-TT-0001
+doc_type: decision
+id: DEC-TT-0001
 title: "First review within 1 working day"
 summary: "Every pull request gets a first review within 1 working day. The team that owns the repository checks its open pull requests each morning to meet the target."
 status: accepted
@@ -25,7 +25,7 @@ tags: ["topic/code-review","topic/working-agreements"]
 owners: ["Platform team"]
 reviewers: ["Platform team"]
 date: 2026-11-16
-links: ["EVID-TT-0001","RFC-TT-0001"]
+links: ["EVID-TT-0001","Q-TT-0001"]
 ---
 ```
 
@@ -33,7 +33,7 @@ The following table lists the fields:
 
 | Field | Required | What it holds |
 | --- | --- | --- |
-| `doc_type` | Yes | The type's name in the configuration, such as `adr`, `rfc`, or `evidence` |
+| `doc_type` | Yes | The type's name in the configuration, such as `decision`, `question`, or `evidence` |
 | `id` | Yes | The document's ID. For decisions, open questions, and evidence, it has the form `START-PREFIX-NNNN` with the initiative's prefix |
 | `title` | Yes | The document's title |
 | `status` | Yes | One of the statuses of the document's type |
@@ -62,7 +62,7 @@ The validation reports these conditions as errors:
 - A document is in a subfolder of its type's folder.
 - A superseded document has neither a `succeeded_by` field nor a banner in its body that gives the
   reason.
-- A field has a name that an earlier engine version used, such as `superseded_by` or `depends_on`.
+- A field has a name that an earlier format used, such as `superseded_by` or `depends_on`.
 
 The validation reports these conditions as warnings:
 
@@ -85,7 +85,7 @@ template. The following outline is the body of the same decision, without the te
 heading:
 
 ```markdown
-# ADR-TT-0001: First review within 1 working day
+# DEC-TT-0001: First review within 1 working day
 
 ## Context
 
@@ -102,8 +102,8 @@ The following table lists the sections of the preset:
 
 | Type | Required sections | Optional sections |
 | --- | --- | --- |
-| Decision (`adr`) | Context, Decision, Consequences, Alternatives Considered | Open Questions, Links, Challenge |
-| Open question (`rfc`) | Summary, Problem Statement, Goals, Non-Goals, Proposal, Tradeoffs, Rollout Plan, Risks, Open Questions | Alternatives Considered, Links, Rejection rationale |
+| Decision (`decision`) | Context, Decision, Consequences, Alternatives Considered | Open Questions, Links, Challenge |
+| Open question (`question`) | Summary, Problem Statement, Open Questions | Goals, Non-Goals, Proposal, Tradeoffs, Rollout Plan, Risks, Alternatives Considered, Links, Rejection rationale |
 | Evidence (`evidence`) | What This Evidence Is, Links | How to Reproduce, Result, Interpretation, Techniques, When it applies & caveats, Source & Provenance |
 
 The charter, context, and plan types have no template in the preset.
@@ -127,7 +127,7 @@ decision. A superseded document starts its body with a banner that names the suc
 the reason, such as this one:
 
 ```markdown
-> ⚠️ **Superseded by ADR-TT-0002** on 2026-11-16.
+> ⚠️ **Superseded by DEC-TT-0002** on 2026-11-16.
 ```
 
 ## Reports
@@ -140,20 +140,20 @@ declined:
 ---
 doc_type: report
 id: RPT-0001
-title: "Contradiction Report: ADR-TT-0001"
+title: "Contradiction Report: DEC-TT-0001"
 report_type: contradiction
 status: resolved
 date: 2026-11-16
 reporter: "agent/web-app"
 initiative: "team-tooling"
 related_sources:
-  - ADR-TT-0001
-  - ADR-TT-0002
+  - DEC-TT-0001
+  - DEC-TT-0002
 resolution:
   resolved_by: "maintainer"
   resolved_date: "2026-11-16"
   action: no-action-needed
-  note: "ADR-TT-0002 is a draft, and nobody has accepted it. The two documents don't conflict until someone does."
+  note: "DEC-TT-0002 is a draft, and nobody has accepted it. The two documents don't conflict until someone does."
 ---
 ```
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { refsCore, orphansCore } from "@docs-mcp/core/features/refs/refs.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { refsCore, orphansCore } from "@push-based/wikiphant-core/features/refs/refs.js";
 
 export function findReferencesTool(engine: Engine): ToolDef {
   return defineTool({

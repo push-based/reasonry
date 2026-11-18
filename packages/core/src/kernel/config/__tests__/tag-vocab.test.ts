@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { validateSourceFrontmatter } from "../../../features/validate/source-schema.js";
 
 // Tags are validated against each initiative's OWN vocabulary (initiative.json),
@@ -20,10 +20,10 @@ beforeAll(() => {
 
 afterAll(() => ws.cleanup());
 
-function adr(initiative: string, tags: string[]) {
+function decision(initiative: string, tags: string[]) {
   return {
-    doc_type: "adr",
-    id: "ADR-XX-9999",
+    doc_type: "decision",
+    id: "DEC-XX-9999",
     title: "Test",
     status: "accepted",
     initiative,
@@ -37,7 +37,7 @@ function adr(initiative: string, tags: string[]) {
 }
 
 const tagErrors = (initiative: string, tags: string[]) =>
-  validateSourceFrontmatter(ws.engine, adr(initiative, tags), "test.md").errors.filter(e => /Invalid tag/.test(e));
+  validateSourceFrontmatter(ws.engine, decision(initiative, tags), "test.md").errors.filter(e => /Invalid tag/.test(e));
 
 describe("per-initiative tag vocabulary", () => {
   it("an initiative accepts every tag in its own vocabulary", () => {

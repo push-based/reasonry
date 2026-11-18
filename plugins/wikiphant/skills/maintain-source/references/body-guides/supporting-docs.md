@@ -1,9 +1,10 @@
 # Supporting documents
 
 The body guide for the files in an initiative's `plan/` and `context/` folders. Each is a document
-of the type its folder names: `get_config` lists the types, their ID forms, and their folders. Unlike
-an ADR, RFC, or EVID, these files accumulate rather than being written once, so the guide is a
-matrix of what goes where plus the rules for adding to a file someone else shaped.
+of the type its folder names: `get_config` lists the types, their ID forms, and their folders.
+Unlike a decision, open question, or evidence document, these files accumulate rather than being
+written once, so the guide is a matrix of what goes where plus the rules for adding to a file
+someone else shaped.
 
 `intake` step 5 is the usual caller. The rules hold for any mode that touches these files.
 
@@ -23,7 +24,7 @@ Run `validate` after the write.
 | `plan/rollout-plan.md` | Adoption sequence, rollout gates | Shipping scope known |
 | `context/charter.md` | Scope, goals, constraints sections | Mandate shifts, new constraints |
 | `context/stakeholders.md` | Role, team, responsibilities | New roles or teams, role changes |
-| `context/glossary.md` | Term + definition (alphabetical) | New term in any ADR/RFC |
+| `context/glossary.md` | Term + definition (alphabetical) | New term in any decision/open question |
 
 ## Rules
 
@@ -50,7 +51,7 @@ README — describes what a corpus is *for*. It must not state how much the corp
 
 **Never write into orientation text:**
 
-- Document counts — "27 EVIDs", "16 accepted ADRs + 10 EVIDs"
+- Document counts — "27 evidence documents", "16 accepted decisions + 10 evidence documents"
 - Current-total ID ranges — "EVID-PROJ-0001…0027"
 - Emptiness claims that expire — "no decisions recorded yet", "nothing here yet"
 - Derived-layer counts — "an 8-page wiki synthesis layer", "a 30-term glossary"
@@ -59,8 +60,9 @@ Each is a cache with no invalidation: correct the day it is written, wrong at th
 `validate` reads frontmatter and structure, not narrative, so these claims rot while it reports
 clean.
 
-**Write instead:** qualitative state (`populated`, `scaffold only`, `EVIDs only — by charter
-design`) and point the reader at `list_documents` for live figures.
+**Write instead:** qualitative state (`populated`, `scaffold only`,
+`evidence documents only — by charter design`) and point the reader at `list_documents` for live
+figures.
 
 **The test:** _does adding one document make this sentence false?_ If yes, it does not belong in
 orientation text.
@@ -70,4 +72,4 @@ exists:
 
 - Batch→ID provenance: "Conference batch — EVID-PROJ-0001…0012"
 - Bootstrap dates: "bootstrapped 2026-01-15"
-- Design statements: "no ADRs or RFCs — by charter design"
+- Design statements: "no decisions or open questions — by charter design"

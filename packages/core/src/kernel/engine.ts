@@ -5,13 +5,13 @@
  * workspaces can live in one process, and a test needs no fork to isolate them.
  *
  * What the handle owns:
- *   - `config`, resolved once at creation (a changed docs-mcp.config.json needs a new
+ *   - `config`, resolved once at creation (a changed wikiphant.config.json needs a new
  *     engine, as it needed a restart before).
  *   - the manifest cache (stamp-revalidated per slug) and the ID patterns memoized
  *     from the manifests' prefixes, dropped together whenever a manifest load is
  *     invalidated.
  *   - feature-owned caches, kept in `slot`s so the kernel never learns their shapes.
- *   - the instance hooks and the git predicate the host loaded (RFC-KI-0038), as
+ *   - the instance hooks and the git predicate the host loaded, as
  *     defaults the cores read when a call does not override them.
  */
 
@@ -29,7 +29,7 @@ export interface EngineOptions {
   root: string;
   /** Raw file config (parsed JSON), pre-schema. Required: the engine has no defaults. */
   config: unknown;
-  /** Where the config came from, for error messages. Default: "docs-mcp.config.json". */
+  /** Where the config came from, for error messages. Default: "wikiphant.config.json". */
   configSource?: string;
   /** Instance hooks loaded by the host. Default: none. */
   hooks?: HookRegistry;
@@ -106,7 +106,7 @@ export function createEngine(opts: EngineOptions): Engine {
           const prefix = manifests.load(slug).config?.prefix;
           if (prefix) prefixes.push(prefix);
         }
-        const roleStarts = ["adr", "rfc", "evidence"].flatMap(t => config.types[t]?.id.start ?? []);
+        const roleStarts = ["decision", "question", "evidence"].flatMap(t => config.types[t]?.id.start ?? []);
         const citable = Object.entries(config.types)
           .filter(([name]) => name !== "report")
           .map(([, b]) => b.id);

@@ -1,5 +1,5 @@
 /**
- * Deterministic intra-document checks (RFC-KI-0022, Option D).
+ * Deterministic intra-document checks.
  *
  * Every other validation surface compares a document to something EXTERNAL — the Zod
  * schema to a type contract, `validate --target xrefs` to other documents' existence.
@@ -34,8 +34,8 @@ import {
   type NumericCell,
 } from "./markdown.js";
 
-/** Doc references as they appear in prose: ADR-KI-0014, EVID-0007, RFC-PROJ-0022. */
-const DOC_REF = /\b(?:ADR|RFC|EVID)-(?:[A-Z][A-Z0-9]*-)?\d{3,4}\b/g;
+/** Doc references as they appear in prose: DEC-PROJ-0014, EVID-0007, Q-PROJ-0022. */
+const DOC_REF = /\b(?:DEC|Q|EVID)-(?:[A-Z][A-Z0-9]*-)?\d{3,4}\b/g;
 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1,
@@ -64,7 +64,7 @@ function countableTableRows(rows: string[][]): number {
  *
  * This is the check with the clearest first-party motivation in the corpus: a census
  * whose three buckets summed to 448 against its own stated 452-line total shipped
- * because nobody added the column up (EVID-AIC-0065 § Method, error 3).
+ * because nobody added the column up.
  *
  * Percentage columns carry a tolerance of 0.5 per summed row, because each displayed
  * value may itself be rounded — 57% + 26% + 17% is a correct rendering of a total that

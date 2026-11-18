@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { validate, type ValidationResult } from "@docs-mcp/core/features/validate/run.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { validate, type ValidationResult } from "@push-based/wikiphant-core/features/validate/run.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
 
 /**
  * The validation report as markdown. Shared by the `validate` tool and the CLI's
@@ -85,7 +85,7 @@ export function validateTool(engine: Engine): ToolDef {
         ),
     },
     handler: async args => {
-      // Instance hooks (RFC-KI-0038) are loaded per call, never at server startup, so an
+      // Instance hooks are loaded per call, never at server startup, so an
       // edited module is picked up here and a broken one is reported on its manifest.
       const { registry, committable, warnings: hostWarnings } = await loadWorkspaceHooks(engine);
       const result = await validate(engine, args.target, {

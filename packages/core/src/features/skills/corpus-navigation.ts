@@ -54,7 +54,7 @@ live is history.
 
 ${trustTable(config)}
 
-An RFC is settled by the ADR that names it in \`resolves\`: find that ADR with
+An open question is settled by the decision that names it in \`resolves\`: find that decision with
 \`find_references\`. If a search returns a document that isn't live, it's history, not
 guidance. Find the current one.
 
@@ -63,7 +63,7 @@ guidance. Find the current one.
 | You want to know | Start with | Then |
 | --- | --- | --- |
 | Is there a decision about X? | \`search("X")\` | \`read_document\` on the top hit |
-| Every settled decision | \`list_documents(doc_type=adr, status=${settledStatuses(config, "adr").replace(/`/g, "")})\` | \`read_document\` |
+| Every settled decision | \`list_documents(doc_type=decision, status=${settledStatuses(config, "decision").replace(/`/g, "")})\` | \`read_document\` |
 | The full text of a known ID | \`read_document(id)\` | — |
 | Everything that builds on a decision, transitively | \`query_graph(descendants, id=...)\` | \`read_document\` on each |
 | What builds on it directly | \`query_graph(impact, id=...)\` | — |
@@ -72,9 +72,9 @@ guidance. Find the current one.
 | How two documents connect | \`query_graph(path, id=A, target=B)\` | read the chain |
 | What links to an ID | \`find_references(id)\` | \`read_document\` on each citer |
 | Settled decisions without a wiki page, or documents nothing links to | \`query_graph(coverage)\`, \`query_graph(orphans)\` | triage the gaps |
-| Evidence that converges without a decision | \`query_graph(clusters, type=evidence, without_type=adr)\` | read the cluster |
+| Evidence that converges without a decision | \`query_graph(clusters, type=evidence, without_type=decision)\` | read the cluster |
 | Where governed documents conflict | \`query_graph(contradictions)\` | read **both** before concluding |
-| Work blocked on an unsettled decision | \`query_graph(blocked)\`, \`query_graph(gating)\` | settle the gating ADR first |
+| Work blocked on an unsettled decision | \`query_graph(blocked)\`, \`query_graph(gating)\` | settle the gating decision first |
 | Whether the graph is current | \`query_graph(status)\` | see Graph freshness |
 | A quick orientation on a topic | \`search\` for a \`wiki/\` page | confirm against its sources |
 
@@ -86,7 +86,7 @@ Four frontmatter fields link documents. Only \`succeeded_by\` changes what gover
 | --- | --- | --- |
 | \`links\` | A flat, untyped list of connected documents: no direction, no kind. | Optional context. A target is evidence only if its own \`doc_type\` says so. |
 | \`succeeded_by\` | Something replaced, absorbed, or partly overtook this document. | **Yes**, with the status, as follows. |
-| \`resolves\` | Written by an ADR: it settled the listed RFC. | Yes, for the question behind the decision. |
+| \`resolves\` | Written by a decision: it settled the listed open question. | Yes, for the question behind the decision. |
 | \`refined_by\` | Written by the older document: a newer one adds detail, and the older still holds. | Read both. |
 
 \`succeeded_by\` and the status together are the whole supersession rule:
@@ -103,9 +103,9 @@ almost everything. Narrow it with \`edgeType=succeeded_by\`, or use \`impact\` f
 dependents only.
 
 \`blocked\` and \`gating\` report derived \`blocked_by\` edges: a document in its initial
-status, such as an ADR in ${initialStatusOf(config, "adr")} or an RFC in
-${initialStatusOf(config, "rfc")}, linked to an ADR that is still in
-${initialStatusOf(config, "adr")}. A derived edge is a candidate, not a fact: read the pair.
+status, such as a decision in ${initialStatusOf(config, "decision")} or an open question in
+${initialStatusOf(config, "question")}, linked to a decision that is still in
+${initialStatusOf(config, "decision")}. A derived edge is a candidate, not a fact: read the pair.
 Every other command ignores derived edges unless you pass \`edgeType=blocked_by\`, so "no
 path between A and B" means no authored path.
 
@@ -113,8 +113,8 @@ path between A and B" means no authored path.
 
 When two documents seem to disagree, resolve in this order:
 
-1. **Status.** A settled ADR (${settledStatuses(config, "adr")}) outranks one in
-   ${initialStatusOf(config, "adr")} or one that isn't live.
+1. **Status.** A settled decision (${settledStatuses(config, "decision")}) outranks one in
+   ${initialStatusOf(config, "decision")} or one that isn't live.
 2. **Supersession.** A retired document loses to its successor. If it's still live, it's
    only partly superseded: the banner, not the date, says which document owns the disputed
    part.
@@ -128,7 +128,7 @@ one, not proven conflicts. Read both documents first.
 ## Currency: retired results
 
 \`search\` doesn't hide retired documents. A result that isn't live is annotated with its
-current successors, such as \`(adr, <status> → current: ADR-VT-0042, ADR-VT-0043)\`, and
+current successors, such as \`(decision, <status> → current: DEC-VT-0042, DEC-VT-0043)\`, and
 \`read_document\` shows them too. The set follows \`succeeded_by\` past successors that are
 themselves retired, so it's the live frontier. When a document was split across several
 successors, none carries all of it: read every ID listed.
@@ -136,8 +136,8 @@ successors, none carries all of it: read every ID listed.
 ## Graph freshness
 
 \`query_graph\` reads a built graph that can lag the files. Call \`query_graph(status)\`
-first. If the graph isn't fresh, the internal server's \`rebuild_graph\` rebuilds it. On the
-external server you can't rebuild it: confirm key IDs with \`search\` and \`read_document\`
+first. If the graph isn't fresh, the Keeper server's \`rebuild_graph\` rebuilds it. On the
+Reader server you can't rebuild it: confirm key IDs with \`search\` and \`read_document\`
 instead of trusting a traversal.
 
 ## When you consult the knowledge base from another project
@@ -162,7 +162,7 @@ These rules hold for an agent whose work the knowledge base governs:
 - **Name your source.** When a document governs what you produce, say in your answer which
   document you relied on.
 
-More skills: \`reporting-issues\` for filing a report, and on the internal server
+More skills: \`reporting-issues\` for filing a report, and on the Keeper server
 \`corpus-maintenance\` before you change the corpus.
 
 ${SOURCING_RULES}`,

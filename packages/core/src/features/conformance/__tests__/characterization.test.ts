@@ -1,7 +1,7 @@
 /**
  * Tests for the conformance feature's markdown readers, now over an mdast parse tree
  * (CommonMark + GFM) rather than the regex-and-one-bit-fence readers this module used to
- * hold. RFC-KI-0022 findings 1–17 are fixed by construction: a `~~~` line no longer closes
+ * hold. The defects of those readers are fixed by construction: a `~~~` line no longer closes
  * a ```` ``` ```` block, a 4-space indented example is code not content, a GFM table
  * without outer pipes is seen, an escaped pipe stays inside its cell, a loose list keeps
  * its item count, and setext / closing-hash headings are recognised.
@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { numericCell, plainInline, totalRowIndex, type NumericCell } from "../markdown.js";
 import { checkTableTotals, checkStatedCounts } from "../self-consistency.js";
 import { checkTemplateConformance, extractH2 } from "../template.js";
-import { TempWorkspace, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
 import { templateContracts } from "../../../kernel/config/types.js";
 
 const md = (...lines: string[]) => lines.join("\n");
@@ -263,7 +263,7 @@ describe("extractH2", () => {
     // Finding 15 downstream: Context and Decision are recognised, so only the two written
     // as neither ATX nor setext are reported missing.
     const body = md(
-      "# ADR-PROJ-0001: Title",
+      "# DEC-PROJ-0001: Title",
       "",
       "Context",
       "-------",
@@ -276,7 +276,7 @@ describe("extractH2", () => {
       "text",
     );
     expect(
-      checkTemplateConformance({ doc_type: "adr", id: "ADR-PROJ-0001", title: "Title" }, body, 50, CONTRACTS),
+      checkTemplateConformance({ doc_type: "decision", id: "DEC-PROJ-0001", title: "Title" }, body, 50, CONTRACTS),
     ).toEqual(['Template: missing required sections "## Consequences", "## Alternatives Considered"']);
   });
 });
@@ -310,7 +310,7 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
   // config-reading call in the file at this fixture.
   beforeAll(() => {
     ws = new TempWorkspace();
-    ws.writeRaw(join(ws.root, "docs-mcp.config.json"), JSON.stringify(memoOnlyConfig()));
+    ws.writeRaw(join(ws.root, "wikiphant.config.json"), JSON.stringify(memoOnlyConfig()));
     ws.reloadConfig();
   });
 
@@ -322,7 +322,7 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
       'Template: "## Aside" (body line 5) is not a memo section — ' +
         "fold it into the section it qualifies, or declare it in config types.memo.template.optional",
       "Template: 9 lines exceeds the 5-line ceiling for memo — " +
-        "split it, or move the argument to an RFC and the measurement to an EVID",
+        "split it, or move the argument to an open question and the measurement to an evidence document",
     ]);
   });
 
@@ -331,7 +331,7 @@ describe("checkTemplateConformance — contracts when the caller passes none", (
     // checked, whatever the preset ships for it.
     expect(
       checkTemplateConformance(
-        { doc_type: "adr" },
+        { doc_type: "decision" },
         "## Nothing Required Here",
         900,
         templateContracts(ws.engine.config),

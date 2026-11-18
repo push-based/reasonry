@@ -1,19 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { checkTemplateConformance, countSentences, extractH2 } from "../template.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 import { templateContracts } from "../../../kernel/config/types.js";
 
 const CONTRACTS = templateContracts(presetConfig());
 
-/** Build an ADR body carrying exactly the sections named. */
-function adrBody(sections: string[], filler = "Prose."): string {
-  return ["# ADR-PROJ-0001: Title", "", ...sections.flatMap(s => [`## ${s}`, "", filler, ""])].join("\n");
+/** Build a decision body carrying exactly the sections named. */
+function decisionBody(sections: string[], filler = "Prose."): string {
+  return ["# DEC-PROJ-0001: Title", "", ...sections.flatMap(s => [`## ${s}`, "", filler, ""])].join("\n");
 }
 
-const ADR_SECTIONS = ["Context", "Decision", "Consequences", "Alternatives Considered"];
-const adrFm = (extra: Record<string, unknown> = {}) => ({
-  doc_type: "adr",
-  id: "ADR-PROJ-0001",
+const DECISION_SECTIONS = ["Context", "Decision", "Consequences", "Alternatives Considered"];
+const decisionFm = (extra: Record<string, unknown> = {}) => ({
+  doc_type: "decision",
+  id: "DEC-PROJ-0001",
   title: "Title",
   ...extra,
 });
@@ -61,35 +61,40 @@ describe("countSentences", () => {
 
 describe("checkTemplateConformance — sections", () => {
   it("passes a document carrying exactly the required sections", () => {
-    expect(checkTemplateConformance(adrFm(), adrBody(ADR_SECTIONS), 50, CONTRACTS)).toEqual([]);
+    expect(checkTemplateConformance(decisionFm(), decisionBody(DECISION_SECTIONS), 50, CONTRACTS)).toEqual([]);
   });
 
   it("reports every missing required section in one warning", () => {
-    const w = checkTemplateConformance(adrFm(), adrBody(["Context", "Decision"]), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm(), decisionBody(["Context", "Decision"]), 50, CONTRACTS);
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("Consequences");
     expect(w[0]).toContain("Alternatives Considered");
   });
 
-  it("flags a top-level section outside the ADR vocabulary", () => {
-    const w = checkTemplateConformance(adrFm(), adrBody([...ADR_SECTIONS, "Applying this"]), 50, CONTRACTS);
+  it("flags a top-level section outside the decision vocabulary", () => {
+    const w = checkTemplateConformance(
+      decisionFm(),
+      decisionBody([...DECISION_SECTIONS, "Applying this"]),
+      50,
+      CONTRACTS,
+    );
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("Applying this");
-    expect(w[0]).toContain("not a adr section");
+    expect(w[0]).toContain("not a decision section");
   });
 
   it("accepts the declared optional sections", () => {
-    const body = adrBody([...ADR_SECTIONS, "Challenge", "Open Questions", "Links"]);
-    expect(checkTemplateConformance(adrFm(), body, 50, CONTRACTS)).toEqual([]);
+    const body = decisionBody([...DECISION_SECTIONS, "Challenge", "Open Questions", "Links"]);
+    expect(checkTemplateConformance(decisionFm(), body, 50, CONTRACTS)).toEqual([]);
   });
 
   it("matches section names case-insensitively", () => {
-    const body = adrBody(["Context", "DECISION", "consequences", "Alternatives Considered"]);
-    expect(checkTemplateConformance(adrFm(), body, 50, CONTRACTS)).toEqual([]);
+    const body = decisionBody(["Context", "DECISION", "consequences", "Alternatives Considered"]);
+    expect(checkTemplateConformance(decisionFm(), body, 50, CONTRACTS)).toEqual([]);
   });
 
   it("resolves an alias to its canonical section silently", () => {
-    const rfcBody = [
+    const questionBody = [
       "## Summary",
       "## Problem / Current State",
       "## Goals",
@@ -100,7 +105,7 @@ describe("checkTemplateConformance — sections", () => {
       "## Risks & Mitigations",
       "## Open Questions",
     ].join("\n\ntext\n\n");
-    const w = checkTemplateConformance({ doc_type: "rfc" }, rfcBody, 50, CONTRACTS);
+    const w = checkTemplateConformance({ doc_type: "question" }, questionBody, 50, CONTRACTS);
     expect(w).toEqual([]);
   });
 
@@ -125,9 +130,9 @@ describe("checkTemplateConformance — sections", () => {
 
 describe("checkTemplateConformance — size", () => {
   it("stays silent at the ceiling and warns above it", () => {
-    const body = adrBody(ADR_SECTIONS);
-    expect(checkTemplateConformance(adrFm(), body, 250, CONTRACTS)).toEqual([]);
-    const w = checkTemplateConformance(adrFm(), body, 251, CONTRACTS);
+    const body = decisionBody(DECISION_SECTIONS);
+    expect(checkTemplateConformance(decisionFm(), body, 250, CONTRACTS)).toEqual([]);
+    const w = checkTemplateConformance(decisionFm(), body, 251, CONTRACTS);
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("251 lines");
     expect(w[0]).toContain("250-line ceiling");
@@ -140,35 +145,37 @@ describe("checkTemplateConformance — size", () => {
     for (const docType of Object.keys(CONTRACTS)) {
       expect(CONTRACTS[docType].summaryMaxWords).toBeUndefined();
     }
-    const w = checkTemplateConformance(adrFm({ summary }), adrBody(ADR_SECTIONS), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({ summary }), decisionBody(DECISION_SECTIONS), 50, CONTRACTS);
     expect(w).toEqual([]);
   });
 
   it("honours a word cap when a deployment sets one", () => {
     const contracts = {
       ...CONTRACTS,
-      adr: { ...CONTRACTS.adr, summaryMaxWords: 60 },
+      decision: { ...CONTRACTS.decision, summaryMaxWords: 60 },
     };
     const summary = Array.from({ length: 61 }, (_, i) => `w${i}`).join(" ") + ".";
-    const w = checkTemplateConformance(adrFm({ summary }), adrBody(ADR_SECTIONS), 50, contracts);
+    const w = checkTemplateConformance(decisionFm({ summary }), decisionBody(DECISION_SECTIONS), 50, contracts);
     expect(w.some(x => x.includes("61 words"))).toBe(true);
   });
 
   it("warns on a summary over the sentence cap", () => {
     const summary = "One. Two. Three. Four. Five. Six. Seven.";
-    const w = checkTemplateConformance(adrFm({ summary }), adrBody(ADR_SECTIONS), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({ summary }), decisionBody(DECISION_SECTIONS), 50, CONTRACTS);
     expect(w.some(x => x.includes("7 sentences"))).toBe(true);
   });
 
   it("accepts a summary at exactly the sentence cap", () => {
     const summary = "One. Two. Three. Four. Five. Six.";
-    const w = checkTemplateConformance(adrFm({ summary }), adrBody(ADR_SECTIONS), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({ summary }), decisionBody(DECISION_SECTIONS), 50, CONTRACTS);
     expect(w.some(x => x.includes("sentences"))).toBe(false);
   });
 
   it("accepts a summary inside both caps", () => {
     const summary = "Links is a flat array of bare IDs. The typed map is a hard error.";
-    expect(checkTemplateConformance(adrFm({ summary }), adrBody(ADR_SECTIONS), 50, CONTRACTS)).toEqual([]);
+    expect(checkTemplateConformance(decisionFm({ summary }), decisionBody(DECISION_SECTIONS), 50, CONTRACTS)).toEqual(
+      [],
+    );
   });
 });
 
@@ -186,25 +193,25 @@ describe("checkTemplateConformance — questions in a stating section", () => {
     ].join("\n");
 
   it("flags a rhetorical question in the Decision section", () => {
-    const w = checkTemplateConformance(adrFm(), withDecision("Does restatement buy reliability?"), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm(), withDecision("Does restatement buy reliability?"), 50, CONTRACTS);
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("poses 1 question");
   });
 
   it("collapses several questions into one finding with a count", () => {
-    const w = checkTemplateConformance(adrFm(), withDecision("Why? How? When?"), 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm(), withDecision("Why? How? When?"), 50, CONTRACTS);
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("poses 3 questions");
   });
 
   it("permits questions in Open Questions", () => {
-    const body = adrBody(ADR_SECTIONS) + "\n## Open Questions\n\nDoes this hold at n=3?\n";
-    expect(checkTemplateConformance(adrFm(), body, 50, CONTRACTS)).toEqual([]);
+    const body = decisionBody(DECISION_SECTIONS) + "\n## Open Questions\n\nDoes this hold at n=3?\n";
+    expect(checkTemplateConformance(decisionFm(), body, 50, CONTRACTS)).toEqual([]);
   });
 
   it("ignores a question mark inside inline code or a link target", () => {
     const w = checkTemplateConformance(
-      adrFm(),
+      decisionFm(),
       withDecision("Use `GET /x?y=1` and see [the doc](https://e.com/a?b=c)."),
       50,
       CONTRACTS,
@@ -214,7 +221,7 @@ describe("checkTemplateConformance — questions in a stating section", () => {
 
   it("ignores a question inside a fenced code block", () => {
     const w = checkTemplateConformance(
-      adrFm(),
+      decisionFm(),
       withDecision(["```sh", "curl 'x?y'  # ok?", "```"].join("\n")),
       50,
       CONTRACTS,
@@ -225,49 +232,49 @@ describe("checkTemplateConformance — questions in a stating section", () => {
 
 describe("checkTemplateConformance — a named question is not an asked one", () => {
   it("does not count a question inside an emphasised span", () => {
-    const body = adrBody(ADR_SECTIONS).replace(
+    const body = decisionBody(DECISION_SECTIONS).replace(
       "## Decision\n",
       "## Decision\n\nEach fact passes one test: *can a coding agent enforce this when generating code?*\n",
     );
-    const w = checkTemplateConformance(adrFm({}), body, 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({}), body, 50, CONTRACTS);
     expect(w.some(x => x.includes("poses"))).toBe(false);
   });
 
   it("does not count a question inside a quoted span", () => {
-    const body = adrBody(ADR_SECTIONS).replace(
+    const body = decisionBody(DECISION_SECTIONS).replace(
       "## Decision\n",
       '## Decision\n\nA guide answers "how do I do this?" and a rule answers "what constrains this?".\n',
     );
-    const w = checkTemplateConformance(adrFm({}), body, 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({}), body, 50, CONTRACTS);
     expect(w.some(x => x.includes("poses"))).toBe(false);
   });
 
   it("still counts a bare unresolved question", () => {
-    const body = adrBody(ADR_SECTIONS).replace(
+    const body = decisionBody(DECISION_SECTIONS).replace(
       "## Decision\n",
       "## Decision\n\nShould the engine also validate the manifest? That is not settled here.\n",
     );
-    const w = checkTemplateConformance(adrFm({}), body, 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({}), body, 50, CONTRACTS);
     expect(w.some(x => x.includes("poses 1 question"))).toBe(true);
   });
 });
 
 describe("checkTemplateConformance — questions in a table cell", () => {
   it("does not count a question in a table cell", () => {
-    const body = adrBody(ADR_SECTIONS).replace(
+    const body = decisionBody(DECISION_SECTIONS).replace(
       "## Decision\n",
       "## Decision\n\n| # | Check | What it looks for |\n| - | ----- | ----------------- |\n| 1 | Reversals | Has this ground been decided differently before? |\n",
     );
-    const w = checkTemplateConformance(adrFm({}), body, 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({}), body, 50, CONTRACTS);
     expect(w.some(x => x.includes("poses"))).toBe(false);
   });
 
   it("still counts a bare question on a line beside a table", () => {
-    const body = adrBody(ADR_SECTIONS).replace(
+    const body = decisionBody(DECISION_SECTIONS).replace(
       "## Decision\n",
       "## Decision\n\n| a | b |\n| - | - |\n| Is this settled? | Yes |\n\nBut what about the manifest?\n",
     );
-    const w = checkTemplateConformance(adrFm({}), body, 50, CONTRACTS);
+    const w = checkTemplateConformance(decisionFm({}), body, 50, CONTRACTS);
     expect(w.some(x => x.includes("poses 1 question"))).toBe(true);
   });
 });

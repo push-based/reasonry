@@ -99,7 +99,7 @@ export function validateWikiFrontmatter(
   for (const srcId of ids) {
     if (!engine.idPatterns().wikiSource.some(p => p.test(srcId))) {
       errors.push(
-        `Invalid source ID format: "${srcId}" (expected a numbered ID such as ADR-{prefix}-NNNN, or {slug}/CHARTER, {slug}/CONTEXT-NAME, {slug}/PLAN-NAME)`,
+        `Invalid source ID format: "${srcId}" (expected a numbered ID such as DEC-{prefix}-NNNN, or {slug}/CHARTER, {slug}/CONTEXT-NAME, {slug}/PLAN-NAME)`,
       );
     }
   }

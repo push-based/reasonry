@@ -6,8 +6,8 @@
  * run when someone remembers are how a corpus accumulates 142 warnings without anyone
  * deciding to accept one.
  *
- *   docs-mcp check            errors fail the run; warnings are reported
- *   docs-mcp check --strict   warnings fail it too
+ *   wikiphant check            errors fail the run; warnings are reported
+ *   wikiphant check --strict   warnings fail it too
  *
  * The strict flag is the migration path. The standing policy is zero warnings; the
  * default is lenient only while the known backlog is worked down, and the moment that
@@ -16,15 +16,15 @@
 
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@docs-mcp/core/features/validate/source.js";
-import { validateXrefsCore } from "@docs-mcp/core/features/validate/xrefs.js";
-import { validateWikiCore } from "@docs-mcp/core/features/validate/wiki.js";
-import { validateInitiativeCore } from "@docs-mcp/core/features/validate/initiative.js";
-import { checkStatus, loadGraph } from "@docs-mcp/core/features/graph/store.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { loadWorkspaceHooks } from "@docs-mcp/host/hooks-loader.js";
-import { createEngineFromDir } from "@docs-mcp/host/engine.js";
-import { gitTracksFile } from "@docs-mcp/host/git.js";
+import { validateSourceCore } from "@push-based/wikiphant-core/features/validate/source.js";
+import { validateXrefsCore } from "@push-based/wikiphant-core/features/validate/xrefs.js";
+import { validateWikiCore } from "@push-based/wikiphant-core/features/validate/wiki.js";
+import { validateInitiativeCore } from "@push-based/wikiphant-core/features/validate/initiative.js";
+import { checkStatus, loadGraph } from "@push-based/wikiphant-core/features/graph/store.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { gitTracksFile } from "@push-based/wikiphant-host/git.js";
 import type { CliIo } from "../main.js";
 
 export interface Tally {
@@ -69,7 +69,7 @@ interface GraphGate {
 /**
  * The tracked-graph gate. A graph.json that git tracks is part of what a commit ships,
  * so it must match the corpus it was built from; a stale one hands every consumer
- * (the external server, the board, instance tooling) wrong answers with no error.
+ * (the Reader server, the board, instance tooling) wrong answers with no error.
  * Null when the file is absent or untracked: a workspace that ignores graph.json
  * rebuilds on demand, and its staleness is nobody else's concern.
  */
@@ -93,7 +93,7 @@ async function checkTrackedGraph(engine: Engine, root: string): Promise<GraphGat
     line: `  [FAIL] ${label} tracked, stale: ${changed.length} file(s) changed since it was built`,
     failed: true,
     detail: [
-      "graph.json is tracked by git but no longer matches the corpus — run `docs-mcp graph build` and commit the result",
+      "graph.json is tracked by git but no longer matches the corpus — run `wikiphant graph build` and commit the result",
       ...changed.map(c => `changed: ${c}`),
     ],
   };
@@ -110,7 +110,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   const ROOT = io.cwd;
 
   const engine = createEngineFromDir(ROOT, { configPath: values.config });
-  // Instance hooks (RFC-KI-0038): loaded once, passed to the cores that run them. A
+  // Instance hooks: loaded once, passed to the cores that run them. A
   // broken hook module fails this run through the initiative core, on its manifest.
   const { registry: hooks, committable, warnings: hostWarnings } = await loadWorkspaceHooks(engine);
 

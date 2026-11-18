@@ -1,19 +1,19 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { search } from "@docs-mcp/core/features/search/search.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { search } from "@push-based/wikiphant-core/features/search/search.js";
 
 export function searchTool(engine: Engine): ToolDef {
   const searchConfig = engine.config.search;
   return defineTool({
     name: "search",
     description:
-      "Full-text search across all documents. Supports fuzzy matching, context-aware scoring, and native tag filtering. Note: this is a full-text search tool, not an ID resolver. To fetch a document by its exact ID (e.g. ADR-PROJ-0043), use read_document instead.",
+      "Full-text search across all documents. Supports fuzzy matching, context-aware scoring, and native tag filtering. Note: this is a full-text search tool, not an ID resolver. To fetch a document by its exact ID (e.g. DEC-PROJ-0043), use read_document instead.",
     annotations: { readOnlyHint: true, idempotentHint: true },
     schema: {
       query: z.string().describe("Search query text"),
       initiative: z.string().optional().describe("Filter by initiative slug"),
-      doc_type: z.string().optional().describe("Filter by document type (adr, rfc, evidence, wiki, etc.)"),
+      doc_type: z.string().optional().describe("Filter by document type (decision, question, evidence, wiki, etc.)"),
       status: z
         .union([z.string(), z.array(z.string())])
         .optional()

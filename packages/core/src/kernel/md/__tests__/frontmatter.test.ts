@@ -18,10 +18,10 @@ describe("parseFrontmatter", () => {
     expect(parseFrontmatter("# Just a heading\nSome text.")).toBeNull();
   });
 
-  it("parses a full ADR frontmatter", () => {
+  it("parses a full decision frontmatter", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0001
+doc_type: decision
+id: DEC-PROJ-0001
 title: "Example Decision"
 status: accepted
 initiative: "my-initiative"
@@ -31,15 +31,15 @@ owners: ["Team Alpha"]
 reviewers: ["Team Beta", "Team Gamma"]
 date: 2026-02-04
 links:
-  ["ADR-PROJ-0002", "ADR-PROJ-0003", "ADR-PROJ-0005", "ADR-PROJ-0032", "ADR-PROJ-0034"]
+  ["DEC-PROJ-0002", "DEC-PROJ-0003", "DEC-PROJ-0005", "DEC-PROJ-0032", "DEC-PROJ-0034"]
 ---
 
 # Body content here`;
 
     const fm = parseFrontmatter(content);
     expect(fm).not.toBeNull();
-    expect(fm!.doc_type).toBe("adr");
-    expect(fm!.id).toBe("ADR-PROJ-0001");
+    expect(fm!.doc_type).toBe("decision");
+    expect(fm!.id).toBe("DEC-PROJ-0001");
     expect(fm!.title).toBe("Example Decision");
     expect(fm!.status).toBe("accepted");
     expect(fm!.initiative).toBe("my-initiative");
@@ -48,13 +48,13 @@ links:
     expect(fm!.reviewers).toEqual(["Team Beta", "Team Gamma"]);
     expect(fm!.date).toBe("2026-02-04");
     expect(fm!.links).toBeDefined();
-    expect(linkList(fm)).toEqual(["ADR-PROJ-0002", "ADR-PROJ-0003", "ADR-PROJ-0005", "ADR-PROJ-0032", "ADR-PROJ-0034"]);
+    expect(linkList(fm)).toEqual(["DEC-PROJ-0002", "DEC-PROJ-0003", "DEC-PROJ-0005", "DEC-PROJ-0032", "DEC-PROJ-0034"]);
   });
 
-  it("parses an RFC frontmatter", () => {
+  it("parses an open question frontmatter", () => {
     const content = `---
-doc_type: rfc
-id: RFC-PROJ-0001
+doc_type: question
+id: Q-PROJ-0001
 title: "Overview / Primary Approach"
 status: draft
 initiative: "other-initiative"
@@ -65,12 +65,12 @@ date: 2026-02-03
 links: []
 ---
 
-# RFC-PROJ-0001`;
+# Q-PROJ-0001`;
 
     const fm = parseFrontmatter(content);
     expect(fm).not.toBeNull();
-    expect(fm!.doc_type).toBe("rfc");
-    expect(fm!.id).toBe("RFC-PROJ-0001");
+    expect(fm!.doc_type).toBe("question");
+    expect(fm!.id).toBe("Q-PROJ-0001");
     expect(fm!.tags).toEqual(["topic/performance", "kind/decision"]);
     expect(linkList(fm)).toEqual([]);
   });
@@ -127,8 +127,8 @@ links: []
 
   it("preserves the body after frontmatter", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0001
+doc_type: decision
+id: DEC-PROJ-0001
 title: "Test"
 status: draft
 initiative: "my-initiative"
@@ -156,52 +156,52 @@ date: 2026-01-01
 links:
   - ../evidence/EVID-PROJ-0003.md
   - ../evidence/EVID-PROJ-0011.md
-  - ADR-PROJ-0001
+  - DEC-PROJ-0001
 ---`;
 
     const fm = parseFrontmatter(content);
     expect(fm).not.toBeNull();
-    expect(linkList(fm)).toEqual(["../evidence/EVID-PROJ-0003.md", "../evidence/EVID-PROJ-0011.md", "ADR-PROJ-0001"]);
+    expect(linkList(fm)).toEqual(["../evidence/EVID-PROJ-0003.md", "../evidence/EVID-PROJ-0011.md", "DEC-PROJ-0001"]);
   });
 
   // ── Flat links shape ──────────────────────────────────────────────────────
 
   it("parses a flat, untyped links list", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0010
+doc_type: decision
+id: DEC-PROJ-0010
 title: "Flat links"
 status: accepted
 initiative: "my-initiative"
 date: 2026-01-01
-links: ["ADR-PROJ-0002", "EVID-PROJ-0003"]
+links: ["DEC-PROJ-0002", "EVID-PROJ-0003"]
 ---`;
 
     const fm = parseFrontmatter(content);
-    expect(fm!.links).toEqual(["ADR-PROJ-0002", "EVID-PROJ-0003"]);
+    expect(fm!.links).toEqual(["DEC-PROJ-0002", "EVID-PROJ-0003"]);
   });
 
   it("parses a flat links list written as a YAML block sequence", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0011
+doc_type: decision
+id: DEC-PROJ-0011
 title: "Flat block links"
 status: accepted
 initiative: "my-initiative"
 date: 2026-01-01
 links:
-  - ADR-PROJ-0002
+  - DEC-PROJ-0002
   - EVID-PROJ-0003
 ---`;
 
     const fm = parseFrontmatter(content);
-    expect(fm!.links).toEqual(["ADR-PROJ-0002", "EVID-PROJ-0003"]);
+    expect(fm!.links).toEqual(["DEC-PROJ-0002", "EVID-PROJ-0003"]);
   });
 
   it("keeps an empty flat links list as an array, not an empty map", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0012
+doc_type: decision
+id: DEC-PROJ-0012
 title: "No links yet"
 status: draft
 initiative: "my-initiative"
@@ -215,22 +215,22 @@ links: []
 
   it("parses the new top-level succeeded_by / resolves / refined_by arrays", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0013
+doc_type: decision
+id: DEC-PROJ-0013
 title: "Retired"
 status: superseded
 initiative: "my-initiative"
 date: 2026-01-01
-succeeded_by: ["ADR-PROJ-0020", "ADR-PROJ-0021"]
-resolves: ["RFC-PROJ-0001"]
-refined_by: ["ADR-PROJ-0030"]
+succeeded_by: ["DEC-PROJ-0020", "DEC-PROJ-0021"]
+resolves: ["Q-PROJ-0001"]
+refined_by: ["DEC-PROJ-0030"]
 links: []
 ---`;
 
     const fm = parseFrontmatter(content);
-    expect(fm!.succeeded_by).toEqual(["ADR-PROJ-0020", "ADR-PROJ-0021"]);
-    expect(fm!.resolves).toEqual(["RFC-PROJ-0001"]);
-    expect(fm!.refined_by).toEqual(["ADR-PROJ-0030"]);
+    expect(fm!.succeeded_by).toEqual(["DEC-PROJ-0020", "DEC-PROJ-0021"]);
+    expect(fm!.resolves).toEqual(["Q-PROJ-0001"]);
+    expect(fm!.refined_by).toEqual(["DEC-PROJ-0030"]);
   });
 
   // ── Coercion hazard ───────────────────────────────────────────────────────
@@ -243,39 +243,39 @@ links: []
     // stringify the map — it stores it verbatim so LinksSchema can reject it
     // with a shape error (see lib/__tests__/schemas.test.ts).
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0014
+doc_type: decision
+id: DEC-PROJ-0014
 title: "Malformed"
 status: accepted
 initiative: "my-initiative"
 date: 2026-01-01
 links:
-  related: ["ADR-PROJ-0002"]
+  related: ["DEC-PROJ-0002"]
   evidence: []
 ---`;
 
     const fm = parseFrontmatter(content);
     expect(Array.isArray(fm!.links)).toBe(false);
-    expect(fm!.links).toEqual({ related: ["ADR-PROJ-0002"], evidence: [] });
+    expect(fm!.links).toEqual({ related: ["DEC-PROJ-0002"], evidence: [] });
     expect(JSON.stringify(fm!.links)).not.toContain("[object Object]");
   });
 
   it("does not stringify a non-scalar entry inside a flat links list", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0015
+doc_type: decision
+id: DEC-PROJ-0015
 title: "Malformed flat"
 status: accepted
 initiative: "my-initiative"
 date: 2026-01-01
 links:
-  - ADR-PROJ-0002
-  - id: ADR-PROJ-0003
+  - DEC-PROJ-0002
+  - id: DEC-PROJ-0003
 ---`;
 
     const fm = parseFrontmatter(content);
     const links = linkList(fm);
-    expect(links).toEqual(["ADR-PROJ-0002", { id: "ADR-PROJ-0003" }]);
+    expect(links).toEqual(["DEC-PROJ-0002", { id: "DEC-PROJ-0003" }]);
     expect(links).not.toContain("[object Object]");
   });
 
@@ -283,8 +283,8 @@ links:
     // Unquoted dates and numbers are real YAML hazards in hand-edited frontmatter;
     // they stay stringified so they read as (broken) IDs rather than crashing.
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0016
+doc_type: decision
+id: DEC-PROJ-0016
 title: "Scalars"
 status: accepted
 initiative: "my-initiative"
@@ -300,8 +300,8 @@ links:
 
   it("handles empty tags block", () => {
     const content = `---
-doc_type: adr
-id: ADR-PROJ-0099
+doc_type: decision
+id: DEC-PROJ-0099
 title: "Test"
 status: draft
 initiative: "my-initiative"

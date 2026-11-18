@@ -1,7 +1,7 @@
 {
-  "name": "@docs-mcp/mcp",
-  "version": "3.0.0",
-  "description": "The docs-mcp MCP servers: internal and external server factories, tools, resources, and prompts",
+  "name": "@push-based/wikiphant-mcp",
+  "version": "1.0.0",
+  "description": "The Wikiphant MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -9,7 +9,7 @@
     "directory": "packages/mcp"
   },
   "bin": {
-    "docs-mcp-external": "./bin/docs-mcp-external.js"
+    "wikiphant-reader": "./bin/wikiphant-reader.js"
   },
   "files": [
     "bin",
@@ -19,11 +19,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@docs-mcp/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@docs-mcp/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -35,10 +35,10 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@docs-mcp/core": "workspace:*",
-    "@docs-mcp/host": "workspace:*",
     "@modelcontextprotocol/server": "^2.4.0",
-    "zod": "^4.3.6"
+    "@push-based/wikiphant-core": "workspace:*",
+    "@push-based/wikiphant-host": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.4.0"

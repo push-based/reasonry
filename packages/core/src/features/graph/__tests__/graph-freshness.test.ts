@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { buildGraphCore } from "../build.js";
 import { graphCore } from "../query.js";
 
@@ -15,9 +15,9 @@ describe("graph freshness (status)", () => {
   beforeAll(() => {
     ws = new TempWorkspace();
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha",
       status: "accepted",
       initiative: "my-initiative",
@@ -32,5 +32,22 @@ describe("graph freshness (status)", () => {
     writeFileSync(graphPath, JSON.stringify(graph));
     const status = await graphCore(ws.engine, "status", { graphPath });
     expect(status).toMatchObject({ command: "status", fresh: true, changedFiles: [] });
+  });
+
+  it("reports a document in an initiative that was added after the build", async () => {
+    const graphPath = join(ws.root, "graph.json");
+    writeFileSync(graphPath, JSON.stringify(await buildGraphCore(ws.engine)));
+    ws.addInitiative("second", { prefix: "SEC" });
+    const path = ws.writeSource("second/decisions/DEC-SEC-0001.md", {
+      doc_type: "decision",
+      id: "DEC-SEC-0001",
+      title: "Beta",
+      status: "accepted",
+      initiative: "second",
+      date: "2026-01-02",
+    });
+    ws.reset();
+    const status = await graphCore(ws.engine, "status", { graphPath });
+    expect(status).toMatchObject({ fresh: false, changedFiles: [ws.engine.relativePath(path)] });
   });
 });

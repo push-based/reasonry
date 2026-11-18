@@ -4,7 +4,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { extractBody, parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { getSourceDirs } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -114,7 +114,7 @@ function docIsLive(engine: Engine, fm: Frontmatter): boolean {
 
 /**
  * Whether citing a document points a reader at content that no longer holds: its status
- * isn't live and isn't `resolved`. A resolved RFC or report finished its job and records
+ * isn't live and isn't `resolved`. A resolved question or report finished its job and records
  * how the question was settled, so a link to it is history; a superseded or rejected
  * document was replaced or refused.
  */
@@ -128,21 +128,32 @@ function xrefScanDirs(engine: Engine): string[] {
 
 export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): XrefValidationResult {
   let index: Map<string, DocRecord>;
+  // `dirs` narrows the documents that the run judges. The index always holds every document,
+  // so that a link from a judged document to a document in another folder resolves.
+  let judged = (_path: string) => true;
 
   if (opts?.graphPath) {
     const result = loadGraphIndex(opts.graphPath);
     index = result.index;
   } else {
-    const scanDirs = opts?.dirs?.length ? opts.dirs : xrefScanDirs(engine);
-    const activeDirs = scanDirs.filter(d => dirExistsSync(d));
-    if (!activeDirs.length) return { totalDocuments: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
+    const none = { totalDocuments: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
+    if (opts?.dirs?.length) {
+      const dirs = opts.dirs.filter(d => dirExistsSync(d)).map(d => resolve(d) + sep);
+      if (!dirs.length) return none;
+      judged = path => dirs.some(d => resolve(engine.resolvePath(path)).startsWith(d));
+    }
+    const activeDirs = [...new Set([...xrefScanDirs(engine), ...(opts?.dirs ?? [])])].filter(d => dirExistsSync(d));
+    if (!activeDirs.length) return none;
     const result = buildXrefIndex(engine, activeDirs);
     index = result.index;
   }
 
   const issues: XrefIssue[] = [];
+  let totalDocuments = 0;
 
   for (const [docId, doc] of index) {
+    if (!judged(doc.path)) continue;
+    totalDocuments++;
     const relPath = engine.relativePath(doc.path);
 
     for (const [linkType, refs] of Object.entries(doc.links)) {
@@ -234,11 +245,11 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
     }
   }
 
-  // Wiki-source-drift check (RFC-KI-0005): a wiki page whose `sources` cite a source
+  // Wiki-source-drift check: a wiki page whose `sources` cite a source
   // document that has since been superseded is stale — it was synthesized
   // from a decision that has since been replaced. Mirrors the source-side stale_ref
   // check above. Detection only: regeneration stays a human/skill concern, and this runs
-  // under the internal-only `validate` tool. Source existence is validated separately
+  // under the Keeper-only `validate` tool. Source existence is validated separately
   // (validateWikiFrontmatter checkSources), so this reports drift, not missing ids.
   const wikiRoot = engine.wikiRoot();
   if (wikiRoot && dirExistsSync(wikiRoot)) {
@@ -305,5 +316,5 @@ export function validateXrefsCore(engine: Engine, opts?: ValidateXrefsOptions): 
   const errorCount = issues.filter(i => i.severity === "error").length;
   const warnCount = issues.filter(i => i.severity === "warning").length;
 
-  return { totalDocuments: index.size, totalErrors: errorCount, totalWarnings: warnCount, issues };
+  return { totalDocuments, totalErrors: errorCount, totalWarnings: warnCount, issues };
 }

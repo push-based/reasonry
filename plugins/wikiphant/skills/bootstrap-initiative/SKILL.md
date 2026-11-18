@@ -1,7 +1,7 @@
 ---
 name: bootstrap-initiative
 description: >
-  Start a new initiative in a docs-mcp workspace: interview the person about its goal, scope, owning
+  Start a new initiative in a Wikiphant workspace: interview the person about its goal, scope, owning
   teams, tag vocabulary, the work it serves, existing material, and local rules, agree the result in
   one approval, then create it with scaffold_initiative and check it with validate. Use when someone
   wants to start, create, add, or set up an initiative, knowledge base, corpus, or workstream, needs a
@@ -46,7 +46,7 @@ person correct it. Confirm what the material already answers rather than asking 
 | --- | --- | --- |
 | **Name** | The initiative's name | Used in the manifest and the charter title |
 | **Slug** | The folder name | Lowercase kebab-case, from the name, not taken |
-| **Prefix** | The initiative's part of every numbered ID, such as `PAY` for `ADR-PAY-0001` | Uppercase letters and digits, starting with a letter, and not equal to another initiative's prefix. Prefer 2 to 4 letters, to keep IDs short. Permanent after the first document |
+| **Prefix** | The initiative's part of every numbered ID, such as `PAY` for `DEC-PAY-0001` | Uppercase letters and digits, starting with a letter, and not equal to another initiative's prefix. Prefer 2 to 4 letters, to keep IDs short. Permanent after the first document |
 | **Domain** | One phrase on which work needs this knowledge base, such as "planning the tram network" | Consumers' agents read it to decide when to consult the base |
 | **Goal** | Why the initiative exists, and what goes wrong without it | Two short paragraphs at most |
 | **Scope** | In scope and out of scope | Out of scope names the neighboring initiatives it doesn't own |
@@ -54,8 +54,8 @@ person correct it. Confirm what the material already answers rather than asking 
 | **Tag vocabulary** | The manifest's `tags` | See the following list |
 | **Local rules** | Rules for this initiative alone, for its `AGENTS.md` | Optional. An initiative's rule overrides the workspace's for this initiative |
 
-Build the tag vocabulary with the person. Every ADR, RFC, and EVID carries tags from this list only,
-so it shapes retrieval for the initiative's life:
+Build the tag vocabulary with the person. Every decision, open question, and evidence document
+carries tags from this list only, so it shapes retrieval for the initiative's life:
 
 - `topic/*`: the 4–8 subject areas the documents are about. Derive candidates from the scope, goals,
   and material, and let the person cut, merge, or rename them.
@@ -77,7 +77,7 @@ Don't ask about what the engine decides: folders, frontmatter fields, statuses, 
 Show one batch ([conversation.md](../maintain-source/references/conversation.md)):
 
 1. The `scaffold_initiative` call with every value: `slug`, `name`, `prefix`, `domain`, `tags`.
-2. The ID shapes the prefix produces, such as `ADR-PAY-0001`, and a reminder that the prefix is
+2. The ID shapes the prefix produces, such as `DEC-PAY-0001`, and a reminder that the prefix is
    permanent after the first document.
 3. The charter text: goal, scope, out of scope, and the owner and reviewer teams.
 4. The initiative's local rules, if any.

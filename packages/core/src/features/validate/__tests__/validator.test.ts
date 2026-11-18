@@ -6,7 +6,7 @@ import { validateXrefsCore, extractBodyLinks } from "../xrefs.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 
 describe("extractBodyLinks", () => {
   it("extracts inline links, including titled ones", () => {
@@ -38,20 +38,20 @@ describe("validateXrefsCore body links and stale refs", () => {
     dir = mkdtempSync(join(tmpdir(), "validator-test-"));
 
     // Accepted doc: links a doc it itself supersedes (self_superseded_ref, read
-    // off ADR-T-0002's own succeeded_by), links an archived doc (stale_ref),
+    // off DEC-T-0002's own succeeded_by), links an archived doc (stale_ref),
     // and has broken body links.
     writeFileSync(
-      join(dir, "ADR-T-0001.md"),
+      join(dir, "DEC-T-0001.md"),
       [
         "---",
-        "id: ADR-T-0001",
-        "doc_type: adr",
+        "id: DEC-T-0001",
+        "doc_type: decision",
         "title: Test doc one",
         "status: accepted",
-        'links: ["ADR-T-0002", "ADR-T-0003"]',
+        'links: ["DEC-T-0002", "DEC-T-0003"]',
         "---",
         "",
-        "Valid link: [three](./ADR-T-0003.md) and with fragment [sec](./ADR-T-0003.md#decision).",
+        "Valid link: [three](./DEC-T-0003.md) and with fragment [sec](./DEC-T-0003.md#decision).",
         "Broken: [gone](./missing-doc.md) and again [gone2](./missing-doc.md).",
         "External: [ext](https://example.com/doc.md) and [mail](mailto:a@b.c).",
         "Non-md: [img](./diagram.png). Anchor only: [top](#top).",
@@ -68,14 +68,14 @@ describe("validateXrefsCore body links and stale refs", () => {
 
     // Superseded by 0001 — reverse link satisfied via 0001's supersedes.
     writeFileSync(
-      join(dir, "ADR-T-0002.md"),
+      join(dir, "DEC-T-0002.md"),
       [
         "---",
-        "id: ADR-T-0002",
-        "doc_type: adr",
+        "id: DEC-T-0002",
+        "doc_type: decision",
         "title: Test doc two",
         "status: superseded",
-        'succeeded_by: ["ADR-T-0001"]',
+        'succeeded_by: ["DEC-T-0001"]',
         "---",
         "",
         "History.",
@@ -84,11 +84,11 @@ describe("validateXrefsCore body links and stale refs", () => {
 
     // Archived target for the stale_ref check.
     writeFileSync(
-      join(dir, "ADR-T-0003.md"),
+      join(dir, "DEC-T-0003.md"),
       [
         "---",
-        "id: ADR-T-0003",
-        "doc_type: adr",
+        "id: DEC-T-0003",
+        "doc_type: decision",
         "title: Test doc three",
         "status: superseded",
         "---",
@@ -116,7 +116,7 @@ describe("validateXrefsCore body links and stale refs", () => {
   it("does not flag valid, external, non-md, anchor, or code-fenced links", () => {
     const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const messages = result.issues.map(i => i.message).join("\n");
-    expect(messages).not.toContain("ADR-T-0003.md");
+    expect(messages).not.toContain("DEC-T-0003.md");
     expect(messages).not.toContain("fenced-missing");
     expect(messages).not.toContain("inline-missing");
     expect(messages).not.toContain("example.com");
@@ -127,15 +127,15 @@ describe("validateXrefsCore body links and stale refs", () => {
     const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const self = result.issues.filter(i => i.type === "self_superseded_ref");
     expect(self).toHaveLength(1);
-    expect(self[0].id).toBe("ADR-T-0001");
-    expect(self[0].message).toContain("ADR-T-0002");
+    expect(self[0].id).toBe("DEC-T-0001");
+    expect(self[0].message).toContain("DEC-T-0002");
   });
 
   it("flags a related link to a doc superseded with no successor as stale_ref", () => {
     const result = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] });
     const stale = result.issues.filter(i => i.type === "stale_ref");
     expect(stale).toHaveLength(1);
-    expect(stale[0].message).toContain("superseded ADR-T-0003 (superseded by unknown)");
+    expect(stale[0].message).toContain("superseded DEC-T-0003 (superseded by unknown)");
   });
 
   it("counts all issues as warnings, not errors", () => {
@@ -179,25 +179,25 @@ describe("validateXrefsCore flat links and promoted top-level fields", () => {
 
     // Flat links: one resolvable target, one dangling.
     writeFileSync(
-      join(dir, "ADR-X-0001.md"),
+      join(dir, "DEC-X-0001.md"),
       [
         "---",
-        "id: ADR-X-0001",
-        "doc_type: adr",
+        "id: DEC-X-0001",
+        "doc_type: decision",
         "title: Flat",
         "status: accepted",
         "initiative: ini-1",
-        'links: ["ADR-X-0002", "ADR-X-9999"]',
+        'links: ["DEC-X-0002", "DEC-X-9999"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(dir, "ADR-X-0002.md"),
+      join(dir, "DEC-X-0002.md"),
       [
         "---",
-        "id: ADR-X-0002",
-        "doc_type: adr",
+        "id: DEC-X-0002",
+        "doc_type: decision",
         "title: Target",
         "status: accepted",
         "initiative: ini-1",
@@ -210,33 +210,33 @@ describe("validateXrefsCore flat links and promoted top-level fields", () => {
     // Its rejection is the schema layer's job (lib/__tests__/schemas.test.ts) —
     // what matters here is that nothing is reported under a `links.<type>` label.
     writeFileSync(
-      join(dir, "ADR-X-0004.md"),
+      join(dir, "DEC-X-0004.md"),
       [
         "---",
-        "id: ADR-X-0004",
-        "doc_type: adr",
+        "id: DEC-X-0004",
+        "doc_type: decision",
         "title: Map",
         "status: accepted",
         "initiative: ini-1",
         "links:",
-        '  related: ["ADR-X-9995"]',
+        '  related: ["DEC-X-9995"]',
         "---",
         "Body",
       ].join("\n"),
     );
     // Promoted top-level fields, each with a dangling target.
     writeFileSync(
-      join(dir, "ADR-X-0003.md"),
+      join(dir, "DEC-X-0003.md"),
       [
         "---",
-        "id: ADR-X-0003",
-        "doc_type: adr",
+        "id: DEC-X-0003",
+        "doc_type: decision",
         "title: Top-level",
         "status: accepted",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-X-0002", "ADR-X-9998"]',
-        'resolves: ["ADR-X-9997"]',
-        'refined_by: ["ADR-X-9996"]',
+        'succeeded_by: ["DEC-X-0002", "DEC-X-9998"]',
+        'resolves: ["DEC-X-9997"]',
+        'refined_by: ["DEC-X-9996"]',
         "---",
         "Body",
       ].join("\n"),
@@ -256,24 +256,24 @@ describe("validateXrefsCore flat links and promoted top-level fields", () => {
   }
 
   it("reports a dangling ID inside a flat links array, and only that one", () => {
-    expect(messagesFor("ADR-X-0001")).toEqual(["links references unknown ID: ADR-X-9999"]);
+    expect(messagesFor("DEC-X-0001")).toEqual(["links references unknown ID: DEC-X-9999"]);
   });
 
   it("reports dangling succeeded_by / resolves / refined_by targets under their own field names", () => {
-    expect(messagesFor("ADR-X-0003")).toEqual([
-      "refined_by references unknown ID: ADR-X-9996",
-      "resolves references unknown ID: ADR-X-9997",
-      "succeeded_by references unknown ID: ADR-X-9998",
+    expect(messagesFor("DEC-X-0003")).toEqual([
+      "refined_by references unknown ID: DEC-X-9996",
+      "resolves references unknown ID: DEC-X-9997",
+      "succeeded_by references unknown ID: DEC-X-9998",
     ]);
   });
 
   it("never emits a links.<type> label — the map shape is not indexed", () => {
-    expect(messagesFor("ADR-X-0004")).toEqual([]);
+    expect(messagesFor("DEC-X-0004")).toEqual([]);
     const all = validateXrefsCore(createEngine({ root: dir, config: presetConfig() }), { dirs: [dir] })
       .issues.map(i => i.message)
       .join("\n");
     expect(all).not.toContain("links.");
-    expect(all).not.toContain("ADR-X-9995");
+    expect(all).not.toContain("DEC-X-9995");
   });
 });
 
@@ -286,39 +286,39 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
     // Retired targets: two superseded (each naming its successor in `succeeded_by`),
     // one archived.
     writeFileSync(
-      join(dir, "ADR-S-0001.md"),
+      join(dir, "DEC-S-0001.md"),
       [
         "---",
-        "id: ADR-S-0001",
-        "doc_type: adr",
+        "id: DEC-S-0001",
+        "doc_type: decision",
         "title: Old one",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-S-0100"]',
+        'succeeded_by: ["DEC-S-0100"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(dir, "ADR-S-0002.md"),
+      join(dir, "DEC-S-0002.md"),
       [
         "---",
-        "id: ADR-S-0002",
-        "doc_type: adr",
+        "id: DEC-S-0002",
+        "doc_type: decision",
         "title: Old two",
         "status: superseded",
         "initiative: ini-1",
-        'succeeded_by: ["ADR-S-0200"]',
+        'succeeded_by: ["DEC-S-0200"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(dir, "ADR-S-0003.md"),
+      join(dir, "DEC-S-0003.md"),
       [
         "---",
-        "id: ADR-S-0003",
-        "doc_type: adr",
+        "id: DEC-S-0003",
+        "doc_type: decision",
         "title: Archived",
         "status: superseded",
         "initiative: ini-1",
@@ -329,15 +329,15 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
 
     // Referrer pointing at both a superseded and an archived doc.
     writeFileSync(
-      join(dir, "ADR-S-0010.md"),
+      join(dir, "DEC-S-0010.md"),
       [
         "---",
-        "id: ADR-S-0010",
-        "doc_type: adr",
+        "id: DEC-S-0010",
+        "doc_type: decision",
         "title: Flat referrer",
         "status: accepted",
         "initiative: ini-1",
-        'links: ["ADR-S-0001", "ADR-S-0003"]',
+        'links: ["DEC-S-0001", "DEC-S-0003"]',
         "---",
         "Body",
       ].join("\n"),
@@ -345,16 +345,16 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
     // A referrer whose ONLY pointer is a retired map-shaped block: it contributes
     // no links at all now, so no stale_ref can be raised from it.
     writeFileSync(
-      join(dir, "ADR-S-0011.md"),
+      join(dir, "DEC-S-0011.md"),
       [
         "---",
-        "id: ADR-S-0011",
-        "doc_type: adr",
+        "id: DEC-S-0011",
+        "doc_type: decision",
         "title: Map referrer",
         "status: accepted",
         "initiative: ini-1",
         "links:",
-        '  related: ["ADR-S-0001"]',
+        '  related: ["DEC-S-0001"]',
         "---",
         "Body",
       ].join("\n"),
@@ -362,25 +362,25 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
 
     // Successor that still links back at the doc it replaced, via the flat list.
     writeFileSync(
-      join(dir, "ADR-S-0200.md"),
+      join(dir, "DEC-S-0200.md"),
       [
         "---",
-        "id: ADR-S-0200",
-        "doc_type: adr",
+        "id: DEC-S-0200",
+        "doc_type: decision",
         "title: Successor",
         "status: accepted",
         "initiative: ini-1",
-        'links: ["ADR-S-0002"]',
+        'links: ["DEC-S-0002"]',
         "---",
         "Body",
       ].join("\n"),
     );
     writeFileSync(
-      join(dir, "ADR-S-0100.md"),
+      join(dir, "DEC-S-0100.md"),
       [
         "---",
-        "id: ADR-S-0100",
-        "doc_type: adr",
+        "id: DEC-S-0100",
+        "doc_type: decision",
         "title: Other successor",
         "status: accepted",
         "initiative: ini-1",
@@ -403,22 +403,22 @@ describe("validateXrefsCore stale refs through the flat links list", () => {
   }
 
   it("flags a superseded target reached through a flat links array", () => {
-    expect(issuesFor("ADR-S-0010", "stale_ref")).toEqual([
-      "links references superseded ADR-S-0001 (superseded by ADR-S-0100)",
-      "links references superseded ADR-S-0003 (superseded by unknown)",
+    expect(issuesFor("DEC-S-0010", "stale_ref")).toEqual([
+      "links references superseded DEC-S-0001 (superseded by DEC-S-0100)",
+      "links references superseded DEC-S-0003 (superseded by unknown)",
     ]);
   });
 
   it("raises nothing from a retired map-shaped links block", () => {
-    expect(issuesFor("ADR-S-0011", "stale_ref")).toEqual([]);
-    expect(issuesFor("ADR-S-0011", "self_superseded_ref")).toEqual([]);
+    expect(issuesFor("DEC-S-0011", "stale_ref")).toEqual([]);
+    expect(issuesFor("DEC-S-0011", "self_superseded_ref")).toEqual([]);
   });
 
   it("names the successor when supersession is recorded as succeeded_by, not 'unknown'", () => {
-    expect(issuesFor("ADR-S-0200", "self_superseded_ref")).toEqual([
-      "links references ADR-S-0002, which ADR-S-0200 itself supersedes — drop it (the supersession record already captures the relationship)",
+    expect(issuesFor("DEC-S-0200", "self_superseded_ref")).toEqual([
+      "links references DEC-S-0002, which DEC-S-0200 itself supersedes — drop it (the supersession record already captures the relationship)",
     ]);
-    expect(issuesFor("ADR-S-0200", "stale_ref")).toEqual([]);
+    expect(issuesFor("DEC-S-0200", "stale_ref")).toEqual([]);
   });
 });
 
@@ -440,15 +440,15 @@ describe("loadGraphIndex stale-graph version guard", () => {
     const p = join(dir, name);
     const graph: Record<string, unknown> = {
       nodes: {
-        "ADR-G-0001": {
-          id: "ADR-G-0001",
-          doc_type: "adr",
+        "DEC-G-0001": {
+          id: "DEC-G-0001",
+          doc_type: "decision",
           title: "One",
           status: "accepted",
           initiative: "ini-1",
           tags: [],
           date: "2026-01-01",
-          path: join(dir, "ADR-G-0001.md"),
+          path: join(dir, "DEC-G-0001.md"),
         },
       },
       edges: [],
@@ -525,14 +525,14 @@ describe("validateXrefsCore stale refs to any status that isn't live", () => {
       `status: ${status}`,
       "initiative: ini-1",
     ];
-    write("ADR-N-0001", base("ADR-N-0001", "adr", "rejected"));
-    write("RFC-N-0001", base("RFC-N-0001", "rfc", "resolved"));
-    write("ADR-N-0002", base("ADR-N-0002", "adr", "accepted"));
-    write("ADR-N-0010", [
-      ...base("ADR-N-0010", "adr", "accepted"),
-      'links: ["ADR-N-0001", "RFC-N-0001", "ADR-N-0002"]',
+    write("DEC-N-0001", base("DEC-N-0001", "decision", "rejected"));
+    write("Q-N-0001", base("Q-N-0001", "question", "resolved"));
+    write("DEC-N-0002", base("DEC-N-0002", "decision", "accepted"));
+    write("DEC-N-0010", [
+      ...base("DEC-N-0010", "decision", "accepted"),
+      'links: ["DEC-N-0001", "Q-N-0001", "DEC-N-0002"]',
     ]);
-    write("ADR-N-0011", [...base("ADR-N-0011", "adr", "rejected"), 'links: ["ADR-N-0001"]']);
+    write("DEC-N-0011", [...base("DEC-N-0011", "decision", "rejected"), 'links: ["DEC-N-0001"]']);
   });
 
   function staleFor(id: string): string[] {
@@ -543,11 +543,11 @@ describe("validateXrefsCore stale refs to any status that isn't live", () => {
       .sort();
   }
 
-  it("flags a rejected ADR in a live document's links, and not a resolved RFC or a live ADR", () => {
-    expect(staleFor("ADR-N-0010")).toEqual(["links references rejected ADR-N-0001"]);
+  it("flags a rejected decision in a live document's links, and not a resolved question or a live decision", () => {
+    expect(staleFor("DEC-N-0010")).toEqual(["links references rejected DEC-N-0001"]);
   });
 
   it("leaves a referrer that isn't live itself alone", () => {
-    expect(staleFor("ADR-N-0011")).toEqual([]);
+    expect(staleFor("DEC-N-0011")).toEqual([]);
   });
 });

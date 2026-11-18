@@ -1,9 +1,9 @@
 {
-  "name": "@docs-mcp/cli",
-  "version": "3.0.0",
-  "description": "The docs-mcp command: serve, check, validate, graph, upsert, viz",
+  "name": "@push-based/wikiphant",
+  "version": "1.0.0",
+  "description": "The Wikiphant command: serve, check, validate, graph, upsert, viz",
   "keywords": [
-    "adr",
+    "decision",
     "knowledge-base",
     "markdown",
     "mcp"
@@ -15,7 +15,7 @@
     "directory": "packages/cli"
   },
   "bin": {
-    "docs-mcp": "./bin/docs-mcp.js"
+    "wikiphant": "./bin/wikiphant.js"
   },
   "files": [
     "bin",
@@ -26,11 +26,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@docs-mcp/source": "./src/index.ts",
+      "@push-based/wikiphant-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@docs-mcp/source": "./src/*.ts",
+      "@push-based/wikiphant-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -42,9 +42,9 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@docs-mcp/core": "workspace:*",
-    "@docs-mcp/host": "workspace:*",
-    "@docs-mcp/mcp": "workspace:*"
+    "@push-based/wikiphant-core": "workspace:*",
+    "@push-based/wikiphant-host": "workspace:*",
+    "@push-based/wikiphant-mcp": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

@@ -1,10 +1,10 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { getConfigTool } from "../get-config.js";
 import { getActivationTool } from "../get-activation.js";
-import { createTools, createExternalTools } from "../index.js";
+import { createTools, createReaderTools } from "../index.js";
 
 let ws: TempWorkspace;
 afterEach(() => ws.cleanup());
@@ -15,7 +15,7 @@ describe("get_config tool", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const res = await getConfigTool(ws.engine).handler({});
     const answer = JSON.parse(res.content[0].text);
-    expect(answer.config).toEqual(JSON.parse(readFileSync(join(ws.root, "docs-mcp.config.json"), "utf-8")));
+    expect(answer.config).toEqual(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")));
     expect(answer.initiatives).toEqual(["my-initiative"]);
     expect(answer.manifest).toBeUndefined();
   });
@@ -33,7 +33,7 @@ describe("get_config tool", () => {
   it("is on both servers", () => {
     ws = new TempWorkspace();
     expect(createTools(ws.engine).map(t => t.name)).toContain("get_config");
-    expect(createExternalTools(ws.engine).map(t => t.name)).toContain("get_config");
+    expect(createReaderTools(ws.engine).map(t => t.name)).toContain("get_config");
   });
 });
 
@@ -52,9 +52,9 @@ describe("get_activation tool", () => {
     expect(bad.isError).toBe(true);
   });
 
-  it("is on the external server only", () => {
+  it("is on the Reader server only", () => {
     ws = new TempWorkspace();
-    expect(createExternalTools(ws.engine).map(t => t.name)).toContain("get_activation");
+    expect(createReaderTools(ws.engine).map(t => t.name)).toContain("get_activation");
     expect(createTools(ws.engine).map(t => t.name)).not.toContain("get_activation");
   });
 });

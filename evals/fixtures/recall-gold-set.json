@@ -1,11 +1,11 @@
 [
-  { "query": "how much does a tram ticket cost", "expected": ["ADR-VT-0002"] },
-  { "query": "which line extends first", "expected": ["RFC-VT-0001", "ADR-VT-0003"] },
-  { "query": "who staffs the night trams", "expected": ["RFC-VT-0002"] },
+  { "query": "how much does a tram ticket cost", "expected": ["DEC-VT-0002"] },
+  { "query": "which line extends first", "expected": ["Q-VT-0001", "DEC-VT-0003"] },
+  { "query": "who staffs the night trams", "expected": ["Q-VT-0002"] },
   { "query": "how many trams are in the fleet", "expected": ["EVID-VT-0001"] },
-  { "query": "Series C tram purchase", "expected": ["ADR-VT-0005"] },
+  { "query": "Series C tram purchase", "expected": ["DEC-VT-0005"] },
   { "query": "depot bays", "expected": ["EVID-VT-0003"] },
-  { "query": "step-free access at stops", "expected": ["EVID-VT-0006", "ADR-VT-0006"] },
-  { "query": "second depot", "expected": ["ADR-VT-0008"], "initiative": "test-initiative" },
-  { "query": "ticket validators on board", "expected": ["RFC-VT-0003"] }
+  { "query": "step-free access at stops", "expected": ["EVID-VT-0006", "DEC-VT-0006"] },
+  { "query": "second depot", "expected": ["DEC-VT-0008"], "initiative": "test-initiative" },
+  { "query": "ticket validators on board", "expected": ["Q-VT-0003"] }
 ]

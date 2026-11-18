@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository holds the docs-mcp engine, the Wikiphant plugin, and the knowledge-base workspace
+This repository holds the Wikiphant engine, the Wikiphant plugin, and the knowledge-base workspace
 their evals run in. These rules cover development of the engine and the plugin. The rules for
 working inside a knowledge base live in that workspace's own `AGENTS.md`.
 
@@ -8,10 +8,10 @@ working inside a knowledge base live in that workspace's own `AGENTS.md`.
 
 The repository has three parts:
 
-- `packages/`: the docs-mcp engine. Five packages (`core`, `host`, `mcp`, `cli`, and
+- `packages/`: the Wikiphant engine. Five packages (`core`, `host`, `mcp`, `cli`, and
   `test-utils`) built with Nx. The root `scripts/` folder belongs to the engine too.
 - `plugins/wikiphant/`: the Wikiphant plugin. Skills with their briefs, the `.mcp.json` that starts the
-  engine, and the `wikiphant` installer.
+  engine, and the `wikiphant-skills` installer.
 - `evals/workspace/`: a knowledge-base workspace with the fictional `test-initiative` corpus. The
   answer key for its planted defects is `evals/fixtures/test-initiative-answer-key.md`, outside the
   workspace, so that no agent reads it during a run.
@@ -22,9 +22,9 @@ The engine and the plugin are separated by these principles:
 
 1. The engine doesn't know about the skills: it holds no skill names, agent names, or plugin
    paths.
-2. The skills use only the engine's public contract: the MCP tools, the `docs-mcp` command, the
+2. The skills use only the engine's public contract: the MCP tools, the `wikiphant` command, the
    configuration and manifest schema, and the workspace layout.
-3. Each fact has one owner. The engine owns the machine contract, Wikiphant owns procedures and
+3. Each fact has one owner. The engine owns the machine contract, the plugin owns procedures and
    editorial policy, and a workspace owns its own values.
 4. Keep moving parts and duplicates to a minimum. A file that derives entirely from other sources
    doesn't exist.
@@ -38,24 +38,24 @@ the violation.
 
 ## Contract changes
 
-If you change the contract of an MCP tool, the `docs-mcp` command, or the workspace
+If you change the contract of an MCP tool, the `wikiphant` command, or the workspace
 configuration, mark the commit as a breaking change: `feat(mcp)!: ...`, or a `BREAKING CHANGE:`
 footer. The release raises the engine's major version from that commit, once per release however
 many breaking commits the release holds. Don't edit a `version` field by hand. The engine packages
-share one version. A change to the workspace configuration also needs a `docs-mcp migrate` step
+share one version. A change to the workspace configuration also needs a `wikiphant migrate` step
 that brings an older workspace up to date.
 
-Wikiphant starts the engine by major version. When the engine's major version changes, update
-`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant.mjs`, the command in `plugins/wikiphant/.mcp.json`, and
-every `@docs-mcp/cli@N` in the skills, in `README.md`, and in `docs/`; the plugin's self-test fails
-while the skills or `.mcp.json` disagree.
+The plugin starts the engine by major version. When the engine's major version changes, update
+`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant-skills.mjs`, the command in
+`plugins/wikiphant/.mcp.json`, and every `@push-based/wikiphant@N` in the skills, in `README.md`,
+and in `docs/`; the plugin's self-test fails while the skills or `.mcp.json` disagree.
 
 ## Before you commit
 
 Run the full check suite from the repository root:
 
 ```bash
-pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/wikiphant/bin/wikiphant.mjs --self-test
+pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/wikiphant/bin/wikiphant-skills.mjs --self-test
 ```
 
 The CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and on

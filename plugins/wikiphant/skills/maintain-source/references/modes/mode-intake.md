@@ -20,10 +20,10 @@ This skill enforces the boundary; no tool does. When in doubt, show the content 
 Run [brief-raw-intake-triager.md](../brief-raw-intake-triager.md) with `raw_file` set to the
 material's path, `initiative_hint` set to the initiative when you know it, and `writing_rules` set
 to the rules you read in step 3 of [SKILL.md](../../SKILL.md): the workspace's "When you write"
-section and the initiative's own rules. It returns candidates typed ADR, RFC, EVID, or supporting-doc change, each with
-the documents it affects, a duplicate verdict, a locator, and a confidence. It also returns a skip
-list, alerts for anything that conflicts with a `live` ADR, and for a transcript, a drafted
-analysis.
+section and the initiative's own rules. It returns candidates typed decision, open question,
+evidence document, or supporting-doc change, each with the documents it affects, a duplicate
+verdict, a locator, and a confidence. It also returns a skip list, alerts for anything that
+conflicts with a `live` decision, and for a transcript, a drafted analysis.
 
 The triager detects only. Check what comes back, because you can see what it can't:
 
@@ -52,15 +52,15 @@ doesn't repeat the check.
 
 ## 3. Look for evidence without a decision
 
-Call `query_graph` with `command: clusters`, `type: evidence`, `without_type: adr`, and the
-initiative. Each cluster it returns holds two or more `live` EVIDs and no `live` ADR. Keep the
-clusters that touch the topics of this material, and add the EVID candidates this intake is about
-to create.
+Call `query_graph` with `command: clusters`, `type: evidence`, `without_type: decision`, and the
+initiative. Each cluster it returns holds two or more `live` evidence documents and no `live`
+decision. Keep the clusters that touch the topics of this material, and add the evidence document
+candidates this intake is about to create.
 
-For each kept cluster, read the EVIDs and ask: do they assert the same approach, technique, or
-constraint? Evidence that measures different things isn't a cluster, however close the graph puts
-it. Where they agree, the plan gets a **draft ADR from evidence** (create mode § An ADR written from
-evidence). Each draft is its own question to the person, after the batch, as
+For each kept cluster, read the evidence documents and ask: do they assert the same approach,
+technique, or constraint? Evidence that measures different things isn't a cluster, however close the
+graph puts it. Where they agree, the plan gets a **draft decision from evidence** (create mode § A
+decision written from evidence). Each draft is its own question to the person, after the batch, as
 [conversation.md](../conversation.md) allows for a question that rests on the batch.
 
 ## 4. Agree the plan
@@ -77,9 +77,9 @@ Show the plan as one batch ([conversation.md](../conversation.md)), then wait:
 - `source/raw/<date>-<slug>-analysis.md`: <what your check against the original changed>
 
 ### Documents to create
-1. <topic> → ADR (the commitment)
-2. <topic> → RFC (the open question)
-3. <topic> → EVID (the data)
+1. <topic> → decision (the commitment)
+2. <topic> → open question (the question held open)
+3. <topic> → evidence document (the data)
 
 ### Supporting files to update
 4. `plan/roadmap.md`: <phases or dates, from section N>
@@ -90,26 +90,26 @@ Show the plan as one batch ([conversation.md](../conversation.md)), then wait:
 ### Skip list
 - <topic>: <reason>; for each skip you overturned, why
 
-### Draft ADRs from evidence (asked one at a time after this plan)
+### Draft decisions from evidence (asked one at a time after this plan)
 - <approach>: EVID-…, EVID-…
 
 ### Action items
 - <action> → <owner role>, <deadline>
 ```
 
-Then ask each draft-ADR question on its own.
+Then ask each draft-decision question on its own.
 
 ## 5. Write
 
-- Each approved document: [create mode](./mode-create.md). Create the EVIDs before a draft ADR
-  from evidence that cites them: the ADR needs their IDs. A new ADR stays in `draft`: create mode
-  doesn't run the challenge gate.
+- Each approved document: [create mode](./mode-create.md). Create the evidence documents before a
+  draft decision from evidence that cites them: the decision needs their IDs. A new decision stays
+  in `draft`: create mode doesn't run the challenge gate.
 - Status changes, after every document in the plan exists: a status change the material settles,
-  such as an RFC it answers, goes through [transition mode](./mode-transition.md), one question
-  each. If the change accepts an ADR, transition mode runs the
-  [challenge gate](../lifecycle/challenge-gate.md) in full. A gate that runs before the plan's
-  other documents exist can't find them, and the duplicate verdicts from step 2 don't stand in for
-  the gate's checks.
+  such as an open question it answers, goes through [transition mode](./mode-transition.md), one
+  question each. If the change accepts a decision, transition mode runs the
+  [challenge gate](../lifecycle/challenge-gate.md) in full. A gate that runs before the plan's other
+  documents exist can't find them, and the duplicate verdicts from step 2 don't stand in for the
+  gate's checks.
 - Supporting files: [supporting-docs.md](../body-guides/supporting-docs.md). Done means every file
   the plan names was updated, or skipped with a reason.
 - Tracking: add an entry to `source/raw/decisions-extracted.md` with the source file, each
@@ -122,9 +122,9 @@ Then ask each draft-ADR question on its own.
 Ask the person before you delete anything. Name the file and say that the analysis was approved
 against it. A file deleted outside version control can't come back with `git revert`.
 
-Delete a transcript, call recording, or chat export: the analysis now carries its content, with
-the names and quotes the writing rules let the corpus keep. Keep material the analysis
-can't stand in for, such as a PR still under review or an article an EVID cites by section, and say
+Delete a transcript, call recording, or chat export: the analysis now carries its content, with the
+names and quotes the writing rules let the corpus keep. Keep material the analysis can't stand in
+for, such as a PR still under review or an article an evidence document cites by section, and say
 why in the plan.
 
 ## Rules for `source/raw/`
@@ -142,5 +142,5 @@ why in the plan.
 | Material | The file, its kind, and whether it was deleted or kept |
 | Plan | What was approved, struck, or changed |
 | Documents | IDs created, and status changes made |
-| Draft ADRs from evidence | Each one asked, and the answer |
+| Draft decisions from evidence | Each one asked, and the answer |
 | Validation | The `validate` result |

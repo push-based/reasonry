@@ -18,7 +18,7 @@ what you are traversing. The information that discriminates lives at the **endpo
 
 | What you read | What it tells you |
 | ------------- | ----------------- |
-| the target's `doc_type` | whether the thing on the other end is a decision, a proposal, or a measurement — the edge never says |
+| the target's `doc_type` | whether the thing on the other end is a decision, an open question, or a measurement — the edge never says |
 | the target's `status` | whether it governs, is forming, or is history — and therefore whether it can ground anything |
 | the target's degree | whether expanding through it costs you the corpus (see rule 2) |
 
@@ -48,7 +48,7 @@ Three top-level fields do carry a claim, and they are followed at any depth, bef
 | Field | Claim | Why it is not optional |
 | ----- | ----- | ---------------------- |
 | `succeeded_by` | something replaced, absorbed, or partly overtook this document | A set holding the retired document without its successor is **wrong**, not small. It records one hop — walk it until a successor has none, and read every branch when it fans out |
-| `resolves` | this ADR settled that RFC | It is the recorded history of the axis you are mapping: the question that was open, and what closed it |
+| `resolves` | this decision settled that open question | It is the recorded history of the axis you are mapping: the question that was open, and what closed it |
 | `refined_by` | a newer document adds detail; this one still holds | Both are live. Reading one is reading half a position |
 
 Reverse links are never authored — the graph synthesizes them — so the inbound side of each of these
@@ -85,7 +85,7 @@ unless another, non-hub path also reaches them.
 ### 3. Never hop-3 blind
 
 A third hop is legitimate only along a specific named path with a stated reason ("EVID-PROJ-0031
-cites a benchmark that only ADR-PROJ-0012 interprets"). Blanket hop-3 is not research; it is reading
+cites a benchmark that only DEC-PROJ-0012 interprets"). Blanket hop-3 is not research; it is reading
 the corpus in a slow order.
 
 ### 4. Record the frontier
@@ -101,7 +101,7 @@ Prune reasons worth naming:
 | `hub` | High degree; read as context, not expanded through |
 | `off-boundary` | Outside the decision boundary set in Phase 1 |
 | `saturated` | Reached, but its claims already appear in the working set |
-| `inadmissible` | A provisional ADR (in its type's first status), an ADR in a status that isn't `live` with no successor to walk (such as `rejected`), a plan, or a report — cannot ground a claim |
+| `inadmissible` | A provisional decision (in its type's first status), a decision in a status that isn't `live` with no successor to walk (such as `rejected`), a plan, or a report — cannot ground a claim |
 | `stale` | In a status that isn't `live`, and its `succeeded_by` chain was walked — the live tip is in the set instead |
 
 Note that `stale` is a prune of the *document*, never of the edge that reaches it: rule 0 still
@@ -138,21 +138,21 @@ Decision question: how should retry backoff be configured for outbound calls?
 Boundary: not retry *budgets*; not circuit-breaking.
 
 Entry
-  lexical      search "retry backoff"          → ADR-PROJ-0012, EVID-PROJ-0031, EVID-PROJ-0044
-  structural   tags [topic/reliability]        → ADR-PROJ-0012, ADR-PROJ-0028
-  topological  centrality (initiative-scoped)  → ADR-PROJ-0005 (rank 2 — hub)
-  seeded       impact ADR-PROJ-0012            → EVID-PROJ-0031, ADR-PROJ-0028, ADR-PROJ-0005
+  lexical      search "retry backoff"          → DEC-PROJ-0012, EVID-PROJ-0031, EVID-PROJ-0044
+  structural   tags [topic/reliability]        → DEC-PROJ-0012, DEC-PROJ-0028
+  topological  centrality (initiative-scoped)  → DEC-PROJ-0005 (rank 2 — hub)
+  seeded       impact DEC-PROJ-0012            → EVID-PROJ-0031, DEC-PROJ-0028, DEC-PROJ-0005
 
   symmetric difference: EVID-PROJ-0044 found only by lexical search — tagged
     topic/networking, not topic/reliability. Vocabulary gap. → flag in Coverage.
 
 Expansion
-  hop-1 of ADR-PROJ-0012, ADR-PROJ-0028         → in
-  ADR-PROJ-0005                                 → read as context, NOT expanded (hub)
+  hop-1 of DEC-PROJ-0012, DEC-PROJ-0028         → in
+  DEC-PROJ-0005                                 → read as context, NOT expanded (hub)
   hop-2 via EVID-PROJ-0031 (leaf)               → EVID-PROJ-0052 in
 
 Frontier (recorded, not expanded)
-  ADR-PROJ-0005 neighbourhood  — hub
-  ADR-PROJ-0019                — off-boundary (circuit-breaking)
-  ADR-PROJ-0003                — stale (superseded by ADR-PROJ-0028, which is in the set)
+  DEC-PROJ-0005 neighbourhood  — hub
+  DEC-PROJ-0019                — off-boundary (circuit-breaking)
+  DEC-PROJ-0003                — stale (superseded by DEC-PROJ-0028, which is in the set)
 ```

@@ -1,5 +1,5 @@
 import type { ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 
 // Read-only tools
 import { searchTool } from "./search.js";
@@ -41,7 +41,7 @@ export function createTools(engine: Engine): ToolDef[] {
     upsertDocumentTool(engine),
     transitionStatusTool(engine),
     rebuildGraphTool(engine),
-    // The maintainer surface can create adr/rfc/evid via scaffold but had no way to
+    // The maintainer surface can create decision/question/evidence via scaffold but had no way to
     // create the fourth document type, so a contradiction found during a challenge gate
     // had to be hand-written from a template that duplicated this tool's own output.
     // reports/ is a directory this surface already owns — review-reports triages it.
@@ -51,7 +51,7 @@ export function createTools(engine: Engine): ToolDef[] {
   ];
 }
 
-// The external registry lives in ./external.ts so the external server's import graph
+// The Reader registry lives in ./reader.ts so the Reader server's import graph
 // never includes validate/rebuild_graph (they import the hook loader). Re-exported
 // here for callers that hold only this module.
-export { createExternalTools } from "./external.js";
+export { createReaderTools } from "./reader.js";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { reportIssue } from "@docs-mcp/core/features/documents/report.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { reportIssue } from "@push-based/wikiphant-core/features/documents/report.js";
 
 export function reportIssueTool(engine: Engine): ToolDef {
   return defineTool({
@@ -12,7 +12,7 @@ export function reportIssueTool(engine: Engine): ToolDef {
       "or missing-evidence (a decision lacks backing evidence). " +
       "Creates a report file in source/reports/. Dry-run by default.",
     annotations: { idempotentHint: false },
-    // The external server offers this tool to agents outside the workspace, so every text field has a cap.
+    // The Reader server offers this tool to agents outside the workspace, so every text field has a cap.
     schema: {
       type: z
         .enum(["drift", "contradiction", "missing-evidence"])
@@ -24,7 +24,7 @@ export function reportIssueTool(engine: Engine): ToolDef {
         .min(1)
         .max(50)
         .describe(
-          "IDs of canonical documents involved (e.g. ['ADR-PROJ-0043', 'EVID-PROJ-0010']). Each must resolve to an existing document.",
+          "IDs of canonical documents involved (e.g. ['DEC-PROJ-0043', 'EVID-PROJ-0010']). Each must resolve to an existing document.",
         ),
       description: z
         .string()

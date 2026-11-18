@@ -1,5 +1,5 @@
 /**
- * Attachments (RFC-KI-0038, RFC-KI-0039): a document may name local files and http(s)
+ * Attachments: a document may name local files and http(s)
  * URLs. The graph build writes one record per entry on the document's node, and the
  * registered validator receives the same records through the hook context.
  *

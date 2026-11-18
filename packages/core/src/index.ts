@@ -1,5 +1,5 @@
 /**
- * The public surface of the core — what `@docs-mcp/core` exports.
+ * The public surface of the core — what `@push-based/wikiphant-core` exports.
  *
  * One of the sanctioned barrels (with host, mcp, and cli); the house
  * rule everywhere else is to import the module you mean by its explicit path, and no
@@ -11,7 +11,7 @@
 // The engine handle
 export { createEngine, type Engine, type EngineOptions } from "./kernel/engine.js";
 
-// The instance hook contract (RFC-KI-0038)
+// The instance hook contract
 export * from "./features/hooks/contract.js";
 export {
   resolveAttachments,
@@ -23,9 +23,9 @@ export {
 
 // Configuration
 export {
-  DocsMcpConfigSchema,
+  WikiphantConfigSchema,
   InitiativeConfigSchema,
-  type DocsMcpConfig,
+  type WikiphantConfig,
   type InitiativeConfig,
   type SearchConfig,
 } from "./kernel/config/schema.js";

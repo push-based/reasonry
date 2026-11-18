@@ -1,5 +1,5 @@
 /**
- * Instance data in the graph build (RFC-KI-0038): graph.json is a strict superset of
+ * Instance data in the graph build: graph.json is a strict superset of
  * itself without hooks, `ext` is present only where there is something to carry,
  * rebuilds are byte-stable, freshness tracks attachments and the hook module, and a
  * broken module refuses the build.
@@ -7,8 +7,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
-import { TempWorkspace } from "@docs-mcp/test-utils";
-import { loadHookRegistry } from "@docs-mcp/host/hooks-loader.js";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { loadHookRegistry } from "@push-based/wikiphant-host/hooks-loader.js";
 import { buildGraphCore, rebuildGraph } from "../build.js";
 import { checkStatus, loadGraph } from "../store.js";
 import type { GraphFile } from "../../../kernel/types.js";
@@ -27,9 +27,9 @@ function seed(withHooks: boolean): string {
   ws.writeRaw(join(dir, "attachments", "a.json"), '{"kind":"parcel","n":1}');
   ws.writeRaw(join(dir, "attachments", "scan.pdf"), "%PDF-1.4 stub");
   ws.writeRaw(join(dir, "attachments", "lazy.json"), '{"big":"export"}');
-  ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001.md`, {
-    doc_type: "adr",
-    id: "ADR-PROJ-0001",
+  ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001.md`, {
+    doc_type: "decision",
+    id: "DEC-PROJ-0001",
     title: "A",
     status: "accepted",
     initiative: INIT,
@@ -44,7 +44,7 @@ function seed(withHooks: boolean): string {
     initiative: INIT,
     date: "2026-09-07",
     tags: ["topic/x"],
-    links: ["ADR-PROJ-0001"],
+    links: ["DEC-PROJ-0001"],
     attachments: [
       "../attachments/a.json",
       { path: "../attachments/scan.pdf", name: "Scan" },
@@ -63,7 +63,7 @@ function seed(withHooks: boolean): string {
   });
   ws.writeWiki(
     "guides/one.md",
-    { title: "One", category: "guides", intent: "explain", sources: [{ id: "ADR-PROJ-0001", resource: "x" }] },
+    { title: "One", category: "guides", intent: "explain", sources: [{ id: "DEC-PROJ-0001", resource: "x" }] },
     "# One",
   );
   return dir;
@@ -125,7 +125,7 @@ describe("graph.json with hooks", () => {
       `{"kind":"file","path":"${rel("scan.pdf")}","name":"Scan","media_type":"application/pdf","bytes":13,"load":"lazy"}`,
     );
     expect(g.nodes["EVID-PROJ-0002"].ext).toEqual({ parsed: { alpha: 1, zeta: "EVID-PROJ-0002" } });
-    expect("ext" in g.nodes["ADR-PROJ-0001"]).toBe(false);
+    expect("ext" in g.nodes["DEC-PROJ-0001"]).toBe(false);
     expect("ext" in g.nodes["wiki/guides/one"]).toBe(false);
     // Without hooks the attachments still ride along, and key order puts ext last.
     const plain = await buildGraphCore(ws.engine);

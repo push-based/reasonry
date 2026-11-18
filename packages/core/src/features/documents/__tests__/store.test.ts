@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { getAllDocuments, getDocumentById, invalidateCache } from "../store.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 
 // document-store loads/caches/resolves docs from the config-driven workspace.
 // Every test uses an isolated on-disk TempWorkspace (cwd + singletons reset).
@@ -23,23 +23,23 @@ afterEach(() => {
 /** Write one source doc of each scanned kind into my-initiative. */
 function seedAllTypes(): void {
   ws.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-alpha.md",
+    "my-initiative/decisions/DEC-PROJ-0001-alpha.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Alpha decision",
       status: "accepted",
       initiative: "my-initiative",
       date: "2026-01-01",
       tags: ["topic/x"],
     },
-    "# Alpha\nadr body",
+    "# Alpha\ndecision body",
   );
   ws.writeSource(
-    "my-initiative/proposals/RFC-0001-beta.md",
+    "my-initiative/questions/Q-0001-beta.md",
     {
-      doc_type: "rfc",
-      id: "RFC-0001",
+      doc_type: "question",
+      id: "Q-0001",
       title: "Beta proposal",
       status: "proposed",
       initiative: "my-initiative",
@@ -88,12 +88,12 @@ function seedAllTypes(): void {
 }
 
 describe("getAllDocuments", () => {
-  it("returns entries for source docs across decisions/proposals/evidence/context/plan", async () => {
+  it("returns entries for source docs across decisions/questions/evidence/context/plan", async () => {
     seedAllTypes();
     const docs = await getAllDocuments(ws.engine, true);
 
     const byType = new Map(docs.map(d => [d.doc_type, d]));
-    expect([...byType.keys()].sort()).toEqual(["adr", "context", "evidence", "plan", "rfc"]);
+    expect([...byType.keys()].sort()).toEqual(["context", "decision", "evidence", "plan", "question"]);
 
     // Five docs (one per scanned subdir), no more.
     expect(docs).toHaveLength(5);
@@ -103,20 +103,20 @@ describe("getAllDocuments", () => {
     seedAllTypes();
     const docs = await getAllDocuments(ws.engine, true);
 
-    const adr = docs.find(d => d.id === "ADR-PROJ-0001");
-    expect(adr).toBeDefined();
-    expect((adr as unknown as Record<string, unknown>).frontmatter).toBeUndefined();
-    expect(adr!.doc_type).toBe("adr");
-    expect(adr!.title).toBe("Alpha decision");
-    expect(adr!.status).toBe("accepted");
-    expect(adr!.initiative).toBe("my-initiative");
-    expect(adr!.tags).toEqual(["topic/x"]);
-    expect(adr!.date).toBe("2026-01-01");
-    expect(adr!.body).toContain("adr body");
-    expect(adr!.raw).toContain("ADR-PROJ-0001");
-    expect(adr!.relativePath).toContain("decisions/ADR-PROJ-0001");
+    const decision = docs.find(d => d.id === "DEC-PROJ-0001");
+    expect(decision).toBeDefined();
+    expect((decision as unknown as Record<string, unknown>).frontmatter).toBeUndefined();
+    expect(decision!.doc_type).toBe("decision");
+    expect(decision!.title).toBe("Alpha decision");
+    expect(decision!.status).toBe("accepted");
+    expect(decision!.initiative).toBe("my-initiative");
+    expect(decision!.tags).toEqual(["topic/x"]);
+    expect(decision!.date).toBe("2026-01-01");
+    expect(decision!.body).toContain("decision body");
+    expect(decision!.raw).toContain("DEC-PROJ-0001");
+    expect(decision!.relativePath).toContain("decisions/DEC-PROJ-0001");
     // path is absolute, relativePath is cwd-relative.
-    expect(adr!.path).toContain(adr!.relativePath);
+    expect(decision!.path).toContain(decision!.relativePath);
   });
 
   it("defaults missing optional fields to empty strings / empty tags", async () => {
@@ -156,15 +156,15 @@ describe("per-initiative id namespacing", () => {
     expect(plan!.id).toBe("my-initiative/PLAN-Q1");
   });
 
-  it("does NOT namespace adr/rfc/evidence ids (they stay bare)", async () => {
+  it("does NOT namespace decision/question/evidence ids (they stay bare)", async () => {
     // Only charter/context/plan are namespaced (PER_INITIATIVE_TYPES) because their
-    // ids (CHARTER, CONTEXT-*, PLAN-*) repeat across initiatives. adr/rfc/evidence
+    // ids (CHARTER, CONTEXT-*, PLAN-*) repeat across initiatives. decision/question/evidence
     // ids already carry a per-initiative prefix, so they stay bare and unique.
     seedAllTypes();
     const docs = await getAllDocuments(ws.engine, true);
 
-    expect(docs.find(d => d.doc_type === "adr")!.id).toBe("ADR-PROJ-0001");
-    expect(docs.find(d => d.doc_type === "rfc")!.id).toBe("RFC-0001");
+    expect(docs.find(d => d.doc_type === "decision")!.id).toBe("DEC-PROJ-0001");
+    expect(docs.find(d => d.doc_type === "question")!.id).toBe("Q-0001");
     expect(docs.find(d => d.doc_type === "evidence")!.id).toBe("EVID-0001");
   });
 
@@ -229,9 +229,9 @@ describe("wiki docs", () => {
 
 describe("caching", () => {
   it("30s cache: a new doc is invisible without forceRefresh, visible with it", async () => {
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-a.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "First",
       status: "accepted",
       initiative: "my-initiative",
@@ -239,12 +239,12 @@ describe("caching", () => {
       tags: ["topic/x"],
     });
     const first = await getAllDocuments(ws.engine); // builds & caches
-    expect(first.some(d => d.id === "ADR-PROJ-0001")).toBe(true);
+    expect(first.some(d => d.id === "DEC-PROJ-0001")).toBe(true);
 
     // Write a second doc WITHOUT resetting caches.
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002-b.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Second",
       status: "accepted",
       initiative: "my-initiative",
@@ -253,16 +253,16 @@ describe("caching", () => {
     });
 
     const stale = await getAllDocuments(ws.engine); // within 30s → cached, no rebuild
-    expect(stale.some(d => d.id === "ADR-PROJ-0002")).toBe(false);
+    expect(stale.some(d => d.id === "DEC-PROJ-0002")).toBe(false);
 
     const fresh = await getAllDocuments(ws.engine, true); // forceRefresh bypasses cache
-    expect(fresh.some(d => d.id === "ADR-PROJ-0002")).toBe(true);
+    expect(fresh.some(d => d.id === "DEC-PROJ-0002")).toBe(true);
   });
 
   it("invalidateCache(ws.engine) forces a rebuild on the next call", async () => {
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-a.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "First",
       status: "accepted",
       initiative: "my-initiative",
@@ -271,9 +271,9 @@ describe("caching", () => {
     });
     await getAllDocuments(ws.engine); // build cache
 
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002-b.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Second",
       status: "accepted",
       initiative: "my-initiative",
@@ -283,7 +283,7 @@ describe("caching", () => {
     invalidateCache(ws.engine);
 
     const after = await getAllDocuments(ws.engine); // rebuilds because cache was dropped
-    expect(after.some(d => d.id === "ADR-PROJ-0002")).toBe(true);
+    expect(after.some(d => d.id === "DEC-PROJ-0002")).toBe(true);
   });
 });
 
@@ -292,10 +292,10 @@ describe("getDocumentById", () => {
     seedAllTypes();
     await getAllDocuments(ws.engine, true);
 
-    const found = await getDocumentById(ws.engine, "ADR-PROJ-0001");
+    const found = await getDocumentById(ws.engine, "DEC-PROJ-0001");
     expect(found).not.toBeNull();
-    expect(found!.id).toBe("ADR-PROJ-0001");
-    expect(found!.doc_type).toBe("adr");
+    expect(found!.id).toBe("DEC-PROJ-0001");
+    expect(found!.doc_type).toBe("decision");
   });
 
   it("resolves a namespaced id both exactly and by bare suffix", async () => {
@@ -320,9 +320,9 @@ describe("getDocumentById", () => {
   });
 
   it("falls back to a disk scan when the id is not in the (stale) cache", async () => {
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-a.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-a.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "First",
       status: "accepted",
       initiative: "my-initiative",
@@ -332,9 +332,9 @@ describe("getDocumentById", () => {
     await getAllDocuments(ws.engine); // build cache with only 0001
 
     // New doc written to a default-scan dir, cache NOT refreshed.
-    ws.writeSource("my-initiative/decisions/ADR-PROJ-0002-b.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0002",
+    ws.writeSource("my-initiative/decisions/DEC-PROJ-0002-b.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0002",
       title: "Second",
       status: "accepted",
       initiative: "my-initiative",
@@ -344,9 +344,9 @@ describe("getDocumentById", () => {
 
     // getDocumentById → getAllDocuments(ws.engine) returns stale cache (no 0002) →
     // findFileById(ws.engine) scans disk and finds it.
-    const found = await getDocumentById(ws.engine, "ADR-PROJ-0002");
+    const found = await getDocumentById(ws.engine, "DEC-PROJ-0002");
     expect(found).not.toBeNull();
-    expect(found!.id).toBe("ADR-PROJ-0002");
+    expect(found!.id).toBe("DEC-PROJ-0002");
     expect(found!.title).toBe("Second");
   });
 });

@@ -26,7 +26,7 @@ export interface ValidationResult {
 export interface ValidateOptions {
   strict?: boolean;
   dirs?: string[];
-  /** Instance hooks (RFC-KI-0038), loaded by the host; forwarded to the source and initiative cores. */
+  /** Instance hooks, loaded by the host; forwarded to the source and initiative cores. */
   hooks?: HookRegistry;
   committable?: (absPath: string) => boolean;
 }

@@ -6,7 +6,7 @@ import { transitionStatus, type TransitionResult } from "../transition.js";
 import { reportIssue } from "../report.js";
 import { checkTemplateConformance, extractH2 } from "../../conformance/template.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { validateSourceCore } from "../../validate/source.js";
 import { templateContracts } from "../../../kernel/config/types.js";
 
@@ -31,19 +31,19 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "My First Decision",
     });
 
     expect(res.executed).toBe(false);
-    expect(res.id).toBe("ADR-PROJ-0001");
-    expect(res.fileName).toBe("ADR-PROJ-0001-my-first-decision.md");
-    // Default ADR placement is the decisions/ root (no draft/ subdir exists yet).
+    expect(res.id).toBe("DEC-PROJ-0001");
+    expect(res.fileName).toBe("DEC-PROJ-0001-my-first-decision.md");
+    // Default decision placement is the decisions/ root (no draft/ subdir exists yet).
     expect(res.filePath).toContain(join("decisions"));
     expect(res.filePath).not.toContain(join("decisions", "draft"));
-    expect(res.content).toContain("doc_type: adr");
-    expect(res.content).toContain("id: ADR-PROJ-0001");
+    expect(res.content).toContain("doc_type: decision");
+    expect(res.content).toContain("id: DEC-PROJ-0001");
     expect(res.content).toContain("status: draft");
     expect(res.content).toContain('initiative: "my-initiative"');
     // Nothing is written on disk in a dry run.
@@ -54,7 +54,12 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const title = Array.from({ length: 40 }, (_, i) => `word${i}`).join(" "); // ~270 chars
 
-    const res = await scaffoldDocument(ws.engine, { type: "evid", initiative: "my-initiative", title, execute: true });
+    const res = await scaffoldDocument(ws.engine, {
+      type: "evidence",
+      initiative: "my-initiative",
+      title,
+      execute: true,
+    });
 
     expect(existsSync(res.filePath)).toBe(true);
     expect(Buffer.byteLength(res.fileName)).toBeLessThanOrEqual(255);
@@ -67,7 +72,7 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Accepted Thing",
       execute: true,
@@ -77,8 +82,8 @@ describe("scaffoldDocument", () => {
     expect(existsSync(res.filePath)).toBe(true);
     const fm = readFm(res.filePath);
     expect(fm).not.toBeNull();
-    expect(fm!.doc_type).toBe("adr");
-    expect(fm!.id).toBe("ADR-PROJ-0001");
+    expect(fm!.doc_type).toBe("decision");
+    expect(fm!.id).toBe("DEC-PROJ-0001");
     expect(fm!.status).toBe("draft");
     expect(fm!.initiative).toBe("my-initiative");
   });
@@ -86,10 +91,10 @@ describe("scaffoldDocument", () => {
   it("increments the next id when a doc already exists in the target tree", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0003-existing.md",
+      "my-initiative/decisions/DEC-PROJ-0003-existing.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0003",
+        doc_type: "decision",
+        id: "DEC-PROJ-0003",
         title: "Existing",
         status: "accepted",
         initiative: "my-initiative",
@@ -98,45 +103,48 @@ describe("scaffoldDocument", () => {
       "# body",
     );
 
-    const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Next One" });
-    expect(res.id).toBe("ADR-PROJ-0004");
+    const res = await scaffoldDocument(ws.engine, { type: "decision", initiative: "my-initiative", title: "Next One" });
+    expect(res.id).toBe("DEC-PROJ-0004");
   });
 
-  it("rfc scaffolds flat under proposals/ with an RFC id", async () => {
-    ws.addInitiative("my-initiative", { prefix: "PROJ" });
-
-    const res = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "A Proposal" });
-    expect(res.id).toBe("RFC-PROJ-0001");
-    expect(res.filePath).toContain(join("proposals"));
-    expect(res.filePath).not.toContain(join("proposals", "draft"));
-    expect(res.content).toContain("doc_type: rfc");
-  });
-
-  it("evid scaffolds flat under evidence/ with doc_type evidence", async () => {
+  it("question scaffolds flat under questions/ with an open question id", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "evid",
+      type: "question",
+      initiative: "my-initiative",
+      title: "A Proposal",
+    });
+    expect(res.id).toBe("Q-PROJ-0001");
+    expect(res.filePath).toContain(join("questions"));
+    expect(res.filePath).not.toContain(join("questions", "draft"));
+    expect(res.content).toContain("doc_type: question");
+  });
+
+  it("evidence scaffolds flat under evidence/ with doc_type evidence", async () => {
+    ws.addInitiative("my-initiative", { prefix: "PROJ" });
+
+    const res = await scaffoldDocument(ws.engine, {
+      type: "evidence",
       initiative: "my-initiative",
       title: "Some Evidence",
     });
     expect(res.id).toBe("EVID-PROJ-0001");
     expect(res.filePath).toContain(join("evidence"));
-    // Note: the evid type maps to doc_type: evidence in the generated frontmatter.
     expect(res.content).toContain("doc_type: evidence");
   });
 
-  it("places an ADR directly in decisions/, even when a draft/ subfolder exists", async () => {
+  it("places a decision directly in decisions/, even when a draft/ subfolder exists", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     mkdirSync(join(ws.sourceRoot, "my-initiative", "decisions", "draft"), { recursive: true });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Draft Decision",
       execute: true,
     });
-    expect(res.filePath).toContain(join("decisions", "ADR-PROJ-0001-draft-decision.md"));
+    expect(res.filePath).toContain(join("decisions", "DEC-PROJ-0001-draft-decision.md"));
     expect(res.filePath).not.toContain(join("decisions", "draft"));
     expect(existsSync(res.filePath)).toBe(true);
   });
@@ -145,7 +153,7 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Tagged",
       tags: ["topic/x"],
@@ -157,7 +165,7 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x", "kind/decision"] });
 
     await expect(
-      scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Bad Tag", tags: ["bogus"] }),
+      scaffoldDocument(ws.engine, { type: "decision", initiative: "my-initiative", title: "Bad Tag", tags: ["bogus"] }),
     ).rejects.toThrow(/Invalid tag=bogus/);
   });
 
@@ -165,7 +173,7 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("free-initiative", { prefix: "PROJ", tags: [] });
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "free-initiative",
       title: "Anything Goes",
       tags: ["whatever"],
@@ -175,11 +183,11 @@ describe("scaffoldDocument", () => {
 
   // The `## Links` half of this test used to ban the section from all three types,
   // written the day BEFORE `templates` landed in config.schema.ts. The contract that
-  // arrived next declares `## Links` required for evidence and optional for adr/rfc, and
-  // the body guides agree with it (adr-mode.md caps it at "bare list, annotate only where
+  // arrived next declares `## Links` required for evidence and optional for decision/question, and
+  // the body guides agree with it (decision-mode.md caps it at "bare list, annotate only where
   // the relation is not obvious" — an annotation frontmatter cannot hold). The two
   // declarations then disagreed unnoticed for a year of commits, because the scaffold
-  // literal happened to satisfy the test while violating the contract: 22 of 43 EVIDs in
+  // literal happened to satisfy the test while violating the contract: 22 of 43 evidence documents in
   // the corpus warn "missing required ## Links" today. The contract wins — it is later,
   // it is what `validate` enforces, and the guides are written to it.
   //
@@ -188,32 +196,32 @@ describe("scaffoldDocument", () => {
   it("scaffolds the flat links: [] frontmatter shape, never the old nested related: map", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    const adr = await scaffoldDocument(ws.engine, {
-      type: "adr",
+    const decision = await scaffoldDocument(ws.engine, {
+      type: "decision",
       initiative: "my-initiative",
-      title: "Flat Links Adr",
+      title: "Flat Links Decision",
     });
-    const rfc = await scaffoldDocument(ws.engine, {
-      type: "rfc",
+    const question = await scaffoldDocument(ws.engine, {
+      type: "question",
       initiative: "my-initiative",
-      title: "Flat Links Rfc",
+      title: "Flat Links Question",
     });
     const evid = await scaffoldDocument(ws.engine, {
-      type: "evid",
+      type: "evidence",
       initiative: "my-initiative",
-      title: "Flat Links Evid",
+      title: "Flat Links Evidence",
     });
 
-    for (const res of [adr, rfc, evid]) {
+    for (const res of [decision, question, evid]) {
       expect(res.content).toContain("links: []");
       expect(res.content).not.toContain("related:");
     }
 
     // Body `## Links` follows the contract, not a blanket ban: required for evidence,
-    // optional (so unscaffolded) for adr/rfc.
+    // optional (so unscaffolded) for decision/question.
     expect(evid.content).toContain("## Links");
-    expect(adr.content).not.toContain("## Links");
-    expect(rfc.content).not.toContain("## Links");
+    expect(decision.content).not.toContain("## Links");
+    expect(question.content).not.toContain("## Links");
   });
 
   // Regression: the highest-existing-ID scan used to be rooted at targetDir, so aiming
@@ -224,10 +232,10 @@ describe("scaffoldDocument", () => {
     it("continues the sequence when scaffolding into an empty sibling subdirectory", async () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.writeSource(
-        "my-initiative/decisions/ADR-PROJ-0001-existing.md",
+        "my-initiative/decisions/DEC-PROJ-0001-existing.md",
         {
-          doc_type: "adr",
-          id: "ADR-PROJ-0001",
+          doc_type: "decision",
+          id: "DEC-PROJ-0001",
           title: "Existing",
           status: "accepted",
           initiative: "my-initiative",
@@ -240,16 +248,16 @@ describe("scaffoldDocument", () => {
       mkdirSync(pending, { recursive: true });
 
       const res = await scaffoldDocument(ws.engine, {
-        type: "adr",
+        type: "decision",
         initiative: "my-initiative",
         title: "Next One",
         targetDir: pending,
         execute: true,
       });
 
-      expect(res.id).toBe("ADR-PROJ-0002"); // NOT ADR-PROJ-0001
+      expect(res.id).toBe("DEC-PROJ-0002"); // NOT DEC-PROJ-0001
       expect(res.filePath).toContain(join("decisions", "pending"));
-      expect(readFm(res.filePath)!.id).toBe("ADR-PROJ-0002");
+      expect(readFm(res.filePath)!.id).toBe("DEC-PROJ-0002");
     });
 
     it("sees the highest ID wherever it sits in the initiative, across status folders", async () => {
@@ -260,10 +268,10 @@ describe("scaffoldDocument", () => {
         ["0004", "archived"],
       ] as const) {
         ws.writeSource(
-          `my-initiative/decisions/${folder}/ADR-PROJ-${n}-doc.md`,
+          `my-initiative/decisions/${folder}/DEC-PROJ-${n}-doc.md`,
           {
-            doc_type: "adr",
-            id: `ADR-PROJ-${n}`,
+            doc_type: "decision",
+            id: `DEC-PROJ-${n}`,
             title: `Doc ${n}`,
             status: "draft",
             initiative: "my-initiative",
@@ -276,24 +284,24 @@ describe("scaffoldDocument", () => {
       mkdirSync(pending, { recursive: true });
 
       const res = await scaffoldDocument(ws.engine, {
-        type: "adr",
+        type: "decision",
         initiative: "my-initiative",
         title: "After The Max",
         targetDir: pending,
       });
 
-      expect(res.id).toBe("ADR-PROJ-0008");
+      expect(res.id).toBe("DEC-PROJ-0008");
     });
 
     it.each([
-      ["rfc", "proposals", "RFC-PROJ-0003", "RFC-PROJ-0004"],
-      ["evid", "evidence", "EVID-PROJ-0003", "EVID-PROJ-0004"],
+      ["question", "questions", "Q-PROJ-0003", "Q-PROJ-0004"],
+      ["evidence", "evidence", "EVID-PROJ-0003", "EVID-PROJ-0004"],
     ] as const)("%s minting ignores an empty targetDir the same way", async (type, subdir, existingId, expectedId) => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.writeSource(
         `my-initiative/${subdir}/${existingId}-existing.md`,
         {
-          doc_type: type === "rfc" ? "rfc" : "evidence",
+          doc_type: type === "question" ? "question" : "evidence",
           id: existingId,
           title: "Existing",
           status: "accepted",
@@ -319,10 +327,10 @@ describe("scaffoldDocument", () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       ws.addInitiative("other-initiative", { prefix: "PROJ" });
       ws.writeSource(
-        "other-initiative/decisions/ADR-PROJ-0042-elsewhere.md",
+        "other-initiative/decisions/DEC-PROJ-0042-elsewhere.md",
         {
-          doc_type: "adr",
-          id: "ADR-PROJ-0042",
+          doc_type: "decision",
+          id: "DEC-PROJ-0042",
           title: "Elsewhere",
           status: "accepted",
           initiative: "other-initiative",
@@ -331,9 +339,13 @@ describe("scaffoldDocument", () => {
         "# body",
       );
 
-      const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Fresh Start" });
+      const res = await scaffoldDocument(ws.engine, {
+        type: "decision",
+        initiative: "my-initiative",
+        title: "Fresh Start",
+      });
 
-      expect(res.id).toBe("ADR-PROJ-0001");
+      expect(res.id).toBe("DEC-PROJ-0001");
     });
   });
 
@@ -348,12 +360,12 @@ describe("scaffoldDocument", () => {
 
       const results = await Promise.all(
         ["First Thing", "Second Thing", "Third Thing"].map(title =>
-          scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title, execute: true }),
+          scaffoldDocument(ws.engine, { type: "decision", initiative: "my-initiative", title, execute: true }),
         ),
       );
 
       const ids = results.map(r => r.id).sort();
-      expect(ids).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002", "ADR-PROJ-0003"]);
+      expect(ids).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002", "DEC-PROJ-0003"]);
       // Every file must exist AND its frontmatter id must match the id handed back —
       // an overwrite shows up here as a missing file or a mismatched id.
       for (const res of results) {
@@ -366,8 +378,18 @@ describe("scaffoldDocument", () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const results = await Promise.all([
-        scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Same Title", execute: true }),
-        scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "Same Title", execute: true }),
+        scaffoldDocument(ws.engine, {
+          type: "decision",
+          initiative: "my-initiative",
+          title: "Same Title",
+          execute: true,
+        }),
+        scaffoldDocument(ws.engine, {
+          type: "decision",
+          initiative: "my-initiative",
+          title: "Same Title",
+          execute: true,
+        }),
       ]);
 
       expect(new Set(results.map(r => r.id)).size).toBe(2);
@@ -378,15 +400,25 @@ describe("scaffoldDocument", () => {
       }
     });
 
-    it("serializes concurrent RFC scaffolds too", async () => {
+    it("serializes concurrent open question scaffolds too", async () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const results = await Promise.all([
-        scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Proposal A", execute: true }),
-        scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Proposal B", execute: true }),
+        scaffoldDocument(ws.engine, {
+          type: "question",
+          initiative: "my-initiative",
+          title: "Proposal A",
+          execute: true,
+        }),
+        scaffoldDocument(ws.engine, {
+          type: "question",
+          initiative: "my-initiative",
+          title: "Proposal B",
+          execute: true,
+        }),
       ]);
 
-      expect(results.map(r => r.id).sort()).toEqual(["RFC-PROJ-0001", "RFC-PROJ-0002"]);
+      expect(results.map(r => r.id).sort()).toEqual(["Q-PROJ-0001", "Q-PROJ-0002"]);
     });
   });
 
@@ -397,14 +429,14 @@ describe("scaffoldDocument", () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
       const preview = await scaffoldDocument(ws.engine, {
-        type: "adr",
+        type: "decision",
         initiative: "my-initiative",
         title: "Preview Me",
       });
       expect(preview.idProvisional).toBe(true);
 
       const written = await scaffoldDocument(ws.engine, {
-        type: "adr",
+        type: "decision",
         initiative: "my-initiative",
         title: "Write Me",
         execute: true,
@@ -415,14 +447,14 @@ describe("scaffoldDocument", () => {
     it("returns the SAME id for back-to-back dry runs, and advances only on execute", async () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-      const a = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "One" });
-      const b = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Two" });
-      expect(a.id).toBe("RFC-PROJ-0001");
-      expect(b.id).toBe("RFC-PROJ-0001"); // by design — nothing was reserved
+      const a = await scaffoldDocument(ws.engine, { type: "question", initiative: "my-initiative", title: "One" });
+      const b = await scaffoldDocument(ws.engine, { type: "question", initiative: "my-initiative", title: "Two" });
+      expect(a.id).toBe("Q-PROJ-0001");
+      expect(b.id).toBe("Q-PROJ-0001"); // by design — nothing was reserved
 
-      await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "One", execute: true });
-      const c = await scaffoldDocument(ws.engine, { type: "rfc", initiative: "my-initiative", title: "Two" });
-      expect(c.id).toBe("RFC-PROJ-0002");
+      await scaffoldDocument(ws.engine, { type: "question", initiative: "my-initiative", title: "One", execute: true });
+      const c = await scaffoldDocument(ws.engine, { type: "question", initiative: "my-initiative", title: "Two" });
+      expect(c.id).toBe("Q-PROJ-0002");
     });
   });
 
@@ -430,16 +462,16 @@ describe("scaffoldDocument", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
     await expect(
-      scaffoldDocument(ws.engine, { type: "adr", initiative: "does-not-exist", title: "T" }),
+      scaffoldDocument(ws.engine, { type: "decision", initiative: "does-not-exist", title: "T" }),
     ).rejects.toThrow(/initiative must be one of/);
   });
 
   it("rejects an empty title", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    await expect(scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title: "" })).rejects.toThrow(
-      /title is required/,
-    );
+    await expect(
+      scaffoldDocument(ws.engine, { type: "decision", initiative: "my-initiative", title: "" }),
+    ).rejects.toThrow(/title is required/);
   });
 
   // Regression: title/summary used to be hand-wrapped in quotes (`title: "${title}"`), so a
@@ -447,7 +479,7 @@ describe("scaffoldDocument", () => {
   // parseFrontmatter() swallows that parse error and returns null, so the file was written
   // successfully but read back as having NO frontmatter — invisible to the graph/index rather
   // than loudly broken. These assert the round-trip, not merely that a write happened.
-  it.each(["adr", "rfc", "evid"] as const)(
+  it.each(["decision", "question", "evidence"] as const)(
     "emits parseable frontmatter for a double-quoted title in a %s",
     async type => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
@@ -469,11 +501,16 @@ describe("scaffoldDocument", () => {
   ])("emits parseable frontmatter for a title containing %s", async (_label, title) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    const res = await scaffoldDocument(ws.engine, { type: "adr", initiative: "my-initiative", title, execute: true });
+    const res = await scaffoldDocument(ws.engine, {
+      type: "decision",
+      initiative: "my-initiative",
+      title,
+      execute: true,
+    });
 
     const fm = readFm(res.filePath);
     expect(fm).not.toBeNull();
-    expect(fm!.id).toBe("ADR-PROJ-0001");
+    expect(fm!.id).toBe("DEC-PROJ-0001");
     expect(fm!.title).toBe(title);
   });
 
@@ -482,7 +519,7 @@ describe("scaffoldDocument", () => {
     const summary = 'Covers the "attention" mechanism.';
 
     const res = await scaffoldDocument(ws.engine, {
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Clean Title",
       summary,
@@ -491,24 +528,24 @@ describe("scaffoldDocument", () => {
 
     const fm = readFm(res.filePath);
     expect(fm).not.toBeNull();
-    expect(fm!.id).toBe("ADR-PROJ-0001");
+    expect(fm!.id).toBe("DEC-PROJ-0001");
     expect(fm!.summary).toBe(summary);
   });
 
   // ── Body conforms to the template contract ────────────────────────────────
   //
   // The scaffold used to hold its own copy of each body skeleton, and the copies had
-  // drifted from the contract that `validate --target source` enforces: the ADR
+  // drifted from the contract that `validate --target source` enforces: the decision
   // skeleton emitted a `## Status` section no contract admits and phrased its Decision
-  // prompts as questions (`templates.adr.noQuestionsIn`), and the EVID skeleton omitted
+  // prompts as questions (`templates.decision.noQuestionsIn`), and the evidence document skeleton omitted
   // the required `## Links`. Every scaffolded document opened with warnings against it.
   // These tests pin the fix — the body is projected from the contract, so the tool
   // cannot emit a document that fails the checker.
 
   it.each([
-    ["adr", "adr"],
-    ["rfc", "rfc"],
-    ["evid", "evidence"],
+    ["decision", "decision"],
+    ["question", "question"],
+    ["evidence", "evidence"],
   ] as const)("scaffolds a %s whose body passes checkTemplateConformance", async (type, docTypeValue) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
@@ -532,25 +569,12 @@ describe("scaffoldDocument", () => {
   });
 
   it.each([
-    ["adr", ["Context", "Decision", "Consequences", "Alternatives Considered"]],
-    [
-      "rfc",
-      [
-        "Summary",
-        "Problem Statement",
-        "Goals",
-        "Non-Goals",
-        "Proposal",
-        "Tradeoffs",
-        "Rollout Plan",
-        "Risks",
-        "Open Questions",
-      ],
-    ],
+    ["decision", ["Context", "Decision", "Consequences", "Alternatives Considered"]],
+    ["question", ["Summary", "Problem Statement", "Open Questions"]],
     // Evidence carries exactly its two universal sections. The measurement and
     // craft-reference shapes are both `optional`, and they are mutually exclusive —
-    // emitting the union would hand every EVID three headings to delete.
-    ["evid", ["What This Evidence Is", "Links"]],
+    // emitting the union would hand every evidence document three headings to delete.
+    ["evidence", ["What This Evidence Is", "Links"]],
   ] as const)("emits exactly the required sections for a %s, in contract order", async (type, expected) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
@@ -563,13 +587,13 @@ describe("scaffoldDocument", () => {
 // ── transitionStatus ───────────────────────────────────────────────────────────
 
 describe("transitionStatus", () => {
-  it("execute:true changes the status and leaves the ADR where it is", async () => {
+  it("execute:true changes the status and leaves the decision where it is", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/DEC-PROJ-0001-thing.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Thing",
         status: "draft",
         initiative: "my-initiative",
@@ -580,7 +604,7 @@ describe("transitionStatus", () => {
     );
 
     const res = await transitionStatus(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       toStatus: "accepted",
       execute: true,
     });
@@ -595,10 +619,10 @@ describe("transitionStatus", () => {
   it("dry-run does NOT rewrite the file", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const oldPath = ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-thing.md",
+      "my-initiative/decisions/DEC-PROJ-0001-thing.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Thing",
         status: "draft",
         initiative: "my-initiative",
@@ -608,20 +632,20 @@ describe("transitionStatus", () => {
       "# body",
     );
 
-    const res = await transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "accepted" });
+    const res = await transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "accepted" });
 
     expect(res.executed).toBe(false);
     expect(res.newFilePath).toBe(res.filePath);
     expect(readFileSync(oldPath, "utf-8")).toContain('status: "draft"');
   });
 
-  it("leaves non-ADR doc types in place (no folder move)", async () => {
+  it("leaves non-decision doc types in place (no folder move)", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
-    const rfcPath = ws.writeSource(
-      "my-initiative/proposals/RFC-PROJ-0001-idea.md",
+    const questionPath = ws.writeSource(
+      "my-initiative/questions/Q-PROJ-0001-idea.md",
       {
-        doc_type: "rfc",
-        id: "RFC-PROJ-0001",
+        doc_type: "question",
+        id: "Q-PROJ-0001",
         title: "Idea",
         status: "open",
         initiative: "my-initiative",
@@ -632,23 +656,23 @@ describe("transitionStatus", () => {
     );
 
     const res = await transitionStatus(ws.engine, {
-      id: "RFC-PROJ-0001",
+      id: "Q-PROJ-0001",
       toStatus: "resolved",
       execute: true,
     });
 
     expect(res.filePath).toBe(res.newFilePath);
-    expect(existsSync(rfcPath)).toBe(true);
-    expect(readFileSync(rfcPath, "utf-8")).toContain("status: resolved");
+    expect(existsSync(questionPath)).toBe(true);
+    expect(readFileSync(questionPath, "utf-8")).toContain("status: resolved");
   });
 
   it("requires succeededBy when transitioning to superseded", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/DEC-PROJ-0001-old.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Old",
         status: "accepted",
         initiative: "my-initiative",
@@ -659,21 +683,21 @@ describe("transitionStatus", () => {
     );
 
     await expect(
-      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true }),
+      transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "superseded", execute: true }),
     ).rejects.toThrow(/Superseding needs succeeded_by/);
     // An empty list names no successor and must be rejected the same way.
     await expect(
-      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", succeededBy: [], execute: true }),
+      transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "superseded", succeededBy: [], execute: true }),
     ).rejects.toThrow(/Superseding needs succeeded_by/);
   });
 
   it("superseded transition adds succeeded_by + deprecation notice, and moves the file", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-old.md",
+      "my-initiative/decisions/DEC-PROJ-0001-old.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Old",
         status: "accepted",
         initiative: "my-initiative",
@@ -683,10 +707,10 @@ describe("transitionStatus", () => {
       "# body",
     );
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0002-new.md",
+      "my-initiative/decisions/DEC-PROJ-0002-new.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0002",
+        doc_type: "decision",
+        id: "DEC-PROJ-0002",
         title: "New",
         status: "accepted",
         initiative: "my-initiative",
@@ -697,25 +721,25 @@ describe("transitionStatus", () => {
     );
 
     const res = await transitionStatus(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       toStatus: "superseded",
-      succeededBy: ["ADR-PROJ-0002"],
+      succeededBy: ["DEC-PROJ-0002"],
       execute: true,
     });
 
     const descs = res.actions.map(a => a.description).join("\n");
-    expect(descs).toContain('Add succeeded_by: "ADR-PROJ-0002"');
+    expect(descs).toContain('Add succeeded_by: "DEC-PROJ-0002"');
     expect(descs).toContain("deprecation notice");
     // The retired scalar must not appear in the action list an agent reads.
     expect(descs).not.toContain("superseded_by");
 
-    const movedPath = join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md");
+    const movedPath = join(ws.sourceRoot, "my-initiative", "decisions", "DEC-PROJ-0001-old.md");
     expect(existsSync(movedPath)).toBe(true);
     const moved = readFileSync(movedPath, "utf-8");
     expect(moved).toContain("status: superseded");
-    expect(moved).toContain('succeeded_by: ["ADR-PROJ-0002"]');
+    expect(moved).toContain('succeeded_by: ["DEC-PROJ-0002"]');
     expect(moved).not.toContain("superseded_by:");
-    expect(moved).toContain("Superseded by ADR-PROJ-0002");
+    expect(moved).toContain("Superseded by DEC-PROJ-0002");
   });
 
   // `succeeded_by` is append-tolerant: a document can gain a second successor in a
@@ -727,18 +751,18 @@ describe("transitionStatus", () => {
       ws.addInitiative("my-initiative", { prefix: "PROJ" });
       const dir = join(ws.sourceRoot, "my-initiative", "decisions");
       mkdirSync(dir, { recursive: true });
-      const target = join(dir, "ADR-PROJ-0001-old.md");
+      const target = join(dir, "DEC-PROJ-0001-old.md");
       writeFileSync(
         target,
-        `---\ndoc_type: adr\nid: ADR-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n${fmExtra}---\n\n# body\n`,
+        `---\ndoc_type: decision\nid: DEC-PROJ-0001\ntitle: Old\nstatus: accepted\ninitiative: my-initiative\ndate: 2026-01-01\nlinks: []\n${fmExtra}---\n\n# body\n`,
         "utf-8",
       );
-      return join(ws.sourceRoot, "my-initiative", "decisions", "ADR-PROJ-0001-old.md");
+      return join(ws.sourceRoot, "my-initiative", "decisions", "DEC-PROJ-0001-old.md");
     }
 
     async function supersede(succeededBy: string[]): Promise<TransitionResult> {
       return transitionStatus(ws.engine, {
-        id: "ADR-PROJ-0001",
+        id: "DEC-PROJ-0001",
         toStatus: "superseded",
         succeededBy,
         execute: true,
@@ -746,37 +770,37 @@ describe("transitionStatus", () => {
     }
 
     it("appends to an existing single-line flow array instead of overwriting it", async () => {
-      const movedPath = seedPair(ws, 'succeeded_by: ["ADR-PROJ-0009"]\n');
-      await supersede(["ADR-PROJ-0002"]);
+      const movedPath = seedPair(ws, 'succeeded_by: ["DEC-PROJ-0009"]\n');
+      await supersede(["DEC-PROJ-0002"]);
 
       const moved = readFileSync(movedPath, "utf-8");
       // The pre-existing successor survives — the scalar's replace-in-place lost it.
-      expect(moved).toContain('succeeded_by: ["ADR-PROJ-0009", "ADR-PROJ-0002"]');
+      expect(moved).toContain('succeeded_by: ["DEC-PROJ-0009", "DEC-PROJ-0002"]');
     });
 
     it("appends an item to an existing block list, preserving its indentation", async () => {
-      const movedPath = seedPair(ws, 'succeeded_by:\n  - "ADR-PROJ-0009"\n');
-      await supersede(["ADR-PROJ-0002"]);
+      const movedPath = seedPair(ws, 'succeeded_by:\n  - "DEC-PROJ-0009"\n');
+      await supersede(["DEC-PROJ-0002"]);
 
       const moved = readFileSync(movedPath, "utf-8");
-      expect(moved).toContain('  - "ADR-PROJ-0009"\n  - "ADR-PROJ-0002"');
-      // Block shape is preserved, not reserialized into a flow array (ADR-KI-0006).
+      expect(moved).toContain('  - "DEC-PROJ-0009"\n  - "DEC-PROJ-0002"');
+      // Block shape is preserved, not reserialized into a flow array.
       expect(moved).toContain("succeeded_by:\n");
       expect(moved).not.toContain("succeeded_by: [");
     });
 
     it("does not duplicate an ID that is already recorded", async () => {
-      const movedPath = seedPair(ws, 'succeeded_by: ["ADR-PROJ-0002"]\n');
-      const res = await supersede(["ADR-PROJ-0002"]);
+      const movedPath = seedPair(ws, 'succeeded_by: ["DEC-PROJ-0002"]\n');
+      const res = await supersede(["DEC-PROJ-0002"]);
 
       const moved = readFileSync(movedPath, "utf-8");
-      expect(moved).toContain('succeeded_by: ["ADR-PROJ-0002"]');
-      expect(moved.match(/ADR-PROJ-0002/g)?.filter(Boolean).length).toBeGreaterThan(0);
+      expect(moved).toContain('succeeded_by: ["DEC-PROJ-0002"]');
+      expect(moved.match(/DEC-PROJ-0002/g)?.filter(Boolean).length).toBeGreaterThan(0);
       // Exactly one occurrence inside the frontmatter array.
       const fm = moved.slice(0, moved.indexOf("\n---\n", 3));
-      expect(fm.match(/ADR-PROJ-0002/g)).toHaveLength(1);
+      expect(fm.match(/DEC-PROJ-0002/g)).toHaveLength(1);
       expect(res.actions.map(a => a.description).join("\n")).toContain(
-        'succeeded_by already lists "ADR-PROJ-0002" — no change',
+        'succeeded_by already lists "DEC-PROJ-0002" — no change',
       );
     });
 
@@ -784,8 +808,8 @@ describe("transitionStatus", () => {
     // what makes an unconditional banner a duplicate-stacking bug: the array reports
     // "no change" while the body grows another notice on every run.
     it("adds no deprecation banner when nothing new was recorded", async () => {
-      const movedPath = seedPair(ws, 'succeeded_by: ["ADR-PROJ-0002"]\n');
-      const res = await supersede(["ADR-PROJ-0002"]);
+      const movedPath = seedPair(ws, 'succeeded_by: ["DEC-PROJ-0002"]\n');
+      const res = await supersede(["DEC-PROJ-0002"]);
 
       const moved = readFileSync(movedPath, "utf-8");
       expect(moved.match(/⚠️ \*\*Superseded by/g) ?? []).toHaveLength(0);
@@ -793,42 +817,42 @@ describe("transitionStatus", () => {
     });
 
     it("banners only the successors this transition actually recorded", async () => {
-      const movedPath = seedPair(ws, 'succeeded_by: ["ADR-PROJ-0002"]\n');
-      const res = await supersede(["ADR-PROJ-0002", "ADR-PROJ-0003"]);
+      const movedPath = seedPair(ws, 'succeeded_by: ["DEC-PROJ-0002"]\n');
+      const res = await supersede(["DEC-PROJ-0002", "DEC-PROJ-0003"]);
 
       const moved = readFileSync(movedPath, "utf-8");
       const banners = moved.match(/⚠️ \*\*Superseded by [^*]+\*\*/g) ?? [];
       expect(banners).toHaveLength(1);
-      expect(banners[0]).toContain("ADR-PROJ-0003");
-      expect(banners[0]).not.toContain("ADR-PROJ-0002");
+      expect(banners[0]).toContain("DEC-PROJ-0003");
+      expect(banners[0]).not.toContain("DEC-PROJ-0002");
       expect(res.actions.map(a => a.description).join("\n")).toContain("Add deprecation notice");
     });
 
     it("records several successors from one transition", async () => {
       const movedPath = seedPair(ws, "");
-      const res = await supersede(["ADR-PROJ-0002", "ADR-PROJ-0003"]);
+      const res = await supersede(["DEC-PROJ-0002", "DEC-PROJ-0003"]);
 
       const moved = readFileSync(movedPath, "utf-8");
-      expect(moved).toContain('succeeded_by: ["ADR-PROJ-0002", "ADR-PROJ-0003"]');
+      expect(moved).toContain('succeeded_by: ["DEC-PROJ-0002", "DEC-PROJ-0003"]');
       const descs = res.actions.map(a => a.description).join("\n");
-      expect(descs).toContain('Add succeeded_by: "ADR-PROJ-0002"');
-      expect(descs).toContain('Add succeeded_by: "ADR-PROJ-0003"');
+      expect(descs).toContain('Add succeeded_by: "DEC-PROJ-0002"');
+      expect(descs).toContain('Add succeeded_by: "DEC-PROJ-0003"');
       // Both successors are named in the deprecation notice.
-      expect(moved).toContain("Superseded by ADR-PROJ-0002, ADR-PROJ-0003");
+      expect(moved).toContain("Superseded by DEC-PROJ-0002, DEC-PROJ-0003");
     });
 
     it("turns an empty array into a one-element one", async () => {
       const movedPath = seedPair(ws, "succeeded_by: []\n");
-      await supersede(["ADR-PROJ-0002"]);
+      await supersede(["DEC-PROJ-0002"]);
 
-      expect(readFileSync(movedPath, "utf-8")).toContain('succeeded_by: ["ADR-PROJ-0002"]');
+      expect(readFileSync(movedPath, "utf-8")).toContain('succeeded_by: ["DEC-PROJ-0002"]');
     });
   });
 
   it("rejects an invalid target status", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "totally-bogus" })).rejects.toThrow(
+    await expect(transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "totally-bogus" })).rejects.toThrow(
       /Invalid to_status/,
     );
   });
@@ -836,14 +860,14 @@ describe("transitionStatus", () => {
   it("rejects when the document cannot be found", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-9999", toStatus: "accepted" })).rejects.toThrow(
+    await expect(transitionStatus(ws.engine, { id: "DEC-PROJ-9999", toStatus: "accepted" })).rejects.toThrow(
       /Document not found/,
     );
   });
 
   // ── Status → folder ───────────────────────────────────────────────────────
   //
-  // STATUS_FOLDERS had no test. The transition path reads it to decide where an ADR
+  // STATUS_FOLDERS had no test. The transition path reads it to decide where a decision
   // lands, so a typo or a stale entry silently misfiles every document of that status,
   // and the only symptom is a directory nobody expected. These pin the mapping against
   // the behaviour rather than against the table.
@@ -857,13 +881,13 @@ describe("transitionStatus", () => {
     ["accepted", "accepted"],
     ["rejected", "rejected"],
     ["superseded", "superseded"],
-  ])("keeps an ADR transitioned to %s in decisions/ (not decisions/%s/)", async (toStatus, folder) => {
+  ])("keeps a decision transitioned to %s in decisions/ (not decisions/%s/)", async (toStatus, folder) => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-mover.md",
+      "my-initiative/decisions/DEC-PROJ-0001-mover.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "Mover",
         status: "draft",
         initiative: "my-initiative",
@@ -874,9 +898,9 @@ describe("transitionStatus", () => {
     );
 
     const res = await transitionStatus(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       toStatus,
-      ...(toStatus === "superseded" ? { succeededBy: ["ADR-PROJ-0002"] } : {}),
+      ...(toStatus === "superseded" ? { succeededBy: ["DEC-PROJ-0002"] } : {}),
       execute: true,
     });
 
@@ -888,7 +912,7 @@ describe("transitionStatus", () => {
   it("rejects `pending`, which is no longer a status", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
 
-    await expect(transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "pending" })).rejects.toThrow(
+    await expect(transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "pending" })).rejects.toThrow(
       /Invalid to_status/,
     );
   });
@@ -900,10 +924,10 @@ describe("reportIssue", () => {
   function seedSource() {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-x.md",
+      "my-initiative/decisions/DEC-PROJ-0001-x.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "X",
         status: "accepted",
         initiative: "my-initiative",
@@ -919,18 +943,18 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "Docs drifted.",
     });
 
     expect(res.executed).toBe(false);
     expect(res.report_id).toBe("RPT-0001");
-    expect(res.path).toContain(join("reports", "RPT-0001-adr-proj-0001-drift.md"));
+    expect(res.path).toContain(join("reports", "RPT-0001-dec-proj-0001-drift.md"));
     expect(res.content).toContain("report_type: drift");
     expect(res.content).toContain("status: open");
     expect(res.content).toContain('reporter: "unknown"');
     expect(res.content).toContain("Docs drifted.");
-    expect(existsSync(join(ws.root, "source", "reports", "RPT-0001-adr-proj-0001-drift.md"))).toBe(false);
+    expect(existsSync(join(ws.root, "source", "reports", "RPT-0001-dec-proj-0001-drift.md"))).toBe(false);
   });
 
   it("execute:true writes source/reports/RPT-NNNN-*.md with the resolved initiative", async () => {
@@ -938,20 +962,20 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "Docs drifted.",
       execute: true,
     });
 
     expect(res.executed).toBe(true);
-    const abs = join(ws.root, "source", "reports", "RPT-0001-adr-proj-0001-drift.md");
+    const abs = join(ws.root, "source", "reports", "RPT-0001-dec-proj-0001-drift.md");
     expect(existsSync(abs)).toBe(true);
     const written = readFileSync(abs, "utf-8");
     expect(written).toContain("doc_type: report");
     expect(written).toContain("id: RPT-0001");
     expect(written).toContain("report_type: drift");
     expect(written).toContain('initiative: "my-initiative"');
-    expect(written).toContain("  - ADR-PROJ-0001");
+    expect(written).toContain("  - DEC-PROJ-0001");
   });
 
   it("increments the RPT id past an existing report", async () => {
@@ -973,7 +997,7 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "contradiction",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "Conflict.",
     });
     expect(res.report_id).toBe("RPT-0002");
@@ -987,7 +1011,7 @@ describe("reportIssue", () => {
       (["drift", "contradiction", "missing-evidence"] as const).map(type =>
         reportIssue(ws.engine, {
           type,
-          related_sources: ["ADR-PROJ-0001"],
+          related_sources: ["DEC-PROJ-0001"],
           description: `${type} found.`,
           execute: true,
         }),
@@ -1005,11 +1029,11 @@ describe("reportIssue", () => {
     // Warm the source-lookup cache first. Cold, the first call's findFileById walk is
     // so much slower than the second's that the two accidentally serialize and never
     // race at all — the test then passes with or without the fix.
-    await reportIssue(ws.engine, { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "warm" });
+    await reportIssue(ws.engine, { type: "drift", related_sources: ["DEC-PROJ-0001"], description: "warm" });
 
     const results = await Promise.all([
-      reportIssue(ws.engine, { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "one", execute: true }),
-      reportIssue(ws.engine, { type: "drift", related_sources: ["ADR-PROJ-0001"], description: "two", execute: true }),
+      reportIssue(ws.engine, { type: "drift", related_sources: ["DEC-PROJ-0001"], description: "one", execute: true }),
+      reportIssue(ws.engine, { type: "drift", related_sources: ["DEC-PROJ-0001"], description: "two", execute: true }),
     ]);
 
     expect(new Set(results.map(r => r.report_id)).size).toBe(2);
@@ -1024,7 +1048,7 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "d",
       reporter: "agent",
     });
@@ -1036,7 +1060,7 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "d",
       context: "extra background here",
     });
@@ -1048,10 +1072,10 @@ describe("reportIssue", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.addInitiative("other-initiative", { prefix: "OPS" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-x.md",
+      "my-initiative/decisions/DEC-PROJ-0001-x.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "X",
         status: "accepted",
         initiative: "my-initiative",
@@ -1061,10 +1085,10 @@ describe("reportIssue", () => {
       "# body",
     );
     ws.writeSource(
-      "other-initiative/decisions/ADR-OPS-0001-y.md",
+      "other-initiative/decisions/DEC-OPS-0001-y.md",
       {
-        doc_type: "adr",
-        id: "ADR-OPS-0001",
+        doc_type: "decision",
+        id: "DEC-OPS-0001",
         title: "Y",
         status: "accepted",
         initiative: "other-initiative",
@@ -1076,7 +1100,7 @@ describe("reportIssue", () => {
 
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001", "ADR-OPS-0001"],
+      related_sources: ["DEC-PROJ-0001", "DEC-OPS-0001"],
       description: "d",
     });
     expect(res.content).toContain('initiative: "cross-initiative"');
@@ -1087,7 +1111,7 @@ describe("reportIssue", () => {
 
     await expect(
       // deliberately bypass the union type to exercise the runtime guard
-      reportIssue(ws.engine, { type: "not-a-type" as never, related_sources: ["ADR-PROJ-0001"], description: "d" }),
+      reportIssue(ws.engine, { type: "not-a-type" as never, related_sources: ["DEC-PROJ-0001"], description: "d" }),
     ).rejects.toThrow(/INVALID_REPORT_TYPE/);
   });
 
@@ -1115,13 +1139,13 @@ describe("reportIssue", () => {
 
     await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "d",
       reporter,
       execute: true,
     });
 
-    const abs = join(ws.root, "source", "reports", "RPT-0001-adr-proj-0001-drift.md");
+    const abs = join(ws.root, "source", "reports", "RPT-0001-dec-proj-0001-drift.md");
     const fm = parseFrontmatter(readFileSync(abs, "utf-8"));
     expect(fm).not.toBeNull();
     expect(fm!.id).toBe("RPT-0001");
@@ -1132,9 +1156,9 @@ describe("reportIssue", () => {
 describe("transitionStatus — superseded with no successor", () => {
   it("writes the reason into a banner, and validate accepts the document", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/x"] });
-    const path = ws.writeSource("my-initiative/decisions/ADR-PROJ-0001-gone.md", {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+    const path = ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-gone.md", {
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Gone",
       status: "accepted",
       initiative: "my-initiative",
@@ -1145,11 +1169,11 @@ describe("transitionStatus — superseded with no successor", () => {
       links: [],
     });
     await expect(
-      transitionStatus(ws.engine, { id: "ADR-PROJ-0001", toStatus: "superseded", execute: true }),
+      transitionStatus(ws.engine, { id: "DEC-PROJ-0001", toStatus: "superseded", execute: true }),
     ).rejects.toThrow(/or a reason/);
 
     await transitionStatus(ws.engine, {
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       toStatus: "superseded",
       reason: "The service it governed was shut down.",
       execute: true,
@@ -1167,10 +1191,10 @@ describe("transitionStatus — closing a report", () => {
   async function openReport(): Promise<string> {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     ws.writeSource(
-      "my-initiative/decisions/ADR-PROJ-0001-x.md",
+      "my-initiative/decisions/DEC-PROJ-0001-x.md",
       {
-        doc_type: "adr",
-        id: "ADR-PROJ-0001",
+        doc_type: "decision",
+        id: "DEC-PROJ-0001",
         title: "X",
         status: "accepted",
         initiative: "my-initiative",
@@ -1181,7 +1205,7 @@ describe("transitionStatus — closing a report", () => {
     );
     const res = await reportIssue(ws.engine, {
       type: "drift",
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
       description: "Docs drifted.",
       execute: true,
     });
@@ -1196,8 +1220,8 @@ describe("transitionStatus — closing a report", () => {
       toStatus: "resolved",
       resolution: {
         action: "source-updated",
-        note: "ADR-PROJ-0001 now matches the code.",
-        resultingDocs: ["ADR-PROJ-0001"],
+        note: "DEC-PROJ-0001 now matches the code.",
+        resultingDocs: ["DEC-PROJ-0001"],
       },
       execute: true,
     });
@@ -1207,10 +1231,10 @@ describe("transitionStatus — closing a report", () => {
     expect(fm.resolution).toMatchObject({
       resolved_by: "maintainer",
       action: "source-updated",
-      resulting_docs: ["ADR-PROJ-0001"],
-      note: "ADR-PROJ-0001 now matches the code.",
+      resulting_docs: ["DEC-PROJ-0001"],
+      note: "DEC-PROJ-0001 now matches the code.",
     });
-    expect(text).toContain("## Resolution\n\nADR-PROJ-0001 now matches the code.\n");
+    expect(text).toContain("## Resolution\n\nDEC-PROJ-0001 now matches the code.\n");
     expect(text).not.toContain("<Pending");
     ws.reset();
     const result = await validateSourceCore(ws.engine);
@@ -1231,7 +1255,7 @@ describe("transitionStatus — closing a report", () => {
     ).rejects.toThrow(/Invalid resolution action/);
     await expect(
       transitionStatus(ws.engine, {
-        id: "ADR-PROJ-0001",
+        id: "DEC-PROJ-0001",
         toStatus: "superseded",
         reason: "gone",
         resolution: { action: "source-updated", note: "x" },
@@ -1240,7 +1264,7 @@ describe("transitionStatus — closing a report", () => {
   });
 });
 
-describe("scaffoldDocument — types beyond ADR, RFC, and evidence", () => {
+describe("scaffoldDocument — types beyond decision, open question, and evidence", () => {
   it("builds a named ID from the name, files it under the type's folder, and refuses a second one", async () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const r = await scaffoldDocument(ws.engine, {
@@ -1279,7 +1303,7 @@ describe("scaffoldDocument — types beyond ADR, RFC, and evidence", () => {
       scaffoldDocument(ws.engine, { type: "plan", initiative: "my-initiative", title: "x" }),
     ).rejects.toThrow(/needs a name/);
     await expect(
-      scaffoldDocument(ws.engine, { type: "adr", name: "x", initiative: "my-initiative", title: "x" }),
+      scaffoldDocument(ws.engine, { type: "decision", name: "x", initiative: "my-initiative", title: "x" }),
     ).rejects.toThrow(/takes no name/);
   });
 

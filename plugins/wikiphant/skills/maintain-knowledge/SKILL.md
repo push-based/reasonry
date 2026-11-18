@@ -1,13 +1,13 @@
 ---
 name: maintain-knowledge
-description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative, or one page), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the docs-mcp server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); importing an external OKF bundle (route it through maintain-source intake); a health pass over the whole corpus (use sweep-corpus)."
+description: "Maintain the synthesis layer: wiki pages that combine source documents into topic pages, stored as Open Knowledge Format v0.2 concepts. Four modes: generate (plan and write pages for an initiative, or one page), refresh (re-derive pages that validate reports as stale), remove (delete a page and clean its links), and export (a topic-scoped OKF bundle in output/okf/ for a consumer outside the Wikiphant Keeper server). Use when building or rebuilding the wiki, when validate warns that a page fell behind its sources, when deleting a page, or on an explicit request to export a knowledge bundle. NOT FOR: writing or changing source documents (use maintain-source); importing an external OKF bundle (route it through maintain-source intake); a health pass over the whole corpus (use sweep-corpus)."
 argument-hint: "Mode (generate / refresh / remove / export), an initiative slug, and a target: a page path, a source ID, or an export topic and consumer"
 ---
 
 # Maintain knowledge
 
 The wiki is a derived layer: each page synthesizes several source documents into one answer to a
-reader's question. Pages are OKF v0.2 concepts, so the same pages serve agents through the docs-mcp
+reader's question. Pages are OKF v0.2 concepts, so the same pages serve agents through the Wikiphant
 server and, exported, consumers outside it. The wiki changes on request only. A change in `source/`
 doesn't trigger it; `validate` warns about the pages that fell behind.
 

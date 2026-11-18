@@ -89,7 +89,7 @@ async function reportIssueCore(engine: Engine, opts: ReportIssueOptions): Promis
   // Build body
   const contextSection = contextText ? `\n## Context\n\n${contextText}\n` : "";
 
-  // RPT IDs are derived by the same scan-and-increment as ADR/RFC/EVID, so they carry
+  // RPT IDs are derived by the same scan-and-increment as decision/question/evidence, so they carry
   // the same race — see withMintLock. File name: RPT-NNNN-<first-source-id>-<type>.md
   async function mint(floor: number): Promise<ReportIssueResult & { num: number; absPath: string }> {
     const highest = Math.max(await scanForHighestId(reportsDir, REPORT_ID_PATTERN), floor);

@@ -1,4 +1,4 @@
-// ── Zod schema and rules for source (ADR / RFC / EVID / context) frontmatter ──
+// ── Zod schema and rules for source (decision / question / evidence / context) frontmatter ──
 import { z } from "zod";
 import { REQUIRED_FIELDS, TAGS_REQUIRED_TYPES, expectedIdPrefix, escapeForRegex } from "../../kernel/doc/constants.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -52,10 +52,10 @@ export const BaseFrontmatterSchema = z
     // (the settling doc points at what it settled); `refined_by` stays loser-side.
     resolves: z.array(z.string()).optional(),
     refined_by: z.array(z.string()).optional(),
-    // Alternate search terms / keywords (RFC-KI-0007) — cross-vocabulary recall aids,
+    // Alternate search terms / keywords — cross-vocabulary recall aids,
     // folded into the indexed body at index time (not a native search field).
     aliases: z.array(z.string()).optional(),
-    // The outside condition an accepted ADR waits on, so a sweep can list the ADRs to
+    // The outside condition an accepted decision waits on, so a sweep can list the decisions to
     // check without reading every body.
     waits_on: z.string().min(1).optional(),
     provenance: ProvenanceSchema.optional(),
@@ -87,7 +87,7 @@ const KNOWN_SOURCE_FIELDS: ReadonlySet<string> = new Set([
   "waits_on",
   "provenance",
   "links",
-  // Attached JSON files (RFC-KI-0038); shape and resolution are checked by the
+  // Attached JSON files; shape and resolution are checked by the
   // attachments helper from the source core, not here, because reports short-circuit
   // before any rule runs.
   "attachments",
@@ -183,7 +183,7 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 5. Tags validation (for ADR, RFC, EVID) — against the initiative's own vocabulary.
+  // 5. Tags validation (for decision, open question, evidence document) — against the initiative's own vocabulary.
   if ((TAGS_REQUIRED_TYPES as readonly string[]).includes(docType)) {
     if (!tags) {
       warnings.push(`Missing tags block (recommended for ${docType})`);
@@ -191,7 +191,7 @@ export function validateSourceFrontmatter(
       errors.push("tags must be a flat array");
     } else if (initLoad?.state === "invalid") {
       // A present-but-corrupt manifest degrades to an empty vocab. Rather than
-      // silently leave the tag gate off (RFC-KI-0009 Option B), surface it: the
+      // silently leave the tag gate off, surface it: the
       // manifest, not this document, is the thing to fix.
       errors.push(
         `initiative "${initiative}" manifest (initiative.json) is invalid — tag vocabulary unavailable, tags cannot be validated (${initLoad.diagnostics.join("; ")})`,
@@ -210,7 +210,7 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 6. Provenance completeness (RFC-KI-0008) — when an initiative declares any
+  // 6. Provenance completeness — when an initiative declares any
   // provenance/* tag in its vocabulary, every source doc of a tagged type should carry
   // one so the trust facet stays queryable. Keyed off the reserved `provenance/` prefix,
   // so no separate config flag is needed. Warning only — backfill is incremental.
@@ -282,14 +282,14 @@ export function validateSourceFrontmatter(
     }
   }
 
-  // 11b. `waits_on` belongs on an ADR in force: on any other document nothing checks it.
+  // 11b. `waits_on` belongs on a decision in force: on any other document nothing checks it.
   const waitStatus = typeof fm.status === "string" ? fm.status : "";
-  if (fm.waits_on !== undefined && (docType !== "adr" || !isLive(engine.config, docType, waitStatus))) {
-    warnings.push(`waits_on is read only on a live ADR (this ${docType} is "${waitStatus}")`);
+  if (fm.waits_on !== undefined && (docType !== "decision" || !isLive(engine.config, docType, waitStatus))) {
+    warnings.push(`waits_on is read only on a live decision (this ${docType} is "${waitStatus}")`);
   }
 
   // 12. ID prefix must match the initiative's prefix and the type's ID start — the shape
-  // scaffold mints (START-PREFIX-NNNN). Applies only to adr/rfc/evidence: charter/context/
+  // scaffold mints (START-PREFIX-NNNN). Applies only to decision/question/evidence: charter/context/
   // plan carry named ids and reports have their own validator. Skipped when the manifest
   // is absent or invalid, which validate reports on its own.
   const idStart = typeBlock(engine.config, docType)?.id.start;

@@ -68,7 +68,7 @@ export class ManifestCache {
 
   /**
    * Load an initiative's manifest, distinguishing *absent* from *present-but-invalid*
-   * (RFC-KI-0009 Option B). `slug` is injected from the directory name.
+   *. `slug` is injected from the directory name.
    */
   load(slug: string): InitiativeConfigLoad {
     const manifestPath = join(this.sourceRoot, slug, INITIATIVE_CONFIG_FILE);

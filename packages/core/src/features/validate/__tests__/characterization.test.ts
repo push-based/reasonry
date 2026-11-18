@@ -32,18 +32,18 @@ import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { INITIATIVE_CONFIG_FILE } from "../../../kernel/config/layout.js";
-import { TempWorkspace, okfPage, presetConfig } from "@docs-mcp/test-utils";
+import { TempWorkspace, okfPage, presetConfig } from "@push-based/wikiphant-test-utils";
 import { createEngine } from "../../../kernel/engine.js";
 
 // ── Fixture builders ─────────────────────────────────────────────────────────
 
 const INIT = "my-initiative";
 
-/** A source ADR that is clean under the fixture initiative unless overridden. */
-function adr(over: Record<string, unknown> = {}): Record<string, unknown> {
+/** A source decision that is clean under the fixture initiative unless overridden. */
+function decision(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    doc_type: "adr",
-    id: "ADR-PROJ-0001",
+    doc_type: "decision",
+    id: "DEC-PROJ-0001",
     title: "A decision",
     summary: "Summary text",
     status: "accepted",
@@ -65,7 +65,7 @@ function wikiPage(over: Record<string, unknown> = {}): Record<string, unknown> {
     initiative: INIT,
     category: "rule",
     intent: "enforce",
-    sources: ["ADR-PROJ-0001"],
+    sources: ["DEC-PROJ-0001"],
     last_updated: "2026-01-01",
     last_operation: "generate",
     ...over,
@@ -97,15 +97,15 @@ describe("validateSourceCore — corpus walk boundaries", () => {
   afterEach(() => ws.cleanup());
 
   it("scans type folders recursively, reports a nested folder, and holds every Markdown file to the schema", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
-    ws.writeSource(`${INIT}/decisions/nested/deeper/ADR-PROJ-0002-b.md`, adr({ id: "ADR-PROJ-0002" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
+    ws.writeSource(`${INIT}/decisions/nested/deeper/DEC-PROJ-0002-b.md`, decision({ id: "DEC-PROJ-0002" }));
     ws.writeSource(
-      `${INIT}/proposals/RFC-PROJ-0001-c.md`,
-      adr({ doc_type: "rfc", id: "RFC-PROJ-0001", status: "open" }),
+      `${INIT}/questions/Q-PROJ-0001-c.md`,
+      decision({ doc_type: "question", id: "Q-PROJ-0001", status: "open" }),
     );
 
     // Names the engine used to skip are documents like any other.
-    for (const name of ["_template-adr.md", "README.md"]) {
+    for (const name of ["_template-decision.md", "README.md"]) {
       ws.writeRaw(join(ws.sourceRoot, INIT, "decisions", name), "# junk, no frontmatter\n");
     }
     // Not markdown at all.
@@ -117,11 +117,11 @@ describe("validateSourceCore — corpus walk boundaries", () => {
     expect(result.totalErrors).toBe(3);
     expect(result.issues.map(i => [i.file, i.errors])).toEqual([
       [srcRel(INIT, "decisions", "README.md"), ["No YAML frontmatter found"]],
-      [srcRel(INIT, "decisions", "_template-adr.md"), ["No YAML frontmatter found"]],
+      [srcRel(INIT, "decisions", "_template-decision.md"), ["No YAML frontmatter found"]],
       [
-        srcRel(INIT, "decisions", "nested", "deeper", "ADR-PROJ-0002-b.md"),
+        srcRel(INIT, "decisions", "nested", "deeper", "DEC-PROJ-0002-b.md"),
         [
-          `Nested folder: documents live directly in decisions/, with the status in the frontmatter. Move the file to ${join(INIT, "decisions", "ADR-PROJ-0002-b.md")}.`,
+          `Nested folder: documents live directly in decisions/, with the status in the frontmatter. Move the file to ${join(INIT, "decisions", "DEC-PROJ-0002-b.md")}.`,
         ],
       ],
     ]);
@@ -130,25 +130,25 @@ describe("validateSourceCore — corpus walk boundaries", () => {
   it("reaches context/ and plan/ like every other type folder", async () => {
     ws.writeSource(
       `${INIT}/context/CONTEXT-GLOSSARY.md`,
-      adr({ doc_type: "context", id: "CONTEXT-GLOSSARY", status: "bogus-status" }),
+      decision({ doc_type: "context", id: "CONTEXT-GLOSSARY", status: "bogus-status" }),
     );
     ws.writeSource(
       `${INIT}/plan/PLAN-ROLLOUT.md`,
-      adr({ doc_type: "plan", id: "PLAN-ROLLOUT", status: "bogus-status" }),
+      decision({ doc_type: "plan", id: "PLAN-ROLLOUT", status: "bogus-status" }),
     );
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ status: "bogus-status" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ status: "bogus-status" }));
 
     const result = await validateSourceCore(ws.engine);
 
     expect(result.totalFiles).toBe(3);
-    expect(result.issues.map(i => i.id)).toEqual(["ADR-PROJ-0001", "CONTEXT-GLOSSARY", "PLAN-ROLLOUT"]);
+    expect(result.issues.map(i => i.id)).toEqual(["DEC-PROJ-0001", "CONTEXT-GLOSSARY", "PLAN-ROLLOUT"]);
   });
 
   // Raw material lives outside the type folders; evidence/raw is a nested folder like any other.
   it("reports a document under evidence/raw/ as a nested folder", async () => {
     ws.writeSource(
       `${INIT}/evidence/raw/EVID-PROJ-0001-capture.md`,
-      adr({
+      decision({
         doc_type: "evidence",
         id: "EVID-PROJ-0001",
         tags: ["not/in/vocab"],
@@ -162,7 +162,7 @@ describe("validateSourceCore — corpus walk boundaries", () => {
   });
 
   it("includes source/reports/ in the same walk as the initiative dirs", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
     ws.writeReport("RPT-0001-drift.md", {
       doc_type: "report",
       id: "RPT-0001",
@@ -197,7 +197,7 @@ describe("validateSourceCore — issue grouping and id handling", () => {
   afterEach(() => ws.cleanup());
 
   it("labels the issue '?' when the document declares no id", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-noid.md`, adr({ id: undefined }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-noid.md`, decision({ id: undefined }));
 
     const result = await validateSourceCore(ws.engine);
 
@@ -207,15 +207,15 @@ describe("validateSourceCore — issue grouping and id handling", () => {
   });
 
   it("appends the duplicate-id error after the file's own schema errors", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-b.md`, adr({ tags: ["not/in/vocab"] }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-b.md`, decision({ tags: ["not/in/vocab"] }));
 
     const result = await validateSourceCore(ws.engine);
 
-    const b = result.issues.find(i => i.file.endsWith("ADR-PROJ-0001-b.md"))!;
+    const b = result.issues.find(i => i.file.endsWith("DEC-PROJ-0001-b.md"))!;
     expect(b.errors).toEqual([
       'Invalid tag "not/in/vocab" for initiative "my-initiative" (allowed: topic/x, kind/decision)',
-      `Duplicate id "ADR-PROJ-0001" — also declared by: ${srcRel(INIT, "decisions", "ADR-PROJ-0001-a.md")}`,
+      `Duplicate id "DEC-PROJ-0001" — also declared by: ${srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md")}`,
     ]);
   });
 
@@ -252,8 +252,8 @@ describe("validateSourceCore — issue grouping and id handling", () => {
   // schema's min-length rule — so nothing escapes; the point is that the message a
   // reader gets is "id: too small", never "Duplicate id".
   it("does not report a collision between two empty-string ids", async () => {
-    ws.writeSource(`${INIT}/decisions/empty-a.md`, adr({ id: "" }));
-    ws.writeSource(`${INIT}/decisions/empty-b.md`, adr({ id: "" }));
+    ws.writeSource(`${INIT}/decisions/empty-a.md`, decision({ id: "" }));
+    ws.writeSource(`${INIT}/decisions/empty-b.md`, decision({ id: "" }));
 
     const result = await validateSourceCore(ws.engine);
 
@@ -278,16 +278,16 @@ describe("validate() orchestrator", () => {
   it("sums errors and warnings across all four cores", async () => {
     // 1 source error (invalid status) + 1 xref error (dangling flat link)
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0001-a.md`,
-      adr({
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({
         status: "bogus-status",
-        links: ["ADR-PROJ-9999"],
+        links: ["DEC-PROJ-9999"],
       }),
     );
     ws.writeWiki(
       "rules/page.md",
       wikiPage({
-        sources: [{ id: "ADR-PROJ-0001", resource: `../${srcRel(INIT, "decisions", "ADR-PROJ-0001-a.md")}` }],
+        sources: [{ id: "DEC-PROJ-0001", resource: `../${srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md")}` }],
       }),
     );
     // The wiki is an OKF bundle: its index.md declares the version and lists nothing.
@@ -315,7 +315,7 @@ describe("validate() orchestrator", () => {
   });
 
   it('validate("wiki") leaves the other three cores undefined', async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ status: "bogus-status" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ status: "bogus-status" }));
     ws.writeWiki("rules/page.md", wikiPage());
 
     const result = await validate(ws.engine, "wiki");
@@ -333,7 +333,7 @@ describe("validate() orchestrator", () => {
   // `dirs` scopes a single core's scan and is ambiguous against target "all" (one list
   // cannot mean the source, wiki and initiative roots at once), so it is rejected there.
   it("rejects `dirs` when combined with target all", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
     const decisions = join(ws.sourceRoot, INIT, "decisions");
 
     await expect(validate(ws.engine, "all", { dirs: [decisions] })).rejects.toThrow(/dirs/);
@@ -355,7 +355,7 @@ describe("validate() orchestrator", () => {
   // and an initiative can exist before its wiki is bootstrapped): the wiki core finds no
   // scan dir and reports a clean pass, so validate(ws.engine, "all") is not blocked by it (OQ4).
   it("passes validate(ws.engine, 'all') cleanly when the wiki directory does not exist", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
     rmSync(ws.wikiRoot, { recursive: true, force: true });
     ws.reset();
 
@@ -440,26 +440,26 @@ describe("validateWikiCore — per-run source/index state", () => {
   afterEach(() => ws.cleanup());
 
   it("re-resolves a source id added to the corpus mid-session", async () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr());
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
     const resource = (file: string) => `../${srcRel(INIT, "decisions", file)}`;
     ws.writeWiki(
       "rules/page.md",
       wikiPage({
         sources: [
-          { id: "ADR-PROJ-0001", resource: resource("ADR-PROJ-0001-a.md") },
-          { id: "ADR-PROJ-0002", resource: resource("ADR-PROJ-0002-b.md") },
+          { id: "DEC-PROJ-0001", resource: resource("DEC-PROJ-0001-a.md") },
+          { id: "DEC-PROJ-0002", resource: resource("DEC-PROJ-0002-b.md") },
         ],
       }),
     );
 
     const before = await validateWikiCore(ws.engine, { checkSources: true });
     expect(before.issues.flatMap(i => i.warnings)).toEqual([
-      'Source ID "ADR-PROJ-0002" not found in source/ documents',
-      `Source "ADR-PROJ-0002" resource not found: ${resource("ADR-PROJ-0002-b.md")}`,
+      'Source ID "DEC-PROJ-0002" not found in source/ documents',
+      `Source "DEC-PROJ-0002" resource not found: ${resource("DEC-PROJ-0002-b.md")}`,
     ]);
 
     // The missing document now exists, and every documented cache reset has been run.
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0002-b.md`, adr({ id: "ADR-PROJ-0002" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0002-b.md`, decision({ id: "DEC-PROJ-0002" }));
     ws.reset();
 
     const after = await validateWikiCore(ws.engine, { checkSources: true });
@@ -484,7 +484,7 @@ describe("validateXrefsCore — reference classification", () => {
   const dir = (w: TempWorkspace) => join(w.sourceRoot, INIT, "decisions", "accepted");
 
   it("reports a dangling relative .md ref as a broken_path ERROR", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["./gone.md"] }), "", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: ["./gone.md"] }), "", {
       conform: false,
     });
 
@@ -492,8 +492,8 @@ describe("validateXrefsCore — reference classification", () => {
 
     expect(issues).toEqual([
       {
-        file: srcRel(INIT, "decisions", "ADR-PROJ-0001-a.md"),
-        id: "ADR-PROJ-0001",
+        file: srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md"),
+        id: "DEC-PROJ-0001",
         severity: "error",
         type: "broken_path",
         message: "links references missing file: ./gone.md",
@@ -505,14 +505,14 @@ describe("validateXrefsCore — reference classification", () => {
     // The correct traversal is one level up (out of decisions/); two levels up would
     // not resolve, so this pins the base directory, not just the join.
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0001-a.md`,
-      adr({
-        links: ["../../proposals/RFC-PROJ-0001-c.md", "../proposals/RFC-PROJ-0001-c.md"],
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({
+        links: ["../../questions/Q-PROJ-0001-c.md", "../questions/Q-PROJ-0001-c.md"],
       }),
       "",
       { conform: false },
     );
-    ws.writeSource(`${INIT}/proposals/RFC-PROJ-0001-c.md`, adr({ doc_type: "rfc", id: "RFC-PROJ-0001" }), "", {
+    ws.writeSource(`${INIT}/questions/Q-PROJ-0001-c.md`, decision({ doc_type: "question", id: "Q-PROJ-0001" }), "", {
       conform: false,
     });
 
@@ -520,14 +520,14 @@ describe("validateXrefsCore — reference classification", () => {
 
     expect(result.totalDocuments).toBe(2);
     expect(result.issues.map(i => i.message)).toEqual([
-      "links references missing file: ../../proposals/RFC-PROJ-0001-c.md",
+      "links references missing file: ../../questions/Q-PROJ-0001-c.md",
     ]);
   });
 
   // A wiki-style namespaced source id contains "/", which makes resolveRef read it as
   // a relative path rather than an identifier — so it is reported as a missing FILE.
   it("classifies a slug-namespaced id as a path, not an id", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: [`${INIT}/CHARTER`] }), "", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: [`${INIT}/CHARTER`] }), "", {
       conform: false,
     });
 
@@ -544,9 +544,14 @@ describe("validateXrefsCore — reference classification", () => {
   // a broken reference just like the id and path cases — but a real id whose prefix the
   // pattern does not list (RPT-) still resolves via the index and stays quiet.
   it("reports a link that is neither an id nor a path", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["seeTheCharter", "ADR-PROJ-9999"] }), "", {
-      conform: false,
-    });
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({ links: ["seeTheCharter", "DEC-PROJ-9999"] }),
+      "",
+      {
+        conform: false,
+      },
+    );
 
     const result = validateXrefsCore(ws.engine);
 
@@ -555,17 +560,17 @@ describe("validateXrefsCore — reference classification", () => {
     expect(result.totalDocuments).toBe(1);
     expect(result.issues.map(i => i.message)).toEqual([
       "links references unknown ID: seeTheCharter",
-      "links references unknown ID: ADR-PROJ-9999",
+      "links references unknown ID: DEC-PROJ-9999",
     ]);
   });
 
   it("checks the promoted top-level fields for paths too, labelled by their own name", () => {
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0001-a.md`,
-      adr({
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({
         links: [],
         succeeded_by: ["./gone.md"],
-        resolves: ["ADR-PROJ-9999"],
+        resolves: ["DEC-PROJ-9999"],
       }),
       "",
       { conform: false },
@@ -574,7 +579,7 @@ describe("validateXrefsCore — reference classification", () => {
     const issues = validateXrefsCore(ws.engine).issues;
 
     expect(issues.map(i => `${i.type}|${i.message}`).sort()).toEqual([
-      "broken_id|resolves references unknown ID: ADR-PROJ-9999",
+      "broken_id|resolves references unknown ID: DEC-PROJ-9999",
       "broken_path|succeeded_by references missing file: ./gone.md",
     ]);
     expect(issues.every(i => i.severity === "error")).toBe(true);
@@ -584,16 +589,16 @@ describe("validateXrefsCore — reference classification", () => {
     // A YAML map inside the link array reaches the xref layer intact; the shape error
     // is the frontmatter schema's to report, so nothing is emitted here.
     ws.writeRaw(
-      join(dir(ws), "ADR-PROJ-0001-a.md"),
+      join(dir(ws), "DEC-PROJ-0001-a.md"),
       [
         "---",
-        "id: ADR-PROJ-0001",
-        "doc_type: adr",
+        "id: DEC-PROJ-0001",
+        "doc_type: decision",
         "title: Object entry",
         "status: accepted",
         "links:",
-        "  - id: ADR-PROJ-9999",
-        "  - ADR-PROJ-9998",
+        "  - id: DEC-PROJ-9999",
+        "  - DEC-PROJ-9998",
         "---",
         "Body",
       ].join("\n"),
@@ -604,7 +609,7 @@ describe("validateXrefsCore — reference classification", () => {
     // The string sibling in the same array is reported, so the loop did visit the map
     // entry and chose to skip it rather than never getting there.
     expect(result.totalDocuments).toBe(1);
-    expect(result.issues.map(i => i.message)).toEqual(["links references unknown ID: ADR-PROJ-9998"]);
+    expect(result.issues.map(i => i.message)).toEqual(["links references unknown ID: DEC-PROJ-9998"]);
     expect(JSON.stringify(result.issues)).not.toContain("[object Object]");
   });
 });
@@ -621,8 +626,8 @@ describe("validateXrefsCore — body-link resolution", () => {
 
   afterEach(() => ws.cleanup());
 
-  function writeDoc(body: string, id = "ADR-PROJ-0001"): void {
-    ws.writeSource(`${INIT}/decisions/${id}-a.md`, adr({ id }), body, { conform: false });
+  function writeDoc(body: string, id = "DEC-PROJ-0001"): void {
+    ws.writeSource(`${INIT}/decisions/${id}-a.md`, decision({ id }), body, { conform: false });
   }
 
   it("strips a query string before checking, but reports the target as authored", () => {
@@ -661,16 +666,16 @@ describe("validateXrefsCore — body-link resolution", () => {
   });
 
   it("resolves a root-absolute target against the workspace root", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0002-b.md`, adr({ id: "ADR-PROJ-0002" }), "", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0002-b.md`, decision({ id: "DEC-PROJ-0002" }), "", {
       conform: false,
     });
     writeDoc(
-      [`Present: [b](/source/initiatives/${INIT}/decisions/ADR-PROJ-0002-b.md).`, "Absent: [x](/nowhere.md)."].join(
+      [`Present: [b](/source/initiatives/${INIT}/decisions/DEC-PROJ-0002-b.md).`, "Absent: [x](/nowhere.md)."].join(
         "\n",
       ),
     );
 
-    const issues = validateXrefsCore(ws.engine).issues.filter(i => i.id === "ADR-PROJ-0001");
+    const issues = validateXrefsCore(ws.engine).issues.filter(i => i.id === "DEC-PROJ-0001");
 
     expect(issues).toHaveLength(1);
     expect(issues[0].message).toBe("body link references missing file: /nowhere.md");
@@ -700,13 +705,13 @@ describe("validateXrefsCore — body-link resolution", () => {
   });
 
   it("deduplicates per document, not across the corpus", () => {
-    writeDoc("Twice: [a](./gone.md) [b](./gone.md).", "ADR-PROJ-0001");
-    writeDoc("Once: [c](./gone.md).", "ADR-PROJ-0002");
+    writeDoc("Twice: [a](./gone.md) [b](./gone.md).", "DEC-PROJ-0001");
+    writeDoc("Once: [c](./gone.md).", "DEC-PROJ-0002");
 
     const issues = validateXrefsCore(ws.engine).issues;
 
     expect(issues).toHaveLength(2);
-    expect(issues.map(i => i.id).sort()).toEqual(["ADR-PROJ-0001", "ADR-PROJ-0002"]);
+    expect(issues.map(i => i.id).sort()).toEqual(["DEC-PROJ-0001", "DEC-PROJ-0002"]);
     expect(issues.every(i => i.type === "broken_body_link")).toBe(true);
   });
 });
@@ -724,9 +729,9 @@ describe("validateXrefsCore — stale-reference gating", () => {
 
   function retiredTarget(over: Record<string, unknown> = {}): void {
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0002-old.md`,
-      adr({
-        id: "ADR-PROJ-0002",
+      `${INIT}/decisions/DEC-PROJ-0002-old.md`,
+      decision({
+        id: "DEC-PROJ-0002",
         status: "superseded",
         ...over,
       }),
@@ -737,60 +742,65 @@ describe("validateXrefsCore — stale-reference gating", () => {
 
   it("says 'superseded by unknown' when the target names no successor", () => {
     retiredTarget();
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["ADR-PROJ-0002"] }), "", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: ["DEC-PROJ-0002"] }), "", {
       conform: false,
     });
 
     const stale = validateXrefsCore(ws.engine).issues.filter(i => i.type === "stale_ref");
 
     expect(stale).toHaveLength(1);
-    expect(stale[0].message).toBe("links references superseded ADR-PROJ-0002 (superseded by unknown)");
+    expect(stale[0].message).toBe("links references superseded DEC-PROJ-0002 (superseded by unknown)");
   });
 
   it("names each successor once, dropping duplicates and non-strings", () => {
-    retiredTarget({ succeeded_by: ["ADR-PROJ-0003", "ADR-PROJ-0003", 42, "ADR-PROJ-0004"] });
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["ADR-PROJ-0002"] }), "", {
+    retiredTarget({ succeeded_by: ["DEC-PROJ-0003", "DEC-PROJ-0003", 42, "DEC-PROJ-0004"] });
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: ["DEC-PROJ-0002"] }), "", {
       conform: false,
     });
 
     const stale = validateXrefsCore(ws.engine).issues.filter(i => i.type === "stale_ref");
 
     expect(stale[0].message).toBe(
-      "links references superseded ADR-PROJ-0002 (superseded by ADR-PROJ-0003, ADR-PROJ-0004)",
+      "links references superseded DEC-PROJ-0002 (superseded by DEC-PROJ-0003, DEC-PROJ-0004)",
     );
   });
 
   it("exempts a superseded or archived referrer from the stale check", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
-      conform: false,
-    });
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0004-ref.md`,
-      adr({
-        id: "ADR-PROJ-0004",
+      `${INIT}/decisions/DEC-PROJ-0003-arch.md`,
+      decision({ id: "DEC-PROJ-0003", status: "superseded" }),
+      "",
+      {
+        conform: false,
+      },
+    );
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0004-ref.md`,
+      decision({
+        id: "DEC-PROJ-0004",
         status: "superseded",
-        links: ["ADR-PROJ-0003"],
+        links: ["DEC-PROJ-0003"],
       }),
       "",
       { conform: false },
     );
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0005-ref.md`,
-      adr({
-        id: "ADR-PROJ-0005",
+      `${INIT}/decisions/DEC-PROJ-0005-ref.md`,
+      decision({
+        id: "DEC-PROJ-0005",
         status: "superseded",
-        succeeded_by: ["ADR-PROJ-0004"],
-        links: ["ADR-PROJ-0003"],
+        succeeded_by: ["DEC-PROJ-0004"],
+        links: ["DEC-PROJ-0003"],
       }),
       "",
       { conform: false },
     );
     // Control: the identical link from an ACTIVE referrer is reported.
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0006-ref.md`,
-      adr({
-        id: "ADR-PROJ-0006",
-        links: ["ADR-PROJ-0003"],
+      `${INIT}/decisions/DEC-PROJ-0006-ref.md`,
+      decision({
+        id: "DEC-PROJ-0006",
+        links: ["DEC-PROJ-0003"],
       }),
       "",
       { conform: false },
@@ -798,21 +808,26 @@ describe("validateXrefsCore — stale-reference gating", () => {
 
     const stale = validateXrefsCore(ws.engine).issues.filter(i => i.type === "stale_ref");
 
-    expect(stale.map(i => i.id)).toEqual(["ADR-PROJ-0006"]);
-    expect(stale[0].message).toBe("links references superseded ADR-PROJ-0003 (superseded by unknown)");
+    expect(stale.map(i => i.id)).toEqual(["DEC-PROJ-0006"]);
+    expect(stale[0].message).toBe("links references superseded DEC-PROJ-0003 (superseded by unknown)");
   });
 
   it("exempts the promoted top-level fields — they are expected to point at retired docs", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
-      conform: false,
-    });
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0001-a.md`,
-      adr({
+      `${INIT}/decisions/DEC-PROJ-0003-arch.md`,
+      decision({ id: "DEC-PROJ-0003", status: "superseded" }),
+      "",
+      {
+        conform: false,
+      },
+    );
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({
         links: [],
-        succeeded_by: ["ADR-PROJ-0003"],
-        resolves: ["ADR-PROJ-0003"],
-        refined_by: ["ADR-PROJ-0003"],
+        succeeded_by: ["DEC-PROJ-0003"],
+        resolves: ["DEC-PROJ-0003"],
+        refined_by: ["DEC-PROJ-0003"],
       }),
       "",
       { conform: false },
@@ -826,7 +841,7 @@ describe("validateXrefsCore — stale-reference gating", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it("only stale-checks refs that start ADR-/RFC-/EVID-", () => {
+  it("only stale-checks refs that start DEC-/Q-/EVID-", () => {
     // RPT- is a real id prefix in this corpus, but the stale gate does not recognise it.
     ws.writeReport("RPT-0001-drift.md", {
       doc_type: "report",
@@ -837,21 +852,26 @@ describe("validateXrefsCore — stale-reference gating", () => {
       date: "2026-01-01",
       reporter: "agent",
       initiative: INIT,
-      related_sources: ["ADR-PROJ-0001"],
+      related_sources: ["DEC-PROJ-0001"],
     });
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0003-arch.md`, adr({ id: "ADR-PROJ-0003", status: "superseded" }), "", {
-      conform: false,
-    });
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["RPT-0001", "ADR-PROJ-0003"] }), "", {
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0003-arch.md`,
+      decision({ id: "DEC-PROJ-0003", status: "superseded" }),
+      "",
+      {
+        conform: false,
+      },
+    );
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: ["RPT-0001", "DEC-PROJ-0003"] }), "", {
       conform: false,
     });
 
     const result = validateXrefsCore(ws.engine);
 
-    // The archived ADR sitting next to it in the same array IS flagged, so the loop ran.
+    // The archived decision sitting next to it in the same array IS flagged, so the loop ran.
     expect(result.totalDocuments).toBe(3);
     expect(result.issues.map(i => i.message)).toEqual([
-      "links references superseded ADR-PROJ-0003 (superseded by unknown)",
+      "links references superseded DEC-PROJ-0003 (superseded by unknown)",
     ]);
   });
 });
@@ -874,7 +894,7 @@ describe("validateXrefsCore — graph-loaded index", () => {
   function node(id: string, status: string): Record<string, unknown> {
     return {
       id,
-      doc_type: "adr",
+      doc_type: "decision",
       title: `Doc ${id}`,
       status,
       initiative: INIT,
@@ -903,10 +923,10 @@ describe("validateXrefsCore — graph-loaded index", () => {
   }
 
   it("cannot see body links, unlike the same corpus scanned from disk", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr(), "Broken: [x](./gone.md).", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision(), "Broken: [x](./gone.md).", {
       conform: false,
     });
-    writeGraph({ "ADR-PROJ-0001": node("ADR-PROJ-0001", "accepted") }, []);
+    writeGraph({ "DEC-PROJ-0001": node("DEC-PROJ-0001", "accepted") }, []);
 
     const fromDisk = validateXrefsCore(ws.engine).issues.filter(i => i.type === "broken_body_link");
     expect(fromDisk).toHaveLength(1);
@@ -917,9 +937,9 @@ describe("validateXrefsCore — graph-loaded index", () => {
   });
 
   it("labels a broken reference with the edge type verbatim", () => {
-    writeGraph({ "ADR-PROJ-0001": node("ADR-PROJ-0001", "accepted") }, [
-      { source: "ADR-PROJ-0001", target: "ADR-PROJ-9999", type: "succeeded_by" },
-      { source: "ADR-PROJ-0001", target: "ADR-PROJ-9998", type: "refined_by" },
+    writeGraph({ "DEC-PROJ-0001": node("DEC-PROJ-0001", "accepted") }, [
+      { source: "DEC-PROJ-0001", target: "DEC-PROJ-9999", type: "succeeded_by" },
+      { source: "DEC-PROJ-0001", target: "DEC-PROJ-9998", type: "refined_by" },
     ]);
 
     const messages = validateXrefsCore(ws.engine, { graphPath })
@@ -928,8 +948,8 @@ describe("validateXrefsCore — graph-loaded index", () => {
 
     // No "@" marker on this path — the graph loader keys edges by their raw type.
     expect(messages).toEqual([
-      "refined_by references unknown ID: ADR-PROJ-9998",
-      "succeeded_by references unknown ID: ADR-PROJ-9999",
+      "refined_by references unknown ID: DEC-PROJ-9998",
+      "succeeded_by references unknown ID: DEC-PROJ-9999",
     ]);
   });
 
@@ -942,25 +962,25 @@ describe("validateXrefsCore — graph-loaded index", () => {
   it("names the successor from the graph's own succeeded_by edge", () => {
     writeGraph(
       {
-        "ADR-PROJ-0001": node("ADR-PROJ-0001", "accepted"),
-        "ADR-PROJ-0002": node("ADR-PROJ-0002", "superseded"),
-        "ADR-PROJ-0003": node("ADR-PROJ-0003", "accepted"),
+        "DEC-PROJ-0001": node("DEC-PROJ-0001", "accepted"),
+        "DEC-PROJ-0002": node("DEC-PROJ-0002", "superseded"),
+        "DEC-PROJ-0003": node("DEC-PROJ-0003", "accepted"),
       },
       [
-        { source: "ADR-PROJ-0001", target: "ADR-PROJ-0002", type: "links" },
-        { source: "ADR-PROJ-0002", target: "ADR-PROJ-0003", type: "succeeded_by" },
+        { source: "DEC-PROJ-0001", target: "DEC-PROJ-0002", type: "links" },
+        { source: "DEC-PROJ-0002", target: "DEC-PROJ-0003", type: "succeeded_by" },
       ],
     );
 
     const stale = validateXrefsCore(ws.engine, { graphPath }).issues.filter(i => i.type === "stale_ref");
 
     expect(stale).toHaveLength(1);
-    expect(stale[0].message).toBe("links references superseded ADR-PROJ-0002 (superseded by ADR-PROJ-0003)");
+    expect(stale[0].message).toBe("links references superseded DEC-PROJ-0002 (superseded by DEC-PROJ-0003)");
   });
 
   it("still emits broken_path from a graph when an edge target is path-shaped", () => {
-    writeGraph({ "ADR-PROJ-0001": node("ADR-PROJ-0001", "accepted") }, [
-      { source: "ADR-PROJ-0001", target: "./gone.md", type: "links" },
+    writeGraph({ "DEC-PROJ-0001": node("DEC-PROJ-0001", "accepted") }, [
+      { source: "DEC-PROJ-0001", target: "./gone.md", type: "links" },
     ]);
 
     const issues = validateXrefsCore(ws.engine, { graphPath }).issues;
@@ -984,8 +1004,8 @@ describe("buildXrefIndex — document identity rules", () => {
   afterEach(() => ws.cleanup());
 
   it("collapses two files sharing an id into one indexed document", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr(), "", { conform: false });
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-b.md`, adr(), "", { conform: false });
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision(), "", { conform: false });
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-b.md`, decision(), "", { conform: false });
 
     // The duplicate is invisible here (validateSourceCore is what reports it); the
     // xref index simply keeps one record for the id.
@@ -994,10 +1014,10 @@ describe("buildXrefIndex — document identity rules", () => {
 
   it("indexes a document whatever its filename, so links to its id resolve", () => {
     ws.writeRaw(
-      join(ws.sourceRoot, INIT, "decisions", "_template-adr.md"),
-      "---\nid: ADR-PROJ-0002\ndoc_type: adr\ntitle: Template\nstatus: accepted\n---\nBody\n",
+      join(ws.sourceRoot, INIT, "decisions", "_template-decision.md"),
+      "---\nid: DEC-PROJ-0002\ndoc_type: decision\ntitle: Template\nstatus: accepted\n---\nBody\n",
     );
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ links: ["ADR-PROJ-0002"] }), "", {
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ links: ["DEC-PROJ-0002"] }), "", {
       conform: false,
     });
 
@@ -1010,13 +1030,13 @@ describe("buildXrefIndex — document identity rules", () => {
   it("ignores a document with frontmatter but no id — its own links are never checked", () => {
     ws.writeRaw(
       join(ws.sourceRoot, INIT, "decisions", "no-id.md"),
-      '---\ndoc_type: adr\ntitle: No id\nstatus: accepted\nlinks: ["ADR-PROJ-9999"]\n---\nBroken: [x](./gone.md).\n',
+      '---\ndoc_type: decision\ntitle: No id\nstatus: accepted\nlinks: ["DEC-PROJ-9999"]\n---\nBroken: [x](./gone.md).\n',
     );
     // Control in the same directory carrying the SAME dangling link and the SAME broken
     // body link, so "nothing reported" cannot also mean "the walk never got here".
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0001-a.md`,
-      adr({ links: ["ADR-PROJ-9999"] }),
+      `${INIT}/decisions/DEC-PROJ-0001-a.md`,
+      decision({ links: ["DEC-PROJ-9999"] }),
       "Broken: [x](./gone.md).",
       { conform: false },
     );
@@ -1026,8 +1046,8 @@ describe("buildXrefIndex — document identity rules", () => {
     expect(result.totalDocuments).toBe(1);
     // Every finding belongs to the id-bearing document; the id-less file contributes none.
     expect(result.issues.map(i => `${i.id}|${i.type}`).sort()).toEqual([
-      "ADR-PROJ-0001|broken_body_link",
-      "ADR-PROJ-0001|broken_id",
+      "DEC-PROJ-0001|broken_body_link",
+      "DEC-PROJ-0001|broken_id",
     ]);
   });
 });
@@ -1040,11 +1060,11 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
   beforeEach(() => {
     ws = freshWorkspace();
     ws.writeSource(
-      `${INIT}/decisions/ADR-PROJ-0002-old.md`,
-      adr({
-        id: "ADR-PROJ-0002",
+      `${INIT}/decisions/DEC-PROJ-0002-old.md`,
+      decision({
+        id: "DEC-PROJ-0002",
         status: "superseded",
-        succeeded_by: ["ADR-PROJ-0003"],
+        succeeded_by: ["DEC-PROJ-0003"],
       }),
       "",
       { conform: false },
@@ -1054,7 +1074,7 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
   afterEach(() => ws.cleanup());
 
   it("identifies the offending page by its workspace-relative path, not an id", () => {
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["ADR-PROJ-0002"] }));
+    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -1063,12 +1083,12 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
     expect(drift[0].file).toBe(join("wiki", "rules", "page.md"));
     expect(drift[0].id).toBe(join("wiki", "rules", "page.md"));
     expect(drift[0].message).toBe(
-      "sources cites superseded ADR-PROJ-0002 (superseded by ADR-PROJ-0003) — refresh or re-source this wiki page",
+      "sources cites superseded DEC-PROJ-0002 (superseded by DEC-PROJ-0003) — refresh or re-source this wiki page",
     );
   });
 
   it("emits one warning per `sources` entry, without deduplicating repeats", () => {
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["ADR-PROJ-0002", "ADR-PROJ-0002"] }));
+    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0002"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -1080,12 +1100,12 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
   it("does not drift-check skipped wiki files such as index.md", () => {
     ws.writeRaw(
       join(ws.wikiRoot, "index.md"),
-      '---\ntitle: Index\nsources: [{ id: "ADR-PROJ-0002", resource: "x" }]\n---\n\n# Index\n',
+      '---\ntitle: Index\nsources: [{ id: "DEC-PROJ-0002", resource: "x" }]\n---\n\n# Index\n',
     );
     // Control: the same frontmatter under a non-skipped name IS drift-checked.
     ws.writeRaw(
       join(ws.wikiRoot, "indexes.md"),
-      '---\ntitle: Indexes\nsources: [{ id: "ADR-PROJ-0002", resource: "x" }]\n---\n\n# Indexes\n',
+      '---\ntitle: Indexes\nsources: [{ id: "DEC-PROJ-0002", resource: "x" }]\n---\n\n# Indexes\n',
     );
     ws.reset();
 
@@ -1094,31 +1114,40 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
     expect(drift.map(i => i.file)).toEqual([join("wiki", "indexes.md")]);
   });
 
-  // `dirs` scopes the document index but not the wiki sweep, which always reads
-  // getWikiRoot(). So a narrowed run still walks every wiki page, yet can only judge
-  // the citations whose target survived the narrowing — drift detection silently
-  // becomes partial rather than being scoped along with it.
-  it("sweeps the whole wiki but only judges citations inside the narrowed index", () => {
+  // `dirs` narrows the source documents that a run judges. The index and the wiki sweep
+  // cover the whole workspace, so a link or a citation that leaves the folder resolves.
+  it("judges the documents in the narrowed folders against the whole workspace", () => {
     ws.writeSource(
-      `${INIT}/proposals/ADR-PROJ-0004-arch.md`,
-      adr({
-        id: "ADR-PROJ-0004",
+      `${INIT}/questions/DEC-PROJ-0004-arch.md`,
+      decision({
+        id: "DEC-PROJ-0004",
         status: "superseded",
       }),
       "",
       { conform: false },
     );
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["ADR-PROJ-0002", "ADR-PROJ-0004"] }));
+    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0004"] }));
     ws.reset();
 
+    ws.writeSource(
+      `${INIT}/decisions/DEC-PROJ-0005-cites.md`,
+      decision({ id: "DEC-PROJ-0005", links: ["DEC-PROJ-0004"] }),
+      "",
+      { conform: false },
+    );
+    ws.reset();
+
+    const all = validateXrefsCore(ws.engine);
     const scoped = validateXrefsCore(ws.engine, { dirs: [join(ws.sourceRoot, INIT, "decisions")] });
 
-    expect(scoped.totalDocuments).toBe(1);
-    const drift = scoped.issues.filter(i => i.type === "wiki_source_drift");
-    expect(drift).toHaveLength(1);
-    expect(drift[0].message).toContain("superseded ADR-PROJ-0002");
-    // ADR-PROJ-0004 is archived and cited, but fell outside `dirs`, so it is unjudged.
-    expect(scoped.issues.some(i => i.message.includes("ADR-PROJ-0004"))).toBe(false);
+    expect(scoped.totalDocuments).toBeLessThan(all.totalDocuments);
+    // DEC-PROJ-0004 sits outside `dirs`: the link to it resolves, and the citation of it is judged.
+    const about0005 = (r: typeof all) => r.issues.filter(i => i.id === "DEC-PROJ-0005");
+    expect(about0005(scoped).map(i => i.type)).toEqual(["stale_ref"]);
+    expect(about0005(scoped)).toEqual(about0005(all));
+    const drift = scoped.issues.filter(i => i.type === "wiki_source_drift").map(i => i.message);
+    expect(drift.some(m => m.includes("superseded DEC-PROJ-0002"))).toBe(true);
+    expect(drift.some(m => m.includes("superseded DEC-PROJ-0004"))).toBe(true);
   });
 });
 
@@ -1241,21 +1270,21 @@ describe("validateXrefsCore — wiki_page_stale", () => {
       .map(i => i.message);
 
   it("says nothing while every source is older than the page", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-02-01" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ date: "2026-02-01" }));
     ws.reset();
     expect(stale()).toEqual([]);
   });
 
   it("warns when a source's status date is newer than the page", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-03-01" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ date: "2026-03-01" }));
     ws.reset();
     expect(stale()).toEqual([
-      "ADR-PROJ-0001 changed after this page was generated (2026-03-01T00:00:00.000Z) — refresh the page",
+      "DEC-PROJ-0001 changed after this page was generated (2026-03-01T00:00:00.000Z) — refresh the page",
     ]);
   });
 
   it("warns when git changed a source after the page was generated", () => {
-    ws.writeSource(`${INIT}/decisions/ADR-PROJ-0001-a.md`, adr({ date: "2026-01-01" }));
+    ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ date: "2026-01-01" }));
     const seen: string[] = [];
     const engine = createEngine({
       root: ws.root,
@@ -1266,8 +1295,8 @@ describe("validateXrefsCore — wiki_page_stale", () => {
       },
     });
     expect(stale(engine)).toEqual([
-      "ADR-PROJ-0001 changed after this page was generated (2026-04-01T08:00:00.000Z) — refresh the page",
+      "DEC-PROJ-0001 changed after this page was generated (2026-04-01T08:00:00.000Z) — refresh the page",
     ]);
-    expect(seen).toEqual([join("source", "initiatives", INIT, "decisions", "ADR-PROJ-0001-a.md")]);
+    expect(seen).toEqual([join("source", "initiatives", INIT, "decisions", "DEC-PROJ-0001-a.md")]);
   });
 });

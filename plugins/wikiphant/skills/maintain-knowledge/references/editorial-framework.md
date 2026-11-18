@@ -8,8 +8,8 @@ it.
 
 The wiki is a synthesis layer over `source/` for two readers: agents choosing which documents to
 read, enforcing constraints, and following procedures; and people who need the rules without
-reading fifty ADRs. It is **not** a summary of ADRs. A page earns its place with knowledge that
-comes from combining decisions: implications no single ADR states, concrete guidance, and
+reading fifty decisions. It is **not** a summary of decisions. A page earns its place with knowledge
+that comes from combining decisions: implications no single decision states, concrete guidance, and
 actionable constraints.
 
 The wiki reads `source/` and never changes it.
@@ -20,12 +20,12 @@ Not all sources carry equal weight. Apply this hierarchy when planning pages and
 
 | Tier | Source Type | Role | Behavioral Rule |
 | ---- | ----------- | ---- | --------------- |
-| 1 | ADRs in a `live` status after their first, such as `accepted` | Canonical decision backbone | Page thesis must be grounded here |
+| 1 | Decisions in a `live` status after their first, such as `accepted` | Canonical decision backbone | Page thesis must be grounded here |
 | 2 | Charter and foundational `context/` documents | Framing authority | May co-anchor a page thesis alongside tier 1 |
-| 3 | Evidence (EVID) in a `live` status | Validation authority | Supports and validates claims; does not originate them |
+| 3 | Evidence documents in a `live` status | Validation authority | Supports and validates claims; does not originate them |
 | 4 | `plan/` documents: roadmap, workstreams, dependencies | Operational context | Provides timeline and sequencing; does not define rules |
-| 5 | Open RFCs | Proposal-level | May extend, qualify, or forecast; never silently redefine |
-| 6 | ADRs in their first status, such as `draft` | Provisional enrichment | Always marked provisional; never forms the core thesis |
+| 5 | Open questions in the `open` status | Proposal-level | May extend, qualify, or forecast; never silently redefine |
+| 6 | Decisions in their first status, such as `draft` | Provisional enrichment | Always marked provisional; never forms the core thesis |
 
 **A source in a status that isn't `live` never feeds a page.** `get_config` marks each status. If a
 cited source retires, `validate` warns about the page, and refresh re-derives it from the successor.
@@ -66,8 +66,8 @@ The page's scope is not mostly duplicated by another page.
 
 The page produces cross-cutting knowledge that no single source contains.
 
-- If the page is just "ADR-X says Y" with no insight from combining sources, absorb it into a broader page.
-- The wiki is not an ADR summary layer.
+- If the page is just "DEC-X says Y" with no insight from combining sources, absorb it into a broader page.
+- The wiki is not a decision summary layer.
 
 ## Guide Candidacy Supplement
 
@@ -133,7 +133,7 @@ Assign confidence to each plan item based on source authority mix:
 
 | Confidence | Criteria |
 | ---------- | -------- |
-| **high** | Thesis grounded in 2+ accepted ADRs; no contradictions; no provisional dependency |
+| **high** | Thesis grounded in 2+ accepted decisions; no contradictions; no provisional dependency |
 | **medium** | Some synthesis required; or 1 provisional source influences a section; or minor ambiguity |
 | **low** | Conflicting sources; heavily provisional; weakly evidenced; or unresolved contradiction |
 
@@ -155,7 +155,7 @@ A good wiki page must:
 
 ### Critical (must avoid)
 
-- **One-ADR summary page** — a page that restates a single ADR without cross-cutting synthesis. Absorb into a broader page.
+- **One-decision summary page** — a page that restates a single decision without cross-cutting synthesis. Absorb into a broader page.
 - **Provisional-as-canonical** — treating tier 5–6 sources as settled. Always mark them provisional.
 - **Mechanical source mapping** — creating one page per source cluster without testing page value. Apply the candidacy test.
 

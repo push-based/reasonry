@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { ConfigError } from "@docs-mcp/core/kernel/config/resolve.js";
+import { ConfigError } from "@push-based/wikiphant-core/kernel/config/resolve.js";
 
 /** The `--config=<path>` flag, if present. Tolerant: unknown flags are ignored. */
 export function parseConfigFlag(argv: string[]): string | undefined {
@@ -30,21 +30,23 @@ export interface DiscoveredConfig {
 /**
  * Resolution order:
  *   1. an explicit path (from `--config=<path>`), resolved against `cwd`
- *   2. docs-mcp.config.json in `cwd`
- *   3. .docs-mcp.json in `cwd`
+ *   2. wikiphant.config.json in `cwd`
+ *   3. .wikiphant.json in `cwd`
  * A workspace without a config file, or with a file that is not valid JSON, is an error:
  * the engine has no default values to fall back on.
  */
 export function discoverConfig(o: { cwd: string; configPath?: string }): DiscoveredConfig {
   const candidates = o.configPath
     ? [resolve(o.cwd, o.configPath)]
-    : ["docs-mcp.config.json", ".docs-mcp.json"].map(f => resolve(o.cwd, f));
+    : ["wikiphant.config.json", ".wikiphant.json"].map(f => resolve(o.cwd, f));
   const path = candidates.find(c => existsSync(c));
   if (!path) {
     throw new ConfigError(
       o.configPath
         ? `Config file not found: ${candidates[0]}`
-        : `No docs-mcp.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @docs-mcp/core/examples/default.`,
+        : existsSync(resolve(o.cwd, "docs-mcp.config.json"))
+          ? `${resolve(o.cwd)} holds docs-mcp.config.json, the configuration of an earlier engine. Run \`wikiphant migrate\` to upgrade the workspace.`
+          : `No wikiphant.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.`,
     );
   }
   try {
@@ -59,7 +61,7 @@ export function readPackageInfo(dir: string): { name: string; version: string } 
   const pkgPath = resolve(dir, "package.json");
   if (existsSync(pkgPath)) {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    return { name: pkg.name ?? "docs-mcp", version: pkg.version ?? "0.0.0" };
+    return { name: pkg.name ?? "wikiphant", version: pkg.version ?? "0.0.0" };
   }
-  return { name: "docs-mcp", version: "0.0.0" };
+  return { name: "wikiphant", version: "0.0.0" };
 }

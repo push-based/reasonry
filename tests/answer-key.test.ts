@@ -16,9 +16,9 @@ const INITIATIVE = join(ROOT, "evals/workspace/source/initiatives/test-initiativ
 
 const docs = readdirSync(INITIATIVE, { recursive: true, encoding: "utf-8" }).filter(f => f.endsWith(".md"));
 
-/** The documents a "Where" cell names: IDs such as ADR-VT-0001 and paths such as `plan/roadmap.md`. */
+/** The documents a "Where" cell names: IDs such as DEC-VT-0001 and paths such as `plan/roadmap.md`. */
 function named(where: string): string[] {
-  const ids = where.match(/\b(?:ADR|RFC|EVID)-VT-\d{4}\b/g) ?? [];
+  const ids = where.match(/\b(?:DEC|Q|EVID)-VT-\d{4}\b/g) ?? [];
   const paths = [...where.matchAll(/`([^`]+\.md)`/g)].map(m => m[1]);
   return [
     ...ids.map(id => docs.find(f => f.split("/").pop()!.startsWith(`${id}-`)) ?? `missing: ${id}`),

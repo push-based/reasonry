@@ -1,5 +1,5 @@
 /**
- * The public surface of the host layer — what `@docs-mcp/host` exports: workspace
+ * The public surface of the host layer — what `@push-based/wikiphant-host` exports: workspace
  * discovery, engine construction, the instance hook loader, and the git predicate.
  * A sanctioned barrel; no file inside this repository imports from it.
  */

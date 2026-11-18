@@ -2,10 +2,10 @@ import { defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Workspace packages resolve to their src/ through the "@docs-mcp/source" exports
+  // Workspace packages resolve to their src/ through the "@push-based/wikiphant-source" exports
   // condition, so the suite never needs a build and never sees a stale dist/. Tests run
   // in Vite's ssr environment, which has its own condition list.
-  ssr: { resolve: { conditions: ["@docs-mcp/source", ...defaultServerConditions] } },
+  ssr: { resolve: { conditions: ["@push-based/wikiphant-source", ...defaultServerConditions] } },
   test: {
     include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts"],
     // Worker threads, not forked processes. Nothing under test reads or mutates
@@ -24,10 +24,10 @@ export default defineConfig({
       // Not meaningfully unit-testable in isolation: the stdio entry shims and serve
       // modules, the CLI bin, the package index barrels, and test files.
       exclude: [
-        "packages/mcp/src/server-internal.ts",
-        "packages/mcp/src/server-external.ts",
-        "packages/mcp/src/serve-internal.ts",
-        "packages/mcp/src/serve-external.ts",
+        "packages/mcp/src/server-keeper.ts",
+        "packages/mcp/src/server-reader.ts",
+        "packages/mcp/src/serve-keeper.ts",
+        "packages/mcp/src/serve-reader.ts",
         "packages/cli/src/bin.ts",
         "packages/*/src/index.ts",
         "**/__tests__/**",

@@ -1,8 +1,8 @@
 /**
- * Hook module loader (RFC-KI-0038) — the one place that turns a manifest's `hooks`
+ * Hook module loader — the one place that turns a manifest's `hooks`
  * path into code. It lives in the host layer, outside the core, and only the
- * maintainer-side surfaces call it: `check`, the write-time guard, and the internal
- * server's `validate` and `rebuild_graph` tools. The external server has no import
+ * maintainer-side surfaces call it: `check`, the write-time guard, and the keeper
+ * server's `validate` and `rebuild_graph` tools. The Reader server has no import
  * path to this file (asserted by scripts/__tests__/boundary.test.ts).
  *
  * The registry is rebuilt on every call. Manifest loads are stamp-cached by the
@@ -22,12 +22,12 @@ import {
   type HookModule,
   type HookRegistry,
   type InitiativeHooks,
-} from "@docs-mcp/core/features/hooks/contract.js";
-import { INITIATIVE_CONFIG_FILE } from "@docs-mcp/core/kernel/config/layout.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { getInitiativeSlugs } from "@docs-mcp/core/kernel/fs/walk.js";
+} from "@push-based/wikiphant-core/features/hooks/contract.js";
+import { INITIATIVE_CONFIG_FILE } from "@push-based/wikiphant-core/kernel/config/layout.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { getInitiativeSlugs } from "@push-based/wikiphant-core/kernel/fs/walk.js";
 import { committableFor } from "./git.js";
-import { typeNames } from "@docs-mcp/core/kernel/config/types.js";
+import { typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
 
 export interface LoadHookRegistryOptions {
   /** When supplied, a module git would not commit is a broken entry. */

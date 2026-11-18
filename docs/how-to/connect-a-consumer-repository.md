@@ -2,10 +2,10 @@
 
 A consumer repository is a project whose agent needs the knowledge base while it works, such as an
 application that must follow the team's decisions. You connect that agent to the knowledge base's
-external server. Through this server, the agent can search and read the knowledge base. The only
+Reader server. Through this server, the agent can search and read the knowledge base. The only
 change that the agent can make is to file a report.
 
-For the 9 tools of the external server, see
+For the 9 tools of the Reader server, see
 [MCP servers and tools](../reference/commands-and-tools.md#mcp-servers-and-tools).
 
 ## Before you begin
@@ -13,19 +13,19 @@ For the 9 tools of the external server, see
 Make sure that the machine that runs the consumer's agent has the following:
 
 - A clone of the knowledge base. The server reads the files in that clone.
-- The engine, reachable from the clone: see
-  [Make the engine available](install-wikiphant.md#make-the-engine-available).
+- Node.js 22.18 or later. The registration starts the engine with npx, which fetches the package
+  from npm.
 
 The consumer needs no Wikiphant plugin. The skills are for the people who maintain the knowledge
 base.
 
-## Register the external server
+## Register the Reader server
 
 The server reads the knowledge base in the folder where it starts. The registration therefore goes
 to the knowledge base's folder first, and then starts the server.
 
 1. Add the server to the consumer repository's MCP configuration. For Claude Code, that is the
-   `.mcp.json` file at the repository's root. The following entry starts the external server on
+   `.mcp.json` file at the repository's root. The following entry starts the Reader server on
    macOS and Linux:
 
    ```json
@@ -33,7 +33,7 @@ to the knowledge base's folder first, and then starts the server.
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @docs-mcp/cli@3 serve --external"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@1 serve --reader"]
        }
      }
    }
@@ -66,7 +66,7 @@ rule from each initiative's `domain` field, and calls it the activation stanza.
 
    **KB-01.** Before work in one of these domains, consult the knowledge base first and ground the work in what it says:
 
-   - `team-tooling`: Choosing and changing the team's development tools and working agreements.
+   - `team-tooling`: choosing and changing the team's development tools and working agreements
 
    Before that work, call the knowledge base's `get_skill` tool with `corpus-navigation`. It says how to search, how far to trust what you find, and when to report a problem.
    ```
@@ -84,11 +84,11 @@ If the stanza covers too much or too little, change the `domain` field in the in
 The consumer's agent files a report when the code and a decision disagree, when two documents
 contradict each other, or when a decision has no evidence. A report is a file in the
 `source/reports/` folder of the clone on your machine, such as
-`source/reports/RPT-0001-adr-vt-0001-drift.md`. Nothing sends the file to the maintainers.
+`source/reports/RPT-0001-dec-vt-0001-drift.md`. Nothing sends the file to the maintainers.
 
 To deliver a report, commit the file in the clone and push it, or open a pull request. The
 maintainers then decide what to do with the report: see
-[Close a report](record-and-accept-a-decision.md#close-a-report).
+[Close a report](work-with-documents.md#close-a-report).
 
 ## Keep the clone current
 
@@ -97,9 +97,9 @@ decisions, pull the knowledge base's clone on a regular schedule, and after the 
 announce a change that affects the consumer.
 
 If the knowledge base doesn't track the `graph.json` file in git, the clone has no graph, and the
-agent's graph queries fail. The external server can't build the graph. Build it in the clone after
+agent's graph queries fail. The Reader server can't build the graph. Build it in the clone after
 each pull:
 
 ```bash
-npx -y @docs-mcp/cli@3 graph build
+npx -y @push-based/wikiphant@1 graph build
 ```

@@ -1,6 +1,6 @@
-# @docs-mcp/cli
+# @push-based/wikiphant
 
-This package provides the `docs-mcp` command of the docs-mcp engine. The engine validates a
+This package provides the `wikiphant` command of the Wikiphant engine. The engine validates a
 knowledge base of Markdown documents in git, indexes it, and serves it to AI agents over the Model
 Context Protocol (MCP).
 
@@ -10,17 +10,17 @@ The command needs Node.js 22.18 or later. To start a workspace in an empty folde
 installing the package, use npx:
 
 ```bash
-npx -y @docs-mcp/cli init
+npx -y @push-based/wikiphant@1 init
 ```
 
 To list every command and its options, ask for help:
 
 ```bash
-npx -y @docs-mcp/cli --help
+npx -y @push-based/wikiphant@1 --help
 ```
 
 The commands are `init`, `serve`, `check`, `validate`, `graph build`, `upsert`, `viz`, `migrate`,
-and `compile`. To print the engine's version, run `docs-mcp --version`.
+and `compile`. To print the engine's version, run `wikiphant --version`.
 
 ## Use the engine with an AI coding tool
 

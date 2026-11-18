@@ -7,14 +7,14 @@ export type { Skill, SkillConfig } from "./types.js";
 
 /**
  * The baked-in skill registry. Order matters: it is the recommended reading
- * order, with corpus-navigation as the entry point. The external server serves the skills
- * that aren't internal-only.
+ * order, with corpus-navigation as the entry point. The Reader server serves the skills
+ * that aren't Keeper-only.
  */
 export const SKILLS: readonly Skill[] = [corpusNavigation, reportingIssues, corpusMaintenance];
 
-/** The skills a server serves: every skill on the internal server, fewer on the external one. */
-export function skillsFor(server: "internal" | "external"): Skill[] {
-  return SKILLS.filter(s => server === "internal" || !s.internalOnly);
+/** The skills a server serves: every skill on the Keeper server, fewer on the Reader one. */
+export function skillsFor(server: "keeper" | "reader"): Skill[] {
+  return SKILLS.filter(s => server === "keeper" || !s.keeperOnly);
 }
 
 /** All skill names, in registry order. */

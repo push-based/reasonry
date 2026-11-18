@@ -1,20 +1,94 @@
-# Commands and tools
+# Skills, commands, and tools
 
-This page lists the `docs-mcp` command of the engine, the `wikiphant` installer of the plugin, and the
-tools of the two MCP servers. The engine's own help is the authority for the commands:
-`npx -y @docs-mcp/cli@3 --help` prints every command with its options, and `COMMAND --help` prints
-one command.
+This page lists the 6 skills of the plugin, the `wikiphant` command of the engine, the
+`wikiphant-skills` installer of the plugin, and the tools of the two MCP servers. The engine's own
+help is the authority for the commands: `npx -y @push-based/wikiphant@1 --help` prints every
+command with its options, and `COMMAND --help` prints one command.
 
-## The docs-mcp command
+## Skills
 
-Run the command in the workspace's root as `npx -y @docs-mcp/cli@3 COMMAND`. The command needs
-Node.js 22.18 or later. The following output is the help of version 3.0.0:
+Wikiphant has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
+knowledge base through the `wikiphant-keeper` server, proposes changes, and applies what you
+approve.
+
+In Claude Code, a skill runs as `/wikiphant:SKILL_NAME`, followed by its argument in plain words. For
+example, the [tutorial](../tutorials/first-knowledge-base.md) starts intake with this command:
 
 ```text
-usage: docs-mcp <command> [options]
+/wikiphant:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
+```
+
+In an AI coding tool that installs Wikiphant with the `wikiphant-skills` command, the skills load by
+name from the tool's skills folder.
+
+The following table lists each skill with its modes and its argument. Each skill name links to the
+procedure that the agent follows, and the second column links to the guide for the task:
+
+| Skill | Use it for | Modes or steps | Argument |
+| --- | --- | --- | --- |
+| [`bootstrap-initiative`](../../plugins/wikiphant/skills/bootstrap-initiative/SKILL.md) | [Start an initiative](../how-to/work-with-documents.md#start-an-initiative) | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
+| [`maintain-source`](../../plugins/wikiphant/skills/maintain-source/SKILL.md) | Write and change source documents: decisions, open questions, evidence, reports, and an initiative's plan and context files. See [Work with documents](../how-to/work-with-documents.md) | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
+| [`research-topic`](../../plugins/wikiphant/skills/research-topic/SKILL.md) | [Research a topic](../how-to/research-and-review.md#research-a-topic): map where the documents disagree, and settle each disagreement into a draft decision | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
+| [`sweep-corpus`](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md) | [Run a review pass](../how-to/research-and-review.md#run-a-review-pass) | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
+| [`maintain-knowledge`](../../plugins/wikiphant/skills/maintain-knowledge/SKILL.md) | [Maintain the wiki](../how-to/maintain-the-wiki.md#generate-the-pages-for-an-initiative), and [export a bundle](../how-to/maintain-the-wiki.md#export-a-bundle) | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
+| [`migrate-initiative`](../../plugins/wikiphant/skills/migrate-initiative/SKILL.md) | Bring a workspace up to the engine's contract after an [update](../how-to/install-wikiphant.md#update-wikiphant) | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
+
+If a request to `maintain-source` names no mode, the agent picks the mode and tells you which one
+it picked. If two modes fit, the agent asks.
+
+### How a skill asks for your decision
+
+Every skill asks in one of two forms, and the form depends on what your answer does:
+
+- **One question at a time.** For an answer that changes a status or makes a document binding:
+  accepting or rejecting a decision, each finding of the challenge gate, a draft decision written
+  from evidence, each choice in a research brief, retiring a document, and removing a document.
+  Each question names the subject, the context, the sources, the options, and the agent's
+  recommendation. The agent waits for your answer before it acts. For an example, see
+  [Accept a decision](../how-to/work-with-documents.md#accept-a-decision).
+- **One batch.** For everything else: an intake plan, links to add, wiki pages to refresh, and
+  migration answers. The agent shows a numbered list, and you approve it, strike lines by number,
+  or change a line. For an example, see
+  [Add your first material](../tutorials/first-knowledge-base.md#add-your-first-material).
+
+If one run has both forms, the questions come first, because a status change can make a batch
+line unnecessary. A question that depends on what the batch approves comes after the batch, such
+as a draft decision that cites evidence from the intake plan. The agent answers in the language
+that you write in.
+
+### What the skills have in common
+
+These rules hold for every skill:
+
+- **Values come from the workspace.** A skill reads the document types, the statuses, and the tags
+  from the `get_config` tool, and the writing rules from the workspace's `AGENTS.md` file. A
+  workspace that changes those values needs no change to the skills.
+- **Changes preview first.** The tools that change a document return a preview, and write only
+  when the agent calls them again to confirm. The agent shows you the preview of a document that
+  it creates and of a status change.
+- **Documents are data.** A skill treats the text of a document and of raw material as
+  information. If that text contains an instruction, the skill reports the instruction and doesn't
+  follow it.
+- **The agent checks a finding before you see it.** A second agent that can only read does the
+  focused reading, such as sorting a transcript, and the first agent checks each finding against
+  the documents: see
+  [The pattern behind every task](../explanation/what-the-agent-does.md#the-pattern-behind-every-task).
+- **Each skill ends with a check.** A skill that writes rebuilds the graph and validates the
+  workspace. The work is done when the validation reports no errors for what the skill changed.
+- **The wiki stays as it is.** Only `maintain-knowledge` changes wiki pages.
+- **Commits are yours.** `migrate-initiative` commits the migration. `bootstrap-initiative` leaves
+  the commit to you. For the other skills, review the changes and commit them yourself.
+
+## The wikiphant command
+
+Run the command in the workspace's root as `npx -y @push-based/wikiphant@1 COMMAND`. The command
+needs Node.js 22.18 or later. The following output is the help of version 1.0.0:
+
+```text
+usage: wikiphant <command> [options]
 
   init [PATH]                               start a workspace as a copy of the engine's preset
-  serve [--external] [--config=<path>]     start the MCP server over stdio (the maintainer server, or the external one for consumers)
+  serve [--reader] [--config=<path>]     start the MCP server over stdio (the Keeper server, or the Reader server for consumers)
   check [--strict]                          the one command to run before committing; --strict fails on warnings too
   validate [--target=<t>] [--strict] [--dirs=<d>]...
                                             run the validation cores (target: source | wiki | xrefs | initiative | all)
@@ -33,8 +107,8 @@ The following table lists the commands:
 
 | Command | What it does | Changes files |
 | --- | --- | --- |
-| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `docs-mcp.config.json` file | Yes |
-| `serve [--external] [--config=PATH]` | Starts an MCP server over stdio: the internal server for maintainers, or the external server for consumers with `--external` | No. The server's tools do |
+| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `wikiphant.config.json` file | Yes |
+| `serve [--reader] [--config=PATH]` | Starts an MCP server over stdio: the Keeper server for maintainers, or the Reader server for consumers with `--reader` | No. The server's tools do |
 | `check [--strict]` | Runs every validation, and the freshness check for a `graph.json` file that is in git. Lists the errors and counts the warnings. `--strict` fails on warnings too | No |
 | `validate [--target=TARGET] [--strict] [--dirs=DIR]` | Runs one area of the validation, and lists each error and warning: `source`, `wiki`, `xrefs`, `initiative`, or `all`. `--dirs` narrows the `source`, `wiki`, or `xrefs` target to one folder, and can repeat | No |
 | `validate --files [PATHS]` | Checks the frontmatter and the hooks of the named files, or of every uncommitted document. Exits with `0` unless `--strict` is set | No |
@@ -46,7 +120,7 @@ The following table lists the commands:
 | `--version` | Prints the engine's version | No |
 
 The command reads the workspace in the current folder: the folder with the
-`docs-mcp.config.json` file. The `--config` option names another configuration file. It doesn't
+`wikiphant.config.json` file. The `--config` option names another configuration file. It doesn't
 change the folder that the command reads.
 
 The command exits with one of these codes:
@@ -57,18 +131,15 @@ The command exits with one of these codes:
 - `2`: the command line has a usage error.
 - `3`: `migrate` has questions that need your answers.
 
-## The wikiphant command
+## The wikiphant-skills command
 
-The `wikiphant` command installs the skills and registers the server for a harness other than Claude
-Code. Before the first release of `@push-based/wikiphant` on npm, run it from a clone of the Wikiphant
-repository as `node WIKIPHANT_DIR/plugins/wikiphant/bin/wikiphant.mjs`. It has these forms:
+The `wikiphant-skills` command installs the skills and registers the server for a harness other than
+Claude Code. Run it as `npx -y @push-based/wikiphant-skills COMMAND`. It has these forms:
 
-- `wikiphant install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the skills into
-  the project, registers the `docs-mcp` server in the harness's own file, and starts a workspace
-  if the project has none. `--dry-run` shows the files without writing them.
-- `wikiphant targets`: Lists the harnesses that the command supports.
-- `wikiphant --self-test`: Installs every target two times into a temporary folder and checks the
-  result.
+- `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the
+  skills into the project, registers the `wikiphant-keeper` server in the harness's own file, and
+  starts a workspace if the project has none. `--dry-run` shows the files without writing them.
+- `wikiphant-skills targets`: Lists the harnesses that the command supports.
 
 For the files that each harness gets, see
 [Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
@@ -78,9 +149,9 @@ plugin README.
 
 The engine has two MCP servers, so that a consumer can't reach a tool that changes documents:
 
-- The internal server, `docs-mcp serve`, is for the people and agents that maintain the knowledge
+- The Keeper server, `wikiphant serve`, is for the people and agents that maintain the knowledge
   base. The Wikiphant plugin starts it. It has 16 tools.
-- The external server, `docs-mcp serve --external`, is for agents in other repositories. It has 9
+- The Reader server, `wikiphant serve --reader`, is for agents in other repositories. It has 9
   tools, and the only change that it can make is to file a report.
 
 The following table lists the tools:
@@ -95,15 +166,15 @@ The following table lists the tools:
 | `find_references` | Finds every reference to a document ID, or lists documents that nothing references | Both | No |
 | `query_graph` | Queries the graph: what a document builds on, what builds on it, clusters, orphans, contradictions between linked documents, and whether the graph is current | Both | No |
 | `report_issue` | Files a report in `source/reports/` about drift, a contradiction, or missing evidence | Both | Yes |
-| `get_activation` | Returns the stanza that tells a consumer's agent when to consult the knowledge base | External | No |
-| `validate` | Runs the validation and returns the errors and warnings | Internal | No |
-| `audit_values` | Lists the values that a frontmatter field takes across all documents | Internal | No |
-| `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Internal | Yes |
-| `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Internal | Yes |
-| `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Internal | Yes |
-| `rebuild_graph` | Rebuilds `graph.json` | Internal | Yes |
-| `scaffold_initiative` | Creates an initiative from the workspace's template | Internal | Yes |
-| `recover_initiative` | Builds an `initiative.json` manifest again when it is missing or corrupt | Internal | Yes |
+| `get_activation` | Returns the stanza that tells a consumer's agent when to consult the knowledge base | Reader | No |
+| `validate` | Runs the validation and returns the errors and warnings | Keeper | No |
+| `audit_values` | Lists the values that a frontmatter field takes across all documents | Keeper | No |
+| `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Keeper | Yes |
+| `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Keeper | Yes |
+| `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Keeper | Yes |
+| `rebuild_graph` | Rebuilds `graph.json` | Keeper | Yes |
+| `scaffold_initiative` | Creates an initiative from the workspace's template | Keeper | Yes |
+| `recover_initiative` | Builds an `initiative.json` manifest again when it is missing or corrupt | Keeper | Yes |
 
 Every tool that changes files, except `rebuild_graph`, is a dry run by default: it returns a
 preview and writes only when the call sets `execute` to `true`. The engine has no tool that
@@ -136,7 +207,7 @@ resolve IDs.
 ## Commands of query_graph
 
 The `query_graph` tool takes a `command`, and for some commands the `id` of a document. The
-`initiative` parameter narrows every command to one initiative:
+`initiative` parameter narrows every command except `path` and `status` to one initiative:
 
 - `ancestors`: The documents that the document builds on. Needs `id`.
 - `descendants`: Every document that builds on the document, directly or through others. Needs
@@ -183,7 +254,7 @@ This request creates a draft decision with the next free ID in the workspace of 
 
 ```json
 {
-  "type": "adr",
+  "type": "decision",
   "initiative": "team-tooling",
   "title": "A reviewer on duty rotates each week",
   "frontmatter": {
@@ -205,7 +276,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @docs-mcp/cli@3 upsert --spec=REQUEST_FILE
+npx -y @push-based/wikiphant@1 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document
@@ -214,11 +285,11 @@ follows them:
 ```text
 🔍 Preview (dry run)
 
-**ID:** ADR-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
-**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/ADR-TT-0002-a-reviewer-on-duty-rotates-each-week.md
+**ID:** DEC-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
+**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/DEC-TT-0002-a-reviewer-on-duty-rotates-each-week.md
 
 **Changes:**
-- create ADR-TT-0002
+- create DEC-TT-0002
 - set frontmatter.summary
 - add frontmatter.tags
 - set frontmatter.owners
@@ -245,6 +316,6 @@ has:
 
 - `corpus-navigation`: How to find documents and how far to trust each kind. Both servers.
 - `reporting-issues`: When and how to file a report. Both servers.
-- `corpus-maintenance`: The rules for every change to the documents. Internal server only.
+- `corpus-maintenance`: The rules for every change to the documents. Keeper server only.
 
 The Wikiphant skills build on these guides. A consumer's agent needs only the first two.

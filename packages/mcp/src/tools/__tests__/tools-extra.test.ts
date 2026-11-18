@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { auditValuesTool } from "../audit-values.js";
 import { findReferencesTool } from "../find-references.js";
 import { queryGraphTool } from "../query-graph.js";
@@ -23,8 +23,8 @@ function text(r: ToolResult): string {
   return r.content.map(c => c.text).join("\n");
 }
 
-// A shared read-only fixture: one initiative with a linked ADR→EVID pair, a
-// stand-alone draft RFC, and a namespaced charter. Bodies deliberately omit
+// A shared read-only fixture: one initiative with a linked decision→evidence document pair, a
+// stand-alone draft open question, and a namespaced charter. Bodies deliberately omit
 // document IDs so reference detection is driven only by frontmatter links.
 function setup(): TempWorkspace {
   const w = new TempWorkspace();
@@ -34,12 +34,12 @@ function setup(): TempWorkspace {
     recommends: ["summary"],
   });
 
-  // ADR cites the evidence via the flat frontmatter `links` array → edge ADR → EVID.
+  // Decision cites the evidence via the flat frontmatter `links` array → edge decision → evidence document.
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/DEC-PROJ-0001-caching.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Adopt caching layer",
       summary: "We adopt a caching layer to improve performance.",
       status: "accepted",
@@ -54,10 +54,10 @@ function setup(): TempWorkspace {
   );
 
   w.writeSource(
-    "my-initiative/proposals/RFC-PROJ-0001-async.md",
+    "my-initiative/questions/Q-PROJ-0001-async.md",
     {
-      doc_type: "rfc",
-      id: "RFC-PROJ-0001",
+      doc_type: "question",
+      id: "Q-PROJ-0001",
       title: "Propose async pipeline",
       summary: "Proposal for an async processing pipeline.",
       status: "draft",
@@ -120,7 +120,7 @@ describe("audit_values tool", () => {
     const t = text(r);
     expect(t).toContain("# Audit Values (4 documents)");
 
-    // status: accepted appears on the ADR + EVID, draft on the RFC, active on the charter.
+    // status: accepted appears on the decision + evidence document, draft on the open question, active on the charter.
     expect(t).toContain("## status");
     expect(t).toContain("- accepted: 2");
     expect(t).toContain("- draft: 1");
@@ -128,8 +128,8 @@ describe("audit_values tool", () => {
 
     // doc_type: one of each.
     expect(t).toContain("## doc_type");
-    expect(t).toContain("- adr: 1");
-    expect(t).toContain("- rfc: 1");
+    expect(t).toContain("- decision: 1");
+    expect(t).toContain("- question: 1");
     expect(t).toContain("- evidence: 1");
     expect(t).toContain("- charter: 1");
 
@@ -141,10 +141,10 @@ describe("audit_values tool", () => {
 
   it("narrows the corpus with the doc_type filter", async () => {
     ws = setup();
-    const r = await auditValuesTool(ws.engine).handler({ fields: ["status"], doc_type: "adr" });
+    const r = await auditValuesTool(ws.engine).handler({ fields: ["status"], doc_type: "decision" });
 
     const t = text(r);
-    // Only the single ADR survives the filter.
+    // Only the single decision survives the filter.
     expect(t).toContain("# Audit Values (1 documents)");
     expect(t).toContain("- accepted: 1");
     expect(t).not.toContain("- draft: 1");
@@ -177,24 +177,24 @@ describe("audit_values tool", () => {
 describe("find_references tool", () => {
   it("finds the incoming frontmatter reference to an id", async () => {
     ws = setup();
-    // The ADR points at the evidence via the flat `links` array.
+    // The decision points at the evidence via the flat `links` array.
     const r = await findReferencesTool(ws.engine).handler({ id: "EVID-PROJ-0001", orphans: false });
 
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("Found 1 references to EVID-PROJ-0001:");
-    expect(t).toContain("**ADR-PROJ-0001** references EVID-PROJ-0001");
+    expect(t).toContain("**DEC-PROJ-0001** references EVID-PROJ-0001");
     // The rendered "via" segment uses the ref TYPE (frontmatter/inline), not the link field.
     expect(t).toContain("via frontmatter");
   });
 
   it("returns a no-references message for an id nothing points at", async () => {
     ws = setup();
-    // The RFC is linked from nowhere and its body omits its own id.
-    const r = await findReferencesTool(ws.engine).handler({ id: "RFC-PROJ-0001", orphans: false });
+    // The open question is linked from nowhere and its body omits its own id.
+    const r = await findReferencesTool(ws.engine).handler({ id: "Q-PROJ-0001", orphans: false });
 
     expect(r.isError).toBeFalsy();
-    expect(text(r)).toBe("No references found for RFC-PROJ-0001.");
+    expect(text(r)).toBe("No references found for Q-PROJ-0001.");
   });
 
   it("lists orphan documents when orphans=true", async () => {
@@ -203,10 +203,10 @@ describe("find_references tool", () => {
 
     expect(r.isError).toBeFalsy();
     const t = text(r);
-    // Only the EVID has an incoming reference (from the ADR); the other three are orphans.
+    // Only the evidence document has an incoming reference (from the decision); the other three are orphans.
     expect(t).toContain("Found 3 orphan documents:");
-    expect(t).toContain("**ADR-PROJ-0001** (accepted)");
-    expect(t).toContain("**RFC-PROJ-0001** (draft)");
+    expect(t).toContain("**DEC-PROJ-0001** (accepted)");
+    expect(t).toContain("**Q-PROJ-0001** (draft)");
     expect(t).toContain("**CHARTER** (active)");
     expect(t).not.toContain("**EVID-PROJ-0001**");
   });
@@ -242,10 +242,10 @@ describe("rebuild_graph tool", () => {
     // The reported counts come straight from the written file's meta.
     expect(reportedNodes).toBe(graph.meta.node_count);
     expect(reportedEdges).toBe(graph.meta.edge_count);
-    // 4 source docs → 4 nodes; the ADR→EVID `evidence` link is the only edge.
+    // 4 source docs → 4 nodes; the decision→evidence document `evidence` link is the only edge.
     expect(reportedNodes).toBe(4);
     expect(reportedEdges).toBe(1);
-    expect(graph.nodes["ADR-PROJ-0001"]).toBeDefined();
+    expect(graph.nodes["DEC-PROJ-0001"]).toBeDefined();
     // Charter ids are namespaced with the initiative slug in the graph.
     expect(graph.nodes["my-initiative/CHARTER"]).toBeDefined();
   });
@@ -278,12 +278,12 @@ describe("query_graph tool", () => {
   it("returns ancestors (what a doc builds on) as structured JSON", async () => {
     ws = setup();
     await rebuildGraphTool(ws.engine).handler({});
-    const r = await queryGraphTool(ws.engine).handler({ command: "ancestors", id: "ADR-PROJ-0001" });
+    const r = await queryGraphTool(ws.engine).handler({ command: "ancestors", id: "DEC-PROJ-0001" });
 
     expect(r.isError).toBeFalsy();
     const result = JSON.parse(text(r));
     expect(result.command).toBe("ancestors");
-    // Forward edge ADR → EVID: the evidence is the ADR's ancestor.
+    // Forward edge decision → evidence document: the evidence is the decision's ancestor.
     expect(result.nodes.map((n: { id: string }) => n.id)).toEqual(["EVID-PROJ-0001"]);
     expect(result.nodes[0]).toMatchObject({ doc_type: "evidence", status: "accepted" });
   });
@@ -296,8 +296,8 @@ describe("query_graph tool", () => {
     expect(r.isError).toBeFalsy();
     const result = JSON.parse(text(r));
     expect(result.command).toBe("descendants");
-    // Reverse edge EVID ← ADR: the ADR builds on the evidence.
-    expect(result.nodes.map((n: { id: string }) => n.id)).toEqual(["ADR-PROJ-0001"]);
+    // Reverse edge evidence document ← decision: the decision builds on the evidence.
+    expect(result.nodes.map((n: { id: string }) => n.id)).toEqual(["DEC-PROJ-0001"]);
   });
 
   it("reports freshness for the status command", async () => {
@@ -317,24 +317,24 @@ describe("query_graph tool", () => {
   it("errors when a required node id is missing from the graph", async () => {
     ws = setup();
     await rebuildGraphTool(ws.engine).handler({});
-    const r = await queryGraphTool(ws.engine).handler({ command: "ancestors", id: "ADR-PROJ-9999" });
+    const r = await queryGraphTool(ws.engine).handler({ command: "ancestors", id: "DEC-PROJ-9999" });
 
     expect(r.isError).toBe(true);
-    expect(text(r)).toContain("Node ADR-PROJ-9999 not found in graph");
+    expect(text(r)).toContain("Node DEC-PROJ-9999 not found in graph");
   });
 });
 
 // ── transition_status ──────────────────────────────────────────────────────────
 
-/** An initiative holding a single draft ADR ready to be transitioned. */
-function setupDraftAdr(): TempWorkspace {
+/** An initiative holding a single draft decision ready to be transitioned. */
+function setupDraftDecision(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance"] });
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/DEC-PROJ-0001-caching.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Adopt caching layer",
       summary: "We adopt a caching layer.",
       status: "draft",
@@ -345,7 +345,7 @@ function setupDraftAdr(): TempWorkspace {
       date: "2026-01-01",
       links: [],
     },
-    "# ADR-PROJ-0001: Adopt caching layer\n\nDraft decision.",
+    "# DEC-PROJ-0001: Adopt caching layer\n\nDraft decision.",
   );
   w.reset();
   return w;
@@ -353,16 +353,16 @@ function setupDraftAdr(): TempWorkspace {
 
 describe("transition_status tool", () => {
   it("dry-runs by default: previews the frontmatter change without touching disk", async () => {
-    ws = setupDraftAdr();
-    const path = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md");
+    ws = setupDraftDecision();
+    const path = join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0001-caching.md");
     const before = readFileSync(path, "utf-8");
 
-    const r = await transitionStatusTool(ws.engine).handler({ id: "ADR-PROJ-0001", to_status: "accepted" });
+    const r = await transitionStatusTool(ws.engine).handler({ id: "DEC-PROJ-0001", to_status: "accepted" });
 
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("🔍 Preview (dry run)");
-    expect(t).toContain("**ADR-PROJ-0001:** draft → accepted");
+    expect(t).toContain("**DEC-PROJ-0001:** draft → accepted");
     expect(t).toContain("Update frontmatter: status → accepted");
     // The status lives in the frontmatter only: no move is planned.
     expect(t).not.toContain("Move:");
@@ -370,11 +370,11 @@ describe("transition_status tool", () => {
   });
 
   it("rewrites the status in place when execute=true", async () => {
-    ws = setupDraftAdr();
-    const path = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md");
+    ws = setupDraftDecision();
+    const path = join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0001-caching.md");
 
     const r = await transitionStatusTool(ws.engine).handler({
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       to_status: "accepted",
       execute: true,
     });
@@ -385,18 +385,18 @@ describe("transition_status tool", () => {
   });
 
   it("errors on an unknown document id", async () => {
-    ws = setupDraftAdr();
-    const r = await transitionStatusTool(ws.engine).handler({ id: "ADR-PROJ-9999", to_status: "accepted" });
+    ws = setupDraftDecision();
+    const r = await transitionStatusTool(ws.engine).handler({ id: "DEC-PROJ-9999", to_status: "accepted" });
 
     expect(r.isError).toBe(true);
     const t = text(r);
     expect(t).toContain("Transition error:");
-    expect(t).toContain("Document not found: ADR-PROJ-9999");
+    expect(t).toContain("Document not found: DEC-PROJ-9999");
   });
 
   it("errors on an out-of-vocabulary target status", async () => {
-    ws = setupDraftAdr();
-    const r = await transitionStatusTool(ws.engine).handler({ id: "ADR-PROJ-0001", to_status: "nonsense" });
+    ws = setupDraftDecision();
+    const r = await transitionStatusTool(ws.engine).handler({ id: "DEC-PROJ-0001", to_status: "nonsense" });
 
     expect(r.isError).toBe(true);
     const t = text(r);
@@ -405,8 +405,8 @@ describe("transition_status tool", () => {
   });
 
   it("errors when transitioning to superseded without succeeded_by", async () => {
-    ws = setupDraftAdr();
-    const r = await transitionStatusTool(ws.engine).handler({ id: "ADR-PROJ-0001", to_status: "superseded" });
+    ws = setupDraftDecision();
+    const r = await transitionStatusTool(ws.engine).handler({ id: "DEC-PROJ-0001", to_status: "superseded" });
 
     expect(r.isError).toBe(true);
     const t = text(r);

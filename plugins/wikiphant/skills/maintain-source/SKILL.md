@@ -1,12 +1,12 @@
 ---
 name: maintain-source
-description: "Write and change source documents — ADRs, RFCs, EVIDs, reports, and an initiative's plan/ and context/ files. Four modes: intake (turn raw material into documents), create (write one document), transition (accept, reject, supersede, resolve, or close a document, and apply triage or consolidation outcomes), and remove (delete a document created in error). Use when recording a decision, processing a transcript or other raw material, changing a status, accepting an ADR, closing a report, or deleting a mistaken document. NOT FOR: researching a topic before deciding (use research-topic); a health pass over the corpus — open decisions, contradictions, graph gaps, stale citations (use sweep-corpus); wiki pages (use maintain-knowledge)."
+description: "Write and change source documents — decisions, open questions, evidence documents, reports, and an initiative's plan/ and context/ files. Four modes: intake (turn raw material into documents), create (write one document), transition (accept, reject, supersede, resolve, or close a document, and apply triage or consolidation outcomes), and remove (delete a document created in error). Use when recording a decision, processing a transcript or other raw material, changing a status, accepting a decision, closing a report, or deleting a mistaken document. NOT FOR: researching a topic before deciding (use research-topic); a health pass over the corpus — open decisions, contradictions, graph gaps, stale citations (use sweep-corpus); wiki pages (use maintain-knowledge)."
 argument-hint: "Mode (intake / create / transition / remove) and its subject: a raw file path, a document type and topic, or a document ID"
 ---
 
 # Maintain source
 
-Writes and changes the documents under `source/`. Every change goes through a docs-mcp tool, and
+Writes and changes the documents under `source/`. Every change goes through a Wikiphant tool, and
 the tools check what they can: frontmatter, IDs, statuses, tags, and body sections.
 
 ## Before you start
@@ -26,7 +26,7 @@ the tools check what they can: frontmatter, IDs, statuses, tags, and body sectio
 | Mode | Use it for | Reference |
 | --- | --- | --- |
 | **intake** | Raw material arrived: a transcript, notes, a PR, an article | [mode-intake.md](./references/modes/mode-intake.md) |
-| **create** | Write one ADR, RFC, or EVID | [mode-create.md](./references/modes/mode-create.md) |
+| **create** | Write one decision, open question, or evidence document | [mode-create.md](./references/modes/mode-create.md) |
 | **transition** | Change a status: accept, reject, supersede, resolve, close a report. Apply a triage outcome or a consolidation plan from `sweep-corpus` | [mode-transition.md](./references/modes/mode-transition.md) |
 | **remove** | Delete a document that should never have existed | [mode-remove.md](./references/modes/mode-remove.md) |
 
@@ -38,8 +38,8 @@ fit, ask.
 - **Prefer the existing document.** Before you create one, run `search` on the concept and
   `list_documents` on the initiative's tags. Update, transition, or extend a document that already
   holds the decision, question, or evidence. Create only for a distinct one.
-- **Evidence goes in an EVID.** If an ADR or RFC leans on measurements, audits, or benchmarks
-  longer than a short paragraph, write or link an EVID instead.
+- **Evidence goes in an evidence document.** If a decision or open question leans on measurements,
+  audits, or benchmarks longer than a short paragraph, write or link an evidence document instead.
 - **Links.** `links` is a flat list of IDs for see-also and evidence. `succeeded_by`, `resolves`,
   and `refined_by` are top-level fields written on one document only, the one that asserts the
   relation. The other document gets no reverse field.
@@ -56,8 +56,8 @@ fit, ask.
 | Folder | Holds | Read it when |
 | --- | --- | --- |
 | `references/modes/` | One file per mode | You run that mode |
-| `references/body-guides/` | [adr.md](./references/body-guides/adr.md), [rfc.md](./references/body-guides/rfc.md), [evid.md](./references/body-guides/evid.md), [supporting-docs.md](./references/body-guides/supporting-docs.md), and the shared [register.md](./references/body-guides/register.md) | You write a document body |
-| `references/lifecycle/` | [statuses.md](./references/lifecycle/statuses.md), [challenge-gate.md](./references/lifecycle/challenge-gate.md), [reference-hygiene.md](./references/lifecycle/reference-hygiene.md) | You change a status, accept an ADR, or retire or delete a document |
+| `references/body-guides/` | [decision.md](./references/body-guides/decision.md), [question.md](./references/body-guides/question.md), [evidence.md](./references/body-guides/evidence.md), [supporting-docs.md](./references/body-guides/supporting-docs.md), and the shared [register.md](./references/body-guides/register.md) | You write a document body |
+| `references/lifecycle/` | [statuses.md](./references/lifecycle/statuses.md), [challenge-gate.md](./references/lifecycle/challenge-gate.md), [reference-hygiene.md](./references/lifecycle/reference-hygiene.md) | You change a status, accept a decision, or retire or delete a document |
 | `references/` | [conversation.md](./references/conversation.md) and two briefs | Each mode names the file it needs |
 
 The briefs are [brief-raw-intake-triager.md](./references/brief-raw-intake-triager.md) for intake

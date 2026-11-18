@@ -3,8 +3,8 @@
  * plain values. Every entry point (server, CLI, tests) comes through here.
  */
 
-import { createEngine, type Engine } from "@docs-mcp/core/kernel/engine.js";
-import type { HookRegistry } from "@docs-mcp/core/features/hooks/contract.js";
+import { createEngine, type Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import type { HookRegistry } from "@push-based/wikiphant-core/features/hooks/contract.js";
 import { discoverConfig } from "./config.js";
 import { gitLastChanged, gitUncommitted } from "./git.js";
 

@@ -1,6 +1,6 @@
 // ── Shared type definitions for all scripts ─────────────────────────────────
 
-export type DocType = "adr" | "rfc" | "evidence" | "charter" | "context" | "plan" | "report";
+export type DocType = "decision" | "question" | "evidence" | "charter" | "context" | "plan" | "report";
 
 // Tag vocabularies are per-initiative data (source/initiatives/<slug>/initiative.json),
 // not a fixed union — see InitiativeConfigSchema. A tag is any string the owning
@@ -9,7 +9,7 @@ export type TagValue = string;
 
 /**
  * The `links` frontmatter field: a flat, untyped list of document IDs
- * (`links: [ADR-X, EVID-Y]`). The only accepted shape — the typed map
+ * (`links: [DEC-X, EVID-Y]`). The only accepted shape — the typed map
  * (`links: { related: [...] }`) and its ten-value vocabulary were retired once
  * every corpus migrated. Structural relationships live in the top-level
  * `succeeded_by` / `resolves` / `refined_by` fields instead.
@@ -82,7 +82,7 @@ export type WikiOperation = "generate" | "ingest" | "refresh" | "lint";
 export type AttachmentLoad = "eager" | "lazy";
 
 /**
- * One attachment on a document's node (RFC-KI-0039). A local file or an http(s) URL
+ * One attachment on a document's node. A local file or an http(s) URL
  * the document names in `attachments:`. An `eager` record carries the parsed content
  * under `data`; a `lazy` record is a link the engine never reads. Keys are written in
  * a fixed order so graph.json stays byte-stable.
@@ -119,7 +119,7 @@ export interface GraphNode {
   sources?: string[];
   path: string;
   /**
-   * Instance data (RFC-KI-0038, RFC-KI-0039): a registered parse hook's output and
+   * Instance data: a registered parse hook's output and
    * one record per attachment, keyed by filename or declared key. Omitted, never
    * empty, so a workspace without hooks or attachments writes exactly the graph it
    * wrote before the key existed.

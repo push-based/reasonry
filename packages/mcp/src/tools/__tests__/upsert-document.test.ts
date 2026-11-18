@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { upsertDocumentTool } from "../upsert-document.js";
 import type { ToolResult } from "../../tool-types.js";
 
@@ -14,10 +14,10 @@ function setup(): TempWorkspace {
   const w = new TempWorkspace();
   w.addInitiative("my-initiative", { prefix: "PROJ", tags: ["topic/performance", "kind/decision"] });
   w.writeSource(
-    "my-initiative/decisions/ADR-PROJ-0001-caching.md",
+    "my-initiative/decisions/DEC-PROJ-0001-caching.md",
     {
-      doc_type: "adr",
-      id: "ADR-PROJ-0001",
+      doc_type: "decision",
+      id: "DEC-PROJ-0001",
       title: "Adopt caching layer",
       summary: "We adopt a caching layer.",
       status: "accepted",
@@ -26,7 +26,7 @@ function setup(): TempWorkspace {
       date: "2026-01-01",
       links: [],
     },
-    "# ADR-PROJ-0001: Adopt caching layer\n\n## Context\n\nOld.",
+    "# DEC-PROJ-0001: Adopt caching layer\n\n## Context\n\nOld.",
   );
   return w;
 }
@@ -35,7 +35,7 @@ describe("upsert_document tool", () => {
   it("previews a create by default, listing the changes and the candidate", async () => {
     ws = setup();
     const r = await upsertDocumentTool(ws.engine).handler({
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Adopt retries",
       frontmatter: { tags: ["kind/decision"] },
@@ -45,17 +45,17 @@ describe("upsert_document tool", () => {
     expect(r.isError).toBeFalsy();
     const t = text(r);
     expect(t).toContain("🔍 Preview (dry run)");
-    expect(t).toContain("**ID:** ADR-PROJ-0002 _(provisional");
-    expect(t).toContain("- create ADR-PROJ-0002");
+    expect(t).toContain("**ID:** DEC-PROJ-0002 _(provisional");
+    expect(t).toContain("- create DEC-PROJ-0002");
     expect(t).toContain('- replace section "Context"');
-    expect(t).toContain("```markdown\n---\ndoc_type: adr\nid: ADR-PROJ-0002");
-    expect(existsSync(join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0002-adopt-retries.md"))).toBe(false);
+    expect(t).toContain("```markdown\n---\ndoc_type: decision\nid: DEC-PROJ-0002");
+    expect(existsSync(join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0002-adopt-retries.md"))).toBe(false);
   });
 
   it("writes on execute and updates in place", async () => {
     ws = setup();
     const created = await upsertDocumentTool(ws.engine).handler({
-      type: "adr",
+      type: "decision",
       initiative: "my-initiative",
       title: "Adopt retries",
       frontmatter: { tags: ["kind/decision"] },
@@ -63,11 +63,11 @@ describe("upsert_document tool", () => {
     });
     expect(created.isError).toBeFalsy();
     expect(text(created)).toContain("✅ Created");
-    const path = join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0002-adopt-retries.md");
+    const path = join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0002-adopt-retries.md");
     expect(existsSync(path)).toBe(true);
 
     const updated = await upsertDocumentTool(ws.engine).handler({
-      id: "ADR-PROJ-0002",
+      id: "DEC-PROJ-0002",
       frontmatter: { summary: "Retry three times." },
       sections: { Decision: "Retry." },
       execute: true,
@@ -85,7 +85,7 @@ describe("upsert_document tool", () => {
   it("refuses a failing candidate as an error result and writes nothing", async () => {
     ws = setup();
     const r = await upsertDocumentTool(ws.engine).handler({
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       frontmatter: { tags: ["topic/nope"] },
       execute: true,
     });
@@ -93,7 +93,7 @@ describe("upsert_document tool", () => {
     const t = text(r);
     expect(t).toContain("❌ Refused: 1 error(s); nothing was written");
     expect(t).toMatch(/- ❌ .*topic\/nope/);
-    expect(readFileSync(join(ws.sourceRoot, "my-initiative/decisions/ADR-PROJ-0001-caching.md"), "utf-8")).toContain(
+    expect(readFileSync(join(ws.sourceRoot, "my-initiative/decisions/DEC-PROJ-0001-caching.md"), "utf-8")).toContain(
       'tags: ["topic/performance"]',
     );
   });
@@ -101,7 +101,7 @@ describe("upsert_document tool", () => {
   it("reports a request error without a candidate", async () => {
     ws = setup();
     const r = await upsertDocumentTool(ws.engine).handler({
-      id: "ADR-PROJ-0001",
+      id: "DEC-PROJ-0001",
       frontmatter: { status: "draft" },
       execute: false,
     });

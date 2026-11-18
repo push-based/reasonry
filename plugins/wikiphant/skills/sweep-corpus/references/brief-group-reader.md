@@ -11,8 +11,8 @@ Four callers start you:
 - The `sweep-corpus` contradictions-and-redundancy step asks for both kinds.
 - The `sweep-corpus` graph-gaps step asks for both kinds, with `ids` set to the members of a
   `route_out` entry from the graph-gaps brief.
-- The challenge gate in `maintain-source` asks for contradictions only, on an ADR about to bind
-  and the `live` ADRs that share its tags.
+- The challenge gate in `maintain-source` asks for contradictions only, on a decision about to bind
+  and the `live` decisions that share its tags.
 - `research-topic` asks for contradictions only, on the documents its research leans on.
 
 Your redundancy findings become a consolidation plan that `maintain-source` applies in transition
@@ -50,12 +50,12 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
 
 ## Method
 
-1. **Load the statuses.** Call `get_config`. A document is live when its status has `live: true`.
-   A live document is *provisional* when it's an ADR or an RFC in its type's first status, and
-   *binding* otherwise ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)).
-   Read only live documents unless `ids` names others. Then call `query_graph` with
-   `command: status`. If the graph is stale, carry on and set `graph_fresh: false`: the caller
-   rebuilds.
+1. **Load the statuses.** Call `get_config`. A document is live when its status has `live: true`. A
+   live document is *provisional* when it's a decision or an open question in its type's first
+   status, and *binding* otherwise
+   ([statuses.md](../../maintain-source/references/lifecycle/statuses.md)). Read only live documents
+   unless `ids` names others. Then call `query_graph` with `command: status`. If the graph is stale,
+   carry on and set `graph_fresh: false`: the caller rebuilds.
 2. **Build the group.** Name the group before you read any body. A group that grows during the
    reading is a second group, not a wider one: report the newcomers in `notes`.
    - `ids`: exactly those documents.
@@ -113,7 +113,8 @@ Return `notes: "missing input"` if none of `topic`, `initiative`, or `ids` is gi
 
 ## The distinct-decision test
 
-One decision per ADR is correct. Don't propose merging atomic decisions because they share a topic.
+One decision per document is correct. Don't propose merging atomic decisions because they share a
+topic.
 
 A member **earns standalone** if it has at least one of these: a decision no sibling makes, an
 external dependency cited by ID, an operational reference (PRs, tooling, or docs), or a defined gate,
@@ -178,7 +179,7 @@ redundancy:                                 # omit if not asked
     dispositions: [{ id: <id>, disposition: <one of the six> }]
     confidence: high | medium | low
 uncited: [{ from: <id>, assumes: <id>, quote: "<verbatim>" }]   # [] when none
-already_resolved: [<chains skipped, such as "ADR-PROJ-0012 → ADR-PROJ-0005">]
+already_resolved: [<chains skipped, such as "DEC-PROJ-0012 → DEC-PROJ-0005">]
 summary: { contradictions: <n>, tensions: <n>, clusters: <n>, reducible_docs: <n>, keep_distinct: <n> }
 notes: <group too broad, ambiguous subject, other-domain decisions, nothing found | null>
 ```
@@ -189,9 +190,9 @@ the group is already canonical. Don't invent a finding to justify the run.
 
 ## Worked example
 
-`ADR-PROJ-0020` reconciles the naming split in `ADR-PROJ-0005` but never cites the alternate scheme
-in `ADR-PROJ-0012`. The pair `ADR-PROJ-0005` and `ADR-PROJ-0012` stays a `contradiction` with
-`reconciliation: partial`, `reconciled_by: ADR-PROJ-0020`, and the gap on the `ADR-PROJ-0012` side.
+`DEC-PROJ-0020` reconciles the naming split in `DEC-PROJ-0005` but never cites the alternate scheme
+in `DEC-PROJ-0012`. The pair `DEC-PROJ-0005` and `DEC-PROJ-0012` stays a `contradiction` with
+`reconciliation: partial`, `reconciled_by: DEC-PROJ-0020`, and the gap on the `DEC-PROJ-0012` side.
 
 ## Context compaction recovery
 

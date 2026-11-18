@@ -1,10 +1,10 @@
 {
-  "name": "@push-based/wikiphant",
-  "version": "0.1.0",
-  "description": "Knowledge-base skills and the docs-mcp server for docs-mcp workspaces, for Claude Code and other agent harnesses.",
+  "name": "@push-based/wikiphant-skills",
+  "version": "1.0.0",
+  "description": "Knowledge-base skills and the Wikiphant Keeper server for Wikiphant workspaces, for Claude Code and other agent harnesses.",
   "type": "module",
   "bin": {
-    "wikiphant": "bin/wikiphant.mjs"
+    "wikiphant-skills": "bin/wikiphant-skills.mjs"
   },
   "files": [
     ".claude-plugin",
@@ -14,10 +14,10 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
-    "test": "node bin/wikiphant.mjs --self-test"
+    "test": "node bin/wikiphant-skills.mjs --self-test"
   },
   "repository": {
     "type": "git",

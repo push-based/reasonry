@@ -98,15 +98,15 @@ describe("checkStatedCounts", () => {
 
 describe("checkFrontmatterBodyAgreement", () => {
   it("flags an H1 that drops words from the frontmatter title", () => {
-    const fm = { id: "EVID-KI-0001", title: "A clock, and the six shifts that follow" };
-    const w = checkFrontmatterBodyAgreement(fm, "# EVID-KI-0001: A clock\n\nBody.");
+    const fm = { id: "EVID-PROJ-0001", title: "A clock, and the six shifts that follow" };
+    const w = checkFrontmatterBodyAgreement(fm, "# EVID-PROJ-0001: A clock\n\nBody.");
     expect(w).toHaveLength(1);
     expect(w[0]).toContain("H1 heading");
   });
 
   it("ignores punctuation-only differences between title and H1", () => {
-    const fm = { id: "EVID-KI-0002", title: "tome: a plugin, benchmarked" };
-    expect(checkFrontmatterBodyAgreement(fm, "# EVID-KI-0002: tome — a plugin, benchmarked")).toEqual([]);
+    const fm = { id: "EVID-PROJ-0002", title: "tome: a plugin, benchmarked" };
+    expect(checkFrontmatterBodyAgreement(fm, "# EVID-PROJ-0002: tome — a plugin, benchmarked")).toEqual([]);
   });
 
   it("says nothing when the body has no H1", () => {
@@ -114,24 +114,24 @@ describe("checkFrontmatterBodyAgreement", () => {
   });
 
   it("flags a summary citing a document the body never mentions", () => {
-    const fm = { id: "ADR-PROJ-0001", title: "T", summary: "Builds on ADR-PROJ-0009 and RFC-PROJ-0002." };
-    const w = checkFrontmatterBodyAgreement(fm, "# T\n\nBuilds on ADR-PROJ-0009 only.");
+    const fm = { id: "DEC-PROJ-0001", title: "T", summary: "Builds on DEC-PROJ-0009 and Q-PROJ-0002." };
+    const w = checkFrontmatterBodyAgreement(fm, "# T\n\nBuilds on DEC-PROJ-0009 only.");
     expect(w).toHaveLength(1);
-    expect(w[0]).toContain("RFC-PROJ-0002");
-    expect(w[0]).not.toContain("ADR-PROJ-0009");
+    expect(w[0]).toContain("Q-PROJ-0002");
+    expect(w[0]).not.toContain("DEC-PROJ-0009");
   });
 
   it("does not require the document to cite its own id in the body", () => {
-    const fm = { id: "ADR-PROJ-0001", title: "T", summary: "ADR-PROJ-0001 decides X." };
+    const fm = { id: "DEC-PROJ-0001", title: "T", summary: "DEC-PROJ-0001 decides X." };
     expect(checkFrontmatterBodyAgreement(fm, "# T\n\nDecides X.")).toEqual([]);
   });
 });
 
 describe("checkIntraDocument", () => {
   it("returns every check's findings together", () => {
-    const fm = { id: "EVID-KI-0003", title: "Census", summary: "Extends ADR-KI-0099." };
+    const fm = { id: "EVID-PROJ-0003", title: "Census", summary: "Extends DEC-PROJ-0099." };
     const body = [
-      "# EVID-KI-0003: Census",
+      "# EVID-PROJ-0003: Census",
       "",
       "| Bucket | Lines |",
       "| - | - |",
@@ -143,8 +143,8 @@ describe("checkIntraDocument", () => {
   });
 
   it("returns nothing for a document that agrees with itself", () => {
-    const fm = { id: "EVID-KI-0004", title: "Census", summary: "A census." };
-    const body = ["# EVID-KI-0004: Census", "", "Two buckets:", "", "- A", "- B"].join("\n");
+    const fm = { id: "EVID-PROJ-0004", title: "Census", summary: "A census." };
+    const body = ["# EVID-PROJ-0004: Census", "", "Two buckets:", "", "- A", "- B"].join("\n");
     expect(checkIntraDocument(fm, body)).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@
  */
 
 import { readFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { parseFrontmatter, extractBody } from "../../kernel/md/frontmatter.js";
 import { initiativeDir } from "../../kernel/config/layout.js";
 import { getInitiativeSlugs, getSourceDirs, dirExists, collectFiles } from "../../kernel/fs/walk.js";
@@ -35,7 +35,7 @@ export interface ValidateSourceOptions {
   dirs?: string[];
   strict?: boolean;
   /**
-   * Instance hooks (RFC-KI-0038), loaded by the host and passed in as values. A
+   * Instance hooks, loaded by the host and passed in as values. A
    * document's registered `validate` hook runs here after the engine's own schema;
    * its `parse` hook runs too, output discarded, so `check` fails on what
    * `rebuild_graph` would refuse. Absent means no hooks.
@@ -88,7 +88,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   errors.push(...schema.errors);
   warnings.push(...schema.warnings);
 
-  // Instance hooks and attachments (RFC-KI-0038). Runs whenever the source core
+  // Instance hooks and attachments. Runs whenever the source core
   // runs, so a domain rule fails a save, a check, and the validate tool alike. A
   // broken hook module never reaches here: the registry marks it and the initiative
   // core reports it once, on the manifest.
@@ -105,7 +105,7 @@ export function validateSourceDocument(engine: Engine, opts: ValidateSourceDocum
   errors.push(...hookOut.errors);
   warnings.push(...hookOut.warnings);
 
-  // Intra-document checks (RFC-KI-0022 Option D). Warnings only — these are
+  // Intra-document checks. Warnings only — these are
   // heuristics over prose, and the mechanical tier must not block a document on a
   // judgement it cannot actually make. The semantic half is the reader sub-agent's.
   warnings.push(...checkIntraDocument(fm, body));
@@ -145,9 +145,13 @@ export async function validateSourceCore(
   }
   if (!activeDirs.length) return { totalFiles: 0, totalErrors: 0, totalWarnings: 0, issues: [] };
 
+  // A scan that `dirs` restricts covers the files that a full scan covers: a file outside the
+  // document folders, such as an initiative's AGENTS.md or its raw material, is not a document.
+  const documentDirs = getSourceDirs(engine).map(d => resolve(d) + sep);
+  const isDocument = (f: string) => !opts?.dirs?.length || documentDirs.some(d => resolve(f).startsWith(d));
   const allFiles: string[] = [];
   for (const dir of activeDirs) {
-    allFiles.push(...(await collectFiles(dir)));
+    allFiles.push(...(await collectFiles(dir)).filter(isDocument));
   }
 
   const issues: SourceValidationIssue[] = [];

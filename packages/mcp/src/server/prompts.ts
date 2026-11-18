@@ -1,14 +1,14 @@
 /**
- * MCP prompts exposed by the internal server.
+ * MCP prompts exposed by the Keeper server.
  */
 
 import type { McpServer } from "@modelcontextprotocol/server";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { z } from "zod";
-import { getDocumentById } from "@docs-mcp/core/features/documents/store.js";
-import { queryGraph } from "@docs-mcp/core/features/graph/query.js";
-import { validate } from "@docs-mcp/core/features/validate/run.js";
-import { refsCore } from "@docs-mcp/core/features/refs/refs.js";
+import { getDocumentById } from "@push-based/wikiphant-core/features/documents/store.js";
+import { queryGraph } from "@push-based/wikiphant-core/features/graph/query.js";
+import { validate } from "@push-based/wikiphant-core/features/validate/run.js";
+import { refsCore } from "@push-based/wikiphant-core/features/refs/refs.js";
 
 export function registerPrompts(server: McpServer, engine: Engine): void {
   server.registerPrompt(

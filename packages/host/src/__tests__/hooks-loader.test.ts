@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { TempWorkspace } from "@docs-mcp/test-utils";
+import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { loadHookRegistry, loadWorkspaceHooks } from "../hooks-loader.js";
 import { NOT_A_WORK_TREE_WARNING } from "../git.js";
 
-const DOC_TYPES = ["adr", "rfc", "evidence", "charter", "context", "plan", "report"];
+const DOC_TYPES = ["decision", "question", "evidence", "charter", "context", "plan", "report"];
 let ws: TempWorkspace;
 let n = 0;
 const uniq = () => `hooks-${Date.now()}-${n++}.mjs`;
@@ -44,10 +44,10 @@ describe("loadHookRegistry", () => {
   it("re-imports an edited module (content hash in the URL)", async () => {
     const file = uniq();
     const dir = ws.addInitiative("alpha", { hooks: file });
-    ws.writeRaw(join(dir, file), `export default { adr: { parse: () => ({ v: 1 }) } };`);
-    const first = (await load()).get("alpha")!.hooks.adr.parse!("", {}, {} as never);
-    ws.writeRaw(join(dir, file), `export default { adr: { parse: () => ({ v: 2 }) } };`);
-    const second = (await load()).get("alpha")!.hooks.adr.parse!("", {}, {} as never);
+    ws.writeRaw(join(dir, file), `export default { decision: { parse: () => ({ v: 1 }) } };`);
+    const first = (await load()).get("alpha")!.hooks.decision.parse!("", {}, {} as never);
+    ws.writeRaw(join(dir, file), `export default { decision: { parse: () => ({ v: 2 }) } };`);
+    const second = (await load()).get("alpha")!.hooks.decision.parse!("", {}, {} as never);
     expect([first, second]).toEqual([{ v: 1 }, { v: 2 }]);
   });
 
@@ -73,7 +73,7 @@ describe("loadHookRegistry", () => {
     expect((await load()).get("alpha")!.diagnostics).toEqual(['hooks path "hooksdir" must be a file, not a directory']);
 
     const broken = uniq();
-    ws.writeRaw(join(dir, broken), "export default { adr: { validate: (");
+    ws.writeRaw(join(dir, broken), "export default { decision: { validate: (");
     writeFileSync(
       join(dir, "initiative.json"),
       JSON.stringify({ prefix: "PROJ", domain: "d", tags: [], recommends: [], hooks: broken }),

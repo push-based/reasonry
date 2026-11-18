@@ -6,14 +6,14 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@docs-mcp/test-utils";
+import { presetConfig } from "@push-based/wikiphant-test-utils";
 
-// Covers the graphology-backed commodity commands added in RFC-KI-0014:
+// Covers the graphology-backed commodity commands:
 // clusters (Louvain), components (connected components), centrality (PageRank),
 // and path (shortest path). Same in-memory GraphFile + temp graphPath pattern.
 
 function node(id: string, overrides: Partial<GraphFile["nodes"][string]> = {}) {
-  return { id, doc_type: "adr", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
+  return { id, doc_type: "decision", title: `Title ${id}`, status: "accepted", path: `${id}.md`, ...overrides };
 }
 
 function writeGraph(dir: string, nodes: GraphFile["nodes"], edges: GraphFile["edges"]): string {

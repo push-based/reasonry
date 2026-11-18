@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@docs-mcp/core/kernel/engine.js";
-import { activationStanza } from "@docs-mcp/core/features/activation/stanza.js";
+import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { activationStanza } from "@push-based/wikiphant-core/features/activation/stanza.js";
 
 export function getActivationTool(engine: Engine): ToolDef {
   return defineTool({

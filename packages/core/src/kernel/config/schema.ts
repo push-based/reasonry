@@ -89,13 +89,13 @@ export const TemplateContractSchema = z.strictObject({
    *
    * On for the decision-bearing types, whose section shape IS the contract a reader
    * relies on. Off for evidence, whose headings follow the measurement rather than a
-   * fixed form — an EVID's shape is set by what was measured, and flagging that would
+   * fixed form — an evidence document's shape is set by what was measured, and flagging that would
    * spend the check's credibility on documents doing nothing wrong.
    */
   flagUnknown: z.boolean(),
   /**
    * Hard ceiling on total file lines. Above it, split the document or move the
-   * argument out (to an RFC) or the measurement out (to an EVID). This is the ceiling, not the budget — the
+   * argument out (to an open question) or the measurement out (to an evidence document). This is the ceiling, not the budget — the
    * per-decision-kind budgets stay a review-time judgement in the body guides.
    */
   maxLines: z.number().int().positive().optional(),
@@ -155,7 +155,7 @@ export const TypeBlockSchema = z.strictObject({
 export type TypeBlock = z.infer<typeof TypeBlockSchema>;
 
 /** The types whose meaning the engine knows: decision, question, evidence, and signal. */
-export const ROLES = ["adr", "rfc", "evidence", "report"] as const;
+export const ROLES = ["decision", "question", "evidence", "report"] as const;
 
 /**
  * Status names the engine acts on, so a workspace can't rename them. A superseded decision or
@@ -163,7 +163,7 @@ export const ROLES = ["adr", "rfc", "evidence", "report"] as const;
  * report takes a resolution block. Other types can use the names, and then get the behavior.
  */
 const FIXED_STATUS: Record<string, { name: string; why: string }> = {
-  adr: { name: "superseded", why: "the engine reads it for successors, banners, and stale links" },
+  decision: { name: "superseded", why: "the engine reads it for successors, banners, and stale links" },
   evidence: { name: "superseded", why: "the engine reads it for successors, banners, and stale links" },
   report: { name: "resolved", why: "the engine reads it for the resolution block" },
 };
@@ -213,15 +213,15 @@ export const WikiConfigSchema = z.strictObject({
   types: z.record(z.string(), WikiTypeSchema),
 });
 
-/** The contract version this engine reads. `docs-mcp migrate` brings older workspaces up to it. */
-export const CONFIG_VERSION = 1;
+/** The contract version this engine reads. `wikiphant migrate` brings older workspaces up to it. */
+export const CONFIG_VERSION = 2;
 
 /**
- * The workspace configuration, docs-mcp.config.json. Every field is required and unknown
+ * The workspace configuration, wikiphant.config.json. Every field is required and unknown
  * fields are errors: the values live in the workspace (a copy of the preset in
  * examples/default/), never in this schema.
  */
-export const DocsMcpConfigSchema = z.strictObject({
+export const WikiphantConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
@@ -230,7 +230,7 @@ export const DocsMcpConfigSchema = z.strictObject({
   search: SearchConfigSchema,
 });
 
-export type DocsMcpConfig = z.infer<typeof DocsMcpConfigSchema>;
+export type WikiphantConfig = z.infer<typeof WikiphantConfigSchema>;
 export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 
 /**
@@ -243,7 +243,7 @@ export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 export const InitiativeConfigSchema = z.strictObject({
   slug: z.string(),
   name: z.string().min(1).optional(),
-  // The initiative's part of every numbered ID: "VT" in ADR-VT-0001 and RFC-VT-0003.
+  // The initiative's part of every numbered ID: "VT" in DEC-VT-0001 and Q-VT-0003.
   prefix: z.string().regex(/^[A-Z][A-Z0-9]*$/, "Expected upper-case letters and digits, such as VT"),
   // One phrase on which work needs the knowledge base: the domain of the KB-01 rule that
   // get_activation hands to consumers.
@@ -251,7 +251,7 @@ export const InitiativeConfigSchema = z.strictObject({
   tags: z.array(z.string()),
   recommends: z.array(z.string()),
   // Path of this initiative's hook module (validate / parse per doc_type), relative to
-  // the initiative directory. Loaded by the host, never by this schema (RFC-KI-0038).
+  // the initiative directory. Loaded by the host, never by this schema.
   hooks: z.string().min(1).optional(),
 });
 

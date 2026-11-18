@@ -1,5 +1,5 @@
 /**
- * Instance hook contract (RFC-KI-0038).
+ * Instance hook contract.
  *
  * An initiative may declare a hook module in its initiative.json:
  *
@@ -33,7 +33,7 @@ import type { AttachmentRecord, Frontmatter } from "../../kernel/types.js";
 
 /** The engine's pinned Zod, re-exported so a hook module needs no dependency of its own. */
 export { z } from "zod";
-/** The attachment record a hook reads from `ctx.attachments` (RFC-KI-0039). */
+/** The attachment record a hook reads from `ctx.attachments`. */
 export type { AttachmentRecord, AttachmentLoad } from "../../kernel/types.js";
 
 // ── Hook shapes ─────────────────────────────────────────────────────────────

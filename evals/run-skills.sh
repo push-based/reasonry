@@ -25,10 +25,10 @@ for name in "${cases[@]}"; do
   # The workspace's settings point at the repository's marketplace; --plugin-dir replaces them.
   rm -rf "$ws/.claude"
   # The plugin starts the engine with npx, which prefers an engine the project installed.
-  mkdir -p "$ws/node_modules/@docs-mcp" "$ws/node_modules/.bin"
-  ln -s "$root/packages/cli" "$ws/node_modules/@docs-mcp/cli"
-  ln -s ../@docs-mcp/cli/bin/docs-mcp.js "$ws/node_modules/.bin/docs-mcp"
-  echo '{ "private": true, "dependencies": { "@docs-mcp/cli": "3" } }' > "$ws/package.json"
+  mkdir -p "$ws/node_modules/@push-based" "$ws/node_modules/.bin"
+  ln -s "$root/packages/cli" "$ws/node_modules/@push-based/wikiphant"
+  ln -s ../@push-based/wikiphant/bin/wikiphant.js "$ws/node_modules/.bin/wikiphant"
+  echo '{ "private": true, "dependencies": { "@push-based/wikiphant": "1" } }' > "$ws/package.json"
   git -C "$ws" init -q
   echo graph.json >> "$ws/.git/info/exclude"
   git -C "$ws" add -A
@@ -37,7 +37,7 @@ for name in "${cases[@]}"; do
   echo "Running $name"
   # A headless run can't approve reads outside the workspace, and the skills read their briefs.
   (cd "$ws" && claude -p --plugin-dir "$root/plugins/wikiphant" --add-dir "$root/plugins/wikiphant" \
-    --allowedTools mcp__plugin_wikiphant_docs-mcp --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
+    --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
     < "$root/evals/cases/$name.md") > "$out/$name.json"
   git -C "$ws" status --short > "$out/$name.changes"
 done
