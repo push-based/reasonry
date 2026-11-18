@@ -1,6 +1,6 @@
 # Wikiphant
 
-![Wikiphant: a purple elephant with glasses reads a book, next to the name Wikiphant](docs/assets/wikiphant-banner.webp)
+![Wikiphant: a gray elephant with glasses reads a book and holds a pen, next to the name Wikiphant](docs/assets/wikiphant-banner.avif)
 
 Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. Agents
 draft the documents and look for problems in them. A person approves every decision.

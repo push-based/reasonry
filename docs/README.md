@@ -1,6 +1,6 @@
 # Wikiphant documentation
 
-![Wikiphant: a purple elephant with glasses reads a book, next to the name Wikiphant](assets/wikiphant-banner.webp)
+![Wikiphant: a gray elephant with glasses reads a book and holds a pen, next to the name Wikiphant](assets/wikiphant-banner.avif)
 
 Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. If
 you haven't used Wikiphant, start with the tutorials. If you have a task, find its guide in the

@@ -162,6 +162,10 @@ html[data-theme="dark"] {
   height: 2rem;
 }
 
+.navbar__logo img {
+  border-radius: var(--ifm-global-radius);
+}
+
 .menu__list-item-collapsible .menu__link {
   font-weight: 500;
 }
