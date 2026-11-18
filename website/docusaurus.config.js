@@ -61,7 +61,7 @@ export default {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
       title: "Wikiphant",
-      logo: { alt: "Wikiphant", src: "img/wikiphant-mark.png" },
+      logo: { alt: "Wikiphant", src: "img/wikiphant-mark.avif" },
       items: [{ href: repoUrl, label: "GitHub", position: "right" }],
     },
   },
