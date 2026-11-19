@@ -1,6 +1,6 @@
 # Mode: export
 
-Ship a topic's knowledge as one Open Knowledge Format (OKF) v0.2 bundle for a named consumer that
+Ship a topic's knowledge as one Open Knowledge Format (OKF) v0.3 bundle for a named consumer that
 can't reach the Wikiphant Keeper server. Run it only on an explicit request, such as "export the knowledge
 on <topic> for <consumer>". Working on a topic the corpus covers is not a request to export it.
 
@@ -8,9 +8,9 @@ The wiki pages are already OKF concepts, so a bundle is a selection of them, cut
 the consumer: current state only, readable without the corpus. The bundle is derived and
 regenerable. When the corpus moves, rebuild it; never patch it by hand.
 
-The contract follows the OKF v0.2 specification, `SPEC.md` in the GoogleCloudPlatform
-`open-knowledge-format` repository on GitHub, checked 2026-11-04. Section numbers below are the
-spec's.
+The contract follows the OKF v0.3 specification, `SPEC.md` in the
+`open-knowledge-format/open-knowledge-format` repository on GitHub, checked 2026-11-19. Section
+numbers below are the spec's.
 
 **Inputs:** the consumer, the topic, and one or more initiatives. The bundle goes to
 `output/okf/<consumer-or-topic>-<yyyy-mm>/`.
@@ -48,26 +48,28 @@ reserved and never hold a concept (§3.1).
 | `description` | 1–2 sentences, written for this concept |
 | `tags` | The feeding documents' tags, as they are |
 | `status` | Leave it out for settled knowledge: the spec's default is `stable`. Write `draft` for a concept the person opted in |
-| `generated` | `{ by: "process:maintain-knowledge/export", at: <now, ISO 8601 with offset> }` |
-| `sources` | Entries need `resource`. Keep external sources the documents cite, such as a pinned repository or spec, with `title`. Internal documents become entries only if the person opts in to internal IDs, as `{ id, resource }` |
+| `generated` | `{ by: "process:maintain-knowledge/export", at: "<now, ISO 8601 with offset>" }`, with `at` in quotation marks (§4) |
+| `sources` | Entries need `resource`. Keep external sources the documents cite, such as a pinned repository or spec, with `title`. Internal documents become entries only if the person opts in to internal IDs, as `{ id, resource }`. A `resource` that names a file in the bundle starts with `/`: any other path resolves from the concept's own folder (§6.2) |
 
 **Body:**
 
 1. State what holds now and how to apply it, in the consumer's terms. Carry concrete values, names,
    and code identifiers over exactly. Not the form of a decision document: no Context, Decision, or Consequences
    headings, no banners, no challenge records.
-2. Link other concepts with absolute bundle-relative links such as `[Title](/path.md)`, the form §6.1
-   recommends. Every link resolves inside the bundle. No `[[wikilinks]]`, and no path that leaves the
+2. Link other concepts with links from the bundle root, such as `[Title](/path.md)` (§6): the
+   link stays valid when the linking concept moves. Every link resolves inside the bundle. No `[[wikilinks]]`, and no path that leaves the
    bundle.
 3. End with a `Sources:` line naming the governing documents by title, or by ID if the person opted
    in. Name material the bundle cites but doesn't synthesize as outside material, without a link.
 
 **Reserved files:**
 
-- **`index.md` (§8)** at the bundle root: frontmatter with only `okf_version: "0.2"` (§12). The body
-  lists the concepts under headings, as bulleted links with each concept's description, then the
-  note below. An `index.md` in a subfolder has no frontmatter.
-- **`log.md` (§9):** date-grouped entries, newest first, under `YYYY-MM-DD` headings. The build entry
+- **`index.md` (§8)** at the bundle root: frontmatter with `okf_version: "0.3"`, a `title`, and a
+  `description` of one sentence on the bundle's scope and when to use it, because an agent with
+  several bundles selects one by that sentence (§8.1). Add `license` only if the person names one.
+  The body lists the concepts under headings, as bulleted links with each concept's description,
+  then the note below. An `index.md` in a subfolder has no frontmatter.
+- **`log.md` (§9):** no frontmatter, and date-grouped entries, newest first, under `YYYY-MM-DD` headings. The build entry
   names the consumer, the approved concept list, each concept's source IDs, the exclusions with
   reasons, the OKF version and the date this contract was checked against the spec, and the
   validation result.
@@ -83,7 +85,7 @@ The note in `index.md`, with its slots filled:
 
 | Check | Pass when |
 | --- | --- |
-| Conformance (§11) | Every non-reserved `.md` file has parseable frontmatter with a non-empty `type`, and the reserved files follow §8 and §9 |
+| Conformance (§3.2, §11) | Every non-reserved `.md` file has parseable frontmatter with a non-empty `type`, because a consumer skips a file without one, and the reserved files follow §8 and §9 |
 | Links | Every link resolves inside the bundle; none leaves it; no `[[…]]` |
 | Identity | No concept has an `id`, `owners`, `reviewers`, or `links` key |
 | Genre | No headings of a decision document, banners, or challenge text; no engine IDs in bodies unless opted in |
