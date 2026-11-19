@@ -14,7 +14,7 @@ branches, the generated graph, and the rules that a team sets for itself.
 In the knowledge base's folder, run the check:
 
 ```bash
-npx -y @push-based/wikiphant@1 check
+npx -y @push-based/wikiphant@2 check
 ```
 
 The command prints one line for each area and ends with `PASSED` or `FAILED`. The following output
@@ -44,7 +44,7 @@ A warning doesn't fail the check, and the output counts the warnings without lis
 the warnings, run `validate`:
 
 ```bash
-npx -y @push-based/wikiphant@1 validate
+npx -y @push-based/wikiphant@2 validate
 ```
 
 The report names each file and its warning:
@@ -62,7 +62,7 @@ The report names each file and its warning:
 To make a warning fail the check too, add `--strict`:
 
 ```bash
-npx -y @push-based/wikiphant@1 check --strict
+npx -y @push-based/wikiphant@2 check --strict
 ```
 
 The output for the same knowledge base then ends with
@@ -78,7 +78,7 @@ them, because one warning blocks every commit.
 
    ```sh
    #!/bin/sh
-   npx -y @push-based/wikiphant@1 check --strict
+   npx -y @push-based/wikiphant@2 check --strict
    ```
 
 2. Make the file executable:
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npx -y @push-based/wikiphant@1 check --strict
+      - run: npx -y @push-based/wikiphant@2 check --strict
 ```
 
 The workflow fetches the full history, because the check reads git to learn when each document
@@ -195,7 +195,7 @@ changes it. Choose one of two ways to handle the file:
   result:
 
   ```bash
-  npx -y @push-based/wikiphant@1 graph build
+  npx -y @push-based/wikiphant@2 graph build
   ```
 
 - **Ignore the file.** Add `graph.json` to the `.gitignore` file. The skills rebuild the graph when
@@ -214,7 +214,7 @@ To run one area of the check, use `validate` with a target. The targets are `sou
 `xrefs`, `initiative`, and `all`:
 
 ```bash
-npx -y @push-based/wikiphant@1 validate --target=wiki
+npx -y @push-based/wikiphant@2 validate --target=wiki
 ```
 
 To check only the files that you changed and haven't committed, use `--files`. This form runs the
@@ -222,7 +222,7 @@ To check only the files that you changed and haven't committed, use `--files`. T
 nothing when the files pass:
 
 ```bash
-npx -y @push-based/wikiphant@1 validate --files
+npx -y @push-based/wikiphant@2 validate --files
 ```
 
 To check specific files, add their paths after `--files`. The command exits with `0` even when it
@@ -233,7 +233,7 @@ reports an error. To get a failing exit status, add `--strict`.
 To print the configuration as the engine reads it, run `compile`:
 
 ```bash
-npx -y @push-based/wikiphant@1 compile
+npx -y @push-based/wikiphant@2 compile
 ```
 
 The command prints JSON with two keys: `config`, which holds the content of the
@@ -253,7 +253,7 @@ wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
 To look at the knowledge base in a browser, start the viewer in the knowledge base's folder:
 
 ```bash
-npx -y @push-based/wikiphant@1 viz
+npx -y @push-based/wikiphant@2 viz
 ```
 
 The command prints the address of each page, and runs until you press Ctrl+C:

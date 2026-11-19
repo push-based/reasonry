@@ -121,7 +121,7 @@ knowledge base through the Reader server, which offers no tool that changes a do
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@1 serve --reader"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@2 serve --reader"]
        }
      }
    }
@@ -157,7 +157,7 @@ documents.
 1. Go back to the `team-kb` folder, and run the check:
 
    ```bash
-   npx -y @push-based/wikiphant@1 check
+   npx -y @push-based/wikiphant@2 check
    ```
 
    The command ends with `PASSED — 0 error(s), 0 warning(s)`.

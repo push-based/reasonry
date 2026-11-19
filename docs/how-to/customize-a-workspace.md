@@ -13,7 +13,7 @@ After each change to the `wikiphant.config.json` file, do the following:
 1. Confirm that the engine accepts the file:
 
    ```bash
-   npx -y @push-based/wikiphant@1 compile
+   npx -y @push-based/wikiphant@2 compile
    ```
 
    The command prints the configuration as JSON. The following output comes from a file with an
@@ -28,7 +28,7 @@ After each change to the `wikiphant.config.json` file, do the following:
 2. Run the check, because a change to the configuration can make existing documents invalid:
 
    ```bash
-   npx -y @push-based/wikiphant@1 check
+   npx -y @push-based/wikiphant@2 check
    ```
 
 3. Restart the `wikiphant-keeper` server in your AI coding tool. A server that is running keeps the
@@ -107,7 +107,7 @@ warnings and doesn't list them. To list them after you add a required heading, v
 documents. Then add the section to each listed document, or accept the warnings:
 
 ```bash
-npx -y @push-based/wikiphant@1 validate --target=source
+npx -y @push-based/wikiphant@2 validate --target=source
 ```
 
 The following output, shortened, comes from a workspace that added `Rollback` to the required
@@ -269,7 +269,7 @@ This example makes the check fail for a decision that names no reviewing team.
    the check reports the graph as `tracked, stale` until you rebuild it:
 
    ```bash
-   npx -y @push-based/wikiphant@1 graph build
+   npx -y @push-based/wikiphant@2 graph build
    ```
 
    The command confirms that it loaded the module:
@@ -365,4 +365,4 @@ anything that it can't convert: see
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with a copy of the preset: run
-`npx -y @push-based/wikiphant@1 init` in an empty folder.
+`npx -y @push-based/wikiphant@2 init` in an empty folder.

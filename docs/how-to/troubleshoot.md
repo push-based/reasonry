@@ -10,7 +10,7 @@ Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent 
 and run this command. It prints the configuration, or the error that stops the server:
 
 ```bash
-npx -y @push-based/wikiphant@1 compile
+npx -y @push-based/wikiphant@2 compile
 ```
 
 Find your error among these:
@@ -23,7 +23,7 @@ Find your error among these:
   ```
 
   Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
-  the folder isn't a knowledge base yet, run `npx -y @push-based/wikiphant@1 init`.
+  the folder isn't a knowledge base yet, run `npx -y @push-based/wikiphant@2 init`.
 
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
@@ -96,7 +96,7 @@ The check counts these warnings in its `xrefs` line, and doesn't list them:
 To list the warnings, validate that area:
 
 ```bash
-npx -y @push-based/wikiphant@1 validate --target=xrefs
+npx -y @push-based/wikiphant@2 validate --target=xrefs
 ```
 
 The report names each page and the reason. The following lines come from a report on a test

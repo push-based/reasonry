@@ -6,8 +6,8 @@ Wikiphant Keeper server itself. Codex, GitHub Copilot, Cursor, Gemini CLI, OpenC
 install it with the `wikiphant-skills` command, which copies the skills and registers the server in each
 harness's own file.
 
-The plugin works with Wikiphant engine major version 1. The plugin starts the server with `npx -y
-@push-based/wikiphant@1 serve`, and npx prefers a matching engine the project already installed.
+The plugin works with Wikiphant engine major version 2. The plugin starts the server with `npx -y
+@push-based/wikiphant@2 serve`, and npx prefers a matching engine the project already installed.
 
 ## Install for Claude Code
 

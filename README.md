@@ -28,7 +28,7 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
 3. Create the knowledge base in the folder:
 
    ```bash
-   npx -y @push-based/wikiphant@1 init
+   npx -y @push-based/wikiphant@2 init
    ```
 
 4. Install the plugin for the folder:
@@ -118,7 +118,7 @@ your side. The following table lists the tasks that come up most often:
 | Map what a topic needs you to decide | `/wikiphant:research-topic` | [Research a topic](docs/how-to/research-and-review.md#research-a-topic) |
 | Find contradictions, gaps, and outdated conclusions | `/wikiphant:sweep-corpus` | [Run a review pass](docs/how-to/research-and-review.md#run-a-review-pass) |
 | Write or refresh the wiki pages | `/wikiphant:maintain-knowledge` | [Maintain the wiki and write deliverables](docs/how-to/maintain-the-wiki.md) |
-| Check the files before a commit | `npx -y @push-based/wikiphant@1 check` | [Check a knowledge base and work as a team](docs/how-to/check-a-knowledge-base.md) |
+| Check the files before a commit | `npx -y @push-based/wikiphant@2 check` | [Check a knowledge base and work as a team](docs/how-to/check-a-knowledge-base.md) |
 
 If something doesn't work, see [Troubleshoot Wikiphant](docs/how-to/troubleshoot.md). For every guide
 and reference page, see the [documentation index](docs/README.md). For the comparison with other
