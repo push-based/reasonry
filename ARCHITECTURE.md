@@ -133,11 +133,11 @@ cost is that a change to the preset's rules doesn't reach workspaces created ear
 
 ### The wiki
 
-The wiki is an Open Knowledge Format (OKF) v0.2 bundle. A page is an OKF concept with `type` from
+The wiki is an Open Knowledge Format (OKF) v0.3 bundle. A page is an OKF concept with `type` from
 the configuration's `wiki.types`, `title`, `summary`, `initiative`, an optional `intent`,
-`sources` as `{ id, resource }` with `resource` the source's path from the wiki root, and
+`sources` as `{ id, resource }` with `resource` the source's path from the page's folder, and
 `generated: { at, by }` with a date-time and offset. `wiki/index.md` holds only
-`okf_version: "0.2"`; OKF reserves `index.md` and `log.md`, and the wiki has no catalog, log, or
+`okf_version: "0.3"`; OKF reserves `index.md` and `log.md`, and the wiki has no catalog, log, or
 schema file.
 
 The wiki is maintained on request. Changing a source doesn't touch the wiki: `validate` warns with

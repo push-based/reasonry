@@ -648,7 +648,7 @@ describe("validate tool", () => {
     ws.reset();
 
     const t = text(await validateTool(ws.engine).handler({ target: "wiki", strict: false }));
-    expect(t).toContain('index.md must declare okf_version: "0.2" in its frontmatter');
+    expect(t).toContain('index.md must declare okf_version: "0.3" in its frontmatter');
   });
 });
 

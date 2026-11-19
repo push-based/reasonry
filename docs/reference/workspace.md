@@ -249,7 +249,7 @@ configuration, and last, the patterns in existing documents.
 
 ## Wiki pages
 
-A wiki page is a Markdown file in Open Knowledge Format version 0.2. Its frontmatter names the
+A wiki page is a Markdown file in Open Knowledge Format version 0.3. Its frontmatter names the
 page's type, title, summary, and initiative, the source documents that the page cites, and the
 time when the page was generated. The following table lists the page types of the preset:
 

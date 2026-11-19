@@ -118,7 +118,7 @@ function extractRefs(
   collect(file.fm.resolves, "resolves");
   collect(file.fm.refined_by, "refined_by");
 
-  // Wiki pages cite their documents in `sources` ({ id, resource } entries, OKF v0.2).
+  // Wiki pages cite their documents in `sources` ({ id, resource } entries, OKF).
   collect(wikiSourceIds(file.fm.sources), "sources");
 
   const body = extractBody(file.raw);

@@ -1,17 +1,20 @@
 // ── Zod schema and rules for wiki page frontmatter ──────────────────────────
 //
-// A wiki page is a concept of an Open Knowledge Format v0.2 bundle: `type`
+// A wiki page is a concept of an Open Knowledge Format v0.3 bundle: `type`
 // names the kind of page, `sources` lists the documents it rests on as `{ id, resource }`
 // entries, and `generated` records when and by whom it was derived. OKF lets a page carry
 // further keys, so the schema passes them through.
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { z } from "zod";
 import type { Engine } from "../../kernel/engine.js";
 import { WIKI_REQUIRED_FIELDS } from "../../kernel/doc/constants.js";
 import { collectSchemaErrors, type ValidationResult } from "./schema-shared.js";
 
-/** An ISO 8601 date-time with an explicit offset, as OKF v0.2 requires for `generated.at`. */
+/**
+ * An ISO 8601 date-time with an explicit offset. OKF v0.3 also reads a date alone, but the
+ * engine compares `generated.at` with a source's last change, so a page states the time.
+ */
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 export const WikiFrontmatterSchema = z
@@ -34,6 +37,8 @@ export const WikiFrontmatterSchema = z
 export interface WikiValidationOpts {
   parentDir?: string;
   fileName?: string;
+  /** The page's directory, absolute: a `resource` without a leading `/` resolves from it. */
+  fileDir?: string;
   validInitiatives?: string[];
   checkSources?: boolean;
   sourceIdIndex?: Set<string>;
@@ -113,13 +118,16 @@ export function validateWikiFrontmatter(
       if (!opts.sourceIdIndex.has(srcId)) warnings.push(`Source ID "${srcId}" not found in source/ documents`);
     }
   }
-  // `resource` is the source file's path from the wiki root (OKF v0.2); a moved or
-  // renamed source leaves it pointing at nothing even when the ID still resolves.
+  // `resource` is an OKF path field (v0.3 §6): a leading `/` resolves from the wiki root,
+  // any other path from the page's directory, and a URL names nothing on disk. A moved or
+  // renamed source leaves the path pointing at nothing even when the ID still resolves.
   const wikiRoot = engine.wikiRoot();
-  if (opts?.checkSources && wikiRoot) {
+  if (opts?.checkSources && opts.fileDir && wikiRoot) {
     for (const src of sources as Array<{ id?: unknown; resource?: unknown }>) {
       if (typeof src?.resource !== "string" || !src.resource) continue;
-      if (!existsSync(resolve(wikiRoot, src.resource))) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(src.resource)) continue;
+      const path = src.resource.startsWith("/") ? join(wikiRoot, src.resource) : resolve(opts.fileDir, src.resource);
+      if (!existsSync(path)) {
         warnings.push(`Source "${String(src.id)}" resource not found: ${src.resource}`);
       }
     }

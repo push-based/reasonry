@@ -43,19 +43,20 @@ async function buildSourceIdIndex(engine: Engine): Promise<Set<string>> {
 }
 
 /**
- * The wiki is an Open Knowledge Format v0.2 bundle, so its root `index.md`
- * declares the version: `okf_version: "0.2"` and nothing else in the frontmatter.
+ * The wiki is an Open Knowledge Format bundle, so the frontmatter of its root `index.md`
+ * declares the version the engine reads. An earlier version is an error that names the
+ * command that updates the wiki.
  */
 async function checkBundleIndex(wikiDir: string): Promise<string | null> {
   let text: string;
   try {
     text = await readFile(join(wikiDir, "index.md"), "utf-8");
   } catch {
-    return 'Missing index.md: an OKF bundle declares its version in index.md, with okf_version: "0.2"';
+    return `Missing index.md: an OKF bundle declares its version in index.md, with okf_version: "${OKF_VERSION}"`;
   }
   const fm = parseFrontmatter(text);
   if (!fm || fm.okf_version !== OKF_VERSION) {
-    return `index.md must declare okf_version: "${OKF_VERSION}" in its frontmatter`;
+    return `index.md must declare okf_version: "${OKF_VERSION}" in its frontmatter; run wikiphant migrate to update a wiki of an earlier version`;
   }
   return null;
 }
@@ -74,6 +75,7 @@ async function validateWikiPage(
   return validateWikiFrontmatter(engine, fm, {
     parentDir,
     fileName,
+    fileDir: dirname(filePath),
     validInitiatives: getInitiativeSlugs(engine),
     checkSources,
     sourceIdIndex: checkSources ? sourceIdIndex : undefined,

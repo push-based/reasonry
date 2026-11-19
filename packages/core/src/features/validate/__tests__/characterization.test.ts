@@ -287,11 +287,11 @@ describe("validate() orchestrator", () => {
     ws.writeWiki(
       "rules/page.md",
       wikiPage({
-        sources: [{ id: "DEC-PROJ-0001", resource: `../${srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md")}` }],
+        sources: [{ id: "DEC-PROJ-0001", resource: `../../${srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md")}` }],
       }),
     );
     // The wiki is an OKF bundle: its index.md declares the version and lists nothing.
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
+    ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\nokf_version: "0.3"\n---\n');
     // A directory under source/initiatives/ with no manifest is NOT an initiative: it
     // does not count, and validate warns once that its documents are not scanned.
     mkdirSync(join(ws.sourceRoot, "stray"), { recursive: true });
@@ -441,7 +441,7 @@ describe("validateWikiCore — per-run source/index state", () => {
 
   it("re-resolves a source id added to the corpus mid-session", async () => {
     ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
-    const resource = (file: string) => `../${srcRel(INIT, "decisions", file)}`;
+    const resource = (file: string) => `../../${srcRel(INIT, "decisions", file)}`;
     ws.writeWiki(
       "rules/page.md",
       wikiPage({

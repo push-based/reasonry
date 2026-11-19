@@ -54,11 +54,11 @@ title: Team tooling — Overview
 initiative: team-tooling
 sources:
   - id: DEC-TT-0001
-    resource: ../source/initiatives/team-tooling/decisions/DEC-TT-0001-first-review-sla-for-pull-requests.md
+    resource: ../../source/initiatives/team-tooling/decisions/DEC-TT-0001-first-review-sla-for-pull-requests.md
   - id: EVID-TT-0001
-    resource: ../source/initiatives/team-tooling/evidence/EVID-TT-0001-review-turnaround-baseline-december-2025.md
+    resource: ../../source/initiatives/team-tooling/evidence/EVID-TT-0001-review-turnaround-baseline-december-2025.md
   - id: Q-TT-0001
-    resource: ../source/initiatives/team-tooling/questions/Q-TT-0001-reviewer-on-duty-rotation-for-pull-requests.md
+    resource: ../../source/initiatives/team-tooling/questions/Q-TT-0001-reviewer-on-duty-rotation-for-pull-requests.md
 ---
 
 ## Where this initiative stands

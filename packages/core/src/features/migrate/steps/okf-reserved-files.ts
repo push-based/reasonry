@@ -1,9 +1,10 @@
 /**
- * Step `okf-reserved-files`: make the wiki a valid Open Knowledge Format v0.2 bundle
+ * Step `okf-reserved-files`: make the wiki a valid Open Knowledge Format bundle
  *.
  *
- * - `index.md` holds `okf_version: "0.2"` and nothing else: the page catalog it used to
- *   keep is derivable, and the engine no longer checks pages against it.
+ * - `index.md` holds `okf_version` and nothing else: the page catalog it used to
+ *   keep is derivable, and the engine no longer checks pages against it. An `index.md`
+ *   that declares a version already is left to the step `okf-v0-3`.
  * - `log.md` and `SCHEMA.md` go: the history lives in git, and the wiki's editorial rules
  *   belong to the procedures that write it.
  *
@@ -14,7 +15,7 @@ import { createHash } from "node:crypto";
 import type { MigrationStep } from "../run.js";
 
 const CONFIG = "wikiphant.config.json";
-const INDEX = '---\nokf_version: "0.2"\n---\n';
+const INDEX = '---\nokf_version: "0.3"\n---\n';
 
 /** sha256 of the wiki files workspace templates shipped before version 1. */
 const SHIPPED: Record<string, Set<string>> = {
@@ -34,11 +35,11 @@ export const okfReservedFiles: MigrationStep = {
 
     const index = `${wiki}/index.md`;
     const current = files.read(index);
-    if (current !== INDEX) {
+    if (current === null || !/^okf_version:/m.test(current)) {
       const shipped = current === null || SHIPPED["index.md"].has(sha256(current));
       const answer = ctx.answer(index);
       if (shipped || answer === "replace") {
-        files.write(index, INDEX, 'declares okf_version: "0.2"; the page catalog is gone');
+        files.write(index, INDEX, 'declares okf_version: "0.3"; the page catalog is gone');
       } else if (answer !== "keep") {
         ctx.ask(
           index,

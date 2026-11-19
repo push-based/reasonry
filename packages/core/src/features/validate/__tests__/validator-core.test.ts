@@ -608,13 +608,19 @@ describe("validateWikiCore — sources[].resource", () => {
       "my-initiative/decisions/DEC-PROJ-0001-a.md",
       validDecision({ id: "DEC-PROJ-0001", status: "accepted" }),
     );
-    const real = "../source/initiatives/my-initiative/decisions/DEC-PROJ-0001-a.md";
-    ws.writeWiki("rules/ok.md", validWiki({ sources: [{ id: "DEC-PROJ-0001", resource: real }] }));
-    ws.writeWiki("rules/moved.md", validWiki({ sources: [{ id: "DEC-PROJ-0001", resource: "../source/gone.md" }] }));
+    // OKF v0.3 §6: a path resolves from the page's directory, or from the wiki root after a leading `/`.
+    const real = "../../source/initiatives/my-initiative/decisions/DEC-PROJ-0001-a.md";
+    const source = (resource: string) => validWiki({ sources: [{ id: "DEC-PROJ-0001", resource }] });
+    ws.writeWiki("rules/ok.md", source(real));
+    ws.writeWiki("rules/rooted.md", source("/rules/ok.md"));
+    ws.writeWiki("rules/url.md", source("https://example.com/decision"));
+    ws.writeWiki("rules/from-root.md", source(real.slice(3)));
+    ws.writeWiki("rules/moved.md", source("../source/gone.md"));
     ws.reset();
 
     const checked = await validateWikiCore(ws.engine, { checkSources: true });
     expect(checked.issues.map(i => [i.file, i.warnings])).toEqual([
+      ["wiki/rules/from-root.md", [`Source "DEC-PROJ-0001" resource not found: ${real.slice(3)}`]],
       ["wiki/rules/moved.md", ['Source "DEC-PROJ-0001" resource not found: ../source/gone.md']],
     ]);
     const unchecked = await validateWikiCore(ws.engine);

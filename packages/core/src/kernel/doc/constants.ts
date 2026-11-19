@@ -41,9 +41,9 @@ export const REPORT_ID_PATTERN = /^RPT-(\d{4})$/;
 
 // ── Wiki-specific constants ─────────────────────────────────────────────────
 
-/** The files OKF v0.2 reserves in a bundle: neither is a concept page. */
+/** The files OKF reserves in a bundle: neither is a concept page. */
 export const WIKI_SKIP_FILES = /^(index|log)\.md$/;
 
 /** The Open Knowledge Format version the wiki bundle follows. */
-export const OKF_VERSION = "0.2";
+export const OKF_VERSION = "0.3";
 export const WIKI_REQUIRED_FIELDS = ["type", "title", "summary", "initiative", "sources", "generated"] as const;
