@@ -33,7 +33,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // ── The engine ───────────────────────────────────────────────────────────────
 
 /** The Wikiphant engine major version this Wikiphant release works with. */
-export const ENGINE_MAJOR = 1;
+export const ENGINE_MAJOR = 2;
 const ENGINE = `@push-based/wikiphant@${ENGINE_MAJOR}`;
 
 /** The maintainer server. npx prefers a matching engine the project already installed. */

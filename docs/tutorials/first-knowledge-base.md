@@ -36,7 +36,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
 3. Create the knowledge base:
 
    ```bash
-   npx -y @push-based/wikiphant@1 init
+   npx -y @push-based/wikiphant@2 init
    ```
 
    The command lists the files that it wrote:
@@ -204,7 +204,7 @@ The engine checks the whole knowledge base in one command.
 1. In a terminal, in the knowledge base's folder, run the check:
 
    ```bash
-   npx -y @push-based/wikiphant@1 check
+   npx -y @push-based/wikiphant@2 check
    ```
 
    The command prints one line for each area, and ends with `PASSED`:

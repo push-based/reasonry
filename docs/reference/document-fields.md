@@ -192,7 +192,7 @@ fields:
 | `summary` | Yes | 1 or 2 sentences on what the page covers. Agents choose pages by it |
 | `initiative` | Yes | The folder name of the page's initiative |
 | `intent` | No | What a reader does with the page. The validation warns if it differs from the type's intent |
-| `sources` | Yes | The documents that the page cites, at least one. Each entry has the document's `id` and its `resource`, which is the file's path from the wiki's root |
+| `sources` | Yes | The documents that the page cites, at least one. Each entry has the document's `id` and its `resource`, which is the file's path from the page's folder |
 | `generated` | Yes | When the page was generated, as a date and time with an offset in `at`, and by whom in `by` |
 
 The validation reports a page with a type that the configuration doesn't have, and a page outside

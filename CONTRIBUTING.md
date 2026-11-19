@@ -143,7 +143,7 @@ node ../../packages/cli/bin/wikiphant.js graph build
 
 ### Use this repository's engine in another folder
 
-`npx -y @push-based/wikiphant@1` runs the engine that a folder has in `node_modules`, and fetches
+`npx -y @push-based/wikiphant@2` runs the engine that a folder has in `node_modules`, and fetches
 the release from npm only when the folder has none. To run your working copy of the engine in a
 workspace outside this repository, link it into that workspace. Replace `WIKIPHANT_DIR` with the
 absolute path of this repository:
@@ -187,7 +187,7 @@ there. These files in `evals/workspace/` wire it together:
 | --- | --- | --- |
 | `AGENTS.md` | The workspace's own rules: precedence, writing, and local rules. The skills read it. | None. Codex, Copilot, Cursor, and other harnesses read it directly. |
 | `CLAUDE.md` | Imports `AGENTS.md`, because Claude Code reads `CLAUDE.md`, not `AGENTS.md`. | None |
-| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @push-based/wikiphant@1 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
+| `.claude/settings.json` | Declares the repository root as the `wikiphant` marketplace and enables `wikiphant@wikiphant`. The plugin starts its `wikiphant-keeper` server with `npx -y @push-based/wikiphant@2 serve`, and npx finds the engine the repository root depends on, so the server runs without npm. | Run `pnpm install` in the repository root to build `dist/`. Accept the plugin install prompt when you trust the folder. Headless `claude -p` runs don't prompt, so for those pass `--plugin-dir ../../plugins/wikiphant`. |
 | `wiki/` | The wiki layer: `index.md` with the OKF version and no pages. `maintain-knowledge` writes pages. | None |
 | `output/` | Where people keep deliverables, and where `maintain-knowledge` export writes bundles. | None |
 
@@ -296,7 +296,7 @@ environment. The **Publish** workflow needs no npm token: each package on npm na
 [trusted publisher](https://docs.npmjs.com/trusted-publishers).
 
 Consumers pick up a release with their own tools. The plugin starts the engine as
-`@push-based/wikiphant@1`, so an engine release within that major version needs no plugin release.
+`@push-based/wikiphant@2`, so an engine release within that major version needs no plugin release.
 Claude Code keeps a cached copy of each installed plugin version and replaces the copy only when the
 version changes. To pick up a plugin release in Claude Code, run `claude plugin marketplace update
 wikiphant`, and then run `claude plugin update wikiphant@wikiphant`. In other harnesses, run

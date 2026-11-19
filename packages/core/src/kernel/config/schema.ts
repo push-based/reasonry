@@ -208,7 +208,7 @@ export const WikiTypeSchema = z.strictObject({
   intent: z.string().min(1),
 });
 
-/** The wiki: an Open Knowledge Format v0.2 bundle whose concept `type`s are listed here. */
+/** The wiki: an Open Knowledge Format v0.3 bundle whose concept `type`s are listed here. */
 export const WikiConfigSchema = z.strictObject({
   types: z.record(z.string(), WikiTypeSchema),
 });

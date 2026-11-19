@@ -155,8 +155,9 @@ Per page:
    editorial-framework.md § Citations and markers.
 3. Write the frontmatter: `type`, `title`, `summary`, `initiative`, `intent` when it differs from
    the type's default, `sources` as `{ id, resource }` with `resource` the source file's path
-   from the wiki root, as the engine writes it (such as
-   `../source/initiatives/<slug>/decisions/DEC-<PREFIX>-0001.md`), and
+   from the page's own folder (such as
+   `../../../source/initiatives/<slug>/decisions/DEC-<PREFIX>-0001.md` for a page in
+   `wiki/<slug>/rules/`), and
    `generated: { at: <now, with offset>, by: "process:maintain-knowledge" }`.
 4. Reconcile `sources` with the body: every cited ID is in `sources`, and nothing in `sources` is
    unused.

@@ -99,8 +99,8 @@ export class TempWorkspace {
     mkdirSync(this.sourceRoot, { recursive: true });
     mkdirSync(join(this.root, "source", "reports"), { recursive: true });
     mkdirSync(this.wikiRoot, { recursive: true });
-    // The wiki is an OKF v0.2 bundle: its root index.md declares the version.
-    writeFileSync(join(this.wikiRoot, "index.md"), '---\nokf_version: "0.2"\n---\n');
+    // The wiki is an OKF v0.3 bundle: its root index.md declares the version.
+    writeFileSync(join(this.wikiRoot, "index.md"), '---\nokf_version: "0.3"\n---\n');
     // The preset's configuration, whose roots are relative to the workspace root.
     writeFileSync(join(this.root, "wikiphant.config.json"), JSON.stringify(presetConfig(), null, 2));
 
@@ -178,7 +178,7 @@ export class TempWorkspace {
 }
 
 /**
- * Wiki-page frontmatter in OKF v0.2 shape from the shorthand the fixtures write: `category`
+ * Wiki-page frontmatter in OKF v0.3 shape from the shorthand the fixtures write: `category`
  * becomes `type`, string `sources` become `{ id, resource }` entries, and `last_updated`
  * becomes `generated`. Keys already in the new shape pass through.
  */

@@ -242,7 +242,7 @@ describe("engine path helpers — every path is relative to the engine's root", 
 // ── constants.ts ────────────────────────────────────────────────────────────
 
 describe("constants.ts — skip patterns", () => {
-  it("WIKI_SKIP_FILES skips exactly the files OKF v0.2 reserves: index.md and log.md", () => {
+  it("WIKI_SKIP_FILES skips exactly the files OKF reserves: index.md and log.md", () => {
     expect(WIKI_SKIP_FILES.test("index.md")).toBe(true);
     expect(WIKI_SKIP_FILES.test("log.md")).toBe(true);
     // Every other Markdown file in an OKF bundle is a concept page.

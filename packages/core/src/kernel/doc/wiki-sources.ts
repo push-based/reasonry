@@ -1,6 +1,6 @@
 /**
- * A wiki page's `sources`, in Open Knowledge Format v0.2: a list of `{ id, resource }`
- * entries, `id` naming the source document and `resource` its path from the wiki root.
+ * A wiki page's `sources`, in Open Knowledge Format v0.3: a list of `{ id, resource }`
+ * entries, `id` naming the source document and `resource` its path from the page's directory.
  */
 
 export interface WikiSource {

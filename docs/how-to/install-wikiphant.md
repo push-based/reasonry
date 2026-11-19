@@ -134,13 +134,13 @@ Wikiphant team uses, see the
 
 ## How the plugin starts the engine
 
-You don't install the engine. The plugin starts it with `npx -y @push-based/wikiphant@1 serve` in
+You don't install the engine. The plugin starts it with `npx -y @push-based/wikiphant@2 serve` in
 the knowledge base's folder, and npx fetches the package from npm. The commands in this
-documentation start the engine the same way, such as `npx -y @push-based/wikiphant@1 check`.
+documentation start the engine the same way, such as `npx -y @push-based/wikiphant@2 check`.
 
-If the folder has an engine of major version 1 in its `node_modules` folder, npx runs that engine
+If the folder has an engine of major version 2 in its `node_modules` folder, npx runs that engine
 and fetches nothing. To choose the engine release yourself, run
-`npm install --save-dev @push-based/wikiphant@1` in the knowledge base's folder.
+`npm install --save-dev @push-based/wikiphant@2` in the knowledge base's folder.
 
 ## Check the installation
 
@@ -150,7 +150,7 @@ Check the engine first, and then the connection from your AI coding tool:
    starts with `1`, such as `1.0.0`:
 
    ```bash
-   npx -y @push-based/wikiphant@1 --version
+   npx -y @push-based/wikiphant@2 --version
    ```
 
 2. If the folder is a knowledge base, start your AI coding tool in it, and ask the agent which

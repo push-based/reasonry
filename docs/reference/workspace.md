@@ -6,7 +6,7 @@ workspace that `wikiphant init` creates from the engine's preset. A workspace ow
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @push-based/wikiphant@1 compile`. To change them, see
+`npx -y @push-based/wikiphant@2 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
@@ -249,7 +249,7 @@ configuration, and last, the patterns in existing documents.
 
 ## Wiki pages
 
-A wiki page is a Markdown file in Open Knowledge Format version 0.2. Its frontmatter names the
+A wiki page is a Markdown file in Open Knowledge Format version 0.3. Its frontmatter names the
 page's type, title, summary, and initiative, the source documents that the page cites, and the
 time when the page was generated. The following table lists the page types of the preset:
 

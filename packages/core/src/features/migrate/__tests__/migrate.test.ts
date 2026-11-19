@@ -473,8 +473,8 @@ describe("okf-pages", () => {
     const page = readFileSync(join(dir, "wiki/rules/naming.md"), "utf-8");
     expect(page).toContain("type: rule");
     expect(page).toContain("id: DEC-AA-0001");
-    expect(page).toContain("resource: ../source/initiatives/a/decisions/DEC-AA-0001-x.md");
-    expect(page).toContain("resource: ../source/initiatives/a/context/charter.md");
+    expect(page).toContain("resource: ../../source/initiatives/a/decisions/DEC-AA-0001-x.md");
+    expect(page).toContain("resource: ../../source/initiatives/a/context/charter.md");
     expect(page).toMatch(/at: '?2026-02-03T00:00:00Z'?/);
     expect(page).not.toMatch(/category|last_updated|last_operation|agent_refs/);
     expect(page.endsWith("Body\n")).toBe(true);
@@ -516,7 +516,7 @@ describe("okf-reserved-files", () => {
       writeFileSync(join(dir, "wiki", name), readFileSync(join(LEGACY_WIKI, name), "utf-8"));
     }
     runMigration(dir, { execute: true });
-    expect(readFileSync(join(dir, "wiki/index.md"), "utf-8")).toBe('---\nokf_version: "0.2"\n---\n');
+    expect(readFileSync(join(dir, "wiki/index.md"), "utf-8")).toBe('---\nokf_version: "0.3"\n---\n');
     expect(existsSync(join(dir, "wiki/log.md"))).toBe(false);
     expect(existsSync(join(dir, "wiki/SCHEMA.md"))).toBe(false);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
@@ -529,6 +529,46 @@ describe("okf-reserved-files", () => {
     writeFileSync(join(dir, "wiki/log.md"), "# 2026-01-01\n- did a thing\n");
     const step = runMigration(dir).steps.find(s => s.id === "okf-reserved-files")!;
     expect(step.questions.map(q => q.key)).toEqual(["wiki/index.md", "wiki/log.md"]);
+  });
+});
+
+describe("okf-v0-3", () => {
+  it("declares version 0.3 and rewrites only the paths that resolve from the wiki root", () => {
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "source", wiki: "wiki" } }) });
+    const put = (rel: string, text: string) => {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), text);
+    };
+    put("source/a/DEC-AA-0001-x.md", "---\nid: DEC-AA-0001\n---\n");
+    put("wiki/index.md", '---\nokf_version: "0.2"\ntitle: Ours\n---\n');
+    const body = "\nBody with resource: ../source/a/DEC-AA-0001-x.md\n";
+    put(
+      "wiki/a/rules/block.md",
+      `---\ntype: rule\nsources:\n  - id: DEC-AA-0001\n    resource: ../source/a/DEC-AA-0001-x.md\n  - id: DEC-AA-0009\n    resource: ../source/a/gone.md\n---\n${body}`,
+    );
+    // A YAML writer folds a long path onto the line after `>-`, and a Windows checkout ends lines with CRLF.
+    put(
+      "wiki/a/rules/folded.md",
+      "---\r\ntype: rule\r\nsources:\r\n  - id: DEC-AA-0001\r\n    resource: >-\r\n      ../source/a/DEC-AA-0001-x.md\r\n---\r\n",
+    );
+    put(
+      "wiki/overview.md",
+      '---\ntype: initiative\nsources: [{ id: DEC-AA-0001, resource: "../source/a/DEC-AA-0001-x.md" }, { id: spec, resource: https://example.com/spec }]\n---\n',
+    );
+    const overview = readFileSync(join(dir, "wiki/overview.md"), "utf-8");
+
+    const step = runMigration(dir, { execute: true }).steps.find(s => s.id === "okf-v0-3")!;
+    expect(step.changes.map(c => c.path)).toEqual(["wiki/index.md", "wiki/a/rules/block.md", "wiki/a/rules/folded.md"]);
+    expect(readFileSync(join(dir, "wiki/a/rules/folded.md"), "utf-8")).toBe(
+      "---\r\ntype: rule\r\nsources:\r\n  - id: DEC-AA-0001\r\n    resource: >-\r\n      ../../../source/a/DEC-AA-0001-x.md\r\n---\r\n",
+    );
+    expect(readFileSync(join(dir, "wiki/index.md"), "utf-8")).toBe('---\nokf_version: "0.3"\ntitle: Ours\n---\n');
+    expect(readFileSync(join(dir, "wiki/a/rules/block.md"), "utf-8")).toBe(
+      `---\ntype: rule\nsources:\n  - id: DEC-AA-0001\n    resource: ../../../source/a/DEC-AA-0001-x.md\n  - id: DEC-AA-0009\n    resource: ../source/a/gone.md\n---\n${body}`,
+    );
+    // A page in the wiki root resolves the same path either way.
+    expect(readFileSync(join(dir, "wiki/overview.md"), "utf-8")).toBe(overview);
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 });
 

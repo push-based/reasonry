@@ -12,7 +12,7 @@ function normalizeValue(val: unknown): unknown {
   if (val instanceof Date) {
     return val.toISOString().slice(0, 10);
   }
-  // A nested map holds date-times, not dates: a wiki page's `generated.at` (OKF v0.2)
+  // A nested map holds date-times, not dates: a wiki page's `generated.at` (OKF)
   // keeps its time, normalized to UTC.
   if (val && typeof val === "object" && !Array.isArray(val) && Object.getPrototypeOf(val) === Object.prototype) {
     return Object.fromEntries(

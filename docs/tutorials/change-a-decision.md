@@ -156,7 +156,7 @@ because only the wiki skill changes wiki pages. The pages still describe the mor
 1. In a terminal, in the `team-kb` folder, run the check:
 
    ```bash
-   npx -y @push-based/wikiphant@1 check
+   npx -y @push-based/wikiphant@2 check
    ```
 
    The check passes, and it counts warnings. The number depends on what the cleanup changed:
@@ -195,7 +195,7 @@ The review pass ends with its own validation. Run the check yourself before you 
 1. Run the check again:
 
    ```bash
-   npx -y @push-based/wikiphant@1 check
+   npx -y @push-based/wikiphant@2 check
    ```
 
    If the check still warns that a piece of evidence links the superseded decision, ask the agent

@@ -226,7 +226,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @push-based/wikiphant@1 graph build
+  npx -y @push-based/wikiphant@2 graph build
   ```
 
 ### Check what the run did
