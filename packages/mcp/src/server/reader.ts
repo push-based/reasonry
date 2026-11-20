@@ -8,13 +8,16 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { createReaderTools } from "../tools/reader.js";
+import { workspaceNote } from "./workspace-note.js";
 
 export interface ReaderServerOptions {
   engine: Engine;
   pkg: { name: string; version: string };
+  /** The folder the server started in, when it can differ from the workspace. */
+  startDir?: string;
 }
 
-export function createReaderServer({ engine, pkg }: ReaderServerOptions): McpServer {
+export function createReaderServer({ engine, pkg, startDir }: ReaderServerOptions): McpServer {
   const server = new McpServer(
     {
       name: `${pkg.name}-reader`,
@@ -38,7 +41,7 @@ Workflow:
 3. Use 'read_document' to get full content
 4. Use 'query_graph' for impact analysis when needed
 
-Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documents (DEC-*, Q-*, EVID-*) are the governed record.`,
+Wiki pages (IDs starting with 'wiki/') are synthesized summaries. Source documents (DEC-*, Q-*, EVID-*) are the governed record.${workspaceNote(startDir, engine.root)}`,
     },
   );
 

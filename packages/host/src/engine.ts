@@ -1,21 +1,24 @@
 /**
- * Build an engine for a workspace directory: discover its config, then hand the core
- * plain values. Every entry point (server, CLI, tests) comes through here.
+ * Build an engine for the workspace in a directory, or in its `wikiphant` folder: discover
+ * the config, then hand the core plain values. Every entry point (server, CLI, tests) comes
+ * through here, so each of them finds a knowledge base kept inside another repository from
+ * that repository's root.
  */
 
 import { createEngine, type Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import type { HookRegistry } from "@push-based/wikiphant-core/features/hooks/contract.js";
-import { discoverConfig } from "./config.js";
+import { discoverConfig, findWorkspaceDir } from "./config.js";
 import { gitLastChanged, gitUncommitted } from "./git.js";
 
 export interface EngineFromDirOptions {
-  /** Explicit config file (the `--config=` value), resolved against `root`. */
+  /** Explicit config file (the `--config=` value), resolved against `dir`, which is then the workspace. */
   configPath?: string;
   hooks?: HookRegistry;
   committable?: (absPath: string) => boolean;
 }
 
-export function createEngineFromDir(root: string, opts: EngineFromDirOptions = {}): Engine {
+export function createEngineFromDir(dir: string, opts: EngineFromDirOptions = {}): Engine {
+  const root = opts.configPath ? dir : findWorkspaceDir(dir);
   const { fileConfig, path } = discoverConfig({ cwd: root, configPath: opts.configPath });
   const engine: Engine = createEngine({
     root,

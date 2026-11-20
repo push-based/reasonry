@@ -18,9 +18,9 @@ export async function serveReader({ cwd, argv }: ServeOptions): Promise<void> {
   const engine = createEngineFromDir(cwd, { configPath: parseConfigFlag(argv) });
   const pkg = ENGINE_INFO;
 
-  console.error(`[wikiphant-reader] Workspace: ${cwd}`);
+  console.error(`[wikiphant-reader] Workspace: ${engine.root}`);
   console.error(`[wikiphant-reader] ${pkg.name} v${pkg.version}`);
 
-  serveStdio(() => createReaderServer({ engine, pkg }));
+  serveStdio(() => createReaderServer({ engine, pkg, startDir: cwd }));
   console.error(`wikiphant-reader server started (${pkg.name} v${pkg.version})`);
 }

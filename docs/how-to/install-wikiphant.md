@@ -82,8 +82,8 @@ text calls each of these tools a harness. To install Wikiphant, run the command 
       Codex reads .codex/config.toml in trusted projects only.
    ```
 
-If the folder isn't a knowledge base yet, the command creates one first with `wikiphant init`. To
-see the list without writing a file, add `--dry-run`. For the entry that the command writes in
+If neither the folder nor its `wikiphant` folder is a knowledge base yet, the command creates one
+in the folder first with `wikiphant init`. To see the list without writing a file, add `--dry-run`. For the entry that the command writes in
 each file, see the
 [installation section of the plugin README](../../plugins/wikiphant/README.md#install-for-other-harnesses).
 
@@ -132,15 +132,40 @@ If an item fails, see [Troubleshoot Wikiphant](troubleshoot.md). For the full ch
 Wikiphant team uses, see the
 [tool checklist in the contributor guide](../../CONTRIBUTING.md#check-a-harness).
 
+## Keep the knowledge base inside another repository
+
+A knowledge base doesn't need a repository of its own. To keep it next to the code that it
+describes, follow these steps:
+
+1. In the repository's root folder, create the knowledge base in the `wikiphant` folder:
+
+   ```bash
+   npx -y @push-based/wikiphant@2 init wikiphant
+   ```
+
+   The command writes the workspace's files to the `wikiphant` folder, and changes nothing else
+   in the repository. The engine finds a knowledge base inside another repository only under
+   this folder name.
+
+2. In the repository's root folder, and not in the `wikiphant` folder, install Wikiphant: the
+   plugin for Claude Code, or the `wikiphant-skills` command for another AI coding tool. Your
+   tool reads the skills and the server's registration in the folder where it starts.
+3. Start your AI coding tool in the repository's root folder. The engine uses the knowledge base
+   in the `wikiphant` folder, and tells the agent that paths in the knowledge base are relative
+   to that folder.
+
+For the rule that the engine follows, see
+[Where a workspace lives](../reference/workspace.md#where-a-workspace-lives).
+
 ## How the plugin starts the engine
 
 You don't install the engine. The plugin starts it with `npx -y @push-based/wikiphant@2 serve` in
-the knowledge base's folder, and npx fetches the package from npm. The commands in this
+the folder where your AI coding tool starts, and npx fetches the package from npm. The commands in this
 documentation start the engine the same way, such as `npx -y @push-based/wikiphant@2 check`.
 
-If the folder has an engine of major version 2 in its `node_modules` folder, npx runs that engine
+If that folder has an engine of major version 2 in its `node_modules` folder, npx runs that engine
 and fetches nothing. To choose the engine release yourself, run
-`npm install --save-dev @push-based/wikiphant@2` in the knowledge base's folder.
+`npm install --save-dev @push-based/wikiphant@2` in that folder.
 
 ## Check the installation
 
@@ -176,8 +201,8 @@ To update Wikiphant in another AI coding tool, run the `install` command of
 The command replaces the skills and the `wikiphant-keeper` entry that it wrote earlier, and keeps
 every other entry in a shared file.
 
-To update an engine that you installed in the knowledge base's folder, run
-`npm update @push-based/wikiphant`. Then restart the `wikiphant-keeper` server in your AI coding
+To update an engine that you installed with npm, run `npm update @push-based/wikiphant` in the
+folder where you installed it. Then restart the `wikiphant-keeper` server in your AI coding
 tool, because a running server keeps the earlier release.
 
 If the engine's major version changes, update the plugin too, because the plugin starts the engine
@@ -206,5 +231,5 @@ folders that the command copied to `.agents/skills/`, or to `.kiro/skills/` for 
 [Install Wikiphant in another AI coding tool](#install-wikiphant-in-another-ai-coding-tool) names
 the file of each tool.
 
-To remove an engine that you installed in the knowledge base's folder, run
-`npm uninstall @push-based/wikiphant`.
+To remove an engine that you installed with npm, run `npm uninstall @push-based/wikiphant` in the
+folder where you installed it.

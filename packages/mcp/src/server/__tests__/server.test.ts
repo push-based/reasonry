@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { TempWorkspace } from "@push-based/wikiphant-test-utils";
 import { createKeeperServer } from "../keeper.js";
@@ -49,6 +50,13 @@ describe("the Keeper server over MCP", () => {
     expect(prompt.messages[0].content).toMatchObject({ type: "text", text: expect.stringContaining("DEC-PROJ-0001") });
 
     expect(client.getInstructions()).toContain("get_config");
+    expect(client.getInstructions()).not.toContain("The workspace is the");
+  });
+
+  it("names the workspace folder in the instructions when it started in a folder above it", async () => {
+    ws = new TempWorkspace();
+    client = await connect(createKeeperServer({ engine: ws.engine, pkg, startDir: dirname(ws.engine.root) }));
+    expect(client.getInstructions()).toContain(`The workspace is the '${basename(ws.engine.root)}' folder.`);
   });
 });
 

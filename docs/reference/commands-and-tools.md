@@ -81,8 +81,10 @@ These rules hold for every skill:
 
 ## The wikiphant command
 
-Run the command in the workspace's root as `npx -y @push-based/wikiphant@2 COMMAND`. The command
-needs Node.js 22.18 or later. The following output is the help of version 1.0.0:
+Run the command as `npx -y @push-based/wikiphant@2 COMMAND` in the workspace's root, or in the
+folder that holds the workspace as its `wikiphant` folder: see
+[Where a workspace lives](workspace.md#where-a-workspace-lives). The command needs Node.js 22.18
+or later. The following output is the help of version 1.0.0:
 
 ```text
 usage: wikiphant <command> [options]

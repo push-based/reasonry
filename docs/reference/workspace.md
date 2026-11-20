@@ -10,6 +10,18 @@ To read the values that your workspace uses, ask the agent to call the `get_conf
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
+## Where a workspace lives
+
+A workspace is a repository of its own, or the `wikiphant` folder at the root of another
+repository, such as an application's repository. The engine uses the folder where a command or a
+server starts when that folder holds a `wikiphant.config.json` file. Otherwise, the engine uses
+the `wikiphant` folder in the start folder. The engine looks in no other folder. A server that
+starts in the folder that holds the `wikiphant` folder tells the agent, in the server's
+instructions, that the paths in the knowledge base are relative to the `wikiphant` folder.
+
+With the `--config` flag, the workspace is the start folder. The `init` and `migrate` commands
+take the folder as their `PATH` argument, and don't apply this rule.
+
 ## Folder layout
 
 The following listing shows the files and folders of a workspace with one initiative. `SLUG` is

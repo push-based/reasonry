@@ -131,6 +131,8 @@ The quick start creates a knowledge base. If your situation differs, start here:
 
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
+- **You want the knowledge base inside the repository of the code that it describes.** Follow
+  [Keep the knowledge base inside another repository](docs/how-to/install-wikiphant.md#keep-the-knowledge-base-inside-another-repository).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
 - **You want to change Wikiphant itself.** Read [Contributing to Wikiphant](CONTRIBUTING.md).

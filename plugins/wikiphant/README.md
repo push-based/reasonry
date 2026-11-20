@@ -27,14 +27,15 @@ Skills run as `/wikiphant:SKILL_NAME`, such as `/wikiphant:maintain-source`.
 ## Install for other harnesses
 
 The `wikiphant-skills install` command writes project files for one or more harnesses. Replace
-`PROJECT_DIR` with the knowledge-base workspace:
+`PROJECT_DIR` with the folder where the harness starts: the knowledge-base workspace, or the
+repository that holds the workspace as its `wikiphant` folder:
 
 ```bash
 npx -y @push-based/wikiphant-skills install --target codex,copilot --dir PROJECT_DIR
 ```
 
-If the folder has no `wikiphant.config.json`, the command starts a workspace there with `wikiphant
-init`. To preview the files without writing them, add `--dry-run`. To update an installation, run
+If neither the folder nor its `wikiphant` folder has a `wikiphant.config.json`, the command starts
+a workspace in the folder with `wikiphant init`. To preview the files without writing them, add `--dry-run`. To update an installation, run
 the command again: it replaces the skills and the `wikiphant-keeper` server entry it wrote earlier
 and keeps every other entry in a shared file.
 

@@ -127,7 +127,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   const initiative = await validateInitiativeCore(engine, { hooks });
   results.push(tally("initiative", initiative.issues ?? []));
 
-  const graph = await checkTrackedGraph(engine, ROOT);
+  const graph = await checkTrackedGraph(engine, engine.root);
 
   const totalErrors = results.reduce((a, r) => a + r.errors, 0);
   const totalWarnings = results.reduce((a, r) => a + r.warnings, 0);

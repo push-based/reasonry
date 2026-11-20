@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { discoverConfig, parseConfigFlag, readPackageInfo } from "../config.js";
+import { discoverConfig, findWorkspaceDir, parseConfigFlag, readPackageInfo } from "../config.js";
 import { createEngineFromDir } from "../engine.js";
 import { ConfigError, resolveConfig } from "@push-based/wikiphant-core/kernel/config/resolve.js";
 import { presetConfig } from "@push-based/wikiphant-test-utils";
@@ -173,5 +173,35 @@ describe("readPackageInfo", () => {
     expect(readPackageInfo(dir)).toEqual({ name: "wikiphant", version: "0.0.0" });
     writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "my-pkg", version: "9.9.9" }));
     expect(readPackageInfo(dir)).toEqual({ name: "my-pkg", version: "9.9.9" });
+  });
+});
+
+describe("findWorkspaceDir", () => {
+  /** A folder under `dir` with a config file. */
+  function workspace(dir: string, rel: string): string {
+    mkdirSync(join(dir, rel), { recursive: true });
+    writeFileSync(join(dir, rel, "wikiphant.config.json"), JSON.stringify(config()));
+    return join(dir, rel);
+  }
+
+  it("is the start folder when that folder holds a config file, even next to a wikiphant folder", () => {
+    const dir = makeDir();
+    writeFileSync(join(dir, "wikiphant.config.json"), JSON.stringify(config()));
+    workspace(dir, "wikiphant");
+    expect(findWorkspaceDir(dir)).toBe(dir);
+  });
+
+  it("is the wikiphant folder of a start folder without a config file, and an engine starts there", () => {
+    const dir = makeDir();
+    const kb = workspace(dir, "wikiphant");
+    expect(findWorkspaceDir(dir)).toBe(kb);
+    expect(createEngineFromDir(dir).root).toBe(kb);
+  });
+
+  it("never searches: a workspace in any other folder under the start folder doesn't count", () => {
+    const dir = makeDir();
+    workspace(dir, "docs/kb");
+    expect(findWorkspaceDir(dir)).toBe(dir);
+    expect(() => createEngineFromDir(dir)).toThrow(/No wikiphant\.config\.json/);
   });
 });
