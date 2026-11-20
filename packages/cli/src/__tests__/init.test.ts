@@ -21,6 +21,9 @@ describe("wikiphant init", () => {
     expect(run([], { cwd: dir })).toBe(0);
     expect(existsSync(join(dir, "wikiphant.config.json"))).toBe(true);
     expect(existsSync(join(dir, "templates/initiative/initiative.json"))).toBe(true);
+    for (const folder of ["source/initiatives", "source/raw", "source/reports", "wiki", "output/documents"]) {
+      expect(existsSync(join(dir, folder)), folder).toBe(true);
+    }
     expect(readFileSync(join(dir, "AGENTS.md"), "utf-8")).toBe("# Our rules\n");
   });
 

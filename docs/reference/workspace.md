@@ -46,9 +46,9 @@ templates/
 ```
 
 `wikiphant init` creates the `wikiphant.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
-`wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/` and
-`output/documents/` folders. Every other file and folder appears when the first initiative,
-document, report, or export needs it.
+`wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/`,
+`source/raw/`, `source/reports/`, and `output/documents/` folders. Every other file and folder
+appears when the first initiative, document, or export needs it.
 
 A document is a Markdown file in a type's folder inside an initiative, or a report in
 `source/reports/`. The type folders are flat, and a document stays in its folder when its status
