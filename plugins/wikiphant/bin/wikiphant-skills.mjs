@@ -96,7 +96,8 @@ export function install(name, project, { dryRun = false, init = runInit } = {}) 
   if (!t) throw new Error(`unknown target "${name}" (known: ${Object.keys(TARGETS).join(", ")})`);
   const written = [];
 
-  if (!existsSync(join(project, "wikiphant.config.json"))) {
+  // A workspace is the project itself, or its `wikiphant` folder: the engine reads either.
+  if (!["", "wikiphant"].some(dir => existsSync(join(project, dir, "wikiphant.config.json")))) {
     written.push("wikiphant init: the engine's preset");
     if (!dryRun) init(project);
   }
@@ -157,6 +158,11 @@ function selfTest() {
       assert.equal(registered.split(ENGINE).length - 1, 1, `${name}: one server entry`);
     }
     assert.equal(inits, 1, "the preset is copied once, into a project without a workspace");
+    rmSync(join(project, "wikiphant.config.json"));
+    mkdirSync(join(project, "wikiphant"));
+    writeFileSync(join(project, "wikiphant/wikiphant.config.json"), "{}");
+    install("codex", project, { init });
+    assert.equal(inits, 1, "a project with a workspace in its wikiphant folder gets no second one");
     const gemini = JSON.parse(readFileSync(join(project, ".gemini/settings.json"), "utf8"));
     assert.equal(gemini.theme, "kept", "gemini settings keep other keys");
     assert.deepEqual(gemini.mcpServers.other, { command: "o" }, "gemini settings keep other servers");

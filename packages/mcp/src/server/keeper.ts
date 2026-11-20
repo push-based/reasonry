@@ -9,14 +9,17 @@ import { z } from "zod";
 import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
+import { workspaceNote } from "./workspace-note.js";
 import { typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
 
 export interface ServerOptions {
   engine: Engine;
   pkg: { name: string; version: string };
+  /** The folder the server started in, when it can differ from the workspace. */
+  startDir?: string;
 }
 
-export function createKeeperServer({ engine, pkg }: ServerOptions): McpServer {
+export function createKeeperServer({ engine, pkg, startDir }: ServerOptions): McpServer {
   const config = engine.config;
 
   const server = new McpServer(
@@ -42,7 +45,7 @@ Workflow tips:
 - Use 'validate' before committing changes to ensure consistency.
 - Mutation tools (scaffold, transition) default to dry-run. Pass execute=true to apply.
 - Use 'rebuild_graph' after mutations to keep the knowledge graph current.
-- Use 'query_graph' for impact analysis and dependency exploration.`,
+- Use 'query_graph' for impact analysis and dependency exploration.${workspaceNote(startDir, engine.root)}`,
     },
   );
 

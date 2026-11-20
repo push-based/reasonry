@@ -16,14 +16,16 @@ npx -y @push-based/wikiphant@2 compile
 Find your error among these:
 
 - **No configuration file.** The engine reads the knowledge base in the folder where your AI
-  coding tool starts, and that folder has no `wikiphant.config.json` file:
+  coding tool starts, or in the `wikiphant` folder in it. Neither has a `wikiphant.config.json`
+  file:
 
   ```text
   wikiphant: No wikiphant.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.
   ```
 
-  Start the tool in the knowledge base's root folder, not in a subfolder or a parent folder. If
-  the folder isn't a knowledge base yet, run `npx -y @push-based/wikiphant@2 init`.
+  Start the tool in the knowledge base's root folder, or in the folder that holds the
+  knowledge base's `wikiphant` folder, not in a subfolder of the knowledge base. If the folder
+  isn't a knowledge base yet, run `npx -y @push-based/wikiphant@2 init`.
 
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
@@ -52,7 +54,8 @@ see [Check a knowledge base and work as a team](check-a-knowledge-base.md).
 ## The skills don't appear
 
 If `/wikiphant:` offers no skills in Claude Code, the plugin isn't turned on for the folder. Install
-the plugin with project scope in the knowledge base's folder, and start Claude Code again: see
+the plugin with project scope in the folder where you start Claude Code, and start Claude Code
+again: see
 [Install the plugin in Claude Code](install-wikiphant.md#install-the-plugin-in-claude-code).
 
 In another AI coding tool, run the `install` command again for that tool, and check that the tool
@@ -138,8 +141,8 @@ that file only with a setting:
 ## A consumer's agent connects and finds nothing
 
 An agent in another repository connects to the knowledge base's Reader server and finds no
-documents. The Reader server reads the knowledge base in the folder where the server starts. A
-registration that starts the server in the other repository's folder and passes `--config` serves
-an empty knowledge base, with no error. Change the registration so that it starts the server in
-the knowledge base's folder: see
+documents. The Reader server reads the knowledge base in the folder where the server starts, or
+in the `wikiphant` folder in it. A registration that starts the server in the other repository's
+folder and passes `--config` serves an empty knowledge base, with no error. Change the
+registration so that it starts the server in the knowledge base's folder: see
 [Register the Reader server](connect-a-consumer-repository.md#register-the-reader-server).

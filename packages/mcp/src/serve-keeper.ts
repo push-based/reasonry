@@ -22,12 +22,12 @@ export async function serveKeeper({ cwd, argv }: ServeOptions): Promise<void> {
   const pkg = ENGINE_INFO;
   const config = engine.config;
 
-  console.error(`[wikiphant] Workspace: ${cwd}`);
+  console.error(`[wikiphant] Workspace: ${engine.root}`);
   console.error(`[wikiphant] ${pkg.name} v${pkg.version}`);
   console.error(`[wikiphant] Source root: ${config.roots.source}`);
   console.error(`[wikiphant] Wiki root: ${config.roots.wiki}`);
   console.error(`[wikiphant] Document types: ${typeNames(config).join(", ")}`);
 
-  serveStdio(() => createKeeperServer({ engine, pkg }));
+  serveStdio(() => createKeeperServer({ engine, pkg, startDir: cwd }));
   console.error(`Wikiphant Keeper server started (${pkg.name} v${pkg.version})`);
 }

@@ -22,7 +22,9 @@ base.
 ## Register the Reader server
 
 The server reads the knowledge base in the folder where it starts. The registration therefore goes
-to the knowledge base's folder first, and then starts the server.
+to the knowledge base's folder first, and then starts the server. If the knowledge base is the
+`wikiphant` folder of the consumer repository itself, the server uses it from the repository's
+root, and the registration needs no `cd` command.
 
 1. Add the server to the consumer repository's MCP configuration. For Claude Code, that is the
    `.mcp.json` file at the repository's root. The following entry starts the Reader server on

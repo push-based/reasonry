@@ -48,6 +48,8 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
      wrote  README.md
      wrote  output/documents/.gitkeep
      wrote  source/initiatives/.gitkeep
+     wrote  source/raw/.gitkeep
+     wrote  source/reports/.gitkeep
      wrote  templates/initiative/AGENTS.md
      wrote  templates/initiative/context/charter.md
      wrote  templates/initiative/initiative.json

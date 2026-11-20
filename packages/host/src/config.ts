@@ -20,6 +20,9 @@ export function parseConfigFlag(argv: string[]): string | undefined {
   return typeof values.config === "string" ? values.config : undefined;
 }
 
+/** The config file names, in the order discovery tries them. */
+const CONFIG_FILES = ["wikiphant.config.json", ".wikiphant.json"];
+
 export interface DiscoveredConfig {
   /** Parsed JSON of the config file. */
   fileConfig: unknown;
@@ -36,9 +39,7 @@ export interface DiscoveredConfig {
  * the engine has no default values to fall back on.
  */
 export function discoverConfig(o: { cwd: string; configPath?: string }): DiscoveredConfig {
-  const candidates = o.configPath
-    ? [resolve(o.cwd, o.configPath)]
-    : ["wikiphant.config.json", ".wikiphant.json"].map(f => resolve(o.cwd, f));
+  const candidates = o.configPath ? [resolve(o.cwd, o.configPath)] : CONFIG_FILES.map(f => resolve(o.cwd, f));
   const path = candidates.find(c => existsSync(c));
   if (!path) {
     throw new ConfigError(
@@ -54,6 +55,22 @@ export function discoverConfig(o: { cwd: string; configPath?: string }): Discove
   } catch (err) {
     throw new ConfigError(`${path}: not valid JSON (${err instanceof Error ? err.message : String(err)})`);
   }
+}
+
+/** The folder that holds a knowledge base kept inside another repository. */
+const NESTED_WORKSPACE_DIR = "wikiphant";
+
+/**
+ * The workspace for a command or a server that starts in `cwd`: `cwd` when it holds a config
+ * file, otherwise its `wikiphant` folder when that one does. A knowledge base kept inside
+ * another repository is found from the repository's root this way, with no search and no file
+ * that points to it. With neither, the answer is `cwd`, and `discoverConfig` reports the
+ * missing file.
+ */
+export function findWorkspaceDir(cwd: string): string {
+  const hasConfig = (dir: string) => CONFIG_FILES.some(f => existsSync(resolve(dir, f)));
+  const nested = resolve(cwd, NESTED_WORKSPACE_DIR);
+  return !hasConfig(cwd) && hasConfig(nested) ? nested : cwd;
 }
 
 /** Name and version from a directory's package.json, with defaults when absent. */

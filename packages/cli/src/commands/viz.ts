@@ -183,9 +183,10 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     return 2;
   }
 
+  const engine = createEngineFromDir(io.cwd, { configPath: values.config });
   let allowed: Set<string>;
   try {
-    allowed = gitVisibleFiles(io.cwd);
+    allowed = gitVisibleFiles(engine.root);
   } catch {
     console.error(
       "wikiphant viz: git ls-files failed. The server answers only for files git would commit, so it cannot start outside a git work tree.",
@@ -193,7 +194,6 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     return 1;
   }
 
-  const engine = createEngineFromDir(io.cwd, { configPath: values.config });
   let data: Buffer;
   try {
     const { registry, committable, warnings } = await loadWorkspaceHooks(engine);

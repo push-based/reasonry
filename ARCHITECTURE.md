@@ -158,6 +158,12 @@ with 16 tools, including the mutations. The Reader server, `wikiphant serve --re
 consumers: they can search and read, and the only change they can make is to file a report with
 `report_issue`. Both serve `get_config`. The servers have no MCP resources and log no calls.
 
+A workspace is the folder where a command or a server starts, or the `wikiphant` folder in it,
+so a knowledge base kept inside another repository is found from that repository's root. The
+folder name is fixed: the engine doesn't search, and no file points to the workspace. A server
+that starts above its workspace names the workspace's folder in its instructions, because the
+paths in tool results are relative to it.
+
 The engine ships three built-in skills through `get_skill`: `corpus-navigation` (how to find and
 weigh documents, on both servers), `reporting-issues` (on both servers), and `corpus-maintenance`
 (the rules for changing the corpus, Keeper server only). The skill bodies are rendered from the
@@ -197,7 +203,7 @@ Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts 
 -y @push-based/wikiphant@2 serve`; npx prefers an engine of that major version the project already
 installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor,
 Gemini CLI, OpenCode, and Kiro: it copies the skills and registers the server in each harness's own
-file, and starts a workspace with `wikiphant init` in an empty folder. `ENGINE_MAJOR` in
+file, and starts a workspace with `wikiphant init` in a project that has none. `ENGINE_MAJOR` in
 `plugins/wikiphant/bin/wikiphant-skills.mjs` is the one place the major version lives; the self-test
 fails when `.mcp.json` or a skill names another.
 
