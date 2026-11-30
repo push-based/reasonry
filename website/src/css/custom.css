@@ -154,6 +154,15 @@ html[data-theme="dark"] {
   border: 0;
 }
 
+/*
+ * docs/README.md holds a light and a dark lockup, marked the way GitHub marks an image for one
+ * theme. These rules hide the lockup of the other theme on this site.
+ */
+html[data-theme="light"] img[src$="#gh-dark-mode-only"],
+html[data-theme="dark"] img[src$="#gh-light-mode-only"] {
+  display: none;
+}
+
 .navbar__title {
   font-weight: 600;
 }

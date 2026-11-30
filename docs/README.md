@@ -1,6 +1,7 @@
 # Reasonry documentation
 
-![Wikiphant: a gray elephant with glasses reads a book and holds a pen, next to the name Wikiphant](assets/wikiphant-banner.avif)
+![Reasonry logo: four rounded blocks stacked like bricks, next to the name Reasonry](assets/reasonry-lockup.svg#gh-light-mode-only)
+![Reasonry logo: four rounded blocks stacked like bricks, next to the name Reasonry](assets/reasonry-lockup-dark.svg#gh-dark-mode-only)
 
 Reasonry helps a team keep a record of its decisions that AI agents can maintain and rely on. If
 you haven't used Reasonry, start with the tutorials. If you have a task, find its guide in the

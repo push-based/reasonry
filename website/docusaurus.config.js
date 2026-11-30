@@ -31,7 +31,7 @@ export default {
   // The address of the site on GitHub Pages. Change both values if the site moves.
   url: "https://push-based.github.io",
   baseUrl: "/reasonry/",
-  favicon: "img/wikiphant-mark.png",
+  favicon: "img/reasonry-icon.svg",
   // Geist and Geist Mono, the two families of the PushBased design system.
   stylesheets: [
     "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
@@ -61,7 +61,7 @@ export default {
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
       title: "Reasonry",
-      logo: { alt: "Reasonry", src: "img/wikiphant-mark.avif" },
+      logo: { alt: "Reasonry", src: "img/reasonry-icon.svg", srcDark: "img/reasonry-icon-dark.svg" },
       items: [{ href: repoUrl, label: "GitHub", position: "right" }],
     },
   },
