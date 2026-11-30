@@ -1,9 +1,7 @@
 /**
  * Document store — loads, caches, and resolves documents from the workspace.
  */
-import { relative } from "node:path";
-import { walkMarkdown, getSourceDirs, findFileById } from "../../kernel/fs/walk.js";
-import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
+import { walkMarkdown, walkWikiPages, getSourceDirs, findFileById } from "../../kernel/fs/walk.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
 import { namespacedTypes } from "../../kernel/config/types.js";
@@ -77,16 +75,7 @@ export async function getAllDocuments(engine: Engine, forceRefresh = false): Pro
   const sourceDirs = getSourceDirs(engine);
 
   const sourceDocs = await walkMarkdown(sourceDirs);
-  const wikiDocs = wikiRoot ? await walkMarkdown([wikiRoot], undefined, WIKI_SKIP_FILES) : [];
-
-  // For wiki docs, synthesize an id from path
-  for (const doc of wikiDocs) {
-    if (!doc.frontmatter.id && wikiRoot) {
-      const relPath = relative(wikiRoot, doc.path);
-      doc.frontmatter.id = `wiki/${relPath.replace(/\.md$/, "")}`;
-      doc.frontmatter.doc_type = "wiki";
-    }
-  }
+  const wikiDocs = wikiRoot ? await walkWikiPages(wikiRoot) : [];
 
   const allDocs = [...sourceDocs, ...wikiDocs];
   const entries: DocumentEntry[] = [];

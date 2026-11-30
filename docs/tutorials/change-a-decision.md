@@ -181,7 +181,7 @@ because only the wiki skill changes wiki pages. The pages still describe the mor
    ```markdown
    1. `output/.../code-review-rules-for-new-joiners.md:16` — dropped the superseded DEC-TT-0001 citation from a current-state claim; DEC-TT-0002 alone now grounds it.
    8. `wiki/team-tooling/overview.md` — refreshed: rotation (DEC-TT-0002) now the settled mechanism, EVID-TT-0002 added, Q-TT-0001 shown resolved.
-   9. `wiki/team-tooling/rules/pull-request-review-sla.md` — refreshed: same source swap, plus removed the now-false "do not treat the rotation as adopted" instruction.
+   9. `wiki/team-tooling/pull-request-review-sla.md` — refreshed: same source swap, plus removed the now-false "do not treat the rotation as adopted" instruction.
    ```
 
 Notice line 9. The engine's warning said only that the page was older than its sources. The agent

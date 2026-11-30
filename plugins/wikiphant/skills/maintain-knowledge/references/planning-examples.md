@@ -10,12 +10,12 @@ This plan maps sources to pages by topic keyword without testing candidacy.
 
 | # | Page Path | Type | Sources |
 | - | --------- | -------- | ------- |
-| 1 | `wiki/my-initiative/rules/cache-invalidation.md` | rule | DEC-PROJ-0012 |
-| 2 | `wiki/my-initiative/rules/cache-strategy.md` | rule | DEC-PROJ-0043 |
-| 3 | `wiki/my-initiative/rules/cache-flow.md` | rule | DEC-PROJ-0057 |
-| 4 | `wiki/my-initiative/rules/edge-cache-overrides.md` | rule | DEC-PROJ-0028 |
-| 5 | `wiki/my-initiative/context/tier-model.md` | context | DEC-PROJ-0001 |
-| 6 | `wiki/my-initiative/context/tier-history.md` | context | DEC-PROJ-0001, DEC-OPS-0032 |
+| 1 | `wiki/my-initiative/caching/cache-invalidation.md` | Standard | DEC-PROJ-0012 |
+| 2 | `wiki/my-initiative/caching/cache-strategy.md` | Standard | DEC-PROJ-0043 |
+| 3 | `wiki/my-initiative/caching/cache-flow.md` | Standard | DEC-PROJ-0057 |
+| 4 | `wiki/my-initiative/caching/edge-cache-overrides.md` | Standard | DEC-PROJ-0028 |
+| 5 | `wiki/my-initiative/caching/tier-model.md` | Architecture | DEC-PROJ-0001 |
+| 6 | `wiki/my-initiative/caching/tier-history.md` | Architecture | DEC-PROJ-0001, DEC-OPS-0032 |
 
 ### Why this is weak
 
@@ -34,9 +34,9 @@ This plan groups sources by reader question, tests candidacy, and resolves overl
 
 | # | Page Path | Type | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
 | - | --------- | -------- | --------------- | ----------------- | ----------- | ---------- | ------------- |
-| 1 | `wiki/my-initiative/rules/cache-invalidation.md` | rule | How does cached data flow from write to invalidation across tiers? | DEC-PROJ-0012, DEC-PROJ-0043, DEC-PROJ-0057 | Q-PROJ-0004 | high | Scoped to cache write/flow/invalidation. Override surfaces handled in page 2. |
-| 2 | `wiki/my-initiative/rules/cache-overrides.md` | rule | What override surfaces do services expose for caching, and what constraints apply? | DEC-PROJ-0028, DEC-PROJ-0027, DEC-PROJ-0059 | — | high | Caching referenced for context but cache flow stays in page 1. |
-| 3 | `wiki/my-initiative/context/tier-model.md` | context | Why does the tiered caching model exist, what does each tier own, and how did it evolve? | DEC-PROJ-0001, DEC-OPS-0002, DEC-OPS-0005, DEC-OPS-0032 | — | high | Single context page covering model + history + rationale. No separate "history" page needed. |
+| 1 | `wiki/my-initiative/caching/cache-invalidation.md` | Standard | How does cached data flow from write to invalidation across tiers? | DEC-PROJ-0012, DEC-PROJ-0043, DEC-PROJ-0057 | Q-PROJ-0004 | high | Scoped to cache write/flow/invalidation. Override surfaces handled in page 2. |
+| 2 | `wiki/my-initiative/caching/cache-overrides.md` | Standard | What override surfaces do services expose for caching, and what constraints apply? | DEC-PROJ-0028, DEC-PROJ-0027, DEC-PROJ-0059 | — | high | Caching referenced for context but cache flow stays in page 1. |
+| 3 | `wiki/my-initiative/caching/tier-model.md` | Architecture | Why does the tiered caching model exist, what does each tier own, and how did it evolve? | DEC-PROJ-0001, DEC-OPS-0002, DEC-OPS-0005, DEC-OPS-0032 | — | high | Single page of background covering model + history + rationale. No separate "history" page needed. |
 
 **Excluded Candidates:**
 
@@ -59,21 +59,21 @@ This plan groups sources by reader question, tests candidacy, and resolves overl
 
 ## Strong Plan — Companion Guide Allowed
 
-This plan keeps a rule page and a guide page that intentionally share sources because they answer different questions.
+This plan keeps a page of constraints and a guide that intentionally share sources because they answer different questions.
 
 | # | Page Path | Type | Reader Question | Canonical Sources | Provisional | Confidence | Overlap Notes |
 | - | --------- | -------- | --------------- | ----------------- | ----------- | ---------- | ------------- |
-| 1 | `wiki/my-initiative/rules/cache-overrides.md` | rule | What override surfaces are allowed, and what constraints govern their use? | DEC-PROJ-0027, DEC-PROJ-0028, DEC-PROJ-0059, DEC-PROJ-0060 | Q-PROJ-0013 | high | Reference surface for constraints, runtime pieces, and public contracts. |
-| 2 | `wiki/my-initiative/guides/create-cache-override.md` | guide | How do I create a cache override using the approved override mechanisms? | DEC-PROJ-0027, DEC-PROJ-0028, DEC-PROJ-0059, DEC-PROJ-0060 | Q-PROJ-0013 | high | Shares sources with page 1 by design. Different question: execution, not constraints. |
+| 1 | `wiki/my-initiative/caching/cache-overrides.md` | Standard | What override surfaces are allowed, and what constraints govern their use? | DEC-PROJ-0027, DEC-PROJ-0028, DEC-PROJ-0059, DEC-PROJ-0060 | Q-PROJ-0013 | high | Reference surface for constraints, runtime pieces, and public contracts. |
+| 2 | `wiki/my-initiative/caching/create-cache-override.md` | Guide | How do I create a cache override using the approved override mechanisms? | DEC-PROJ-0027, DEC-PROJ-0028, DEC-PROJ-0059, DEC-PROJ-0060 | Q-PROJ-0013 | high | Shares sources with page 1 by design. Different question: execution, not constraints. |
 
 **Why this is strong**
 
 - The pages share most of their sources, but they do not compete. Page 1 explains the allowed mechanisms and contracts; page 2 turns those rules into a repeatable procedure.
 - An external agent connected via MCP can read page 1 for boundaries and page 2 for ordered execution without reconstructing the workflow from implementation sections.
-- The overlap is deliberate and justified by intent (`enforce` vs `execute`).
+- The overlap is deliberate and justified by what the reader does with each page: follow the constraints, or carry out the task.
 
 **When this pattern is appropriate**
 
 - The likely task is high-frequency or high-risk.
-- The rule page already contains enough concrete implementation detail to support a procedure.
+- The page of constraints already contains enough concrete implementation detail to support a procedure.
 - The guide materially improves task completion, not just page count.

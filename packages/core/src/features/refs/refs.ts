@@ -2,9 +2,7 @@
  * Reference engine — find all references to document IDs, or list orphans.
  */
 
-import { relative } from "node:path";
-import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
-import { getSourceDirs, walkMarkdown } from "../../kernel/fs/walk.js";
+import { getSourceDirs, walkMarkdown, walkWikiPages } from "../../kernel/fs/walk.js";
 import { extractBody } from "../../kernel/md/frontmatter.js";
 import type { ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
@@ -59,14 +57,7 @@ async function loadFiles(engine: Engine, extraDirs: string[]): Promise<FileData[
 
   // Include wiki pages if wiki root exists
   const wikiRoot = engine.wikiRoot();
-  const wikiDocs = wikiRoot ? await walkMarkdown([wikiRoot], undefined, WIKI_SKIP_FILES) : [];
-  for (const doc of wikiDocs) {
-    if (!doc.frontmatter.id && wikiRoot) {
-      const relPath = relative(wikiRoot, doc.path);
-      doc.frontmatter.id = `wiki/${relPath.replace(/\.md$/, "")}`;
-      doc.frontmatter.doc_type = "wiki";
-    }
-  }
+  const wikiDocs = wikiRoot ? await walkWikiPages(wikiRoot) : [];
 
   return [...allDocs, ...wikiDocs].map(doc => ({
     relPath: engine.relativePath(doc.path),

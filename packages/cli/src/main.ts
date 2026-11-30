@@ -34,7 +34,7 @@ export const USAGE = [
   "  validate [--target=<t>] [--strict] [--dirs=<d>]...",
   "                                            run the validation cores (target: source | wiki | xrefs | initiative | all)",
   "  validate --files [paths...]               the write-time guard: frontmatter and hooks for the given files, or every uncommitted corpus file",
-  "  graph build                               rebuild graph.json",
+  "  graph build                               rebuild graph.json and the wiki's index.md files",
   "  upsert --spec=<file> [--execute]          create or update one document from a JSON request, validated before the write",
   "  viz [--port=<n>]                          serve the graph view and status board on 127.0.0.1 (default port 3000)",
   "  migrate [PATH] [--execute] [--answers=<file>]",

@@ -187,15 +187,15 @@ fields:
 
 | Field | Required | What it holds |
 | --- | --- | --- |
-| `type` | Yes | A page type from the configuration, such as `rule` or `guide` |
+| `type` | Yes | A short name for the kind of knowledge on the page, such as `Standard` or `Guide`. The format has no list of types |
 | `title` | Yes | The page's name for a reader |
-| `summary` | Yes | 1 or 2 sentences on what the page covers. Agents choose pages by it |
-| `initiative` | Yes | The folder name of the page's initiative |
-| `intent` | No | What a reader does with the page. The validation warns if it differs from the type's intent |
+| `description` | Yes | 1 or 2 sentences on what the page covers. Agents choose pages by it, and the `index.md` file of the page's folder shows it |
 | `sources` | Yes | The documents that the page cites, at least one. Each entry has the document's `id` and its `resource`, which is the file's path from the page's folder |
 | `generated` | Yes | When the page was generated, as a date and time with an offset in `at`, and by whom in `by` |
 
-The validation reports a page with a type that the configuration doesn't have, and a page outside
-its type's folder, as errors. A source ID or a `resource` that doesn't exist is a warning.
+The page's initiative is the folder under `wiki/` that holds the page, and isn't a field. The
+validation reports a page that sits directly in `wiki/` as an error, and a page in a folder that
+isn't an initiative as a warning. A source ID or a `resource` that doesn't exist is a warning. A
+page can carry more fields: the validation accepts a field that this table doesn't list.
 
 The validation compares `generated.at` with each source's last change to find stale pages.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/@push-based/wikiphant-core@1/schema/wikiphant.config.schema.json",
-  "version": 2,
+  "version": 3,
   "roots": {
     "source": "source/initiatives",
     "wiki": "wiki"
@@ -214,26 +214,6 @@
           "live": false
         }
       ]
-    }
-  },
-  "wiki": {
-    "types": {
-      "rule": {
-        "folder": "rules",
-        "intent": "enforce"
-      },
-      "guide": {
-        "folder": "guides",
-        "intent": "execute"
-      },
-      "context": {
-        "folder": "context",
-        "intent": "understand"
-      },
-      "initiative": {
-        "file": "overview.md",
-        "intent": "orient"
-      }
     }
   },
   "search": {

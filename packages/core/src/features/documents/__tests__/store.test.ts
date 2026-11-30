@@ -184,23 +184,19 @@ describe("per-initiative id namespacing", () => {
 describe("wiki docs", () => {
   it("synthesizes id 'wiki/<relpath>' and doc_type 'wiki' when frontmatter lacks an id", async () => {
     ws.writeWiki(
-      "my-initiative/rules/naming.md",
-      {
-        title: "Naming rule",
-        summary: "How to name things",
-        category: "rule",
-        intent: "enforce",
-        initiative: "my-initiative",
-      },
+      "my-initiative/naming.md",
+      { title: "Naming rule", description: "How to name things", type: "Standard" },
       "# Naming",
     );
     const docs = await getAllDocuments(ws.engine, true);
 
-    const wiki = docs.find(d => d.id === "wiki/my-initiative/rules/naming");
+    const wiki = docs.find(d => d.id === "wiki/my-initiative/naming");
     expect(wiki).toBeDefined();
     expect(wiki!.doc_type).toBe("wiki");
     expect(wiki!.title).toBe("Naming rule");
+    // The summary is the page's OKF `description`, and the initiative is the page's folder.
     expect(wiki!.summary).toBe("How to name things");
+    expect(wiki!.initiative).toBe("my-initiative");
   });
 
   it("keeps an explicit wiki id and doc_type when frontmatter already has an id", async () => {

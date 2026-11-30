@@ -189,10 +189,12 @@ The agent keeps the wiki honest about its sources in these ways:
   decision carries the page's main point, and evidence supports it. A draft decision or an open
   question can add to a page, always marked as provisional.
 - **A plan comes first.** The agent groups the documents by subject and proposes the pages, each
-  with a type: a rule, a guide, a context page, or the initiative's overview. It writes nothing
-  before you answer.
+  with a type that names the kind of knowledge on the page, such as a standard, a guide, or the
+  initiative's overview. It writes nothing before you answer.
 - **Each page names its sources.** The `sources` field at the top of a page lists every document
   that the page cites, and the engine checks that each one exists.
+- **The engine writes the lists of pages.** Each folder's `index.md` file comes from the pages'
+  own fields, so the agent never writes a list that can disagree with the pages.
 - **The wiki changes only when you ask.** A change to a document doesn't touch the wiki. The engine
   warns about a page whose source changed after the page was written, and about a page that cites a
   superseded or rejected document.

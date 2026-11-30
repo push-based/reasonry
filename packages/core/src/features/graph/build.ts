@@ -5,9 +5,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
-import { walkMarkdown, getSourceDirs, getInitiativeSlugs } from "../../kernel/fs/walk.js";
+import { walkMarkdown, walkWikiPages, getSourceDirs, getInitiativeSlugs } from "../../kernel/fs/walk.js";
 import { initiativeDir } from "../../kernel/config/layout.js";
-import { WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
 import type { Frontmatter, GraphNode, GraphEdge, GraphMeta, GraphFile, ParsedDocument } from "../../kernel/types.js";
 import type { Engine } from "../../kernel/engine.js";
 import { GRAPH_SCHEMA_VERSION } from "./version.js";
@@ -17,6 +16,7 @@ import { runDocumentHooks } from "../hooks/document.js";
 import { brokenHooksMessage, type HookRegistry } from "../hooks/contract.js";
 import { graphStatuses, namespacedTypes } from "../../kernel/config/types.js";
 import { wikiSourceIds } from "../../kernel/doc/wiki-sources.js";
+import { writeWikiIndexes } from "../wiki/index-files.js";
 
 export interface BuildGraphOptions {
   dirs?: string[];
@@ -93,7 +93,6 @@ function buildSourceNodes(engine: Engine, docs: ParsedDocument[], hookOpts: Node
       tags: fm.tags,
       date: fm.date,
       wiki_type: undefined,
-      intent: undefined,
       sources: undefined,
       path: engine.relativePath(doc.path),
       ...(ext ? { ext } : {}),
@@ -125,7 +124,6 @@ function buildWikiNodes(engine: Engine, docs: ParsedDocument[], wikiRoot: string
       tags: undefined,
       date: undefined,
       wiki_type: fm.type as string | undefined,
-      intent: fm.intent as string | undefined,
       sources,
       path: engine.relativePath(doc.path),
     });
@@ -265,7 +263,7 @@ export async function buildGraphCore(engine: Engine, opts: BuildGraphOptions = {
   let wikiDocs: ParsedDocument[] = [];
   let wikiNodes = new Map<string, GraphNode>();
   if (wikiDir.length && wikiRoot) {
-    wikiDocs = await walkMarkdown(wikiDir, undefined, WIKI_SKIP_FILES);
+    wikiDocs = await walkWikiPages(wikiRoot);
     wikiNodes = buildWikiNodes(engine, wikiDocs, wikiRoot);
   }
 
@@ -310,8 +308,11 @@ function readExistingGraph(path: string): GraphFile | null {
 export async function rebuildGraph(
   engine: Engine,
   opts: BuildGraphOptions = {},
-): Promise<{ nodeCount: number; edgeCount: number; schemaVersion: number }> {
+): Promise<{ nodeCount: number; edgeCount: number; schemaVersion: number; indexFiles: number }> {
   const graph = await buildGraphCore(engine, opts);
+  // A build that covers the wiki also brings the wiki's index.md files up to date.
+  const coversWiki = opts.includeWiki ?? !opts.dirs?.length;
+  const indexFiles = coversWiki ? await writeWikiIndexes(engine) : 0;
   // Idempotent on disk: when the file already there differs only in `built_at`, keep it,
   // build time included. A tracked graph.json then shows a diff exactly when the corpus
   // changed, and a rebuild on another machine of the same corpus is a no-op.
@@ -323,5 +324,6 @@ export async function rebuildGraph(
     nodeCount: graph.meta.node_count,
     edgeCount: graph.meta.edge_count,
     schemaVersion: graph.meta.schema_version ?? GRAPH_SCHEMA_VERSION,
+    indexFiles,
   };
 }

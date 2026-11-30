@@ -23,6 +23,7 @@ import { bareIdLinks } from "./steps/bare-id-links.js";
 import { initiativeDomain } from "./steps/initiative-domain.js";
 import { plainTypeNames } from "./steps/plain-type-names.js";
 import { okfV03 } from "./steps/okf-v0-3.js";
+import { okfConcepts } from "./steps/okf-concepts.js";
 import { presetReadme } from "./steps/preset-readme.js";
 import { agentsMd } from "./steps/agents-md.js";
 
@@ -69,6 +70,7 @@ export const MIGRATION_STEPS: readonly MigrationStep[] = [
   initiativeDomain,
   plainTypeNames,
   okfV03,
+  okfConcepts,
   presetReadme,
   agentsMd,
 ];

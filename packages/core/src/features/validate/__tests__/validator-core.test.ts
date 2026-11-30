@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { join } from "node:path";
 import { validateSourceCore } from "../source.js";
 import { validateWikiCore } from "../wiki.js";
+import { writeWikiIndexes } from "../../wiki/index-files.js";
 import { validateXrefsCore } from "../xrefs.js";
 import { validate } from "../run.js";
 import { TempWorkspace, okfPage } from "@push-based/wikiphant-test-utils";
@@ -285,8 +286,8 @@ describe("validateSourceCore", () => {
   });
 });
 
-// Base for a wiki page that is clean under the fixture initiative (rules/ dir,
-// rule/enforce, a schema-valid source id, no source-resolution or index checks).
+// Base for a wiki page that is clean in the fixture initiative's folder (a schema-valid
+// source id, no source-resolution checks).
 function validWiki(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return okfPage({
     title: "A Rule Page",
@@ -316,7 +317,8 @@ describe("validateWikiCore", () => {
   afterEach(() => ws.cleanup());
 
   it("reports a valid wiki page as clean", async () => {
-    ws.writeWiki("rules/no-secrets.md", validWiki());
+    ws.writeWiki("my-initiative/no-secrets.md", validWiki());
+    await writeWikiIndexes(ws.engine);
     const result = await validateWikiCore(ws.engine);
     expect(result.totalFiles).toBe(1);
     expect(result.totalErrors).toBe(0);
@@ -333,17 +335,38 @@ describe("validateWikiCore", () => {
     expect(result.issues).toEqual([]);
   });
 
-  it("flags a category that does not match its directory", async () => {
-    // rule pages must live in rules/, not guides/
-    ws.writeWiki("guides/misplaced.md", validWiki());
+  it("takes any type in any folder of the initiative", async () => {
+    // OKF has no list of types, and a type has no folder.
+    ws.writeWiki("my-initiative/depots/charging.md", validWiki({ category: "Playbook" }));
     const result = await validateWikiCore(ws.engine);
-    const errs = result.issues.flatMap(i => i.errors);
-    expect(errs).toContain('Type "rule" expects directory "rules/" but file is in "guides/"');
-    expect(result.valid).toBe(false);
+    expect(result.totalErrors).toBe(0);
+    expect(result.issues.flatMap(i => i.warnings).filter(w => !w.startsWith("index.md"))).toEqual([]);
+  });
+
+  it("flags a page at the wiki root: it has no initiative", async () => {
+    ws.writeWiki("stray.md", validWiki());
+    const result = await validateWikiCore(ws.engine);
+    expect(result.issues.flatMap(i => i.errors)).toEqual([
+      "A wiki page belongs in an initiative's folder under the wiki root, such as wiki/<initiative>/",
+    ]);
+  });
+
+  it("warns when index.md fell behind the pages, until it is written again", async () => {
+    ws.writeWiki("my-initiative/no-secrets.md", validWiki());
+    const stale = await validateWikiCore(ws.engine);
+    expect(stale.issues.map(i => [i.file, i.warnings])).toEqual([
+      ["wiki/index.md", ["index.md does not match the pages of its folder: rebuild the graph to write it"]],
+      [
+        "wiki/my-initiative/index.md",
+        ["index.md does not match the pages of its folder: rebuild the graph to write it"],
+      ],
+    ]);
+    expect(await writeWikiIndexes(ws.engine)).toBe(2);
+    expect((await validateWikiCore(ws.engine)).issues).toEqual([]);
   });
 
   it("flags a source id that does not match any known pattern", async () => {
-    ws.writeWiki("rules/bad-source.md", validWiki({ sources: ["NOTASOURCE"] }));
+    ws.writeWiki("my-initiative/bad-source.md", validWiki({ sources: ["NOTASOURCE"] }));
     const result = await validateWikiCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
     expect(errs.some(e => e.startsWith('Invalid source ID format: "NOTASOURCE"'))).toBe(true);
@@ -351,46 +374,40 @@ describe("validateWikiCore", () => {
   });
 
   it("flags a missing required wiki field", async () => {
-    ws.writeWiki("rules/no-summary.md", validWiki({ summary: undefined }));
+    ws.writeWiki("my-initiative/no-description.md", validWiki({ summary: undefined }));
     const result = await validateWikiCore(ws.engine);
     const errs = result.issues.flatMap(i => i.errors);
-    expect(errs).toContain("Missing required field: summary");
+    expect(errs).toContain("Missing required field: description");
     expect(result.valid).toBe(false);
   });
 
   it("reports a wiki page with no frontmatter as an error", async () => {
-    ws.writeRaw(join(ws.wikiRoot, "rules/nofm.md"), "# Heading only, no frontmatter\n");
+    ws.writeRaw(join(ws.wikiRoot, "my-initiative/nofm.md"), "# Heading only, no frontmatter\n");
     const result = await validateWikiCore(ws.engine);
     expect(result.totalErrors).toBe(1);
     expect(result.issues[0].title).toBe("?");
     expect(result.issues[0].errors).toContain("No YAML frontmatter found");
   });
 
-  it("warns (not errors) when intent differs from the category default, and strict fails", async () => {
-    // intent "understand" is a valid intent, but rule's default intent is "enforce".
-    ws.writeWiki("rules/off-intent.md", validWiki({ intent: "understand" }));
+  it("warns (not errors) on a folder that is no initiative, and strict fails", async () => {
+    ws.writeWiki("ghost-initiative/page.md", validWiki());
+    await writeWikiIndexes(ws.engine);
 
     const lenient = await validateWikiCore(ws.engine);
     expect(lenient.totalErrors).toBe(0);
-    expect(lenient.totalWarnings).toBe(1);
-    expect(lenient.issues[0].warnings[0]).toContain('Intent "understand" differs from type default "enforce"');
+    expect(lenient.issues.flatMap(i => i.warnings)).toEqual([
+      'Non-standard initiative: "ghost-initiative" (expected: my-initiative)',
+    ]);
     expect(lenient.valid).toBe(true);
 
     const strict = await validateWikiCore(ws.engine, { strict: true });
     expect(strict.valid).toBe(false); // strict fails on warnings
   });
 
-  it("warns on a non-standard initiative value", async () => {
-    ws.writeWiki("rules/other-init.md", validWiki({ initiative: "ghost-initiative" }));
-    const result = await validateWikiCore(ws.engine);
-    const warns = result.issues.flatMap(i => i.warnings);
-    expect(warns.some(w => w.startsWith('Non-standard initiative: "ghost-initiative"'))).toBe(true);
-  });
-
   it("with checkSources, warns only for source ids absent from source/ docs", async () => {
     // On-disk source doc supplies DEC-PROJ-0001; DEC-PROJ-0009 is unresolved.
     ws.writeSource("my-initiative/decisions/DEC-PROJ-0001-real.md", validDecision());
-    ws.writeWiki("rules/mixed-sources.md", validWiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0009"] }));
+    ws.writeWiki("my-initiative/mixed-sources.md", validWiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0009"] }));
     const result = await validateWikiCore(ws.engine, { checkSources: true });
     const warns = result.issues.flatMap(i => i.warnings);
     expect(warns).toContain('Source ID "DEC-PROJ-0009" not found in source/ documents');
@@ -425,7 +442,7 @@ describe("validateWikiCore", () => {
       date: "2026-01-01",
     });
     ws.writeWiki(
-      "rules/namespaced-sources.md",
+      "my-initiative/namespaced-sources.md",
       validWiki({ sources: ["my-initiative/CHARTER", "my-initiative/PLAN-ROADMAP", "other-initiative/CHARTER"] }),
     );
     const result = await validateWikiCore(ws.engine, { checkSources: true });
@@ -516,7 +533,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
       "my-initiative/decisions/DEC-PROJ-0002-new.md",
       validDecision({ id: "DEC-PROJ-0002", status: "accepted" }),
     );
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["DEC-PROJ-0001"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["DEC-PROJ-0001"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -531,7 +548,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
       "my-initiative/decisions/DEC-PROJ-0003-arch.md",
       validDecision({ id: "DEC-PROJ-0003", status: "superseded" }),
     );
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["DEC-PROJ-0003"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["DEC-PROJ-0003"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -544,7 +561,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
       "my-initiative/decisions/DEC-PROJ-0004-no.md",
       validDecision({ id: "DEC-PROJ-0004", status: "rejected" }),
     );
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["DEC-PROJ-0004"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["DEC-PROJ-0004"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -558,7 +575,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
       "my-initiative/questions/Q-PROJ-0001-q.md",
       validDecision({ doc_type: "question", id: "Q-PROJ-0001", status: "resolved" }),
     );
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["Q-PROJ-0001"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["Q-PROJ-0001"] }));
     ws.reset();
 
     expect(validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift")).toEqual([]);
@@ -569,7 +586,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
       "my-initiative/decisions/DEC-PROJ-0001-clean.md",
       validDecision({ id: "DEC-PROJ-0001", status: "accepted" }),
     );
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["DEC-PROJ-0001"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["DEC-PROJ-0001"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -577,7 +594,7 @@ describe("validateXrefsCore — wiki-source-drift", () => {
   });
 
   it("does not flag drift for a source absent from the corpus (existence checked elsewhere)", () => {
-    ws.writeWiki("rules/page.md", validWiki({ sources: ["DEC-PROJ-9999"] }));
+    ws.writeWiki("my-initiative/page.md", validWiki({ sources: ["DEC-PROJ-9999"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -611,17 +628,18 @@ describe("validateWikiCore — sources[].resource", () => {
     // OKF v0.3 §6: a path resolves from the page's directory, or from the wiki root after a leading `/`.
     const real = "../../source/initiatives/my-initiative/decisions/DEC-PROJ-0001-a.md";
     const source = (resource: string) => validWiki({ sources: [{ id: "DEC-PROJ-0001", resource }] });
-    ws.writeWiki("rules/ok.md", source(real));
-    ws.writeWiki("rules/rooted.md", source("/rules/ok.md"));
-    ws.writeWiki("rules/url.md", source("https://example.com/decision"));
-    ws.writeWiki("rules/from-root.md", source(real.slice(3)));
-    ws.writeWiki("rules/moved.md", source("../source/gone.md"));
+    ws.writeWiki("my-initiative/ok.md", source(real));
+    ws.writeWiki("my-initiative/rooted.md", source("/my-initiative/ok.md"));
+    ws.writeWiki("my-initiative/url.md", source("https://example.com/decision"));
+    ws.writeWiki("my-initiative/from-root.md", source(real.slice(3)));
+    ws.writeWiki("my-initiative/moved.md", source("../source/gone.md"));
+    await writeWikiIndexes(ws.engine);
     ws.reset();
 
     const checked = await validateWikiCore(ws.engine, { checkSources: true });
     expect(checked.issues.map(i => [i.file, i.warnings])).toEqual([
-      ["wiki/rules/from-root.md", [`Source "DEC-PROJ-0001" resource not found: ${real.slice(3)}`]],
-      ["wiki/rules/moved.md", ['Source "DEC-PROJ-0001" resource not found: ../source/gone.md']],
+      ["wiki/my-initiative/from-root.md", [`Source "DEC-PROJ-0001" resource not found: ${real.slice(3)}`]],
+      ["wiki/my-initiative/moved.md", ['Source "DEC-PROJ-0001" resource not found: ../source/gone.md']],
     ]);
     const unchecked = await validateWikiCore(ws.engine);
     expect(unchecked.issues.flatMap(i => i.warnings)).toEqual([]);

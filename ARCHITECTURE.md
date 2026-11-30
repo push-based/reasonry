@@ -28,7 +28,7 @@ The following table names the owner of each kind of fact:
 
 | Fact | Owner | Where it lives |
 | --- | --- | --- |
-| Document types, ID forms, statuses and their `live` flag, required sections, wiki page types | The workspace, from the engine's preset | `wikiphant.config.json` |
+| Document types, ID forms, statuses and their `live` flag, required sections | The workspace, from the engine's preset | `wikiphant.config.json` |
 | An initiative's prefix, domain, and tag vocabulary | The workspace | `source/initiatives/<slug>/initiative.json` |
 | Local rules, writing rules, and rule precedence | The workspace | `AGENTS.md` at the root and in each initiative |
 | Rules for reading and changing the corpus | The engine | The built-in skills `corpus-navigation`, `reporting-issues`, and `corpus-maintenance` |
@@ -133,12 +133,19 @@ cost is that a change to the preset's rules doesn't reach workspaces created ear
 
 ### The wiki
 
-The wiki is an Open Knowledge Format (OKF) v0.3 bundle. A page is an OKF concept with `type` from
-the configuration's `wiki.types`, `title`, `summary`, `initiative`, an optional `intent`,
-`sources` as `{ id, resource }` with `resource` the source's path from the page's folder, and
-`generated: { at, by }` with a date-time and offset. `wiki/index.md` holds only
-`okf_version: "0.3"`; OKF reserves `index.md` and `log.md`, and the wiki has no catalog, log, or
-schema file.
+The wiki is an Open Knowledge Format (OKF) v0.3 bundle, and the engine adds no structure of its own
+to it. A page is an OKF concept with `type`, `title`, `description`, `sources` as
+`{ id, resource }` with `resource` the source's path from the page's folder, and
+`generated: { at, by }` with a date-time and offset. `type` is a free string, as in OKF: the
+configuration lists no page types, a type has no folder, and a page has no intent. The plugin's
+editorial framework advises which type to write. A page's initiative is the folder under the wiki
+root that holds it, and folders below that one group pages by topic.
+
+Each folder that holds pages has an `index.md` that lists its pages by type and its subfolders,
+the file an OKF consumer reads before it opens a page. The index derives from the pages, so the
+engine writes it on a graph rebuild, and `validate` warns about one that fell behind. The
+frontmatter of `wiki/index.md` holds the bundle's metadata, with `okf_version: "0.3"`, and stays as
+written. OKF reserves `index.md` and `log.md`, and the wiki has no log or schema file.
 
 The wiki is maintained on request. Changing a source doesn't touch the wiki: `validate` warns with
 `wiki_page_stale` when a source's status date or last change in git is newer than the page's

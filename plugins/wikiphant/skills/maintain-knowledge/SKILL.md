@@ -15,8 +15,7 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
 
 1. Call `get_skill` with `corpus-maintenance`, and read the workspace's and the initiative's
    `AGENTS.md`: they hold the local rules and "When you write".
-2. Call `get_config`. Its `wiki.types` names each page type with its folder and default intent, and
-   each source type's statuses carry the `live` flag the wiki filters on.
+2. Call `get_config`. Each source type's statuses carry the `live` flag the wiki filters on.
 3. Read [editorial-framework.md](./references/editorial-framework.md). It governs every page:
    which sources count, when a page deserves to exist, the page structure, and the citation rules.
 
@@ -32,12 +31,16 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
 
 ## Rules for every mode
 
-- **Page frontmatter** is an OKF concept: `type` (a key of `wiki.types`), `title`, `summary`,
-  `initiative`, `intent` (optional), `sources` as `{ id, resource }` entries with `resource` the
-  source file's path from the page's folder, and `generated: { at, by }` with `at` as a date-time with an offset, such as `2026-11-04T10:00:00Z`.
+- **Page frontmatter** is an OKF concept: `type`, `title`, `description`, `sources` as
+  `{ id, resource }` entries with `resource` the source file's path from the page's folder, and
+  `generated: { at, by }` with `at` as a date-time with an offset, such as `2026-11-04T10:00:00Z`.
   `validate` checks the fields, that each source ID exists, and that each `resource` names a file.
-  `title` is the page's name for a person to read. `summary` is 1-2 sentences on what the page
-  covers: `list_documents` and `search` show it, so agents choose pages by it.
+  `type` is a short name for the kind of knowledge on the page, such as `Standard` or `Guide`: OKF
+  has no list of types, and a page has no intent. `title` is the page's name for a person to read.
+  `description` is 1-2 sentences on what the page covers: `list_documents`, `search`, and the
+  folder's `index.md` show it, so agents choose pages by it.
+- **A page lives in its initiative's folder**, `wiki/<initiative>/`, and the folder is the page's
+  initiative. Folders below it group pages by topic, never by type.
 - **Scope to one initiative.** Pass `initiative` to `list_documents`, `search`, and `query_graph`.
   A page cites documents of its own initiative. If a cross-reference to another initiative is
   necessary, the plan says why.
@@ -47,6 +50,9 @@ doesn't trigger it; `validate` warns about the pages that fell behind.
   Write nothing before the answer.
 - **Finish with** `rebuild_graph`, then `validate`. Done means no errors, and no wiki warning for
   the pages you touched: no stale page (`wiki_page_stale`), no source drift (`wiki_source_drift`),
-  no source ID that isn't found, and no `resource` that isn't found.
-- `wiki/index.md` holds only `okf_version` and is never a catalog: `list_documents` lists the pages.
-  There is no log to append: git records each change.
+  no source ID that isn't found, no `resource` that isn't found, and no `index.md` that fell behind
+  its folder's pages.
+- **The `index.md` files belong to the engine.** `rebuild_graph` writes one in every folder of the
+  wiki from the pages' `type`, `title`, and `description`, and removes the one of a folder that
+  lost its pages. Never edit one. The frontmatter of `wiki/index.md` declares `okf_version` and
+  stays as it is. There is no log to append: git records each change.

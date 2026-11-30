@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { presetConfig } from "@push-based/wikiphant-test-utils";
 import { MigrationFiles } from "../files.js";
-import { formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
+import { MIGRATION_STEPS, formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
+import { okfConcepts } from "../steps/okf-concepts.js";
 import { explicitLegacyConfig } from "../steps/explicit-config.js";
 import { typeBlocksFrom } from "../steps/type-blocks.js";
 import { changelogs } from "../steps/changelogs.js";
@@ -27,6 +28,8 @@ afterEach(() => {
 });
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
+/** The steps up to one, for a test of the workspace as that step leaves it. */
+const until = (id: string) => MIGRATION_STEPS.slice(0, MIGRATION_STEPS.findIndex(s => s.id === id) + 1);
 const LEGACY_CONFIG = join(
   import.meta.dirname,
   "../../../../../..",
@@ -43,7 +46,8 @@ describe("runMigration", () => {
     expect(formatMigrationReport(dry)).not.toMatch(/git-blame-ignore-revs/);
     expect(formatMigrationReport(runMigration(dir, { execute: true }))).toMatch(/git-blame-ignore-revs/);
     const migrated = readJson(join(dir, "wikiphant.config.json"));
-    expect(migrated.version).toBe(2);
+    expect(migrated.version).toBe(3);
+    expect(migrated.wiki).toBeUndefined();
     expect(migrated.roots).toEqual({ source: "src", wiki: "w" });
     expect(() => WikiphantConfigSchema.parse(migrated)).not.toThrow();
 
@@ -464,7 +468,7 @@ describe("okf-pages", () => {
       "wiki/rules/naming.md",
       "---\ntitle: Naming\ncategory: rule\nsources: [ADR-AA-0001, a/CHARTER]\nlast_updated: 2026-02-03\nlast_operation: refresh\nagent_refs: [R-01]\n---\n\nBody\n",
     );
-    runMigration(dir, { execute: true });
+    runMigration(dir, { execute: true, steps: until("okf-v0-3") });
 
     expect(readJson(join(dir, "wikiphant.config.json")).wiki.types.rule).toEqual({
       folder: "rules",
@@ -478,7 +482,7 @@ describe("okf-pages", () => {
     expect(page).toMatch(/at: '?2026-02-03T00:00:00Z'?/);
     expect(page).not.toMatch(/category|last_updated|last_operation|agent_refs/);
     expect(page.endsWith("Body\n")).toBe(true);
-    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+    expect(runMigration(dir, { steps: until("okf-v0-3") }).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
   it("asks about a page that cites an ID no source document has", () => {
@@ -557,7 +561,8 @@ describe("okf-v0-3", () => {
     );
     const overview = readFileSync(join(dir, "wiki/overview.md"), "utf-8");
 
-    const step = runMigration(dir, { execute: true }).steps.find(s => s.id === "okf-v0-3")!;
+    const steps = until("okf-v0-3");
+    const step = runMigration(dir, { execute: true, steps }).steps.find(s => s.id === "okf-v0-3")!;
     expect(step.changes.map(c => c.path)).toEqual(["wiki/index.md", "wiki/a/rules/block.md", "wiki/a/rules/folded.md"]);
     expect(readFileSync(join(dir, "wiki/a/rules/folded.md"), "utf-8")).toBe(
       "---\r\ntype: rule\r\nsources:\r\n  - id: DEC-AA-0001\r\n    resource: >-\r\n      ../../../source/a/DEC-AA-0001-x.md\r\n---\r\n",
@@ -568,7 +573,64 @@ describe("okf-v0-3", () => {
     );
     // A page in the wiki root resolves the same path either way.
     expect(readFileSync(join(dir, "wiki/overview.md"), "utf-8")).toBe(overview);
-    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+    expect(runMigration(dir, { steps }).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+});
+
+describe("okf-concepts", () => {
+  const config = (version: number) => ({
+    version,
+    roots: { source: "source", wiki: "wiki" },
+    ...(version === 2 && {
+      wiki: {
+        types: { rule: { folder: "rules", intent: "enforce" }, initiative: { file: "overview.md", intent: "orient" } },
+      },
+    }),
+  });
+  const page = (keys: string, body = "") => `---\ntitle: T\n${keys}type: rule\n---\n${body}`;
+  const OLD_KEYS = "summary: >-\n  One line\n  and another.\ninitiative: a\nintent: enforce\n";
+  const NEW_KEYS = "description: >-\n  One line\n  and another.\n";
+
+  it("drops the page types, renames summary, and moves pages out of the type folders", () => {
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify(config(2)) });
+    const put = (rel: string, text: string) => {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), text);
+    };
+    const sources = (up: string) => `sources:\n  - id: DEC-AA-0001\n    resource: ${up}source/a/DEC-AA-0001-x.md\n`;
+    put(
+      "wiki/a/rules/naming.md",
+      page(OLD_KEYS + sources("../../../"), "See [how](../guides/how.md) and [a](../overview.md).\n"),
+    );
+    put("wiki/a/overview.md", page(OLD_KEYS, "Start with [naming](rules/naming.md).\n"));
+    // Two pages that would take one name stay, and so does a folder that was no type's folder.
+    put("wiki/a/rules/overview.md", page(OLD_KEYS));
+    put("wiki/a/guides/how.md", page(OLD_KEYS));
+    put("wiki/index.md", '---\nokf_version: "0.3"\n---\n');
+
+    const report = runMigration(dir, { execute: true, steps: [okfConcepts] });
+
+    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(config(3));
+    expect(report.steps[0].changes.filter(c => c.action === "move")).toMatchObject([
+      { path: "wiki/a/rules/naming.md", to: "wiki/a/naming.md" },
+    ]);
+    expect(readFileSync(join(dir, "wiki/a/naming.md"), "utf-8")).toBe(
+      page(NEW_KEYS + sources("../../"), "See [how](guides/how.md) and [a](overview.md).\n"),
+    );
+    expect(readFileSync(join(dir, "wiki/a/overview.md"), "utf-8")).toBe(
+      page(NEW_KEYS, "Start with [naming](naming.md).\n"),
+    );
+    expect(readFileSync(join(dir, "wiki/a/rules/overview.md"), "utf-8")).toBe(page(NEW_KEYS));
+    expect(readFileSync(join(dir, "wiki/a/guides/how.md"), "utf-8")).toBe(page(NEW_KEYS));
+    expect(runMigration(dir, { steps: [okfConcepts] }).steps.flatMap(s => s.changes)).toEqual([]);
+  });
+
+  it("renames the keys of a page copied in later, and leaves its folder", () => {
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify(config(3)) });
+    mkdirSync(join(dir, "wiki/a/rules"), { recursive: true });
+    writeFileSync(join(dir, "wiki/a/rules/late.md"), page(OLD_KEYS));
+    runMigration(dir, { execute: true, steps: [okfConcepts] });
+    expect(readFileSync(join(dir, "wiki/a/rules/late.md"), "utf-8")).toBe(page(NEW_KEYS));
   });
 });
 
