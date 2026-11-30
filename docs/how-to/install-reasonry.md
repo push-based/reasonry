@@ -71,7 +71,7 @@ text calls each of these tools a harness. To install Reasonry, run the command w
    The command lists what it wrote. For the `codex` target, the list looks like this:
 
    ```text
-   == codex → /path/to/team-kb
+   == codex → /path/to/team-knowledge
       .agents/skills/bootstrap-initiative/
       .agents/skills/maintain-knowledge/
       .agents/skills/maintain-source/

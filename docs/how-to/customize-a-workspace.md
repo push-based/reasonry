@@ -20,7 +20,7 @@ After each change to the `reasonry.config.json` file, do the following:
    error, a status entry with `lve` in place of `live`:
 
    ```text
-   reasonry: /path/to/team-kb/reasonry.config.json is invalid:
+   reasonry: /path/to/team-knowledge/reasonry.config.json is invalid:
      types.decision.statuses.0.live: Invalid input: expected boolean, received undefined
      types.decision.statuses.0.lve: Unrecognized key: "lve"
    ```
@@ -58,7 +58,7 @@ Each type in the `types` object of the `reasonry.config.json` file has a `status
    types, and `resolved` for the `report` type. Without one of them, `compile` refuses the file:
 
    ```text
-   reasonry: /path/to/team-kb/reasonry.config.json is invalid:
+   reasonry: /path/to/team-knowledge/reasonry.config.json is invalid:
      types.decision.statuses: Expected a "superseded" status: the engine reads it for successors, banners, and stale links
    ```
 

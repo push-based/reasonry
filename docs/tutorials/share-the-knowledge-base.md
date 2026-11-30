@@ -15,9 +15,9 @@ differ from the examples on this page. The kinds of page, the document IDs, and 
 
 Make sure that you have the following:
 
-- The `team-kb` folder from the first tutorial, with the accepted decision `DEC-TT-0001` and a
-  commit that holds it.
-- Claude Code, started in the `team-kb` folder.
+- The `team-knowledge` folder from the first tutorial, with the accepted decision `DEC-TT-0001`
+  and a commit that holds it.
+- Claude Code, started in the `team-knowledge` folder.
 
 ## Generate the wiki
 
@@ -121,7 +121,7 @@ knowledge base through the Reader server, which offers no tool that changes a do
    ```json
    {
      "mcpServers": {
-       "team-kb": {
+       "team-knowledge": {
          "command": "sh",
          "args": ["-c", "cd KB_DIR && exec npx -y @push-based/reasonry@2 serve --reader"]
        }
@@ -129,10 +129,10 @@ knowledge base through the Reader server, which offers no tool that changes a do
    }
    ```
 
-   Replace `KB_DIR` with the absolute path of the `team-kb` folder.
+   Replace `KB_DIR` with the absolute path of the `team-knowledge` folder.
 
-3. Start Claude Code in the `team-app` folder, and approve the `team-kb` server when Claude Code
-   asks.
+3. Start Claude Code in the `team-app` folder, and approve the `team-knowledge` server when Claude
+   Code asks.
 4. Ask the agent a question that the knowledge base answers:
 
    ```text
@@ -149,14 +149,14 @@ knowledge base through the Reader server, which offers no tool that changes a do
    ```
 
 The agent in `team-app` named the document and its status, so you can check the answer. It read
-the decision in your `team-kb` folder: nothing was copied.
+the decision in your `team-knowledge` folder: nothing was copied.
 
 ## Check and commit
 
 The wiki pages and the summary are files in the knowledge base, so they go into git with the
 documents.
 
-1. Go back to the `team-kb` folder, and run the check:
+1. Go back to the `team-knowledge` folder, and run the check:
 
    ```bash
    npx -y @push-based/reasonry@2 check

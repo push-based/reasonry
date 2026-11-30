@@ -30,7 +30,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
 2. Create a folder with a git repository in it, and go to the folder:
 
    ```bash
-   mkdir team-kb && cd team-kb && git init
+   mkdir team-knowledge && cd team-knowledge && git init
    ```
 
 3. Create the knowledge base:
@@ -42,7 +42,7 @@ A knowledge base is a folder in git. The commands call the folder a workspace.
    The command lists the files that it wrote:
 
    ```text
-   Started a workspace in /path/to/team-kb from the engine's preset:
+   Started a workspace in /path/to/team-knowledge from the engine's preset:
      wrote  AGENTS.md
      wrote  CLAUDE.md
      wrote  README.md

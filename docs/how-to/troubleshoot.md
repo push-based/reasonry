@@ -20,7 +20,7 @@ Find your error among these:
   file:
 
   ```text
-  reasonry: No reasonry.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @push-based/reasonry-core/examples/default.
+  reasonry: No reasonry.config.json in /path/to/team-knowledge/source. A workspace starts as a copy of the preset in @push-based/reasonry-core/examples/default.
   ```
 
   Start the tool in the knowledge base's root folder, or in the folder that holds the
@@ -30,7 +30,7 @@ Find your error among these:
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
   ```text
-  reasonry: /path/to/team-kb/reasonry.config.json: the workspace uses configuration version 3, and this engine reads version 2. Upgrade reasonry.
+  reasonry: /path/to/team-knowledge/reasonry.config.json: the workspace uses configuration version 3, and this engine reads version 2. Upgrade reasonry.
   ```
 
   Update the engine: see [Update Reasonry](install-reasonry.md#update-reasonry).
@@ -38,7 +38,7 @@ Find your error among these:
 - **An unknown or missing field.** The error names each field and what is wrong with it:
 
   ```text
-  reasonry: /path/to/team-kb/reasonry.config.json is invalid:
+  reasonry: /path/to/team-knowledge/reasonry.config.json is invalid:
     roots.wiki: Invalid input: expected string, received undefined
     extra: Unrecognized key: "extra"
   ```
