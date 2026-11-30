@@ -1,5 +1,5 @@
 /**
- * The `wikiphant` dispatcher, driven in-process against a temp workspace. What the
+ * The `reasonry` dispatcher, driven in-process against a temp workspace. What the
  * commands print is what a person or an agent reads after a run, so the assertions are
  * on the text as well as the exit code.
  */
@@ -7,8 +7,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
-import { main, USAGE } from "@push-based/wikiphant/main.js";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
+import { main, USAGE } from "@push-based/reasonry/main.js";
 
 let ws: TempWorkspace;
 let logs: string[];
@@ -53,7 +53,7 @@ afterEach(() => {
 
 const io = () => ({ cwd: ws.root });
 
-describe("wikiphant check", () => {
+describe("reasonry check", () => {
   it("passes a clean workspace and prints the tally", async () => {
     expect(await main(["check"], io())).toBe(0);
     const text = logs.join("\n");
@@ -103,7 +103,7 @@ describe("wikiphant check", () => {
   });
 });
 
-describe("wikiphant check and graph.json", () => {
+describe("reasonry check and graph.json", () => {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: ws.root, stdio: "ignore" });
   const addDoc = () =>
     ws.writeSource("my-initiative/decisions/DEC-PROJ-0002.md", {
@@ -141,7 +141,7 @@ describe("wikiphant check and graph.json", () => {
     const text = logs.join("\n");
     expect(text).toContain("  [FAIL] graph       tracked, stale: 1 file(s) changed since it was built");
     expect(text).toContain("graph errors:");
-    expect(text).toContain("run `wikiphant graph build` and commit the result");
+    expect(text).toContain("run `reasonry graph build` and commit the result");
     expect(text).toContain("  - changed: source/initiatives/my-initiative/decisions/DEC-PROJ-0002.md");
     expect(text).toContain("FAILED — 0 error(s), 0 warning(s)");
 
@@ -152,7 +152,7 @@ describe("wikiphant check and graph.json", () => {
   });
 });
 
-describe("wikiphant validate", () => {
+describe("reasonry validate", () => {
   it("prints the same report the validate tool prints", async () => {
     expect(await main(["validate", "--target=source"], io())).toBe(0);
     const text = logs.join("\n");
@@ -184,10 +184,10 @@ describe("wikiphant validate", () => {
     });
     expect(await main(["validate", "--files", rel], io())).toBe(0);
     const text = logs.join("\n");
-    expect(text).toContain("wikiphant validate --files: 1 error(s), 0 warning(s) in 1 file(s)");
+    expect(text).toContain("reasonry validate --files: 1 error(s), 0 warning(s) in 1 file(s)");
     expect(text).toContain(`\n${rel}`);
     expect(text).toContain('  ❌ Invalid status "not-a-status"');
-    expect(text).toContain("For links between documents, run `wikiphant validate`.");
+    expect(text).toContain("For links between documents, run `reasonry validate`.");
     // --strict turns the findings into a failure.
     expect(await main(["validate", "--files", "--strict", rel], io())).toBe(1);
   });
@@ -201,7 +201,7 @@ describe("wikiphant validate", () => {
   });
 });
 
-describe("wikiphant graph build", () => {
+describe("reasonry graph build", () => {
   it("writes graph.json under the workspace root and prints the rebuilt line", async () => {
     expect(await main(["graph", "build"], io())).toBe(0);
     expect(logs.join("\n")).toMatch(/✅ Graph rebuilt: 1 nodes, 0 edges\. Graph schema v\d+\./);
@@ -221,7 +221,7 @@ describe("dispatcher", () => {
     expect(await main(["--help"], io())).toBe(0);
     expect(logs.join("")).toBe(USAGE);
     expect(await main(["nope"], io())).toBe(2);
-    expect(errs.join("")).toContain('wikiphant: unknown command "nope"');
+    expect(errs.join("")).toContain('reasonry: unknown command "nope"');
     expect(await main([], io())).toBe(2);
   });
 
@@ -234,7 +234,7 @@ describe("dispatcher", () => {
     for (const command of ["init", "serve", "check", "validate", "graph", "upsert", "viz", "migrate", "compile"]) {
       logs = [];
       expect(await main([command, "--help"], io())).toBe(0);
-      expect(logs.join("")).toMatch(new RegExp(`^usage: wikiphant\\n  ${command}\\b`));
+      expect(logs.join("")).toMatch(new RegExp(`^usage: reasonry\\n  ${command}\\b`));
     }
     logs = [];
     expect(await main(["validate", "-h"], io())).toBe(0);
@@ -244,19 +244,19 @@ describe("dispatcher", () => {
   it("reports an unknown flag as a usage error with the command's usage, not a stack trace", async () => {
     expect(await main(["check", "--nope"], io())).toBe(2);
     const text = errs.join("");
-    expect(text).toContain("wikiphant check: Unknown option '--nope'");
+    expect(text).toContain("reasonry check: Unknown option '--nope'");
     expect(text).toContain("  check [--strict]");
   });
 });
 
-describe("wikiphant compile", () => {
+describe("reasonry compile", () => {
   it("prints the validated configuration as JSON", async () => {
     expect(await main(["compile"], io())).toBe(0);
     const printed = JSON.parse(logs.join(""));
     expect(printed.config.version).toBe(3);
     expect(printed.config.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
     expect(Object.keys(printed.config)).toEqual(
-      Object.keys(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8"))),
+      Object.keys(JSON.parse(readFileSync(join(ws.root, "reasonry.config.json"), "utf-8"))),
     );
   });
 
@@ -271,24 +271,24 @@ describe("wikiphant compile", () => {
   });
 
   it("refuses a configuration the engine refuses, with the message and no stack", async () => {
-    writeFileSync(join(ws.root, "wikiphant.config.json"), JSON.stringify({ roots: { source: "s", wiki: "w" } }));
+    writeFileSync(join(ws.root, "reasonry.config.json"), JSON.stringify({ roots: { source: "s", wiki: "w" } }));
     expect(await main(["compile"], io())).toBe(1);
-    expect(errs.join("")).toMatch(/^wikiphant: .*wikiphant\.config\.json: .*Run `wikiphant migrate`/);
+    expect(errs.join("")).toMatch(/^reasonry: .*reasonry\.config\.json: .*Run `reasonry migrate`/);
   });
 });
 
-describe("wikiphant migrate", () => {
+describe("reasonry migrate", () => {
   it("plans by default, applies with --execute, and then finds nothing to do", async () => {
     writeFileSync(
-      join(ws.root, "wikiphant.config.json"),
+      join(ws.root, "reasonry.config.json"),
       JSON.stringify({ roots: { source: "source/initiatives", wiki: "wiki" } }),
     );
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/Planned \(dry run/);
-    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBeUndefined();
+    expect(JSON.parse(readFileSync(join(ws.root, "reasonry.config.json"), "utf-8")).version).toBeUndefined();
 
     expect(await main(["migrate", "--execute"], io())).toBe(0);
-    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(3);
+    expect(JSON.parse(readFileSync(join(ws.root, "reasonry.config.json"), "utf-8")).version).toBe(3);
     logs = [];
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/up to date/);

@@ -1,8 +1,8 @@
-# Wikiphant
+# Reasonry
 
 ![Wikiphant: a gray elephant with glasses reads a book and holds a pen, next to the name Wikiphant](docs/assets/wikiphant-banner.avif)
 
-Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. Agents
+Reasonry helps a team keep a record of its decisions that AI agents can maintain and rely on. Agents
 draft the documents and look for problems in them. A person approves every decision.
 
 The record answers three questions: what did you decide, on what evidence, and does that decision
@@ -11,12 +11,12 @@ still hold?
 ## Quick start
 
 You need Claude Code, git, and Node.js 22.18 or later. For Codex, GitHub Copilot, Cursor, Gemini
-CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiphant.md).
+CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-reasonry.md).
 
-1. Add the Wikiphant marketplace to Claude Code:
+1. Add the Reasonry marketplace to Claude Code:
 
    ```bash
-   claude plugin marketplace add push-based/wikiphant
+   claude plugin marketplace add push-based/reasonry
    ```
 
 2. Create a folder with a git repository in it, and go to the folder:
@@ -28,19 +28,19 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-wikiph
 3. Create the knowledge base in the folder:
 
    ```bash
-   npx -y @push-based/wikiphant@2 init
+   npx -y @push-based/reasonry@2 init
    ```
 
 4. Install the plugin for the folder:
 
    ```bash
-   claude plugin install wikiphant@wikiphant --scope project
+   claude plugin install reasonry@reasonry --scope project
    ```
 
 5. Start Claude Code in the folder, and create your first project or topic:
 
    ```text
-   /wikiphant:bootstrap-initiative
+   /reasonry:bootstrap-initiative
    ```
 
 To go from here to an accepted decision with example data, follow the first of the three
@@ -48,8 +48,8 @@ tutorials, [Build your first knowledge base](docs/tutorials/first-knowledge-base
 
 ## What a knowledge base holds
 
-A Wikiphant knowledge base is a folder of Markdown files in git. You can read, compare, and search the
-files without Wikiphant. Each file is one document. The following example is a decision from the
+A Reasonry knowledge base is a folder of Markdown files in git. You can read, compare, and search the
+files without Reasonry. Each file is one document. The following example is a decision from the
 tutorial, with some fields and sections left out:
 
 ```markdown
@@ -107,23 +107,23 @@ For what the agent does behind each step, see
 
 ## Do a task
 
-Each task has a skill, which runs as `/wikiphant:SKILL_NAME`, and a guide that describes the task from
+Each task has a skill, which runs as `/reasonry:SKILL_NAME`, and a guide that describes the task from
 your side. The following table lists the tasks that come up most often:
 
 | What you want to do | Skill or command | Guide |
 | --- | --- | --- |
-| Start a project or topic | `/wikiphant:bootstrap-initiative` | [Start an initiative](docs/how-to/work-with-documents.md#start-an-initiative) |
-| Turn notes, a transcript, or an article into documents | `/wikiphant:maintain-source` | [Add raw material](docs/how-to/work-with-documents.md#add-raw-material) |
-| Write, accept, replace, or remove a decision | `/wikiphant:maintain-source` | [Work with documents](docs/how-to/work-with-documents.md#record-one-document) |
-| Map what a topic needs you to decide | `/wikiphant:research-topic` | [Research a topic](docs/how-to/research-and-review.md#research-a-topic) |
-| Find contradictions, gaps, and outdated conclusions | `/wikiphant:sweep-corpus` | [Run a review pass](docs/how-to/research-and-review.md#run-a-review-pass) |
-| Write or refresh the wiki pages | `/wikiphant:maintain-knowledge` | [Maintain the wiki and write deliverables](docs/how-to/maintain-the-wiki.md) |
-| Check the files before a commit | `npx -y @push-based/wikiphant@2 check` | [Check a knowledge base and work as a team](docs/how-to/check-a-knowledge-base.md) |
+| Start a project or topic | `/reasonry:bootstrap-initiative` | [Start an initiative](docs/how-to/work-with-documents.md#start-an-initiative) |
+| Turn notes, a transcript, or an article into documents | `/reasonry:maintain-source` | [Add raw material](docs/how-to/work-with-documents.md#add-raw-material) |
+| Write, accept, replace, or remove a decision | `/reasonry:maintain-source` | [Work with documents](docs/how-to/work-with-documents.md#record-one-document) |
+| Map what a topic needs you to decide | `/reasonry:research-topic` | [Research a topic](docs/how-to/research-and-review.md#research-a-topic) |
+| Find contradictions, gaps, and outdated conclusions | `/reasonry:sweep-corpus` | [Run a review pass](docs/how-to/research-and-review.md#run-a-review-pass) |
+| Write or refresh the wiki pages | `/reasonry:maintain-knowledge` | [Maintain the wiki and write deliverables](docs/how-to/maintain-the-wiki.md) |
+| Check the files before a commit | `npx -y @push-based/reasonry@2 check` | [Check a knowledge base and work as a team](docs/how-to/check-a-knowledge-base.md) |
 
-If something doesn't work, see [Troubleshoot Wikiphant](docs/how-to/troubleshoot.md). For every guide
+If something doesn't work, see [Troubleshoot Reasonry](docs/how-to/troubleshoot.md). For every guide
 and reference page, see the [documentation index](docs/README.md). For the comparison with other
 tools and the reasoning behind the design, see
-[Why Wikiphant is built this way](docs/explanation/why-wikiphant-is-built-this-way.md).
+[Why Reasonry is built this way](docs/explanation/why-reasonry-is-built-this-way.md).
 
 ## Other ways to start
 
@@ -132,18 +132,18 @@ The quick start creates a knowledge base. If your situation differs, start here:
 - **Your team already has a knowledge base.** Clone it, follow steps 1 and 4 of the
   [quick start](#quick-start) in the clone, and then pick your task in [Do a task](#do-a-task).
 - **You want the knowledge base inside the repository of the code that it describes.** Follow
-  [Keep the knowledge base inside another repository](docs/how-to/install-wikiphant.md#keep-the-knowledge-base-inside-another-repository).
+  [Keep the knowledge base inside another repository](docs/how-to/install-reasonry.md#keep-the-knowledge-base-inside-another-repository).
 - **You want an agent in another repository to use the knowledge base.** Follow
   [Connect a consumer repository](docs/how-to/connect-a-consumer-repository.md).
-- **You want to change Wikiphant itself.** Read [Contributing to Wikiphant](CONTRIBUTING.md).
+- **You want to change Reasonry itself.** Read [Contributing to Reasonry](CONTRIBUTING.md).
 
 ## Repository layout
 
-The repository holds the Wikiphant engine in `packages/`, the plugin with its 6 skills in
-`plugins/wikiphant/`, and this documentation in `docs/`. To change the engine or the plugin, see
+The repository holds the Reasonry engine in `packages/`, the plugin with its 6 skills in
+`plugins/reasonry/`, and this documentation in `docs/`. To change the engine or the plugin, see
 [`CONTRIBUTING.md`](CONTRIBUTING.md). For how the engine, the plugin, and a workspace divide the
 work, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## License
 
-Wikiphant is released under the [MIT License](LICENSE).
+Reasonry is released under the [MIT License](LICENSE).

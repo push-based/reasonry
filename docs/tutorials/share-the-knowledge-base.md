@@ -28,7 +28,7 @@ from.
 1. Ask the agent to generate the pages for the initiative:
 
    ```text
-   /wikiphant:maintain-knowledge generate team-tooling
+   /reasonry:maintain-knowledge generate team-tooling
    ```
 
 2. Read the page plan. The plan lists the pages that the agent wants to write, with the documents
@@ -76,7 +76,7 @@ point that nobody has decided.
 ## Write a summary for another team
 
 A wiki page is for anyone who looks something up. A deliverable is a document that you write for
-one audience, and that you edit by hand afterward. Wikiphant has no skill for a deliverable: you
+one audience, and that you edit by hand afterward. Reasonry has no skill for a deliverable: you
 ask in plain words.
 
 1. Ask the agent for the document:
@@ -123,7 +123,7 @@ knowledge base through the Reader server, which offers no tool that changes a do
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@2 serve --reader"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/reasonry@2 serve --reader"]
        }
      }
    }
@@ -159,7 +159,7 @@ documents.
 1. Go back to the `team-kb` folder, and run the check:
 
    ```bash
-   npx -y @push-based/wikiphant@2 check
+   npx -y @push-based/reasonry@2 check
    ```
 
    The command ends with `PASSED — 0 error(s), 0 warning(s)`.
@@ -177,7 +177,7 @@ summary, and an agent in another repository asks the Reader server. All three tr
 same accepted decision.
 
 That link has a consequence: when the decision changes, the pages and the summary are out of
-date. The next tutorial changes the decision and shows how Wikiphant finds what to update.
+date. The next tutorial changes the decision and shows how Reasonry finds what to update.
 
 ## Next steps
 

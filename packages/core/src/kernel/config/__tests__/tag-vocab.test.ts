@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { validateSourceFrontmatter } from "../../../features/validate/source-schema.js";
 
 // Tags are validated against each initiative's OWN vocabulary (initiative.json),

@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { recoverInitiativeTool } from "../recover-initiative.js";
 import { validateTool } from "../validate.js";
 import type { ToolResult } from "../../tool-types.js";

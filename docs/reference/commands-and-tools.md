@@ -1,24 +1,24 @@
 # Skills, commands, and tools
 
-This page lists the 6 skills of the plugin, the `wikiphant` command of the engine, the
-`wikiphant-skills` installer of the plugin, and the tools of the two MCP servers. The engine's own
-help is the authority for the commands: `npx -y @push-based/wikiphant@2 --help` prints every
+This page lists the 6 skills of the plugin, the `reasonry` command of the engine, the
+`reasonry-skills` installer of the plugin, and the tools of the two MCP servers. The engine's own
+help is the authority for the commands: `npx -y @push-based/reasonry@2 --help` prints every
 command with its options, and `COMMAND --help` prints one command.
 
 ## Skills
 
-Wikiphant has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
-knowledge base through the `wikiphant-keeper` server, proposes changes, and applies what you
+Reasonry has 6 skills. A skill is a procedure that the agent follows with you: the agent reads the
+knowledge base through the `reasonry-keeper` server, proposes changes, and applies what you
 approve.
 
-In Claude Code, a skill runs as `/wikiphant:SKILL_NAME`, followed by its argument in plain words. For
+In Claude Code, a skill runs as `/reasonry:SKILL_NAME`, followed by its argument in plain words. For
 example, the [tutorial](../tutorials/first-knowledge-base.md) starts intake with this command:
 
 ```text
-/wikiphant:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
+/reasonry:maintain-source intake source/raw/2026-01-19-review-turnaround-notes.md
 ```
 
-In an AI coding tool that installs Wikiphant with the `wikiphant-skills` command, the skills load by
+In an AI coding tool that installs Reasonry with the `reasonry-skills` command, the skills load by
 name from the tool's skills folder.
 
 The following table lists each skill with its modes and its argument. Each skill name links to the
@@ -26,12 +26,12 @@ procedure that the agent follows, and the second column links to the guide for t
 
 | Skill | Use it for | Modes or steps | Argument |
 | --- | --- | --- | --- |
-| [`bootstrap-initiative`](../../plugins/wikiphant/skills/bootstrap-initiative/SKILL.md) | [Start an initiative](../how-to/work-with-documents.md#start-an-initiative) | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
-| [`maintain-source`](../../plugins/wikiphant/skills/maintain-source/SKILL.md) | Write and change source documents: decisions, open questions, evidence, reports, and an initiative's plan and context files. See [Work with documents](../how-to/work-with-documents.md) | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
-| [`research-topic`](../../plugins/wikiphant/skills/research-topic/SKILL.md) | [Research a topic](../how-to/research-and-review.md#research-a-topic): map where the documents disagree, and settle each disagreement into a draft decision | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
-| [`sweep-corpus`](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md) | [Run a review pass](../how-to/research-and-review.md#run-a-review-pass) | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
-| [`maintain-knowledge`](../../plugins/wikiphant/skills/maintain-knowledge/SKILL.md) | [Maintain the wiki](../how-to/maintain-the-wiki.md#generate-the-pages-for-an-initiative), and [export a bundle](../how-to/maintain-the-wiki.md#export-a-bundle) | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
-| [`migrate-initiative`](../../plugins/wikiphant/skills/migrate-initiative/SKILL.md) | Bring a workspace up to the engine's contract after an [update](../how-to/install-wikiphant.md#update-wikiphant) | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
+| [`bootstrap-initiative`](../../plugins/reasonry/skills/bootstrap-initiative/SKILL.md) | [Start an initiative](../how-to/work-with-documents.md#start-an-initiative) | An interview, one approval, and the creation | Optional: a working name or a one-line purpose |
+| [`maintain-source`](../../plugins/reasonry/skills/maintain-source/SKILL.md) | Write and change source documents: decisions, open questions, evidence, reports, and an initiative's plan and context files. See [Work with documents](../how-to/work-with-documents.md) | `intake`, `create`, `transition`, `remove` | The mode and its subject: a raw file's path, a document type with a topic, or a document ID |
+| [`research-topic`](../../plugins/reasonry/skills/research-topic/SKILL.md) | [Research a topic](../how-to/research-and-review.md#research-a-topic): map where the documents disagree, and settle each disagreement into a draft decision | 7 phases: frame, triangulate, expand, read, map, hand off, and elicit | The initiative with a decision question, or the path of a saved brief |
+| [`sweep-corpus`](../../plugins/reasonry/skills/sweep-corpus/SKILL.md) | [Run a review pass](../how-to/research-and-review.md#run-a-review-pass) | 7 steps: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates | Optional: the steps, the initiatives, a topic, and the date of the previous pass |
+| [`maintain-knowledge`](../../plugins/reasonry/skills/maintain-knowledge/SKILL.md) | [Maintain the wiki](../how-to/maintain-the-wiki.md#generate-the-pages-for-an-initiative), and [export a bundle](../how-to/maintain-the-wiki.md#export-a-bundle) | `generate`, `refresh`, `remove`, `export` | The mode, an initiative, and a target: a page's path, a source ID, or an export topic with its consumer |
+| [`migrate-initiative`](../../plugins/reasonry/skills/migrate-initiative/SKILL.md) | Bring a workspace up to the engine's contract after an [update](../how-to/install-reasonry.md#update-reasonry) | A dry run, your answers, the migration, a check, and a commit | Optional: the path of the workspace or of the initiative's folder |
 
 If a request to `maintain-source` names no mode, the agent picks the mode and tells you which one
 it picked. If two modes fit, the agent asks.
@@ -79,15 +79,15 @@ These rules hold for every skill:
 - **Commits are yours.** `migrate-initiative` commits the migration. `bootstrap-initiative` leaves
   the commit to you. For the other skills, review the changes and commit them yourself.
 
-## The wikiphant command
+## The reasonry command
 
-Run the command as `npx -y @push-based/wikiphant@2 COMMAND` in the workspace's root, or in the
-folder that holds the workspace as its `wikiphant` folder: see
+Run the command as `npx -y @push-based/reasonry@2 COMMAND` in the workspace's root, or in the
+folder that holds the workspace as its `reasonry` folder: see
 [Where a workspace lives](workspace.md#where-a-workspace-lives). The command needs Node.js 22.18
 or later. The following output is the help of version 1.0.0:
 
 ```text
-usage: wikiphant <command> [options]
+usage: reasonry <command> [options]
 
   init [PATH]                               start a workspace as a copy of the engine's preset
   serve [--reader] [--config=<path>]     start the MCP server over stdio (the Keeper server, or the Reader server for consumers)
@@ -109,7 +109,7 @@ The following table lists the commands:
 
 | Command | What it does | Changes files |
 | --- | --- | --- |
-| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `wikiphant.config.json` file | Yes |
+| `init [PATH]` | Starts a workspace as a copy of the engine's preset. Keeps a file that the folder already has, and refuses a folder that has a `reasonry.config.json` file | Yes |
 | `serve [--reader] [--config=PATH]` | Starts an MCP server over stdio: the Keeper server for maintainers, or the Reader server for consumers with `--reader` | No. The server's tools do |
 | `check [--strict]` | Runs every validation, and the freshness check for a `graph.json` file that is in git. Lists the errors and counts the warnings. `--strict` fails on warnings too | No |
 | `validate [--target=TARGET] [--strict] [--dirs=DIR]` | Runs one area of the validation, and lists each error and warning: `source`, `wiki`, `xrefs`, `initiative`, or `all`. `--dirs` narrows the `source`, `wiki`, or `xrefs` target to one folder, and can repeat | No |
@@ -122,7 +122,7 @@ The following table lists the commands:
 | `--version` | Prints the engine's version | No |
 
 The command reads the workspace in the current folder: the folder with the
-`wikiphant.config.json` file. The `--config` option names another configuration file. It doesn't
+`reasonry.config.json` file. The `--config` option names another configuration file. It doesn't
 change the folder that the command reads.
 
 The command exits with one of these codes:
@@ -133,27 +133,27 @@ The command exits with one of these codes:
 - `2`: the command line has a usage error.
 - `3`: `migrate` has questions that need your answers.
 
-## The wikiphant-skills command
+## The reasonry-skills command
 
-The `wikiphant-skills` command installs the skills and registers the server for a harness other than
-Claude Code. Run it as `npx -y @push-based/wikiphant-skills COMMAND`. It has these forms:
+The `reasonry-skills` command installs the skills and registers the server for a harness other than
+Claude Code. Run it as `npx -y @push-based/reasonry-skills COMMAND`. It has these forms:
 
-- `wikiphant-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the
-  skills into the project, registers the `wikiphant-keeper` server in the harness's own file, and
+- `reasonry-skills install --target HARNESS[,HARNESS] [--dir PROJECT] [--dry-run]`: Copies the
+  skills into the project, registers the `reasonry-keeper` server in the harness's own file, and
   starts a workspace if the project has none. `--dry-run` shows the files without writing them.
-- `wikiphant-skills targets`: Lists the harnesses that the command supports.
+- `reasonry-skills targets`: Lists the harnesses that the command supports.
 
 For the files that each harness gets, see
-[Install for other harnesses](../../plugins/wikiphant/README.md#install-for-other-harnesses) in the
+[Install for other harnesses](../../plugins/reasonry/README.md#install-for-other-harnesses) in the
 plugin README.
 
 ## MCP servers and tools
 
 The engine has two MCP servers, so that a consumer can't reach a tool that changes documents:
 
-- The Keeper server, `wikiphant serve`, is for the people and agents that maintain the knowledge
-  base. The Wikiphant plugin starts it. It has 16 tools.
-- The Reader server, `wikiphant serve --reader`, is for agents in other repositories. It has 9
+- The Keeper server, `reasonry serve`, is for the people and agents that maintain the knowledge
+  base. The Reasonry plugin starts it. It has 16 tools.
+- The Reader server, `reasonry serve --reader`, is for agents in other repositories. It has 9
   tools, and the only change that it can make is to file a report.
 
 The following table lists the tools:
@@ -278,7 +278,7 @@ To preview the document, pass the request's file to the command. To write the do
 `--execute`. Replace `REQUEST_FILE` with the path of the file:
 
 ```bash
-npx -y @push-based/wikiphant@2 upsert --spec=REQUEST_FILE
+npx -y @push-based/reasonry@2 upsert --spec=REQUEST_FILE
 ```
 
 For the preceding request, the preview starts with these lines, and the text of the document
@@ -320,4 +320,4 @@ has:
 - `reporting-issues`: When and how to file a report. Both servers.
 - `corpus-maintenance`: The rules for every change to the documents. Keeper server only.
 
-The Wikiphant skills build on these guides. A consumer's agent needs only the first two.
+The Reasonry skills build on these guides. A consumer's agent needs only the first two.

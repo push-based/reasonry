@@ -13,7 +13,7 @@
 import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 /**
  * A `resource` key and its path: plain or quoted, in block or flow style, or on the line
  * after a block scalar indicator such as `>-`, which is how a YAML writer stores a long path.

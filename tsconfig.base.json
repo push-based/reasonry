@@ -10,6 +10,6 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "customConditions": ["@push-based/wikiphant-source"]
+    "customConditions": ["@push-based/reasonry-source"]
   }
 }

@@ -2,7 +2,7 @@
 
 The how-to guides describe each task from your side: what you ask for, and what you approve. This
 page describes the agent's side of five tasks, and the reason for each step. Read it to judge how
-far to trust a result, or to compare Wikiphant with a tool that summarizes your notes.
+far to trust a result, or to compare Reasonry with a tool that summarizes your notes.
 
 Each section ends with a link to the skill, which is the procedure that the agent follows.
 
@@ -26,7 +26,7 @@ Every skill works in the same four moves:
 
 The split follows who can do each job reliably: code checks form, an agent looks for problems, and
 a person approves. For the reasoning, see
-[Three kinds of check](why-wikiphant-is-built-this-way.md#three-kinds-of-check).
+[Three kinds of check](why-reasonry-is-built-this-way.md#three-kinds-of-check).
 
 ## Intake: from raw material to documents
 
@@ -63,7 +63,7 @@ For a transcript, a call recording, or a chat export, the agent also writes an a
 deletes the original only after you agree, because the analysis is then the only record.
 
 The procedure is in the
-[intake mode](../../plugins/wikiphant/skills/maintain-source/references/modes/mode-intake.md) of the
+[intake mode](../../plugins/reasonry/skills/maintain-source/references/modes/mode-intake.md) of the
 `maintain-source` skill.
 
 ## The challenge gate: before a decision is accepted
@@ -102,10 +102,10 @@ Keep, Fix, Defer, or Reject. Three details protect the result:
 
 The skill runs the gate, and the engine doesn't enforce it. For the reason that a required section
 can't replace the gate, see
-[A challenge before a decision counts](why-wikiphant-is-built-this-way.md#a-challenge-before-a-decision-counts).
+[A challenge before a decision counts](why-reasonry-is-built-this-way.md#a-challenge-before-a-decision-counts).
 
 The procedure is in the
-[challenge gate](../../plugins/wikiphant/skills/maintain-source/references/lifecycle/challenge-gate.md)
+[challenge gate](../../plugins/reasonry/skills/maintain-source/references/lifecycle/challenge-gate.md)
 of the `maintain-source` skill.
 
 ## Research: a map of a topic before you decide
@@ -138,7 +138,7 @@ The agent works in these stages:
 A brief with no choices is a valid result. It means that the documents agree.
 
 The procedure is in the
-[`research-topic` skill](../../plugins/wikiphant/skills/research-topic/SKILL.md).
+[`research-topic` skill](../../plugins/reasonry/skills/research-topic/SKILL.md).
 
 ## The review pass: what an automatic check misses
 
@@ -175,13 +175,13 @@ plan unnecessary. The pass itself changes nothing: the `maintain-source` and `ma
 skills apply what you approve.
 
 The procedure is in the
-[`sweep-corpus` skill](../../plugins/wikiphant/skills/sweep-corpus/SKILL.md).
+[`sweep-corpus` skill](../../plugins/reasonry/skills/sweep-corpus/SKILL.md).
 
 ## The wiki: pages that the agent derives from the documents
 
 A generated summary loses information, so the documents settle what is true, and the wiki helps a
 reader find it. For the measurement behind that choice, see
-[Sources first, wiki second](why-wikiphant-is-built-this-way.md#sources-first-wiki-second).
+[Sources first, wiki second](why-reasonry-is-built-this-way.md#sources-first-wiki-second).
 
 The agent keeps the wiki honest about its sources in these ways:
 
@@ -203,4 +203,4 @@ The agent keeps the wiki honest about its sources in these ways:
   only swap one ID for another.
 
 The procedure is in the
-[`maintain-knowledge` skill](../../plugins/wikiphant/skills/maintain-knowledge/SKILL.md).
+[`maintain-knowledge` skill](../../plugins/reasonry/skills/maintain-knowledge/SKILL.md).

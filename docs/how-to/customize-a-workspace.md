@@ -8,19 +8,19 @@ they run. For the meaning of each file and field, see [Workspace](../reference/w
 ## Check each change
 
 Before you change a file, commit your work, so that git can undo a change that the engine refuses.
-After each change to the `wikiphant.config.json` file, do the following:
+After each change to the `reasonry.config.json` file, do the following:
 
 1. Confirm that the engine accepts the file:
 
    ```bash
-   npx -y @push-based/wikiphant@2 compile
+   npx -y @push-based/reasonry@2 compile
    ```
 
    The command prints the configuration as JSON. The following output comes from a file with an
    error, a status entry with `lve` in place of `live`:
 
    ```text
-   wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
+   reasonry: /path/to/team-kb/reasonry.config.json is invalid:
      types.decision.statuses.0.live: Invalid input: expected boolean, received undefined
      types.decision.statuses.0.lve: Unrecognized key: "lve"
    ```
@@ -28,10 +28,10 @@ After each change to the `wikiphant.config.json` file, do the following:
 2. Run the check, because a change to the configuration can make existing documents invalid:
 
    ```bash
-   npx -y @push-based/wikiphant@2 check
+   npx -y @push-based/reasonry@2 check
    ```
 
-3. Restart the `wikiphant-keeper` server in your AI coding tool. A server that is running keeps the
+3. Restart the `reasonry-keeper` server in your AI coding tool. A server that is running keeps the
    configuration that it read at startup.
 
 A change to an `initiative.json` file or to the `templates/` folder needs no restart, because the
@@ -39,7 +39,7 @@ server reads those files at each use. After a change to an `initiative.json` fil
 
 ## Change the statuses of a type
 
-Each type in the `types` object of the `wikiphant.config.json` file has a `statuses` list.
+Each type in the `types` object of the `reasonry.config.json` file has a `statuses` list.
 
 1. Add, rename, or reorder the entries in the list. For example, this entry adds a status for a
    decision that the team paused:
@@ -58,7 +58,7 @@ Each type in the `types` object of the `wikiphant.config.json` file has a `statu
    types, and `resolved` for the `report` type. Without one of them, `compile` refuses the file:
 
    ```text
-   wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
+   reasonry: /path/to/team-kb/reasonry.config.json is invalid:
      types.decision.statuses: Expected a "superseded" status: the engine reads it for successors, banners, and stale links
    ```
 
@@ -107,7 +107,7 @@ warnings and doesn't list them. To list them after you add a required heading, v
 documents. Then add the section to each listed document, or accept the warnings:
 
 ```bash
-npx -y @push-based/wikiphant@2 validate --target=source
+npx -y @push-based/reasonry@2 validate --target=source
 ```
 
 The following output, shortened, comes from a workspace that added `Rollback` to the required
@@ -250,7 +250,7 @@ This example makes the check fail for a decision that names no reviewing team.
    the check reports the graph as `tracked, stale` until you rebuild it:
 
    ```bash
-   npx -y @push-based/wikiphant@2 graph build
+   npx -y @push-based/reasonry@2 graph build
    ```
 
    The command confirms that it loaded the module:
@@ -286,7 +286,7 @@ what the engine reads. The context object has the document's `docType`, `id`, `p
 ### Where a hook runs
 
 A hook runs on the maintainers' side only, wherever the engine validates documents or builds the
-graph: in the `check`, `validate`, `graph build`, `upsert`, and `viz` commands of `wikiphant`, and
+graph: in the `check`, `validate`, `graph build`, `upsert`, and `viz` commands of `reasonry`, and
 in the `validate`, `rebuild_graph`, and `upsert_document` tools of the Keeper server. The Reader
 server never loads a hook, so a consumer's agent doesn't run the module.
 
@@ -340,10 +340,10 @@ The `data` field is the content of the `measurements.json` file:
 ## Keep customizations through an engine upgrade
 
 Your values stay in your files, and an engine release doesn't change them. If a major version
-changes the shape of the configuration, `wikiphant migrate` converts your file and asks about
+changes the shape of the configuration, `reasonry migrate` converts your file and asks about
 anything that it can't convert: see
-[The wikiphant command](../reference/commands-and-tools.md#the-wikiphant-command).
+[The reasonry command](../reference/commands-and-tools.md#the-reasonry-command).
 
 A change to the preset in a later release doesn't reach a workspace that exists. To get the
 preset's later values, compare your files with a copy of the preset: run
-`npx -y @push-based/wikiphant@2 init` in an empty folder.
+`npx -y @push-based/reasonry@2 init` in an empty folder.

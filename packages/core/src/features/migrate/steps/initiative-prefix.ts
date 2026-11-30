@@ -13,7 +13,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 // `domain` came later (step initiative-domain); it must survive a rerun of this step.
 const KNOWN = ["name", "prefix", "domain", "tags", "recommends", "hooks"];
 const PREFIX = /^[A-Z][A-Z0-9]*$/;

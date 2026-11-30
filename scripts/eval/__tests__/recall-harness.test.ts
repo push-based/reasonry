@@ -2,9 +2,9 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeRecall, formatReport, loadGoldSet, type SearchFn } from "../recall-harness.js";
-import { search, type SearchResult } from "@push-based/wikiphant-core/features/search/search.js";
-import type { ResolvedConfig } from "@push-based/wikiphant-core/kernel/config/resolve.js";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { search, type SearchResult } from "@push-based/reasonry-core/features/search/search.js";
+import type { ResolvedConfig } from "@push-based/reasonry-core/kernel/config/resolve.js";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 describe("computeRecall — metrics", () => {
   it("scores a perfect retrieval as recall 1 and rr 1", async () => {

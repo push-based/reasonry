@@ -1,7 +1,7 @@
 {
-  "name": "wikiphant-workspace",
+  "name": "reasonry-workspace",
   "private": true,
-  "description": "The Wikiphant engine, the Wikiphant plugin, and the workspace their evals run in",
+  "description": "The Reasonry engine, the Reasonry plugin, and the workspace their evals run in",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -14,25 +14,25 @@
     "lint:fix": "oxlint --type-aware --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "cd evals/workspace && tsx -C @push-based/wikiphant-source ../../scripts/check.ts",
-    "mcp": "cd evals/workspace && tsx -C @push-based/wikiphant-source ../../packages/cli/src/bin.ts serve",
-    "mcp:keeper": "cd evals/workspace && tsx -C @push-based/wikiphant-source ../../packages/cli/src/bin.ts serve",
-    "mcp:reader": "cd evals/workspace && tsx -C @push-based/wikiphant-source ../../packages/cli/src/bin.ts serve --reader",
-    "wikiphant": "tsx -C @push-based/wikiphant-source packages/cli/src/bin.ts",
-    "gen-schema": "tsx -C @push-based/wikiphant-source scripts/gen-schema.ts",
-    "eval": "cd evals/workspace && tsx -C @push-based/wikiphant-source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
+    "check": "cd evals/workspace && tsx -C @push-based/reasonry-source ../../scripts/check.ts",
+    "mcp": "cd evals/workspace && tsx -C @push-based/reasonry-source ../../packages/cli/src/bin.ts serve",
+    "mcp:keeper": "cd evals/workspace && tsx -C @push-based/reasonry-source ../../packages/cli/src/bin.ts serve",
+    "mcp:reader": "cd evals/workspace && tsx -C @push-based/reasonry-source ../../packages/cli/src/bin.ts serve --reader",
+    "reasonry": "tsx -C @push-based/reasonry-source packages/cli/src/bin.ts",
+    "gen-schema": "tsx -C @push-based/reasonry-source scripts/gen-schema.ts",
+    "eval": "cd evals/workspace && tsx -C @push-based/reasonry-source ../../scripts/eval/run-recall.ts ../fixtures/recall-gold-set.json",
     "eval:skills": "evals/run-skills.sh",
     "prepare": "pnpm run build"
   },
   "dependencies": {
-    "@push-based/wikiphant": "workspace:*",
-    "@push-based/wikiphant-core": "workspace:*",
-    "@push-based/wikiphant-host": "workspace:*",
-    "@push-based/wikiphant-mcp": "workspace:*"
+    "@push-based/reasonry": "workspace:*",
+    "@push-based/reasonry-core": "workspace:*",
+    "@push-based/reasonry-host": "workspace:*",
+    "@push-based/reasonry-mcp": "workspace:*"
   },
   "devDependencies": {
     "@nx/js": "23.2.1",
-    "@push-based/wikiphant-test-utils": "workspace:*",
+    "@push-based/reasonry-test-utils": "workspace:*",
     "@types/node": "^22.19.17",
     "@vitest/coverage-v8": "^4.1.10",
     "fast-check": "^4.0.0",

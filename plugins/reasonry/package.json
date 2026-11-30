@@ -1,0 +1,31 @@
+{
+  "name": "@push-based/reasonry-skills",
+  "version": "1.0.0",
+  "description": "Knowledge-base skills and the Reasonry Keeper server for Reasonry workspaces, for Claude Code and other agent harnesses.",
+  "type": "module",
+  "bin": {
+    "reasonry-skills": "bin/reasonry-skills.mjs"
+  },
+  "files": [
+    ".claude-plugin",
+    ".mcp.json",
+    "bin",
+    "skills",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node bin/reasonry-skills.mjs --self-test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/push-based/reasonry.git",
+    "directory": "plugins/reasonry"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

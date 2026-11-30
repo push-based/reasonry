@@ -19,7 +19,7 @@ Generate the pages the first time, and after a large change to the initiative.
 1. Run the skill with the initiative:
 
    ```text
-   /wikiphant:maintain-knowledge generate INITIATIVE
+   /reasonry:maintain-knowledge generate INITIATIVE
    ```
 
 2. Read the page plan. Each line is one page, with its type, the question that the page answers,
@@ -48,14 +48,14 @@ The agent writes the pages to `wiki/INITIATIVE/`, rebuilds the graph, which writ
 To add one page, name its subject, or pass a page candidate from a review pass:
 
 ```text
-/wikiphant:maintain-knowledge generate one page in INITIATIVE: SUBJECT
+/reasonry:maintain-knowledge generate one page in INITIATIVE: SUBJECT
 ```
 
 ## Refresh stale pages
 
 A page is out of date in two cases: a source changed after the page was written, or the page cites a
 document that was superseded or rejected. The check counts each case as a warning in its `xrefs`
-line. To list the warnings, run `npx -y @push-based/wikiphant@2 validate --target=xrefs`. For the
+line. To list the warnings, run `npx -y @push-based/reasonry@2 validate --target=xrefs`. For the
 wording of each warning, see [The check warns about stale wiki
 pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
 
@@ -63,7 +63,7 @@ pages](troubleshoot.md#the-check-warns-about-stale-wiki-pages).
    the run, name a page's path, a source ID, or a page type:
 
    ```text
-   /wikiphant:maintain-knowledge refresh INITIATIVE
+   /reasonry:maintain-knowledge refresh INITIATIVE
    ```
 
 2. Read the plan. For each page, the plan says which sources changed, whether the page's main point
@@ -77,14 +77,14 @@ Ask the agent to remove the page by its path. The agent lists every page and doc
 to the page, proposes the cleanup as one plan, and deletes the page after you approve:
 
 ```text
-/wikiphant:maintain-knowledge remove PAGE_PATH
+/reasonry:maintain-knowledge remove PAGE_PATH
 ```
 
 ## Write a deliverable
 
 A deliverable is a document that you write from the knowledge base for a specific audience: a
 status report, an onboarding guide, a proposal, or a summary for another team. Deliverables live in
-the `output/documents/` folder. Wikiphant has no skill for them. You ask the agent in plain words,
+the `output/documents/` folder. Reasonry has no skill for them. You ask the agent in plain words,
 and the rule "Cite what you build on" makes the agent name the source of each claim. The rule is in
 the "When you write" section of the knowledge base's `AGENTS.md` file. To change the rule, edit
 that section.
@@ -129,20 +129,20 @@ reports these problems in `output/`:
 To check the deliverables without a full pass, ask for that step alone:
 
 ```text
-/wikiphant:sweep-corpus only drift in conclusions
+/reasonry:sweep-corpus only drift in conclusions
 ```
 
 Then ask the agent to update the deliverable from the current documents, and review the change.
 
 ## Export a bundle
 
-Export a bundle for a consumer that can't connect to the `wikiphant-keeper` server, such as a tool
+Export a bundle for a consumer that can't connect to the `reasonry-keeper` server, such as a tool
 that reads Open Knowledge Format (OKF) files.
 
 1. Ask for the export, and name the topic, the consumer, and the initiative:
 
    ```text
-   /wikiphant:maintain-knowledge export TOPIC for CONSUMER from INITIATIVE
+   /reasonry:maintain-knowledge export TOPIC for CONSUMER from INITIATIVE
    ```
 
 2. Review the list of concepts. Each concept comes with the pages and documents that feed it, and

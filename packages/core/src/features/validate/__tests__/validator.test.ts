@@ -6,7 +6,7 @@ import { validateXrefsCore, extractBodyLinks } from "../xrefs.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 describe("extractBodyLinks", () => {
   it("extracts inline links, including titled ones", () => {

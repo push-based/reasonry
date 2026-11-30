@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { TempWorkspace } from "./workspace.js";
-import { getAllDocuments, getDocumentById } from "@push-based/wikiphant-core/features/documents/store.js";
+import { getAllDocuments, getDocumentById } from "@push-based/reasonry-core/features/documents/store.js";
 
 let ws: TempWorkspace;
 afterEach(() => ws?.cleanup());

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { createKeeperServer } from "../keeper.js";
 import { createReaderServer } from "../reader.js";
 import { createTools, createReaderTools } from "../../tools/index.js";
@@ -12,7 +12,7 @@ import { ENGINE_INFO } from "../../engine-info.js";
 // register shows up here and not first in a client. Both transport halves come from the
 // client package: the SDK's two InMemoryTransport copies don't link with each other.
 
-const pkg = { name: "wikiphant", version: "0.0.0-test" };
+const pkg = { name: "reasonry", version: "0.0.0-test" };
 let ws: TempWorkspace;
 let client: Client;
 afterEach(async () => {
@@ -76,6 +76,6 @@ describe("the Reader server over MCP", () => {
 describe("ENGINE_INFO", () => {
   it("is the engine's own name and version, whatever the workspace's package.json says", () => {
     const own = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf-8"));
-    expect(ENGINE_INFO).toEqual({ name: "wikiphant", version: own.version });
+    expect(ENGINE_INFO).toEqual({ name: "reasonry", version: own.version });
   });
 });

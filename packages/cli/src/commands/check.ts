@@ -6,8 +6,8 @@
  * run when someone remembers are how a corpus accumulates 142 warnings without anyone
  * deciding to accept one.
  *
- *   wikiphant check            errors fail the run; warnings are reported
- *   wikiphant check --strict   warnings fail it too
+ *   reasonry check            errors fail the run; warnings are reported
+ *   reasonry check --strict   warnings fail it too
  *
  * The strict flag is the migration path. The standing policy is zero warnings; the
  * default is lenient only while the known backlog is worked down, and the moment that
@@ -16,15 +16,15 @@
 
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@push-based/wikiphant-core/features/validate/source.js";
-import { validateXrefsCore } from "@push-based/wikiphant-core/features/validate/xrefs.js";
-import { validateWikiCore } from "@push-based/wikiphant-core/features/validate/wiki.js";
-import { validateInitiativeCore } from "@push-based/wikiphant-core/features/validate/initiative.js";
-import { checkStatus, loadGraph } from "@push-based/wikiphant-core/features/graph/store.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import { gitTracksFile } from "@push-based/wikiphant-host/git.js";
+import { validateSourceCore } from "@push-based/reasonry-core/features/validate/source.js";
+import { validateXrefsCore } from "@push-based/reasonry-core/features/validate/xrefs.js";
+import { validateWikiCore } from "@push-based/reasonry-core/features/validate/wiki.js";
+import { validateInitiativeCore } from "@push-based/reasonry-core/features/validate/initiative.js";
+import { checkStatus, loadGraph } from "@push-based/reasonry-core/features/graph/store.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { loadWorkspaceHooks } from "@push-based/reasonry-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import { gitTracksFile } from "@push-based/reasonry-host/git.js";
 import type { CliIo } from "../main.js";
 
 export interface Tally {
@@ -93,7 +93,7 @@ async function checkTrackedGraph(engine: Engine, root: string): Promise<GraphGat
     line: `  [FAIL] ${label} tracked, stale: ${changed.length} file(s) changed since it was built`,
     failed: true,
     detail: [
-      "graph.json is tracked by git but no longer matches the corpus — run `wikiphant graph build` and commit the result",
+      "graph.json is tracked by git but no longer matches the corpus — run `reasonry graph build` and commit the result",
       ...changed.map(c => `changed: ${c}`),
     ],
   };

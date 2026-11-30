@@ -22,12 +22,12 @@ import {
   type HookModule,
   type HookRegistry,
   type InitiativeHooks,
-} from "@push-based/wikiphant-core/features/hooks/contract.js";
-import { INITIATIVE_CONFIG_FILE } from "@push-based/wikiphant-core/kernel/config/layout.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { getInitiativeSlugs } from "@push-based/wikiphant-core/kernel/fs/walk.js";
+} from "@push-based/reasonry-core/features/hooks/contract.js";
+import { INITIATIVE_CONFIG_FILE } from "@push-based/reasonry-core/kernel/config/layout.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { getInitiativeSlugs } from "@push-based/reasonry-core/kernel/fs/walk.js";
 import { committableFor } from "./git.js";
-import { typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
+import { typeNames } from "@push-based/reasonry-core/kernel/config/types.js";
 
 export interface LoadHookRegistryOptions {
   /** When supplied, a module git would not commit is a broken entry. */

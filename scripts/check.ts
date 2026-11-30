@@ -4,6 +4,6 @@
  * routes to it.
  */
 
-import { main } from "@push-based/wikiphant/main.js";
+import { main } from "@push-based/reasonry/main.js";
 
 process.exitCode = await main(["check", ...process.argv.slice(2)]);

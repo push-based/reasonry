@@ -13,7 +13,7 @@
 import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type TypeBlock = { folder?: string; id?: { start?: string; form?: string }; statuses?: Array<{ name: string }> };

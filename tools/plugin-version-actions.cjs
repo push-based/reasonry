@@ -1,4 +1,4 @@
-// Versions the Wikiphant plugin for `nx release`: Claude Code reads the version from
+// Versions the Reasonry plugin for `nx release`: Claude Code reads the version from
 // .claude-plugin/plugin.json, and npm reads it from package.json, so a release writes both.
 const path = require("node:path");
 const js = require("@nx/js/src/release/version-actions");

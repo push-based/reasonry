@@ -6,7 +6,7 @@ argument-hint: "Mode (intake / create / transition / remove) and its subject: a 
 
 # Maintain source
 
-Writes and changes the documents under `source/`. Every change goes through a Wikiphant tool, and
+Writes and changes the documents under `source/`. Every change goes through a Reasonry tool, and
 the tools check what they can: frontmatter, IDs, statuses, tags, and body sections.
 
 ## Before you start

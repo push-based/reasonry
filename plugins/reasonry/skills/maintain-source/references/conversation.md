@@ -1,6 +1,6 @@
 # Conversation with the person
 
-Every Wikiphant skill talks to the person the same way when it needs a decision. This file is the one
+Every Reasonry skill talks to the person the same way when it needs a decision. This file is the one
 place that order lives. `maintain-source`, `research-topic`, `sweep-corpus`, `maintain-knowledge`,
 `bootstrap-initiative`, and `migrate-initiative` all follow it.
 

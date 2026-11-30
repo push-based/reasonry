@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// ── wikiphant-skills.mjs ───────────────────────────────────────────────────────────────
+// ── reasonry-skills.mjs ───────────────────────────────────────────────────────────────
 //
-// Installs Wikiphant into a project for an agent harness other than Claude Code.
+// Installs Reasonry into a project for an agent harness other than Claude Code.
 //
-// WHY: Claude Code installs the plugin natively, with the Wikiphant Keeper server from the
+// WHY: Claude Code installs the plugin natively, with the Reasonry Keeper server from the
 // plugin's .mcp.json. The other harnesses read the same Agent Skills folders but
 // register MCP servers in their own files. This script copies the skills, registers
-// the Wikiphant Keeper server, and starts a workspace from the engine's preset when the
+// the Reasonry Keeper server, and starts a workspace from the engine's preset when the
 // project has none.
 //
 // Rules:
 // - Writes only inside the project directory, in the target's own files.
-// - Replaces what it owns: skill folders of the same name and the `wikiphant-keeper` server
+// - Replaces what it owns: skill folders of the same name and the `reasonry-keeper` server
 //   entry. Every other entry in a shared config stays.
 // - The engine's major version lives in ENGINE_MAJOR alone. The plugin's .mcp.json
 //   repeats the command, and the self-test checks that the two agree.
 //
 // Usage:
-//   node wikiphant-skills.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
-//   node wikiphant-skills.mjs targets
-//   node wikiphant-skills.mjs --self-test
+//   node reasonry-skills.mjs install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]
+//   node reasonry-skills.mjs targets
+//   node reasonry-skills.mjs --self-test
 
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -32,12 +32,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── The engine ───────────────────────────────────────────────────────────────
 
-/** The Wikiphant engine major version this Wikiphant release works with. */
+/** The Reasonry engine major version this Reasonry release works with. */
 export const ENGINE_MAJOR = 2;
-const ENGINE = `@push-based/wikiphant@${ENGINE_MAJOR}`;
+const ENGINE = `@push-based/reasonry@${ENGINE_MAJOR}`;
 
 /** The maintainer server. npx prefers a matching engine the project already installed. */
-export const SERVER = { name: "wikiphant-keeper", command: "npx", args: ["-y", ENGINE, "serve"] };
+export const SERVER = { name: "reasonry-keeper", command: "npx", args: ["-y", ENGINE, "serve"] };
 
 /** Starts a workspace from the engine's preset. */
 function runInit(project) {
@@ -96,9 +96,9 @@ export function install(name, project, { dryRun = false, init = runInit } = {}) 
   if (!t) throw new Error(`unknown target "${name}" (known: ${Object.keys(TARGETS).join(", ")})`);
   const written = [];
 
-  // A workspace is the project itself, or its `wikiphant` folder: the engine reads either.
-  if (!["", "wikiphant"].some(dir => existsSync(join(project, dir, "wikiphant.config.json")))) {
-    written.push("wikiphant init: the engine's preset");
+  // A workspace is the project itself, or its `reasonry` folder: the engine reads either.
+  if (!["", "reasonry"].some(dir => existsSync(join(project, dir, "reasonry.config.json")))) {
+    written.push("reasonry init: the engine's preset");
     if (!dryRun) init(project);
   }
 
@@ -133,22 +133,22 @@ function selfTest() {
   assert.deepEqual(mcp.mcpServers[SERVER.name], stdio, ".mcp.json starts the engine major ENGINE_MAJOR names");
   const skills = join(ROOT, "skills");
   for (const file of readdirSync(skills, { recursive: true }).filter(f => f.endsWith(".md"))) {
-    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@push-based\/wikiphant@(\d+)/g))
+    for (const [ref, major] of readFileSync(join(skills, file), "utf8").matchAll(/@push-based\/reasonry@(\d+)/g))
       assert.equal(Number(major), ENGINE_MAJOR, `skills/${file} names ${ref}, not the engine major ENGINE_MAJOR names`);
   }
 
   const toml = tomlEntry(tomlEntry('model = "x"\n\n[mcp_servers.other]\ncommand = "o"\n'));
-  assert.equal(toml.match(/\[mcp_servers\.wikiphant-keeper\]/g).length, 1, "toml: one entry after two runs");
+  assert.equal(toml.match(/\[mcp_servers\.reasonry-keeper\]/g).length, 1, "toml: one entry after two runs");
   assert.match(toml, /\[mcp_servers\.other\]\ncommand = "o"/, "toml: other servers stay");
 
-  const project = mkdtempSync(join(tmpdir(), "wikiphant-test-"));
+  const project = mkdtempSync(join(tmpdir(), "reasonry-test-"));
   try {
     mkdirSync(join(project, ".gemini"));
     writeFileSync(join(project, ".gemini/settings.json"), JSON.stringify({ theme: "kept", mcpServers: { other: { command: "o" } } }));
     let inits = 0;
     const init = (dir) => {
       inits++;
-      writeFileSync(join(dir, "wikiphant.config.json"), "{}");
+      writeFileSync(join(dir, "reasonry.config.json"), "{}");
     };
     for (const name of Object.keys(TARGETS)) {
       install(name, project, { init });
@@ -158,11 +158,11 @@ function selfTest() {
       assert.equal(registered.split(ENGINE).length - 1, 1, `${name}: one server entry`);
     }
     assert.equal(inits, 1, "the preset is copied once, into a project without a workspace");
-    rmSync(join(project, "wikiphant.config.json"));
-    mkdirSync(join(project, "wikiphant"));
-    writeFileSync(join(project, "wikiphant/wikiphant.config.json"), "{}");
+    rmSync(join(project, "reasonry.config.json"));
+    mkdirSync(join(project, "reasonry"));
+    writeFileSync(join(project, "reasonry/reasonry.config.json"), "{}");
     install("codex", project, { init });
-    assert.equal(inits, 1, "a project with a workspace in its wikiphant folder gets no second one");
+    assert.equal(inits, 1, "a project with a workspace in its reasonry folder gets no second one");
     const gemini = JSON.parse(readFileSync(join(project, ".gemini/settings.json"), "utf8"));
     assert.equal(gemini.theme, "kept", "gemini settings keep other keys");
     assert.deepEqual(gemini.mcpServers.other, { command: "o" }, "gemini settings keep other servers");
@@ -181,7 +181,7 @@ function main(argv) {
     for (const [name, t] of Object.entries(TARGETS)) console.log(`${name.padEnd(9)} skills in ${t.skills}, server in ${t.mcp[0]}`);
     return;
   }
-  const usage = "usage: wikiphant-skills install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       wikiphant-skills targets\n\nClaude Code: install the plugin instead (claude plugin install wikiphant@wikiphant).";
+  const usage = "usage: reasonry-skills install --target <harness>[,<harness>...] [--dir <project>] [--dry-run]\n       reasonry-skills targets\n\nClaude Code: install the plugin instead (claude plugin install reasonry@reasonry).";
   if (argv.includes("--help") || argv.includes("-h")) return console.log(usage);
   if (argv[0] !== "install" || !opt("--target")) {
     console.error(usage);
@@ -193,7 +193,7 @@ function main(argv) {
   const names = opt("--target").split(",").map((n) => n.trim());
   const unknown = names.filter((n) => !TARGETS[n]);
   if (unknown.length) {
-    console.error(`wikiphant-skills: unknown target ${unknown.join(", ")} (known: ${Object.keys(TARGETS).join(", ")})`);
+    console.error(`reasonry-skills: unknown target ${unknown.join(", ")} (known: ${Object.keys(TARGETS).join(", ")})`);
     process.exitCode = 2;
     return;
   }

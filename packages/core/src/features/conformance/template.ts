@@ -13,7 +13,7 @@
  * of the distribution reports nothing. Those stay review-time rules, and the semantic
  * read stays with a reviewer reading the whole document.
  *
- * The contract per doc_type lives in config (`templates` in wikiphant.config.json,
+ * The contract per doc_type lives in config (`templates` in reasonry.config.json,
  * defaults in config.schema.ts), so a deployment can retune ceilings and declare its
  * own conventional sections without forking the engine.
  */

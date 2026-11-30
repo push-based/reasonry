@@ -1,5 +1,5 @@
 /**
- * `wikiphant migrate`: bring a workspace written for an older contract up to the one this
+ * `reasonry migrate`: bring a workspace written for an older contract up to the one this
  * engine reads. Steps run in order over one file view, so each sees what the
  * steps before it planned. A step decides for itself whether it has anything to do, which
  * makes a second run a no-op. Nothing is written unless `execute` is set.

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/@push-based/wikiphant-core@1/schema/wikiphant.config.schema.json",
+  "$schema": "https://unpkg.com/@push-based/reasonry-core@2/schema/reasonry.config.schema.json",
   "version": 3,
   "roots": {
     "source": "source/initiatives",

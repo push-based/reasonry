@@ -1,8 +1,8 @@
 # Knowledge base
 
-This folder is a Wikiphant workspace: a knowledge base of decisions, open questions, and evidence,
-grouped into initiatives. The Wikiphant engine validates it, indexes it, and serves it to agents
-over MCP. `wikiphant.config.json` holds the workspace's contract: document types, statuses, ID
+This folder is a Reasonry workspace: a knowledge base of decisions, open questions, and evidence,
+grouped into initiatives. The Reasonry engine validates it, indexes it, and serves it to agents
+over MCP. `reasonry.config.json` holds the workspace's contract: document types, statuses, ID
 rules, templates, and search settings.
 
 ## Layers
@@ -28,14 +28,14 @@ own rules in its own `AGENTS.md`.
 ## Connect a consumer repository
 
 To let an agent in another repository consult this knowledge base, add the Reader server to that
-repository's MCP configuration. The server runs `wikiphant serve --reader` in this folder. Through
+repository's MCP configuration. The server runs `reasonry serve --reader` in this folder. Through
 it, the agent can search and read the knowledge base, and the only change it can make is to file a
 report. Then have that agent call `get_activation` with the initiatives the repository consumes,
 and save the stanza it returns in the repository's `AGENTS.md` file.
 
 ## Checks
 
-To check the workspace, run `npx -y @push-based/wikiphant@2 check`. To keep a failing document out
+To check the workspace, run `npx -y @push-based/reasonry@2 check`. To keep a failing document out
 of a commit, run the same command with `--strict` from a pre-commit hook: `--strict` fails on
 warnings too. To upgrade a workspace written for an older version of the engine, run `npx -y
-@push-based/wikiphant@2 migrate`.
+@push-based/reasonry@2 migrate`.

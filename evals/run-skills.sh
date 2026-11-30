@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs each prompt in evals/cases/ with Claude Code and the working copy of Wikiphant, in a fresh copy
+# Runs each prompt in evals/cases/ with Claude Code and the working copy of Reasonry, in a fresh copy
 # of evals/workspace/ outside the repository, and writes each answer to
 # evals/results/<timestamp>/<case>.json. Score the answers by hand against
 # evals/fixtures/test-initiative-answer-key.md.
@@ -26,9 +26,9 @@ for name in "${cases[@]}"; do
   rm -rf "$ws/.claude"
   # The plugin starts the engine with npx, which prefers an engine the project installed.
   mkdir -p "$ws/node_modules/@push-based" "$ws/node_modules/.bin"
-  ln -s "$root/packages/cli" "$ws/node_modules/@push-based/wikiphant"
-  ln -s ../@push-based/wikiphant/bin/wikiphant.js "$ws/node_modules/.bin/wikiphant"
-  echo '{ "private": true, "dependencies": { "@push-based/wikiphant": "1" } }' > "$ws/package.json"
+  ln -s "$root/packages/cli" "$ws/node_modules/@push-based/reasonry"
+  ln -s ../@push-based/reasonry/bin/reasonry.js "$ws/node_modules/.bin/reasonry"
+  echo '{ "private": true, "dependencies": { "@push-based/reasonry": "1" } }' > "$ws/package.json"
   git -C "$ws" init -q
   echo graph.json >> "$ws/.git/info/exclude"
   git -C "$ws" add -A
@@ -36,8 +36,8 @@ for name in "${cases[@]}"; do
 
   echo "Running $name"
   # A headless run can't approve reads outside the workspace, and the skills read their briefs.
-  (cd "$ws" && claude -p --plugin-dir "$root/plugins/wikiphant" --add-dir "$root/plugins/wikiphant" \
-    --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
+  (cd "$ws" && claude -p --plugin-dir "$root/plugins/reasonry" --add-dir "$root/plugins/reasonry" \
+    --allowedTools mcp__plugin_reasonry_reasonry-keeper --output-format json --max-budget-usd "${EVAL_BUDGET_USD:-5}" \
     < "$root/evals/cases/$name.md") > "$out/$name.json"
   git -C "$ws" status --short > "$out/$name.changes"
 done

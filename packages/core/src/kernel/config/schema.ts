@@ -197,15 +197,15 @@ export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((ty
   }
 });
 
-/** The contract version this engine reads. `wikiphant migrate` brings older workspaces up to it. */
+/** The contract version this engine reads. `reasonry migrate` brings older workspaces up to it. */
 export const CONFIG_VERSION = 3;
 
 /**
- * The workspace configuration, wikiphant.config.json. Every field is required and unknown
+ * The workspace configuration, reasonry.config.json. Every field is required and unknown
  * fields are errors: the values live in the workspace (a copy of the preset in
  * examples/default/), never in this schema.
  */
-export const WikiphantConfigSchema = z.strictObject({
+export const ReasonryConfigSchema = z.strictObject({
   $schema: z.string().optional(),
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
@@ -213,7 +213,7 @@ export const WikiphantConfigSchema = z.strictObject({
   search: SearchConfigSchema,
 });
 
-export type WikiphantConfig = z.infer<typeof WikiphantConfigSchema>;
+export type ReasonryConfig = z.infer<typeof ReasonryConfigSchema>;
 export type SearchConfig = z.infer<typeof SearchConfigSchema>;
 
 /**

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { scaffoldInitiative } from "@push-based/wikiphant-core/features/documents/scaffold-initiative.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { scaffoldInitiative } from "@push-based/reasonry-core/features/documents/scaffold-initiative.js";
 
 export function scaffoldInitiativeTool(engine: Engine): ToolDef {
   return defineTool({

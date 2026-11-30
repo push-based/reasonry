@@ -1,15 +1,15 @@
 {
-  "name": "@push-based/wikiphant-mcp",
+  "name": "@push-based/reasonry-mcp",
   "version": "1.0.0",
-  "description": "The Wikiphant MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
+  "description": "The Reasonry MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/wikiphant.git",
+    "url": "git+https://github.com/push-based/reasonry.git",
     "directory": "packages/mcp"
   },
   "bin": {
-    "wikiphant-reader": "./bin/wikiphant-reader.js"
+    "reasonry-reader": "./bin/reasonry-reader.js"
   },
   "files": [
     "bin",
@@ -19,11 +19,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@push-based/wikiphant-source": "./src/index.ts",
+      "@push-based/reasonry-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@push-based/wikiphant-source": "./src/*.ts",
+      "@push-based/reasonry-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -36,8 +36,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
-    "@push-based/wikiphant-core": "workspace:*",
-    "@push-based/wikiphant-host": "workspace:*",
+    "@push-based/reasonry-core": "workspace:*",
+    "@push-based/reasonry-host": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

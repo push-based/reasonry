@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 import { MigrationFiles } from "../files.js";
 import { MIGRATION_STEPS, formatMigrationReport, runMigration, type MigrationStep } from "../run.js";
 import { okfConcepts } from "../steps/okf-concepts.js";
@@ -13,7 +13,8 @@ import { untypedFiles } from "../steps/untyped-files.js";
 import { bareIdLinks } from "../steps/bare-id-links.js";
 import { agentsMd } from "../steps/agents-md.js";
 import { presetDir } from "../../../kernel/config/preset.js";
-import { WikiphantConfigSchema, type TypeBlock } from "../../../kernel/config/schema.js";
+import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
+import { ReasonryConfigSchema, type TypeBlock } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
 function workspace(files: Record<string, string> = {}): string {
@@ -38,31 +39,42 @@ const LEGACY_CONFIG = join(
 
 describe("runMigration", () => {
   it("plans without writing, then applies with execute, then has nothing left to do", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
     const dry = runMigration(dir);
-    expect(dry.steps[1].changes.map(c => c.path)).toEqual(["wikiphant.config.json"]);
-    expect(readJson(join(dir, "wikiphant.config.json")).version).toBeUndefined();
+    expect(dry.steps[1].changes.map(c => c.path)).toEqual(["reasonry.config.json"]);
+    expect(readJson(join(dir, "reasonry.config.json")).version).toBeUndefined();
 
     expect(formatMigrationReport(dry)).not.toMatch(/git-blame-ignore-revs/);
     expect(formatMigrationReport(runMigration(dir, { execute: true }))).toMatch(/git-blame-ignore-revs/);
-    const migrated = readJson(join(dir, "wikiphant.config.json"));
+    const migrated = readJson(join(dir, "reasonry.config.json"));
     expect(migrated.version).toBe(3);
     expect(migrated.wiki).toBeUndefined();
     expect(migrated.roots).toEqual({ source: "src", wiki: "w" });
-    expect(() => WikiphantConfigSchema.parse(migrated)).not.toThrow();
+    expect(() => ReasonryConfigSchema.parse(migrated)).not.toThrow();
 
     const again = runMigration(dir, { execute: true });
     expect(again.steps.flatMap(s => s.changes)).toEqual([]);
     expect(formatMigrationReport(again)).toMatch(/up to date/);
   });
 
-  it("renames the configuration of an earlier engine before any other step reads it", () => {
-    const dir = workspace({ "docs-mcp.config.json": JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
-    const report = runMigration(dir, { execute: true });
-    expect(report.steps[0].changes).toMatchObject([{ action: "move", to: "wikiphant.config.json" }]);
-    expect(existsSync(join(dir, "docs-mcp.config.json"))).toBe(false);
-    expect(readJson(join(dir, "wikiphant.config.json")).roots).toEqual({ source: "src", wiki: "w" });
-    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+  it.each(["docs-mcp.config.json", "wikiphant.config.json"])(
+    "renames %s, the configuration of an earlier engine, before any other step reads it",
+    name => {
+      const dir = workspace({ [name]: JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
+      const report = runMigration(dir, { execute: true });
+      expect(report.steps[0].changes).toMatchObject([{ action: "move", to: "reasonry.config.json" }]);
+      expect(existsSync(join(dir, name))).toBe(false);
+      expect(readJson(join(dir, "reasonry.config.json")).roots).toEqual({ source: "src", wiki: "w" });
+      expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
+    },
+  );
+
+  it("points the $schema of a Wikiphant configuration at the Reasonry package", () => {
+    const earlier = "https://unpkg.com/@push-based/wikiphant-core@1/schema/wikiphant.config.schema.json";
+    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ $schema: earlier, version: 3 }) });
+    runMigration(dir, { execute: true, steps: until("config-file-name") });
+    expect(readJson(join(dir, "reasonry.config.json")).$schema).toBe(CONFIG_SCHEMA_URL);
+    expect(runMigration(dir, { steps: until("config-file-name") }).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
   it("lets each step see the changes the steps before it planned", () => {
@@ -126,9 +138,9 @@ describe("explicit-config", () => {
     expect(explicitLegacyConfig({})).toEqual(explicitLegacyConfig(legacy));
     // Followed by every later step, the legacy workspace's configuration is the preset's, except
     // that a question keeps the nine required sections the unversioned engine checked.
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify(legacy) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify(legacy) });
     runMigration(dir, { execute: true });
-    const migrated = readJson(join(dir, "wikiphant.config.json"));
+    const migrated = readJson(join(dir, "reasonry.config.json"));
     const template = migrated.types.question.template;
     expect(template.required).toHaveLength(9);
     const preset = presetConfig().types.question.template!;
@@ -165,7 +177,7 @@ describe("explicit-config", () => {
   });
 
   it("leaves a versioned configuration alone", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ version: 1 }) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify({ version: 1 }) });
     expect(runMigration(dir).steps[0].changes).toEqual([]);
   });
 });
@@ -206,16 +218,16 @@ describe("type-blocks", () => {
   });
 
   it("runs after explicit-config in one pass and leaves type blocks alone", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     runMigration(dir, { execute: true });
-    expect(() => WikiphantConfigSchema.parse(readJson(join(dir, "wikiphant.config.json")))).not.toThrow();
+    expect(() => ReasonryConfigSchema.parse(readJson(join(dir, "reasonry.config.json")))).not.toThrow();
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 });
 
 describe("initiative-prefix", () => {
   const legacyWorkspace = (files: Record<string, string>) => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     for (const [rel, content] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -278,7 +290,7 @@ describe("flat-decisions", () => {
   const SRC = "source/initiatives/a";
   const adr = (id: string, body = "") => `---\ndoc_type: adr\nid: ${id}\n---\n\n${body}\n`;
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -332,7 +344,7 @@ describe("flat-decisions", () => {
 describe("status-sets", () => {
   const SRC = "source/initiatives/a";
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: '{"prefix":"AA"}', ...files })) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -354,7 +366,7 @@ describe("status-sets", () => {
     expect(statusOf(dir, `${SRC}/questions/Q-AA-0001.md`)).toBe("open");
     expect(statusOf(dir, `${SRC}/evidence/EVID-AA-0001.md`)).toBe("active");
     expect(
-      readJson(join(dir, "wikiphant.config.json")).types.decision.statuses.map((s: { name: string }) => s.name),
+      readJson(join(dir, "reasonry.config.json")).types.decision.statuses.map((s: { name: string }) => s.name),
     ).toEqual(["draft", "accepted", "rejected", "superseded"]);
     expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
@@ -402,7 +414,7 @@ describe("workspace-files", () => {
     "evals/fixtures/legacy-workspace/wiki/README.md",
   );
   function legacy(files: Record<string, string>): string {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     const all = { "source/initiatives/a/initiative.json": '{"prefix":"AA"}', ...files };
     for (const [rel, content] of Object.entries(all)) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
@@ -456,7 +468,7 @@ describe("workspace-files", () => {
 
 describe("okf-pages", () => {
   it("adds the wiki types and moves a page to OKF fields, resolving each source to its file", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     const put = (rel: string, text: string) => {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), text);
@@ -470,7 +482,7 @@ describe("okf-pages", () => {
     );
     runMigration(dir, { execute: true, steps: until("okf-v0-3") });
 
-    expect(readJson(join(dir, "wikiphant.config.json")).wiki.types.rule).toEqual({
+    expect(readJson(join(dir, "reasonry.config.json")).wiki.types.rule).toEqual({
       folder: "rules",
       intent: "enforce",
     });
@@ -486,7 +498,7 @@ describe("okf-pages", () => {
   });
 
   it("asks about a page that cites an ID no source document has", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     mkdirSync(join(dir, "wiki/rules"), { recursive: true });
     writeFileSync(
       join(dir, "wiki/rules/x.md"),
@@ -497,7 +509,7 @@ describe("okf-pages", () => {
   });
 
   it("writes a kept unresolved source with the ID as its resource", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     mkdirSync(join(dir, "wiki/rules"), { recursive: true });
     writeFileSync(
       join(dir, "wiki/rules/x.md"),
@@ -514,7 +526,7 @@ describe("okf-reserved-files", () => {
   const LEGACY_WIKI = join(import.meta.dirname, "../../../../../..", "evals/fixtures/legacy-workspace/wiki");
 
   it("reduces the shipped index.md to the OKF version and deletes the shipped log.md and SCHEMA.md", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     mkdirSync(join(dir, "wiki"), { recursive: true });
     for (const name of ["index.md", "log.md", "SCHEMA.md"]) {
       writeFileSync(join(dir, "wiki", name), readFileSync(join(LEGACY_WIKI, name), "utf-8"));
@@ -527,7 +539,7 @@ describe("okf-reserved-files", () => {
   });
 
   it("asks about an edited index.md or log.md instead of discarding it", () => {
-    const dir = workspace({ "wikiphant.config.json": "{}" });
+    const dir = workspace({ "reasonry.config.json": "{}" });
     mkdirSync(join(dir, "wiki"), { recursive: true });
     writeFileSync(join(dir, "wiki/index.md"), "# Our own index\n");
     writeFileSync(join(dir, "wiki/log.md"), "# 2026-01-01\n- did a thing\n");
@@ -538,7 +550,7 @@ describe("okf-reserved-files", () => {
 
 describe("okf-v0-3", () => {
   it("declares version 0.3 and rewrites only the paths that resolve from the wiki root", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "source", wiki: "wiki" } }) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify({ roots: { source: "source", wiki: "wiki" } }) });
     const put = (rel: string, text: string) => {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), text);
@@ -592,7 +604,7 @@ describe("okf-concepts", () => {
   const NEW_KEYS = "description: >-\n  One line\n  and another.\n";
 
   it("drops the page types, renames summary, and moves pages out of the type folders", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify(config(2)) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify(config(2)) });
     const put = (rel: string, text: string) => {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), text);
@@ -610,7 +622,7 @@ describe("okf-concepts", () => {
 
     const report = runMigration(dir, { execute: true, steps: [okfConcepts] });
 
-    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(config(3));
+    expect(readJson(join(dir, "reasonry.config.json"))).toEqual(config(3));
     expect(report.steps[0].changes.filter(c => c.action === "move")).toMatchObject([
       { path: "wiki/a/rules/naming.md", to: "wiki/a/naming.md" },
     ]);
@@ -626,7 +638,7 @@ describe("okf-concepts", () => {
   });
 
   it("renames the keys of a page copied in later, and leaves its folder", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify(config(3)) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify(config(3)) });
     mkdirSync(join(dir, "wiki/a/rules"), { recursive: true });
     writeFileSync(join(dir, "wiki/a/rules/late.md"), page(OLD_KEYS));
     runMigration(dir, { execute: true, steps: [okfConcepts] });
@@ -636,7 +648,7 @@ describe("okf-concepts", () => {
 
 describe("changelogs", () => {
   it("asks about each changelog, then deletes or keeps it as answered", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify({ roots: { source: "src" } }) });
     for (const slug of ["a", "b"]) {
       mkdirSync(join(dir, "src", slug), { recursive: true });
       writeFileSync(join(dir, "src", slug, "initiative.json"), "{}");
@@ -655,7 +667,7 @@ describe("changelogs", () => {
 
 describe("untyped-files", () => {
   function ws(): string {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify(presetConfig()) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify(presetConfig()) });
     const init = join(dir, "source/initiatives/a");
     for (const sub of ["plan", "decisions"]) mkdirSync(join(init, sub), { recursive: true });
     writeFileSync(join(init, "initiative.json"), "{}");
@@ -695,7 +707,7 @@ describe("untyped-files", () => {
 
 describe("bare-id-links", () => {
   it("writes a body link to a document as its bare ID and leaves every other link alone", () => {
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ roots: { source: "src" } }) });
+    const dir = workspace({ "reasonry.config.json": JSON.stringify({ roots: { source: "src" } }) });
     mkdirSync(join(dir, "src/a/decisions"), { recursive: true });
     const doc = [
       "---",
@@ -762,7 +774,7 @@ describe("plain-type-names", () => {
     return JSON.stringify({ ...presetConfig(), version: 1, types });
   }
   function earlier(config: string, files: Record<string, string>): string {
-    const dir = workspace({ "wikiphant.config.json": config });
+    const dir = workspace({ "reasonry.config.json": config });
     for (const [rel, content] of Object.entries({ [`${SRC}/initiative.json`]: JSON.stringify(MANIFEST), ...files })) {
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
       writeFileSync(join(dir, rel), content);
@@ -787,7 +799,7 @@ describe("plain-type-names", () => {
     });
     runMigration(dir, { execute: true });
 
-    expect(readJson(join(dir, "wikiphant.config.json"))).toEqual(presetConfig());
+    expect(readJson(join(dir, "reasonry.config.json"))).toEqual(presetConfig());
     const decision = read(dir, `${SRC}/decisions/DEC-AA-0001-a.md`);
     expect(decision).toContain("doc_type: decision\nid: DEC-AA-0001\n");
     expect(decision).toContain("Settles [the question](../questions/Q-AA-0001-q.md). See Q-AA-0001 and RFC-2119.");
@@ -815,7 +827,7 @@ describe("plain-type-names", () => {
     });
     runMigration(dir, { execute: true });
 
-    const types = readJson(join(dir, "wikiphant.config.json")).types;
+    const types = readJson(join(dir, "reasonry.config.json")).types;
     expect([types.decision.id.start, types.question.id.start, types.question.folder]).toEqual(["DR", "Q", "rfcs"]);
     expect(read(dir, `${SRC}/decisions/DR-AA-0001.md`)).toContain("doc_type: decision\nid: DR-AA-0001\n");
     expect(read(dir, `${SRC}/decisions/DR-AA-0001.md`)).toContain("See Q-AA-0001.");
@@ -830,7 +842,7 @@ describe("plain-type-names", () => {
       {},
     );
     const step = runMigration(dir, { execute: true }).steps.find(s => s.id === "plain-type-names")!;
-    expect(step.questions.map(q => q.key)).toEqual(["wikiphant.config.json"]);
-    expect(readJson(join(dir, "wikiphant.config.json")).version).toBe(1);
+    expect(step.questions.map(q => q.key)).toEqual(["reasonry.config.json"]);
+    expect(readJson(join(dir, "reasonry.config.json")).version).toBe(1);
   });
 });

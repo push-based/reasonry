@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { discoverConfig, findWorkspaceDir, parseConfigFlag, readPackageInfo } from "../config.js";
 import { createEngineFromDir } from "../engine.js";
-import { ConfigError, resolveConfig } from "@push-based/wikiphant-core/kernel/config/resolve.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { ConfigError, resolveConfig } from "@push-based/reasonry-core/kernel/config/resolve.js";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 // Discovery takes its inputs as values (a directory, an optional explicit path), so
 // every case is a pure function of a temp dir: no chdir, no argv, no reset.
@@ -30,20 +30,20 @@ describe("discoverConfig + resolveConfig", () => {
   it("refuses a workspace without a config file", () => {
     const dir = makeDir();
     expect(() => discoverConfig({ cwd: dir })).toThrow(ConfigError);
-    expect(() => discoverConfig({ cwd: dir })).toThrow(/No wikiphant\.config\.json/);
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/No reasonry\.config\.json/);
   });
 
   it("refuses a discovered file that is not valid JSON, naming the file", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "wikiphant.config.json"), "{ not valid json");
-    expect(() => discoverConfig({ cwd: dir })).toThrow(/wikiphant\.config\.json: not valid JSON/);
+    writeFileSync(join(dir, "reasonry.config.json"), "{ not valid json");
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/reasonry\.config\.json: not valid JSON/);
   });
 
   it("resolves roots against the root and keeps the file's key order", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "wikiphant.config.json"), JSON.stringify(config()));
+    writeFileSync(join(dir, "reasonry.config.json"), JSON.stringify(config()));
     const found = discoverConfig({ cwd: dir });
-    expect(found.path).toBe(join(dir, "wikiphant.config.json"));
+    expect(found.path).toBe(join(dir, "reasonry.config.json"));
     const cfg = resolveConfig(dir, found.fileConfig);
     expect(cfg.roots.source).toBe(join(dir, "source/initiatives"));
     expect(cfg.roots.wiki).toBe(join(dir, "wiki"));
@@ -87,11 +87,11 @@ describe("discoverConfig + resolveConfig", () => {
   it("checks the version before the schema: older means migrate, newer means upgrade", () => {
     const dir = makeDir();
     const { version: _version, ...unversioned } = config();
-    expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*wikiphant migrate/);
+    expect(() => resolveConfig(dir, unversioned)).toThrow(/version 0 \(no version field\).*reasonry migrate/);
     // An old shape with no version gets "migrate", not a list of unknown fields.
-    expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/wikiphant migrate/);
-    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*wikiphant migrate/);
-    expect(() => resolveConfig(dir, config({ version: 4 }))).toThrow(/version 4.*Upgrade wikiphant/);
+    expect(() => resolveConfig(dir, { roots: { source: "s", wiki: "w" } })).toThrow(/reasonry migrate/);
+    expect(() => resolveConfig(dir, config({ version: 2 }))).toThrow(/version 2.*reasonry migrate/);
+    expect(() => resolveConfig(dir, config({ version: 4 }))).toThrow(/version 4.*Upgrade reasonry/);
   });
 
   it("honors an explicit config path, resolved against the root, and ignores the root's own file", () => {
@@ -100,7 +100,7 @@ describe("discoverConfig + resolveConfig", () => {
     writeFileSync(cfgPath, JSON.stringify(config({ roots: { source: "explicit/src", wiki: "explicit/wiki" } })));
     const cwdDir = makeDir();
     writeFileSync(
-      join(cwdDir, "wikiphant.config.json"),
+      join(cwdDir, "reasonry.config.json"),
       JSON.stringify(config({ roots: { source: "ignored/src", wiki: "ignored/wiki" } })),
     );
 
@@ -116,24 +116,27 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => discoverConfig({ cwd: dir, configPath: join(dir, "nope.json") })).toThrow(/Config file not found/);
   });
 
-  it("names the migration when the folder holds an earlier engine's configuration", () => {
-    const dir = makeDir();
-    writeFileSync(join(dir, "docs-mcp.config.json"), "{}");
-    expect(() => discoverConfig({ cwd: dir })).toThrow(/docs-mcp\.config\.json.*wikiphant migrate/);
-  });
+  it.each(["docs-mcp.config.json", "wikiphant.config.json"])(
+    "names the migration when the folder holds %s, an earlier engine's configuration",
+    name => {
+      const dir = makeDir();
+      writeFileSync(join(dir, name), "{}");
+      expect(() => discoverConfig({ cwd: dir })).toThrow(new RegExp(`${name}.*reasonry migrate`));
+    },
+  );
 
-  it("falls back to .wikiphant.json and prefers wikiphant.config.json", () => {
+  it("falls back to .reasonry.json and prefers reasonry.config.json", () => {
     const dot = makeDir();
-    writeFileSync(join(dot, ".wikiphant.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
+    writeFileSync(join(dot, ".reasonry.json"), JSON.stringify(config({ roots: { source: "dot/src", wiki: "w" } })));
     expect(resolveConfig(dot, discoverConfig({ cwd: dot }).fileConfig).roots.source).toBe(join(dot, "dot/src"));
 
     const both = makeDir();
     writeFileSync(
-      join(both, "wikiphant.config.json"),
+      join(both, "reasonry.config.json"),
       JSON.stringify(config({ roots: { source: "primary/src", wiki: "w" } })),
     );
     writeFileSync(
-      join(both, ".wikiphant.json"),
+      join(both, ".reasonry.json"),
       JSON.stringify(config({ roots: { source: "fallback/src", wiki: "w" } })),
     );
     expect(resolveConfig(both, discoverConfig({ cwd: both }).fileConfig).roots.source).toBe(join(both, "primary/src"));
@@ -141,7 +144,7 @@ describe("discoverConfig + resolveConfig", () => {
 
   it("an engine snapshots its config at creation; a rewritten file needs a new engine", () => {
     const dir = makeDir();
-    const file = join(dir, "wikiphant.config.json");
+    const file = join(dir, "reasonry.config.json");
     writeFileSync(file, JSON.stringify(config({ roots: { source: "first/src", wiki: "w" } })));
     const a = createEngineFromDir(dir);
     expect(a.config).toBe(a.config);
@@ -169,9 +172,9 @@ describe("parseConfigFlag", () => {
 describe("readPackageInfo", () => {
   it("reads name and version, with defaults for a missing file or missing fields", () => {
     const dir = makeDir();
-    expect(readPackageInfo(dir)).toEqual({ name: "wikiphant", version: "0.0.0" });
+    expect(readPackageInfo(dir)).toEqual({ name: "reasonry", version: "0.0.0" });
     writeFileSync(join(dir, "package.json"), JSON.stringify({ description: "no name or version here" }));
-    expect(readPackageInfo(dir)).toEqual({ name: "wikiphant", version: "0.0.0" });
+    expect(readPackageInfo(dir)).toEqual({ name: "reasonry", version: "0.0.0" });
     writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "my-pkg", version: "9.9.9" }));
     expect(readPackageInfo(dir)).toEqual({ name: "my-pkg", version: "9.9.9" });
   });
@@ -181,20 +184,20 @@ describe("findWorkspaceDir", () => {
   /** A folder under `dir` with a config file. */
   function workspace(dir: string, rel: string): string {
     mkdirSync(join(dir, rel), { recursive: true });
-    writeFileSync(join(dir, rel, "wikiphant.config.json"), JSON.stringify(config()));
+    writeFileSync(join(dir, rel, "reasonry.config.json"), JSON.stringify(config()));
     return join(dir, rel);
   }
 
-  it("is the start folder when that folder holds a config file, even next to a wikiphant folder", () => {
+  it("is the start folder when that folder holds a config file, even next to a reasonry folder", () => {
     const dir = makeDir();
-    writeFileSync(join(dir, "wikiphant.config.json"), JSON.stringify(config()));
-    workspace(dir, "wikiphant");
+    writeFileSync(join(dir, "reasonry.config.json"), JSON.stringify(config()));
+    workspace(dir, "reasonry");
     expect(findWorkspaceDir(dir)).toBe(dir);
   });
 
-  it("is the wikiphant folder of a start folder without a config file, and an engine starts there", () => {
+  it("is the reasonry folder of a start folder without a config file, and an engine starts there", () => {
     const dir = makeDir();
-    const kb = workspace(dir, "wikiphant");
+    const kb = workspace(dir, "reasonry");
     expect(findWorkspaceDir(dir)).toBe(kb);
     expect(createEngineFromDir(dir).root).toBe(kb);
   });
@@ -203,6 +206,6 @@ describe("findWorkspaceDir", () => {
     const dir = makeDir();
     workspace(dir, "docs/kb");
     expect(findWorkspaceDir(dir)).toBe(dir);
-    expect(() => createEngineFromDir(dir)).toThrow(/No wikiphant\.config\.json/);
+    expect(() => createEngineFromDir(dir)).toThrow(/No reasonry\.config\.json/);
   });
 });

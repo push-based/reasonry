@@ -31,17 +31,17 @@
   "release": {
     "groups": {
       "engine": {
-        "projects": ["packages/*", "!@push-based/wikiphant-test-utils"],
+        "projects": ["packages/*", "!@push-based/reasonry-test-utils"],
         "projectsRelationship": "fixed"
       },
       "plugin": {
-        "projects": ["plugins/wikiphant"],
+        "projects": ["plugins/reasonry"],
         "projectsRelationship": "fixed",
         "version": {
           "versionActions": "./tools/plugin-version-actions.cjs"
         },
         "releaseTag": {
-          "pattern": "wikiphant--v{version}"
+          "pattern": "reasonry--v{version}"
         }
       }
     },

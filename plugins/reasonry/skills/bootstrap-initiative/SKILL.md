@@ -1,7 +1,7 @@
 ---
 name: bootstrap-initiative
 description: >
-  Start a new initiative in a Wikiphant workspace: interview the person about its goal, scope, owning
+  Start a new initiative in a Reasonry workspace: interview the person about its goal, scope, owning
   teams, tag vocabulary, the work it serves, existing material, and local rules, agree the result in
   one approval, then create it with scaffold_initiative and check it with validate. Use when someone
   wants to start, create, add, or set up an initiative, knowledge base, corpus, or workstream, needs a

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { skillsFor, type Skill } from "@push-based/wikiphant-core/features/skills/index.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { skillsFor, type Skill } from "@push-based/reasonry-core/features/skills/index.js";
 
 function renderCatalog(skills: Skill[]): string {
   const lines = [

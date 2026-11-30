@@ -1,5 +1,5 @@
 /**
- * The public surface of the CLI — what `@push-based/wikiphant` exports: the dispatcher, for an
+ * The public surface of the CLI — what `@push-based/reasonry` exports: the dispatcher, for an
  * embedder that wants to run a command in-process. A sanctioned barrel.
  */
 

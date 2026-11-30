@@ -2,9 +2,9 @@
 name: migrate-initiative
 description: >
   Bring a workspace, or an initiative from an older workspace, up to the contract the installed
-  Wikiphant engine reads: run wikiphant migrate as a dry run, settle its plan and questions with the
+  Reasonry engine reads: run reasonry migrate as a dry run, settle its plan and questions with the
   person, apply it, check the result, and commit it. Use when the engine refuses a workspace and
-  suggests wikiphant migrate, after upgrading the engine to a new major version, when onboarding an
+  suggests reasonry migrate, after upgrading the engine to a new major version, when onboarding an
   initiative from an older deployment, or when an initiative's manifest is missing or corrupt.
   Triggers on phrases like "migrate this workspace", "migrate this initiative", "the engine says
   run migrate", "bring this corpus up to date". NOT FOR: starting a new initiative (use
@@ -14,19 +14,19 @@ argument-hint: "Optional: the path of the workspace, or of an initiative folder 
 
 # Migrate initiative
 
-The engine owns the migration: `wikiphant migrate` knows each step from an older contract to its own.
+The engine owns the migration: `reasonry migrate` knows each step from an older contract to its own.
 This skill runs it, puts its plan and questions to the person, and checks the result.
 
 Run every engine command at the major version the plugin's server uses: `npx -y
-@push-based/wikiphant@2`, or `wikiphant` where the project installs that major version. Another
+@push-based/reasonry@2`, or `reasonry` where the project installs that major version. Another
 major version writes a configuration the plugin's server refuses. On an older workspace the server
 refuses the configuration and doesn't start, so its MCP tools don't exist until the migration is
 done and the server restarts. This skill uses the command line until then.
 
 ## 1. Prepare
 
-1. **Find the workspace root**: the folder with `wikiphant.config.json`. In a workspace of an earlier
-   engine, the file is `docs-mcp.config.json`, and in a workspace older than that file, the root is
+1. **Find the workspace root**: the folder with `reasonry.config.json`. In a workspace of an earlier
+   engine, the file is `wikiphant.config.json` or `docs-mcp.config.json`, and in a workspace older than that file, the root is
    the folder that holds `source/initiatives/`.
 2. **Check git.** The workspace must be a git checkout with no uncommitted changes: `--execute`
    writes in place, and git is the only undo. If the tree isn't clean, say so and stop until the
@@ -41,7 +41,7 @@ done and the server restarts. This skill uses the command line until then.
 
 ## 2. Dry run
 
-Run `npx -y @push-based/wikiphant@2 migrate <workspace>`. It writes nothing. It prints each step
+Run `npx -y @push-based/reasonry@2 migrate <workspace>`. It writes nothing. It prints each step
 with the changes it plans and the questions it needs a person to answer, and it exits with 3 while
 questions remain.
 
@@ -91,11 +91,11 @@ Run the dry run again with `--answers <file>` until it exits with 0.
 
 ## 4. Apply and check
 
-1. Run `npx -y @push-based/wikiphant@2 migrate <workspace> --execute --answers <file>`.
+1. Run `npx -y @push-based/reasonry@2 migrate <workspace> --execute --answers <file>`.
 2. Run the dry run again with the same `--answers <file>`: it must report nothing to migrate. If it
    still plans a change, stop and report the step and the change. Don't run `--execute` again.
-3. From the workspace root, run `npx -y @push-based/wikiphant@2 graph build`, then `npx -y
-   @push-based/wikiphant@2 check`. Report errors and warnings by kind. Fix the errors the migration
+3. From the workspace root, run `npx -y @push-based/reasonry@2 graph build`, then `npx -y
+   @push-based/reasonry@2 check`. Report errors and warnings by kind. Fix the errors the migration
    caused, with the person's agreement, and run both commands again, so the fixes go into the
    migration commit. A `wiki_page_stale` warning that remains means the source changed for real
    before the migration; `maintain-knowledge` refreshes those pages on request.
@@ -119,7 +119,7 @@ Run the dry run again with `--answers <file>` until it exits with 0.
 2. Add the commit's full hash to `.git-blame-ignore-revs` at the top of the repository, and commit
    that. The engine skips the commits listed there when it reports when a document last changed, so
    the migration doesn't make every wiki page look stale.
-3. If the server refused the workspace in step 1, ask the person to restart the `wikiphant-keeper` server,
+3. If the server refused the workspace in step 1, ask the person to restart the `reasonry-keeper` server,
    so its tools read the migrated workspace.
 
 ## Returns

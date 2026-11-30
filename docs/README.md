@@ -1,13 +1,13 @@
-# Wikiphant documentation
+# Reasonry documentation
 
 ![Wikiphant: a gray elephant with glasses reads a book and holds a pen, next to the name Wikiphant](assets/wikiphant-banner.avif)
 
-Wikiphant helps a team keep a record of its decisions that AI agents can maintain and rely on. If
-you haven't used Wikiphant, start with the tutorials. If you have a task, find its guide in the
+Reasonry helps a team keep a record of its decisions that AI agents can maintain and rely on. If
+you haven't used Reasonry, start with the tutorials. If you have a task, find its guide in the
 list of how-to guides. For the document types, the statuses, and how they fit together, read
 [Concepts](explanation/concepts.md).
 
-For what Wikiphant is and the problem it addresses, see the [Wikiphant README](../README.md).
+For what Reasonry is and the problem it addresses, see the [Reasonry README](../README.md).
 
 ## Tutorials
 
@@ -25,7 +25,7 @@ The three tutorials use one example, and each one continues where the one before
 Each guide gives the steps for one task. The guides are in the order in which a team usually
 needs them:
 
-- [Install Wikiphant](how-to/install-wikiphant.md): Install Wikiphant in Claude Code or in another
+- [Install Reasonry](how-to/install-reasonry.md): Install Reasonry in Claude Code or in another
   AI coding tool, check the installation, update it, and remove it.
 - [Work with documents](how-to/work-with-documents.md): Start an initiative, turn raw material
   into documents, accept or replace a decision, settle an open question, and remove a mistaken
@@ -43,7 +43,7 @@ needs them:
 - [Customize a workspace](how-to/customize-a-workspace.md): Change the statuses, the required
   sections, the document types, the tags, and the rules for agents, and add an initiative's own
   checks.
-- [Troubleshoot Wikiphant](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
+- [Troubleshoot Reasonry](how-to/troubleshoot.md): Fix a server that doesn't start, a skill that
   doesn't load, and a check that fails.
 
 ## Reference
@@ -51,7 +51,7 @@ needs them:
 Look up a skill, a command, a tool, a file, or a field while you work:
 
 - [Skills, commands, and tools](reference/commands-and-tools.md): The 6 skills with their modes,
-  the `wikiphant` command, the `wikiphant-skills` installer, and the tools of the two MCP servers
+  the `reasonry` command, the `reasonry-skills` installer, and the tools of the two MCP servers
   with their parameters.
 - [Workspace](reference/workspace.md): The folder layout, the document types and statuses, and the
   configuration files.
@@ -60,12 +60,12 @@ Look up a skill, a command, a tool, a file, or a field while you work:
 
 ## Explanation
 
-These pages give the reasons behind the design of Wikiphant:
+These pages give the reasons behind the design of Reasonry:
 
 - [Concepts](explanation/concepts.md): The knowledge base, initiatives, the document types, the
   statuses, links, and the wiki, with each term defined.
-- [Why Wikiphant is built this way](explanation/why-wikiphant-is-built-this-way.md): What question
-  Wikiphant answers, compared with a wiki, agent memory, and company search, and the reason for each
+- [Why Reasonry is built this way](explanation/why-reasonry-is-built-this-way.md): What question
+  Reasonry answers, compared with a wiki, agent memory, and company search, and the reason for each
   main design choice.
 - [What the agent does during a task](explanation/what-the-agent-does.md): The agent's side of
   intake, the challenge gate, research, the review pass, and the wiki, and the reason for each
@@ -73,6 +73,6 @@ These pages give the reasons behind the design of Wikiphant:
 
 ## Contributor documentation
 
-To change the engine or the plugin, see [Contributing to Wikiphant](../CONTRIBUTING.md) and the rules
+To change the engine or the plugin, see [Contributing to Reasonry](../CONTRIBUTING.md) and the rules
 in [Working in this repository](../AGENTS.md). For how the engine, the plugin, and a workspace
 divide the work, see [Architecture](../ARCHITECTURE.md).

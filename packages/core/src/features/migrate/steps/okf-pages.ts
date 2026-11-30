@@ -8,7 +8,7 @@
  * - `category` → `type`, with the same value;
  * - `sources: [ID, ...]` → `sources: [{ id, resource }, ...]`, `resource` being the
  *   source document's path from the wiki root;
- * - `last_updated` → `generated: { at: <date>T00:00:00Z, by: "process:wikiphant-migrate" }`;
+ * - `last_updated` → `generated: { at: <date>T00:00:00Z, by: "process:reasonry-migrate" }`;
  * - `last_operation` and `agent_refs` go.
  *
  * A source ID that matches no document asks, keyed by the page path. Answer `keep` to write the
@@ -19,7 +19,7 @@ import { posix } from "node:path";
 import matter from "gray-matter";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const RESERVED = /^(SCHEMA|index|log|README)\.md$/;
 
 /** The page types the engine had built in before version 1. */
@@ -96,7 +96,7 @@ export const okfPages: MigrationStep = {
         else if (k === "sources") next.sources = sources;
         else if (k === "last_updated") {
           const day = v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
-          next.generated = { at: `${day}T00:00:00Z`, by: "process:wikiphant-migrate" };
+          next.generated = { at: `${day}T00:00:00Z`, by: "process:reasonry-migrate" };
         } else if (k !== "last_operation" && k !== "agent_refs") next[k] = v;
       }
       files.write(page, matter.stringify(parsed.content, next), "moved to OKF v0.2 concept fields");

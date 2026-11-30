@@ -6,7 +6,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const TEMPLATE = "templates/initiative/initiative.json";
 
 /** The manifest with `domain` placed right after `prefix`. */

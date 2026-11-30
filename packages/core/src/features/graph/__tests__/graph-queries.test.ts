@@ -6,7 +6,7 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 // Covers the graphCore analysis commands NOT exercised by graph.test.ts:
 // orphans, coverage, blocked, gating. (status lives in graph-freshness.test.ts.)

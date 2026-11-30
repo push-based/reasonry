@@ -1,12 +1,12 @@
 /**
- * Build an engine for the workspace in a directory, or in its `wikiphant` folder: discover
+ * Build an engine for the workspace in a directory, or in its `reasonry` folder: discover
  * the config, then hand the core plain values. Every entry point (server, CLI, tests) comes
  * through here, so each of them finds a knowledge base kept inside another repository from
  * that repository's root.
  */
 
-import { createEngine, type Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import type { HookRegistry } from "@push-based/wikiphant-core/features/hooks/contract.js";
+import { createEngine, type Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import type { HookRegistry } from "@push-based/reasonry-core/features/hooks/contract.js";
 import { discoverConfig, findWorkspaceDir } from "./config.js";
 import { gitLastChanged, gitUncommitted } from "./git.js";
 

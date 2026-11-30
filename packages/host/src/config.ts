@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { ConfigError } from "@push-based/wikiphant-core/kernel/config/resolve.js";
+import { ConfigError } from "@push-based/reasonry-core/kernel/config/resolve.js";
 
 /** The `--config=<path>` flag, if present. Tolerant: unknown flags are ignored. */
 export function parseConfigFlag(argv: string[]): string | undefined {
@@ -21,7 +21,10 @@ export function parseConfigFlag(argv: string[]): string | undefined {
 }
 
 /** The config file names, in the order discovery tries them. */
-const CONFIG_FILES = ["wikiphant.config.json", ".wikiphant.json"];
+const CONFIG_FILES = ["reasonry.config.json", ".reasonry.json"];
+
+/** The names the file had under the engine's earlier names. `reasonry migrate` renames them. */
+const EARLIER_CONFIG_FILES = ["wikiphant.config.json", ".wikiphant.json", "docs-mcp.config.json", ".docs-mcp.json"];
 
 export interface DiscoveredConfig {
   /** Parsed JSON of the config file. */
@@ -33,8 +36,8 @@ export interface DiscoveredConfig {
 /**
  * Resolution order:
  *   1. an explicit path (from `--config=<path>`), resolved against `cwd`
- *   2. wikiphant.config.json in `cwd`
- *   3. .wikiphant.json in `cwd`
+ *   2. reasonry.config.json in `cwd`
+ *   3. .reasonry.json in `cwd`
  * A workspace without a config file, or with a file that is not valid JSON, is an error:
  * the engine has no default values to fall back on.
  */
@@ -42,12 +45,13 @@ export function discoverConfig(o: { cwd: string; configPath?: string }): Discove
   const candidates = o.configPath ? [resolve(o.cwd, o.configPath)] : CONFIG_FILES.map(f => resolve(o.cwd, f));
   const path = candidates.find(c => existsSync(c));
   if (!path) {
+    const earlier = EARLIER_CONFIG_FILES.find(f => existsSync(resolve(o.cwd, f)));
     throw new ConfigError(
       o.configPath
         ? `Config file not found: ${candidates[0]}`
-        : existsSync(resolve(o.cwd, "docs-mcp.config.json"))
-          ? `${resolve(o.cwd)} holds docs-mcp.config.json, the configuration of an earlier engine. Run \`wikiphant migrate\` to upgrade the workspace.`
-          : `No wikiphant.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.`,
+        : earlier
+          ? `${resolve(o.cwd)} holds ${earlier}, the configuration of an earlier engine. Run \`reasonry migrate\` to upgrade the workspace.`
+          : `No reasonry.config.json in ${resolve(o.cwd)}. A workspace starts as a copy of the preset in @push-based/reasonry-core/examples/default.`,
     );
   }
   try {
@@ -58,11 +62,11 @@ export function discoverConfig(o: { cwd: string; configPath?: string }): Discove
 }
 
 /** The folder that holds a knowledge base kept inside another repository. */
-const NESTED_WORKSPACE_DIR = "wikiphant";
+const NESTED_WORKSPACE_DIR = "reasonry";
 
 /**
  * The workspace for a command or a server that starts in `cwd`: `cwd` when it holds a config
- * file, otherwise its `wikiphant` folder when that one does. A knowledge base kept inside
+ * file, otherwise its `reasonry` folder when that one does. A knowledge base kept inside
  * another repository is found from the repository's root this way, with no search and no file
  * that points to it. With neither, the answer is `cwd`, and `discoverConfig` reports the
  * missing file.
@@ -78,7 +82,7 @@ export function readPackageInfo(dir: string): { name: string; version: string } 
   const pkgPath = resolve(dir, "package.json");
   if (existsSync(pkgPath)) {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    return { name: pkg.name ?? "wikiphant", version: pkg.version ?? "0.0.0" };
+    return { name: pkg.name ?? "reasonry", version: pkg.version ?? "0.0.0" };
   }
-  return { name: "wikiphant", version: "0.0.0" };
+  return { name: "reasonry", version: "0.0.0" };
 }

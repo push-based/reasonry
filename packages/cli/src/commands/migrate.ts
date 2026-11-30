@@ -11,7 +11,7 @@ import {
   formatMigrationReport,
   runMigration,
   type MigrationAnswers,
-} from "@push-based/wikiphant-core/features/migrate/run.js";
+} from "@push-based/reasonry-core/features/migrate/run.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {
@@ -24,17 +24,17 @@ export async function run(args: string[], io: CliIo): Promise<number> {
       allowPositionals: true,
     });
   } catch (err) {
-    console.error(`wikiphant migrate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry migrate: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   const { values, positionals } = parsed;
   if (positionals.length > 1) {
-    console.error("wikiphant migrate: expected at most one workspace path");
+    console.error("reasonry migrate: expected at most one workspace path");
     return 2;
   }
   const root = resolve(io.cwd, positionals[0] ?? ".");
   if (!existsSync(root)) {
-    console.error(`wikiphant migrate: no such directory: ${root}`);
+    console.error(`reasonry migrate: no such directory: ${root}`);
     return 2;
   }
   let answers: MigrationAnswers = {};
@@ -42,7 +42,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     try {
       answers = JSON.parse(readFileSync(resolve(io.cwd, values.answers), "utf-8")) as MigrationAnswers;
     } catch (err) {
-      console.error(`wikiphant migrate: cannot read answers: ${err instanceof Error ? err.message : String(err)}`);
+      console.error(`reasonry migrate: cannot read answers: ${err instanceof Error ? err.message : String(err)}`);
       return 2;
     }
   }
@@ -51,7 +51,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     process.stdout.write(formatMigrationReport(report));
     return report.steps.some(s => s.questions.length) ? 3 : 0;
   } catch (err) {
-    console.error(`wikiphant migrate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry migrate: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { lookupCore } from "../lookup.js";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 // lookupCore resolves by EXACT frontmatter `id` (it does not namespace or
 // suffix-match the way getDocumentById does). These tests assert that exact-match

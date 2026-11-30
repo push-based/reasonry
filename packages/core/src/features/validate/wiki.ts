@@ -57,7 +57,7 @@ async function checkBundleIndex(wikiDir: string): Promise<string | null> {
   }
   const fm = parseFrontmatter(text);
   if (!fm || fm.okf_version !== OKF_VERSION) {
-    return `index.md must declare okf_version: "${OKF_VERSION}" in its frontmatter; run wikiphant migrate to update a wiki of an earlier version`;
+    return `index.md must declare okf_version: "${OKF_VERSION}" in its frontmatter; run reasonry migrate to update a wiki of an earlier version`;
   }
   return null;
 }

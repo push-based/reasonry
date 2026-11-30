@@ -7,9 +7,9 @@
  * Advisory only — reads search output, mutates nothing, and is not part of any
  * authoring or CI-gating flow.
  */
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import { parseConfigFlag } from "@push-based/wikiphant-host/config.js";
-import { search } from "@push-based/wikiphant-core/features/search/search.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import { parseConfigFlag } from "@push-based/reasonry-host/config.js";
+import { search } from "@push-based/reasonry-core/features/search/search.js";
 import { computeRecall, formatReport, loadGoldSet } from "./recall-harness.js";
 
 async function main(): Promise<void> {

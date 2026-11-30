@@ -2,9 +2,9 @@
 
 This repository holds three parts that work together:
 
-- **The Wikiphant engine** (`packages/`) checks and serves a knowledge base: the MCP servers, the
-  `wikiphant` command, the configuration schema, and the migrations between contract versions.
-- **The Wikiphant plugin** (`plugins/wikiphant/`) holds the procedures that run a knowledge base: 6 skills
+- **The Reasonry engine** (`packages/`) checks and serves a knowledge base: the MCP servers, the
+  `reasonry` command, the configuration schema, and the migrations between contract versions.
+- **The Reasonry plugin** (`plugins/reasonry/`) holds the procedures that run a knowledge base: 6 skills
   and the briefs they hand to subagents.
 - **A workspace** is one knowledge base: its configuration, its documents, and its own rules.
   `evals/workspace/` is the workspace the evals run in.
@@ -16,7 +16,7 @@ This document describes how the three parts divide the work and why.
 Every rule in this document follows from five principles:
 
 1. The engine doesn't know about the skills: it holds no skill names, brief names, or plugin paths.
-2. The skills use only the engine's public contract: the MCP tools, the `wikiphant` command, the
+2. The skills use only the engine's public contract: the MCP tools, the `reasonry` command, the
    configuration and manifest schema, and the workspace layout.
 3. Each fact has one owner. The engine owns the machine contract, the plugin owns procedures and
    editorial policy, and a workspace owns its own values.
@@ -28,11 +28,11 @@ The following table names the owner of each kind of fact:
 
 | Fact | Owner | Where it lives |
 | --- | --- | --- |
-| Document types, ID forms, statuses and their `live` flag, required sections | The workspace, from the engine's preset | `wikiphant.config.json` |
+| Document types, ID forms, statuses and their `live` flag, required sections | The workspace, from the engine's preset | `reasonry.config.json` |
 | An initiative's prefix, domain, and tag vocabulary | The workspace | `source/initiatives/<slug>/initiative.json` |
 | Local rules, writing rules, and rule precedence | The workspace | `AGENTS.md` at the root and in each initiative |
 | Rules for reading and changing the corpus | The engine | The built-in skills `corpus-navigation`, `reporting-issues`, and `corpus-maintenance` |
-| Procedures: intake, the challenge gate, triage, the regular pass, wiki writing | Wikiphant | The skills and their briefs |
+| Procedures: intake, the challenge gate, triage, the regular pass, wiki writing | Reasonry | The skills and their briefs |
 | When a document last changed | git | `last_changed` from `read_document` |
 
 ## The workspace contract
@@ -40,22 +40,22 @@ The following table names the owner of each kind of fact:
 ### Configuration
 
 A workspace starts as a full copy of the engine's preset, `packages/core/examples/default/`, made
-by `wikiphant init`. The preset is the only place default values live: the engine reads the
+by `reasonry init`. The preset is the only place default values live: the engine reads the
 workspace's configuration and supplies nothing itself, so the schema has no `.default(...)` calls.
 A workspace customizes itself by editing its own files, and the engine checks what it reads.
 
-The configuration has two levels. `wikiphant.config.json` describes the whole workspace.
+The configuration has two levels. `reasonry.config.json` describes the whole workspace.
 `initiative.json` holds only what differs between initiatives or moves with an initiative's
 folder: `name`, `prefix`, `domain`, `tags`, `recommends`, and optional `hooks`.
 
 Loading is strict:
 
 - The schema is Zod, and the TypeScript type and the JSON Schema
-  (`packages/core/schema/wikiphant.config.schema.json`) derive from it.
+  (`packages/core/schema/reasonry.config.schema.json`) derive from it.
 - An unknown field and a missing field are errors that name the file and the field path.
-- `version` is checked before the schema. An older version tells you to run `wikiphant migrate`; a
+- `version` is checked before the schema. An older version tells you to run `reasonry migrate`; a
   newer one tells you to upgrade the engine.
-- `wikiphant compile` and the `get_config` tool print the configuration as the engine runs on it,
+- `reasonry compile` and the `get_config` tool print the configuration as the engine runs on it,
   with an initiative's manifest when you name the initiative.
 
 ### Document types and statuses
@@ -158,14 +158,14 @@ selection of the same concepts in `output/okf/`.
 
 The engine has five packages, built with Nx: `core` (the contract, validation, the graph, search,
 and migration), `host` (configuration discovery, git, and the file system), `mcp` (the servers and
-tools), `cli` (the `wikiphant` command), and `test-utils`. The packages share one version.
+tools), `cli` (the `reasonry` command), and `test-utils`. The packages share one version.
 
-There are two MCP servers. The Keeper server, `wikiphant serve`, serves a workspace's maintainers
-with 16 tools, including the mutations. The Reader server, `wikiphant serve --reader`, serves
+There are two MCP servers. The Keeper server, `reasonry serve`, serves a workspace's maintainers
+with 16 tools, including the mutations. The Reader server, `reasonry serve --reader`, serves
 consumers: they can search and read, and the only change they can make is to file a report with
 `report_issue`. Both serve `get_config`. The servers have no MCP resources and log no calls.
 
-A workspace is the folder where a command or a server starts, or the `wikiphant` folder in it,
+A workspace is the folder where a command or a server starts, or the `reasonry` folder in it,
 so a knowledge base kept inside another repository is found from that repository's root. The
 folder name is fixed: the engine doesn't search, and no file points to the workspace. A server
 that starts above its workspace names the workspace's folder in its instructions, because the
@@ -180,21 +180,21 @@ harnesses drop server instructions.
 
 `query_graph` with `command: clusters` and the filters `type`, `without_type`, and
 `without_status` finds documents of one type that converge with no governing document of another,
-such as evidence with no `live` decision. `wikiphant viz` opens the graph and a status board in a
+such as evidence with no `live` decision. `reasonry viz` opens the graph and a status board in a
 browser.
 
 ### Versions and migration
 
-A change to an MCP tool's contract, to the `wikiphant` command, or to the workspace configuration
+A change to an MCP tool's contract, to the `reasonry` command, or to the workspace configuration
 needs an engine major version above the last release, raised once per release. A configuration
-change also needs a `wikiphant migrate` step.
+change also needs a `reasonry migrate` step.
 
 The contract is what the engine's own tools take and return, not how the MCP protocol answers
 around them. For example, the MCP SDK decides whether a call to a tool that doesn't exist fails
 with protocol error `-32602` or returns a result with `isError: true`. That behavior belongs to the
 SDK, no skill depends on it, and a change to it doesn't raise the major version.
 
-`wikiphant migrate` reads the workspace's files directly, so it works on a workspace the engine
+`reasonry migrate` reads the workspace's files directly, so it works on a workspace the engine
 refuses. It's a dry run by default; `--execute` writes. Each step decides whether it applies, and a
 second run changes nothing. A step that needs a person asks a question; the answers come from
 `--answers <file.json>` shaped `{ "<step>": { "<key>": "<answer>" } }`, and the command exits with
@@ -206,17 +206,17 @@ are recognized by sha256, so the migration replaces them without asking.
 
 ### Delivery
 
-Claude Code installs Wikiphant as a plugin, and the plugin's `.mcp.json` starts the engine with `npx
--y @push-based/wikiphant@2 serve`; npx prefers an engine of that major version the project already
-installed. `wikiphant-skills install` writes the same thing for Codex, GitHub Copilot, Cursor,
+Claude Code installs Reasonry as a plugin, and the plugin's `.mcp.json` starts the engine with `npx
+-y @push-based/reasonry@2 serve`; npx prefers an engine of that major version the project already
+installed. `reasonry-skills install` writes the same thing for Codex, GitHub Copilot, Cursor,
 Gemini CLI, OpenCode, and Kiro: it copies the skills and registers the server in each harness's own
-file, and starts a workspace with `wikiphant init` in a project that has none. `ENGINE_MAJOR` in
-`plugins/wikiphant/bin/wikiphant-skills.mjs` is the one place the major version lives; the self-test
+file, and starts a workspace with `reasonry init` in a project that has none. `ENGINE_MAJOR` in
+`plugins/reasonry/bin/reasonry-skills.mjs` is the one place the major version lives; the self-test
 fails when `.mcp.json` or a skill names another.
 
 The unit of installation is the whole plugin, so a skill can link to another skill's files. The
 plugin has no agents and no hooks: the mutation tools, `validate` at the end of each skill, and
-`wikiphant check` before a commit catch schema errors.
+`reasonry check` before a commit catch schema errors.
 
 ### Skills and briefs
 
@@ -229,7 +229,7 @@ The six skills cover the life of a knowledge base:
 | `sweep-corpus` | The regular pass: open decisions, open reports, contradictions and redundancy, gaps in the graph, drift in conclusions, stale wiki pages, and artifact candidates |
 | `maintain-knowledge` | Generate, refresh, and remove wiki pages, and export an OKF bundle |
 | `bootstrap-initiative` | An interview, one approval, and `scaffold_initiative` |
-| `migrate-initiative` | `wikiphant migrate` with the person answering its questions |
+| `migrate-initiative` | `reasonry migrate` with the person answering its questions |
 
 A brief, `references/brief-<name>.md` in the skill that owns it, is the text of a focused
 read-only reader. The skill starts a subagent with it, or follows it itself in a harness without
@@ -270,7 +270,7 @@ The cycle produces accepted decisions:
 ## The boundary test
 
 `tests/engine-plugin-boundary.test.ts` belongs to neither side. It fails when a file in
-`packages/` names `plugins/wikiphant`, a `.claude/skills` or `.claude/agents` path, or a skill
+`packages/` names `plugins/reasonry`, a `.claude/skills` or `.claude/agents` path, or a skill
 or brief of the plugin; when a file in the plugin names `packages/`, `src/`, `scripts/`, or `tsx`;
 and when the plugin names a tool the engine's registry lacks. It allows no exceptions. It
 recognizes a tool as `mcp__<server>__<name>` or a backticked `verb_noun` name, so a renamed
@@ -286,7 +286,7 @@ outside the initiative, and checks that migrating the frozen docs-mcp workspace 
 
 - `pnpm eval` measures search: recall@10 and MRR over `evals/fixtures/recall-gold-set.json`.
 - `pnpm eval:skills` runs the prompts in `evals/cases/` with Claude Code and the working copy of
-  Wikiphant, in a copy of the workspace outside the repository, and saves the answers. You score them
+  Reasonry, in a copy of the workspace outside the repository, and saves the answers. You score them
   by hand against `evals/fixtures/test-initiative-answer-key.md`, which sits outside the workspace
   so that no agent reads it. `tests/answer-key.test.ts` checks that every document and quote the key
   names exists.

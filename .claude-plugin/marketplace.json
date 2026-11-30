@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "wikiphant",
-  "description": "The Wikiphant plugin for Wikiphant knowledge bases.",
+  "name": "reasonry",
+  "description": "The Reasonry plugin for Reasonry knowledge bases.",
   "owner": {
     "name": "Kirill Karnaukhov"
   },
   "plugins": [
     {
-      "name": "wikiphant",
-      "description": "Knowledge-base skills and the Wikiphant Keeper server for Wikiphant workspaces.",
-      "source": "./plugins/wikiphant",
+      "name": "reasonry",
+      "description": "Knowledge-base skills and the Reasonry Keeper server for Reasonry workspaces.",
+      "source": "./plugins/reasonry",
       "category": "productivity"
     }
   ]

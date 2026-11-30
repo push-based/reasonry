@@ -1,10 +1,10 @@
 {
   "extraKnownMarketplaces": {
-    "wikiphant": {
+    "reasonry": {
       "source": { "source": "directory", "path": "../.." }
     }
   },
   "enabledPlugins": {
-    "wikiphant@wikiphant": true
+    "reasonry@reasonry": true
   }
 }

@@ -9,11 +9,11 @@
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { presetDir } from "@push-based/wikiphant-core/kernel/config/preset.js";
-import type { WikiphantConfig } from "@push-based/wikiphant-core/kernel/config/schema.js";
-import { templateContracts } from "@push-based/wikiphant-core/kernel/config/types.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { presetDir } from "@push-based/reasonry-core/kernel/config/preset.js";
+import type { ReasonryConfig } from "@push-based/reasonry-core/kernel/config/schema.js";
+import { templateContracts } from "@push-based/reasonry-core/kernel/config/types.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
 
 export interface InitiativeSpec {
   /** The initiative's ID prefix: "PROJ" in DEC-PROJ-0001. Default "PROJ". */
@@ -53,8 +53,8 @@ export function doc(frontmatter: Record<string, unknown>, body = ""): string {
 }
 
 /** The configuration of the engine's workspace preset, parsed fresh on each call. */
-export function presetConfig(): WikiphantConfig {
-  return JSON.parse(readFileSync(join(presetDir(), "wikiphant.config.json"), "utf-8")) as WikiphantConfig;
+export function presetConfig(): ReasonryConfig {
+  return JSON.parse(readFileSync(join(presetDir(), "reasonry.config.json"), "utf-8")) as ReasonryConfig;
 }
 
 /** Body-template contracts, read from the preset — a TempWorkspace writes the preset's
@@ -102,7 +102,7 @@ export class TempWorkspace {
     // The wiki is an OKF v0.3 bundle: its root index.md declares the version.
     writeFileSync(join(this.wikiRoot, "index.md"), '---\nokf_version: "0.3"\n---\n');
     // The preset's configuration, whose roots are relative to the workspace root.
-    writeFileSync(join(this.root, "wikiphant.config.json"), JSON.stringify(presetConfig(), null, 2));
+    writeFileSync(join(this.root, "reasonry.config.json"), JSON.stringify(presetConfig(), null, 2));
 
     this.engine = createEngineFromDir(this.root);
   }
@@ -113,7 +113,7 @@ export class TempWorkspace {
   }
 
   /**
-   * Rebuild the engine from the workspace's current wikiphant.config.json. An engine
+   * Rebuild the engine from the workspace's current reasonry.config.json. An engine
    * snapshots its config at creation, so a test that rewrites the file calls this,
    * not `reset()`. Any engine reference taken before this call is stale.
    */

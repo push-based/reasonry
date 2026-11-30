@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { charterFile } from "../layout.js";
 import type { InitiativeConfigLoad } from "../manifest.js";
 import { validateSourceFrontmatter } from "../../../features/validate/source-schema.js";

@@ -1,7 +1,7 @@
 # Mode: export
 
 Ship a topic's knowledge as one Open Knowledge Format (OKF) v0.3 bundle for a named consumer that
-can't reach the Wikiphant Keeper server. Run it only on an explicit request, such as "export the knowledge
+can't reach the Reasonry Keeper server. Run it only on an explicit request, such as "export the knowledge
 on <topic> for <consumer>". Working on a topic the corpus covers is not a request to export it.
 
 The wiki pages are already OKF concepts, so a bundle is a selection of them, cut and rewritten for

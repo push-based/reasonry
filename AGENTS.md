@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repository holds the Wikiphant engine, the Wikiphant plugin, and the knowledge-base workspace
+This repository holds the Reasonry engine, the Reasonry plugin, and the knowledge-base workspace
 their evals run in. These rules cover development of the engine and the plugin. The rules for
 working inside a knowledge base live in that workspace's own `AGENTS.md`.
 
@@ -8,10 +8,10 @@ working inside a knowledge base live in that workspace's own `AGENTS.md`.
 
 The repository has three parts:
 
-- `packages/`: the Wikiphant engine. Five packages (`core`, `host`, `mcp`, `cli`, and
+- `packages/`: the Reasonry engine. Five packages (`core`, `host`, `mcp`, `cli`, and
   `test-utils`) built with Nx. The root `scripts/` folder belongs to the engine too.
-- `plugins/wikiphant/`: the Wikiphant plugin. Skills with their briefs, the `.mcp.json` that starts the
-  engine, and the `wikiphant-skills` installer.
+- `plugins/reasonry/`: the Reasonry plugin. Skills with their briefs, the `.mcp.json` that starts the
+  engine, and the `reasonry-skills` installer.
 - `evals/workspace/`: a knowledge-base workspace with the fictional `test-initiative` corpus. The
   answer key for its planted defects is `evals/fixtures/test-initiative-answer-key.md`, outside the
   workspace, so that no agent reads it during a run.
@@ -22,7 +22,7 @@ The engine and the plugin are separated by these principles:
 
 1. The engine doesn't know about the skills: it holds no skill names, agent names, or plugin
    paths.
-2. The skills use only the engine's public contract: the MCP tools, the `wikiphant` command, the
+2. The skills use only the engine's public contract: the MCP tools, the `reasonry` command, the
    configuration and manifest schema, and the workspace layout.
 3. Each fact has one owner. The engine owns the machine contract, the plugin owns procedures and
    editorial policy, and a workspace owns its own values.
@@ -38,16 +38,16 @@ the violation.
 
 ## Contract changes
 
-If you change the contract of an MCP tool, the `wikiphant` command, or the workspace
+If you change the contract of an MCP tool, the `reasonry` command, or the workspace
 configuration, mark the commit as a breaking change: `feat(mcp)!: ...`, or a `BREAKING CHANGE:`
 footer. The release raises the engine's major version from that commit, once per release however
 many breaking commits the release holds. Don't edit a `version` field by hand. The engine packages
-share one version. A change to the workspace configuration also needs a `wikiphant migrate` step
+share one version. A change to the workspace configuration also needs a `reasonry migrate` step
 that brings an older workspace up to date.
 
 The plugin starts the engine by major version. When the engine's major version changes, update
-`ENGINE_MAJOR` in `plugins/wikiphant/bin/wikiphant-skills.mjs`, the command in
-`plugins/wikiphant/.mcp.json`, and every `@push-based/wikiphant@N` in the skills, in `README.md`,
+`ENGINE_MAJOR` in `plugins/reasonry/bin/reasonry-skills.mjs`, the command in
+`plugins/reasonry/.mcp.json`, and every `@push-based/reasonry@N` in the skills, in `README.md`,
 and in `docs/`; the plugin's self-test fails while the skills or `.mcp.json` disagree.
 
 ## Before you commit
@@ -55,7 +55,7 @@ and in `docs/`; the plugin's self-test fails while the skills or `.mcp.json` dis
 Run the full check suite from the repository root:
 
 ```bash
-pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/wikiphant/bin/wikiphant-skills.mjs --self-test
+pnpm test && pnpm typecheck && pnpm check && pnpm lint && pnpm format:check && node plugins/reasonry/bin/reasonry-skills.mjs --self-test
 ```
 
 The CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and on
@@ -66,8 +66,8 @@ For the plugin's own checks, the eval workflow, and releases, see
 
 ## Documentation
 
-`docs/` holds the documentation for people who use Wikiphant, sorted by the four Diátaxis kinds:
-tutorials, how-to guides, reference, and explanation. `README.md` introduces Wikiphant and links
+`docs/` holds the documentation for people who use Reasonry, sorted by the four Diátaxis kinds:
+tutorials, how-to guides, reference, and explanation. `README.md` introduces Reasonry and links
 there. A page in `docs/` describes a procedure from the person's side and links to the skill that
 owns it: it doesn't restate the skill. The exception is
 `docs/explanation/what-the-agent-does.md`, which explains the agent's side of a skill and the

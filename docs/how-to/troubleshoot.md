@@ -1,49 +1,49 @@
-# Troubleshoot Wikiphant
+# Troubleshoot Reasonry
 
-This guide lists the problems that people meet when they install Wikiphant, migrate a knowledge base,
+This guide lists the problems that people meet when they install Reasonry, migrate a knowledge base,
 and run the skills. Each section gives the cause and the fix.
 
-## The Wikiphant Keeper server doesn't start
+## The Reasonry Keeper server doesn't start
 
-Your AI coding tool shows the `wikiphant-keeper` server as failed, or the agent has no
-`wikiphant-keeper` tools. To see the reason, open a terminal in the folder where you start the tool,
+Your AI coding tool shows the `reasonry-keeper` server as failed, or the agent has no
+`reasonry-keeper` tools. To see the reason, open a terminal in the folder where you start the tool,
 and run this command. It prints the configuration, or the error that stops the server:
 
 ```bash
-npx -y @push-based/wikiphant@2 compile
+npx -y @push-based/reasonry@2 compile
 ```
 
 Find your error among these:
 
 - **No configuration file.** The engine reads the knowledge base in the folder where your AI
-  coding tool starts, or in the `wikiphant` folder in it. Neither has a `wikiphant.config.json`
+  coding tool starts, or in the `reasonry` folder in it. Neither has a `reasonry.config.json`
   file:
 
   ```text
-  wikiphant: No wikiphant.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @push-based/wikiphant-core/examples/default.
+  reasonry: No reasonry.config.json in /path/to/team-kb/source. A workspace starts as a copy of the preset in @push-based/reasonry-core/examples/default.
   ```
 
   Start the tool in the knowledge base's root folder, or in the folder that holds the
-  knowledge base's `wikiphant` folder, not in a subfolder of the knowledge base. If the folder
-  isn't a knowledge base yet, run `npx -y @push-based/wikiphant@2 init`.
+  knowledge base's `reasonry` folder, not in a subfolder of the knowledge base. If the folder
+  isn't a knowledge base yet, run `npx -y @push-based/reasonry@2 init`.
 
 - **A later configuration version.** The engine is older than the knowledge base's configuration:
 
   ```text
-  wikiphant: /path/to/team-kb/wikiphant.config.json: the workspace uses configuration version 3, and this engine reads version 2. Upgrade wikiphant.
+  reasonry: /path/to/team-kb/reasonry.config.json: the workspace uses configuration version 3, and this engine reads version 2. Upgrade reasonry.
   ```
 
-  Update the engine: see [Update Wikiphant](install-wikiphant.md#update-wikiphant).
+  Update the engine: see [Update Reasonry](install-reasonry.md#update-reasonry).
 
 - **An unknown or missing field.** The error names each field and what is wrong with it:
 
   ```text
-  wikiphant: /path/to/team-kb/wikiphant.config.json is invalid:
+  reasonry: /path/to/team-kb/reasonry.config.json is invalid:
     roots.wiki: Invalid input: expected string, received undefined
     extra: Unrecognized key: "extra"
   ```
 
-  Fix the fields in the `wikiphant.config.json` file. The engine has no default values, so a
+  Fix the fields in the `reasonry.config.json` file. The engine has no default values, so a
   missing field is an error. If the file isn't valid JSON, the error says `not valid JSON`.
 
 After the fix, restart the server in your AI coding tool.
@@ -53,24 +53,24 @@ see [Check a knowledge base and work as a team](check-a-knowledge-base.md).
 
 ## The skills don't appear
 
-If `/wikiphant:` offers no skills in Claude Code, the plugin isn't turned on for the folder. Install
+If `/reasonry:` offers no skills in Claude Code, the plugin isn't turned on for the folder. Install
 the plugin with project scope in the folder where you start Claude Code, and start Claude Code
 again: see
-[Install the plugin in Claude Code](install-wikiphant.md#install-the-plugin-in-claude-code).
+[Install the plugin in Claude Code](install-reasonry.md#install-the-plugin-in-claude-code).
 
 In another AI coding tool, run the `install` command again for that tool, and check that the tool
 reads the skills folder that the command wrote: see
-[Install Wikiphant in another AI coding tool](install-wikiphant.md#install-wikiphant-in-another-ai-coding-tool).
+[Install Reasonry in another AI coding tool](install-reasonry.md#install-reasonry-in-another-ai-coding-tool).
 
-## Another skill runs in place of the Wikiphant skill
+## Another skill runs in place of the Reasonry skill
 
 The agent follows a procedure that names tools and statuses that the engine doesn't have. The cause
-is another skill that has the same name as a Wikiphant skill, such as `maintain-source`. Such a
+is another skill that has the same name as a Reasonry skill, such as `maintain-source`. Such a
 skill can be in the knowledge base's `.claude/skills/` folder, in your user-level skills folder, or
 among the skills synced from your Claude account.
 
-Delete or rename the other skill, and run the Wikiphant skill by its full name, such as
-`/wikiphant:maintain-source`.
+Delete or rename the other skill, and run the Reasonry skill by its full name, such as
+`/reasonry:maintain-source`.
 
 ## The check fails because the graph is stale
 
@@ -81,7 +81,7 @@ with `FAILED`, and its output lists the files that changed:
   [FAIL] graph       tracked, stale: 1 file(s) changed since it was built
 
 graph errors:
-  - graph.json is tracked by git but no longer matches the corpus — run `wikiphant graph build` and commit the result
+  - graph.json is tracked by git but no longer matches the corpus — run `reasonry graph build` and commit the result
   - changed: wiki/test-initiative/fares.md
 ```
 
@@ -99,7 +99,7 @@ The check counts these warnings in its `xrefs` line, and doesn't list them:
 To list the warnings, validate that area:
 
 ```bash
-npx -y @push-based/wikiphant@2 validate --target=xrefs
+npx -y @push-based/reasonry@2 validate --target=xrefs
 ```
 
 The report names each page and the reason. The following lines come from a report on a test
@@ -132,7 +132,7 @@ see [Run the pass on a schedule with Claude Code](research-and-review.md#run-the
 The rules for agents are in the knowledge base's `AGENTS.md` file, and some AI coding tools load
 that file only with a setting:
 
-- Claude Code reads `CLAUDE.md`. The `CLAUDE.md` file that `wikiphant init` writes imports
+- Claude Code reads `CLAUDE.md`. The `CLAUDE.md` file that `reasonry init` writes imports
   `AGENTS.md`, so keep both files.
 - Gemini CLI reads `AGENTS.md` only when its `context.fileName` setting lists the file.
 - GitHub Copilot in VS Code reads `AGENTS.md` only with the `chat.useAgentsMdFile` setting turned
@@ -142,7 +142,7 @@ that file only with a setting:
 
 An agent in another repository connects to the knowledge base's Reader server and finds no
 documents. The Reader server reads the knowledge base in the folder where the server starts, or
-in the `wikiphant` folder in it. A registration that starts the server in the other repository's
+in the `reasonry` folder in it. A registration that starts the server in the other repository's
 folder and passes `--config` serves an empty knowledge base, with no error. Change the
 registration so that it starts the server in the knowledge base's folder: see
 [Register the Reader server](connect-a-consumer-repository.md#register-the-reader-server).

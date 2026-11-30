@@ -20,6 +20,8 @@ const SHIPPED = new Set([
   "62c84797e13e48874ad750a2af495add99ae56c9f8468c73410f2bf8bc248a6b", // preset, configuration version 1
   "f893adc2d7669851dcbdc1b890b69946889749041b0a673991739c7622ebc27a", // preset, first version
   "e6a73a9a19bb6bbc9c61042bc481dce85534c04ed559fc10078ae7c62d209c4b", // preset, last version of docs-mcp
+  "d2a08d55bc22c5318d9c9e49f094b268f9acf904dc26b680af21a8a9fbb7ba4b", // preset, first version of Wikiphant
+  "7dfe18bcc8a9c572998cce70362b1d27788a017f6ab22fc7a26b9ce943292316", // preset, last version of Wikiphant
 ]);
 
 export const agentsMd: MigrationStep = {

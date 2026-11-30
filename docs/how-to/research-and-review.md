@@ -19,7 +19,7 @@ If the decision is already made, record it instead: see
 1. Run the skill with the initiative and a question that a decision can answer:
 
    ```text
-   /wikiphant:research-topic INITIATIVE: QUESTION
+   /reasonry:research-topic INITIATIVE: QUESTION
    ```
 
    Phrase the question as a choice, such as "Should fares use zones or one flat fare?" If you ask
@@ -29,7 +29,7 @@ If the decision is already made, record it instead: see
    leaves out. The agent reads nothing before you confirm.
 
 3. Read the brief, and start with the section "Tension axes". Each axis is one choice that the
-   documents force on you. The following excerpt comes from a brief on Wikiphant's test knowledge
+   documents force on you. The following excerpt comes from a brief on Reasonry's test knowledge
    base, which belongs to a fictional tram operator. The excerpt is shortened:
 
    ```markdown
@@ -90,7 +90,7 @@ knowledge base. To let a scheduler start the pass, see
    such as "only open decisions" or "skip the wiki":
 
    ```text
-   /wikiphant:sweep-corpus
+   /reasonry:sweep-corpus
    ```
 
 2. Give the date of the previous pass. The agent uses the date to find what changed. If you don't
@@ -144,7 +144,7 @@ the date of the pass, because the following pass needs it.
 ## Run the pass on a schedule with Claude Code
 
 A scheduler can start the pass with a headless run of Claude Code: a run that reads its prompt
-from a file, works without a person in the conversation, and prints its answer. Every Wikiphant
+from a file, works without a person in the conversation, and prints its answer. Every Reasonry
 skill asks you before it changes a status or writes a document, and a headless run has nobody to
 answer. Split the work in two: the scheduled run finds and reports, and you read the report and
 run the same skill in an interactive session to decide and apply. The prompt tells the agent to
@@ -156,8 +156,8 @@ gate reports its findings and leaves the decision as a draft.
 
 ### What the scheduled run needs
 
-The machine that runs the schedule needs Claude Code, Node.js 22.18 or later, and the Wikiphant
-plugin, installed in the knowledge base: see [Install Wikiphant](install-wikiphant.md). A headless
+The machine that runs the schedule needs Claude Code, Node.js 22.18 or later, and the Reasonry
+plugin, installed in the knowledge base: see [Install Reasonry](install-reasonry.md). A headless
 run loads an installed plugin, and it doesn't prompt to install one.
 
 ### Write the prompt
@@ -171,7 +171,7 @@ This is an unattended run in a knowledge base. Nobody can answer questions. Foll
 up to the point where it asks the person a question, then report every finding with the document
 IDs and the quotes that support it, and stop. Don't write, change, or delete any file.
 
-Run /wikiphant:sweep-corpus with only step 1, open decisions, for the initiative team-tooling. The
+Run /reasonry:sweep-corpus with only step 1, open decisions, for the initiative team-tooling. The
 previous pass was on 2026-01-12.
 ```
 
@@ -187,7 +187,7 @@ commands save the report as raw material, in a file that carries the date of the
 
 ```bash
 report=$(mktemp)
-claude -p --add-dir ~/.claude/plugins/cache/wikiphant --allowedTools mcp__plugin_wikiphant_wikiphant-keeper --max-budget-usd 5 < PROMPT_FILE > "$report" && mv "$report" "source/raw/$(date +%F)-review-pass.md"
+claude -p --add-dir ~/.claude/plugins/cache/reasonry --allowedTools mcp__plugin_reasonry_reasonry-keeper --max-budget-usd 5 < PROMPT_FILE > "$report" && mv "$report" "source/raw/$(date +%F)-review-pass.md"
 ```
 
 Replace `PROMPT_FILE` with the prompt's path. The report goes to a temporary file first, so that
@@ -202,7 +202,7 @@ The options do the following:
   run can't read those files, and it works without the instructions for its read-only agents. If
   you added the marketplace from a folder on your machine, Claude Code loads the plugin from that
   folder: pass that folder.
-- `--allowedTools` approves the tools of the plugin's `wikiphant-keeper` server, so that the run
+- `--allowedTools` approves the tools of the plugin's `reasonry-keeper` server, so that the run
   doesn't stop at a permission prompt.
 - `--max-budget-usd` caps what the run can spend, in US dollars.
 
@@ -226,7 +226,7 @@ The script needs three things:
   graph that it finds:
 
   ```bash
-  npx -y @push-based/wikiphant@2 graph build
+  npx -y @push-based/reasonry@2 graph build
   ```
 
 ### Check what the run did
@@ -249,7 +249,7 @@ or a git worktree, and not in the folder where people work.
 ### Act on the report
 
 The report lists each finding with the documents that support it. The following excerpt comes from
-the report of a headless run of step 1 on Wikiphant's test knowledge base, which belongs to a
+the report of a headless run of step 1 on Reasonry's test knowledge base, which belongs to a
 fictional tram operator. The excerpt is shortened:
 
 ```markdown
@@ -275,10 +275,10 @@ changes that it led to, so that the knowledge base keeps what each pass found.
 
 The same split works in any AI coding tool that has a headless mode, with these changes:
 
-- Install the skills and the `wikiphant-keeper` server for the tool: see
-  [Install Wikiphant in another AI coding tool](install-wikiphant.md#install-wikiphant-in-another-ai-coding-tool).
+- Install the skills and the `reasonry-keeper` server for the tool: see
+  [Install Reasonry in another AI coding tool](install-reasonry.md#install-reasonry-in-another-ai-coding-tool).
 - Use the same prompt. It names the limits and the skill, and neither depends on the tool.
-- In the tool's own configuration, approve the tools of the `wikiphant-keeper` server.
+- In the tool's own configuration, approve the tools of the `reasonry-keeper` server.
 - Start the tool's headless mode in the knowledge base's folder, and save its output in the
   `source/raw/` folder.
 
