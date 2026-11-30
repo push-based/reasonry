@@ -1,7 +1,7 @@
 # Customize a workspace
 
 A workspace holds its own values in its own files: the document types, the statuses, the required
-sections, the wiki page types, the tags, and the rules for agents. To change a value, edit the file
+sections, the tags, and the rules for agents. To change a value, edit the file
 that holds it. The skills need no change, because they read these values from the engine each time
 they run. For the meaning of each file and field, see [Workspace](../reference/workspace.md).
 
@@ -154,25 +154,6 @@ IDs, the request needs the `name` field: `"name": "deploy"` gives the ID `RUNBOO
 
 The skills hold writing guidance for decisions, open questions, evidence, and an initiative's plan
 and context files. For a type of your own, put the guidance in the workspace's `AGENTS.md` file.
-
-## Add a wiki page type
-
-The `wiki.types` object lists the types of wiki page. Each type has an `intent`, which says what a
-reader does with the page, and either a `folder` inside the initiative's wiki folder or a `file`
-name for a single page. Add an entry for the type:
-
-```json
-"faq": { "folder": "faq", "intent": "answer" }
-```
-
-A page of this type has `type: faq` in its frontmatter and belongs in the `wiki/SLUG/faq/` folder,
-where `SLUG` is the initiative's folder name. The validation reports a page of the type in a
-folder with another name as an error.
-
-The `maintain-knowledge` skill has editorial guidance for the 4 types of the preset only. When
-you ask for a page of your own type, tell the agent what the page is for and how to structure it,
-or put that guidance in the workspace's `AGENTS.md` file. Without that guidance, the agent
-structures the page like a page of the `context` type.
 
 ## Change an initiative's tags and recommended fields
 

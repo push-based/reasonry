@@ -765,18 +765,15 @@ describe("buildGraphCore scan surface", () => {
       initiative: "my-initiative",
       date: "2026-01-03",
     });
-    buildWs.writeWiki("guides/one.md", {
+    // The page's initiative is its folder, and its summary is its `description`.
+    buildWs.writeWiki("my-initiative/one.md", {
       title: "Guide",
-      summary: "s",
+      description: "s",
       type: "guide",
-      intent: "execute",
       sources: [
         { id: "DEC-PROJ-0001", resource: "x" },
         { id: "CHARTER", resource: "x" },
       ],
-      last_updated: "2026-01-04",
-      last_operation: "generate",
-      initiative: "my-initiative",
     });
     // Skipped by WIKI_SKIP_FILES even though it is a well-formed page with sources.
     buildWs.writeWiki("index.md", {
@@ -824,10 +821,10 @@ describe("buildGraphCore scan surface", () => {
       "DEC-PROJ-0001",
       "Q-0001",
       "my-initiative/CHARTER",
-      "wiki/guides/one",
+      "wiki/my-initiative/one",
     ]);
-    expect(graph.nodes["wiki/guides/one"]).toEqual({
-      id: "wiki/guides/one",
+    expect(graph.nodes["wiki/my-initiative/one"]).toEqual({
+      id: "wiki/my-initiative/one",
       doc_type: "wiki",
       title: "Guide",
       summary: "s",
@@ -836,16 +833,15 @@ describe("buildGraphCore scan surface", () => {
       tags: undefined,
       date: undefined,
       wiki_type: "guide",
-      intent: "execute",
       sources: ["DEC-PROJ-0001", "CHARTER"],
-      path: "wiki/guides/one.md",
+      path: "wiki/my-initiative/one.md",
     });
     // The wiki page names the charter by its RAW id; the builder re-resolves it against
     // the namespaced node so the edge does not dangle.
     expect(graph.edges).toEqual([
       { source: "DEC-PROJ-0001", target: "Q-0001", type: "related" },
-      { source: "wiki/guides/one", target: "DEC-PROJ-0001", type: "sources" },
-      { source: "wiki/guides/one", target: "my-initiative/CHARTER", type: "sources" },
+      { source: "wiki/my-initiative/one", target: "DEC-PROJ-0001", type: "sources" },
+      { source: "wiki/my-initiative/one", target: "my-initiative/CHARTER", type: "sources" },
     ]);
     expect(graph.meta.node_count).toBe(4);
     expect(graph.meta.edge_count).toBe(3);
@@ -861,7 +857,7 @@ describe("buildGraphCore scan surface", () => {
     expect(scoped.edges).toEqual([{ source: "DEC-PROJ-0001", target: "Q-0001", type: "related" }]);
 
     const withWiki = await buildGraphCore(buildWs.engine, { dirs: [decisions], includeWiki: true });
-    expect(Object.keys(withWiki.nodes)).toEqual(["DEC-PROJ-0001", "wiki/guides/one"]);
+    expect(Object.keys(withWiki.nodes)).toEqual(["DEC-PROJ-0001", "wiki/my-initiative/one"]);
     expect(withWiki.meta.scanned_dirs).toEqual(["source/initiatives/my-initiative/decisions", "wiki"]);
   });
 
@@ -880,7 +876,8 @@ describe("buildGraphCore scan surface", () => {
     buildWs.reset();
 
     const summary = await rebuildGraph(buildWs.engine);
-    expect(summary).toEqual({ nodeCount: 5, edgeCount: 5, schemaVersion: GRAPH_SCHEMA_VERSION });
+    // The rebuild also writes the wiki's index.md files: the root's and the initiative's.
+    expect(summary).toEqual({ nodeCount: 5, edgeCount: 5, schemaVersion: GRAPH_SCHEMA_VERSION, indexFiles: 2 });
 
     const onDisk = loadGraph(join(buildWs.root, "graph.json"));
     expect(onDisk.meta.edge_count).toBe(onDisk.edges.length);

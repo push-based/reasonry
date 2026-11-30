@@ -46,4 +46,4 @@ export const WIKI_SKIP_FILES = /^(index|log)\.md$/;
 
 /** The Open Knowledge Format version the wiki bundle follows. */
 export const OKF_VERSION = "0.3";
-export const WIKI_REQUIRED_FIELDS = ["type", "title", "summary", "initiative", "sources", "generated"] as const;
+export const WIKI_REQUIRED_FIELDS = ["type", "title", "description", "sources", "generated"] as const;

@@ -95,7 +95,7 @@ usage: wikiphant <command> [options]
   validate [--target=<t>] [--strict] [--dirs=<d>]...
                                             run the validation cores (target: source | wiki | xrefs | initiative | all)
   validate --files [paths...]               the write-time guard: frontmatter and hooks for the given files, or every uncommitted corpus file
-  graph build                               rebuild graph.json
+  graph build                               rebuild graph.json and the wiki's index.md files
   upsert --spec=<file> [--execute]          create or update one document from a JSON request, validated before the write
   viz [--port=<n>]                          serve the graph view and status board on 127.0.0.1 (default port 3000)
   migrate [PATH] [--execute] [--answers=<file>]
@@ -114,7 +114,7 @@ The following table lists the commands:
 | `check [--strict]` | Runs every validation, and the freshness check for a `graph.json` file that is in git. Lists the errors and counts the warnings. `--strict` fails on warnings too | No |
 | `validate [--target=TARGET] [--strict] [--dirs=DIR]` | Runs one area of the validation, and lists each error and warning: `source`, `wiki`, `xrefs`, `initiative`, or `all`. `--dirs` narrows the `source`, `wiki`, or `xrefs` target to one folder, and can repeat | No |
 | `validate --files [PATHS]` | Checks the frontmatter and the hooks of the named files, or of every uncommitted document. Exits with `0` unless `--strict` is set | No |
-| `graph build` | Rebuilds `graph.json` | Yes |
+| `graph build` | Rebuilds `graph.json`, and writes the wiki's `index.md` files | Yes |
 | `upsert --spec=FILE [--execute]` | Creates or updates one document from a JSON request, and validates it before the write | Only with `--execute` |
 | `viz [--port=PORT]` | Serves the graph view and the status board on `127.0.0.1`, port `3000` by default. Needs a git work tree | No |
 | `migrate [PATH] [--execute] [--answers=FILE]` | Brings a workspace up to the engine's contract | Only with `--execute` |
@@ -160,7 +160,7 @@ The following table lists the tools:
 
 | Tool | What it does | Server | Changes files |
 | --- | --- | --- | --- |
-| `get_config` | Returns the configuration: the document types with their statuses and ID rules, the wiki page types, and the initiatives. With `initiative`, also that initiative's manifest | Both | No |
+| `get_config` | Returns the configuration: the document types with their statuses and ID rules, and the initiatives. With `initiative`, also that initiative's manifest | Both | No |
 | `get_skill` | Returns one of the engine's built-in guides | Both | No |
 | `search` | Searches all documents by keyword, with filters for initiative, type, status, and tags | Both | No |
 | `read_document` | Reads one document by its ID: the frontmatter, the date of the last change in git, and the body | Both | No |
@@ -174,7 +174,7 @@ The following table lists the tools:
 | `scaffold_document` | Creates a document of any type except `report`, with its ID and the required headings of the type's template. A numbered type gets the next free number | Keeper | Yes |
 | `upsert_document` | Creates or updates a document from structured input, and validates it before the write | Keeper | Yes |
 | `transition_status` | Changes a document's status, and writes the successor or the reason for a superseded document | Keeper | Yes |
-| `rebuild_graph` | Rebuilds `graph.json` | Keeper | Yes |
+| `rebuild_graph` | Rebuilds `graph.json`, and writes the wiki's `index.md` files | Keeper | Yes |
 | `scaffold_initiative` | Creates an initiative from the workspace's template | Keeper | Yes |
 | `recover_initiative` | Builds an `initiative.json` manifest again when it is missing or corrupt | Keeper | Yes |
 

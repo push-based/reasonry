@@ -8,7 +8,7 @@ import type { HookRegistry } from "@push-based/wikiphant-core/features/hooks/con
 
 /** The rebuild summary. Shared by the `rebuild_graph` tool and the CLI's `graph build`. */
 export function formatRebuildResult(
-  result: { nodeCount: number; edgeCount: number; schemaVersion: number },
+  result: { nodeCount: number; edgeCount: number; schemaVersion: number; indexFiles?: number },
   registry: HookRegistry,
   warnings: string[],
 ): string {
@@ -18,6 +18,7 @@ export function formatRebuildResult(
     // current stamp is refused by every reader until this tool runs.
     `✅ Graph rebuilt: ${result.nodeCount} nodes, ${result.edgeCount} edges. Graph schema v${result.schemaVersion}.`,
   ];
+  if (result.indexFiles) lines.push(`Wiki index.md files written: ${result.indexFiles}.`);
   const loaded = [...registry.values()].filter(e => e.state === "loaded").map(e => e.slug);
   if (loaded.length) {
     lines.push(
@@ -31,7 +32,8 @@ export function formatRebuildResult(
 export function rebuildGraphTool(engine: Engine): ToolDef {
   return defineTool({
     name: "rebuild_graph",
-    description: "Rebuild the knowledge graph (graph.json) from all source and wiki documents. Idempotent.",
+    description:
+      "Rebuild the knowledge graph (graph.json) from all source and wiki documents, and write the wiki's index.md files from its pages. Idempotent.",
     annotations: { idempotentHint: true },
     schema: {},
     handler: async () => {

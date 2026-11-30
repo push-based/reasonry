@@ -45,7 +45,7 @@ its tag vocabulary. Read the values there instead of assuming them.
 ${typesTable(config)}
 
 \`<PREFIX>\` is the initiative's prefix from its manifest. Wiki IDs look like
-\`wiki/<area>/<page>\`. Never invent an ID: get it from \`search\` or \`list_documents\`.
+\`wiki/<initiative>/<page>\`. Never invent an ID: get it from \`search\` or \`list_documents\`.
 
 ## Trust by status
 

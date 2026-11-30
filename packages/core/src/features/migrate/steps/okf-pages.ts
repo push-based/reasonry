@@ -40,8 +40,9 @@ export const okfPages: MigrationStep = {
   run(files, ctx) {
     const text = files.read(CONFIG);
     if (text === null) return;
-    const config = JSON.parse(text) as Json & { roots?: { source?: string; wiki?: string } };
-    if (!("wiki" in config)) {
+    const config = JSON.parse(text) as Json & { version?: number; roots?: { source?: string; wiki?: string } };
+    // From version 3 the configuration lists no page types: the step `okf-concepts` removes them.
+    if (!("wiki" in config) && (config.version ?? 0) < 3) {
       const next: Json = {};
       for (const [k, v] of Object.entries(config)) {
         if (k === "search") next.wiki = LEGACY_WIKI;

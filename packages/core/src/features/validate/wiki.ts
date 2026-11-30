@@ -1,16 +1,17 @@
 /**
  * Wiki page validation — walks the wiki tree and runs the wiki frontmatter schema,
- * optionally resolving each page's `sources` against the source corpus and checking
- * the page is listed in index.md.
+ * optionally resolving each page's `sources` against the source corpus, and warns about
+ * an index.md that fell behind the pages of its folder.
  */
 
 import { readFile, readdir, stat } from "node:fs/promises";
-import { join, dirname, basename } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { parseFrontmatter } from "../../kernel/md/frontmatter.js";
 import { OKF_VERSION, WIKI_SKIP_FILES } from "../../kernel/doc/constants.js";
-import { getInitiativeSlugs, getSourceDirs, collectFiles } from "../../kernel/fs/walk.js";
+import { getInitiativeSlugs, getSourceDirs, collectFiles, wikiInitiative } from "../../kernel/fs/walk.js";
 import type { Engine } from "../../kernel/engine.js";
 import { validateWikiFrontmatter } from "./wiki-schema.js";
+import { staleWikiIndexes } from "../wiki/index-files.js";
 import { namespacedTypes } from "../../kernel/config/types.js";
 
 // Per-run state: validateWikiCore builds the source-id index and loads index.md once per
@@ -65,16 +66,15 @@ async function validateWikiPage(
   engine: Engine,
   fm: Record<string, unknown>,
   filePath: string,
-  wikiDir: string,
+  wikiRoot: string,
   checkSources: boolean,
   sourceIdIndex: Set<string> | undefined,
 ): Promise<{ errors: string[]; warnings: string[] }> {
-  const fileName = basename(filePath);
-  const parentDir = basename(dirname(filePath));
-
   return validateWikiFrontmatter(engine, fm, {
-    parentDir,
-    fileName,
+    // A run over a folder outside the wiki has no initiative folders to check.
+    initiative: relative(wikiRoot, filePath).startsWith("..")
+      ? undefined
+      : (wikiInitiative(wikiRoot, filePath) ?? null),
     fileDir: dirname(filePath),
     validInitiatives: getInitiativeSlugs(engine),
     checkSources,
@@ -173,6 +173,16 @@ export async function validateWikiCore(engine: Engine, opts: ValidateWikiOptions
       });
       totalErrors++;
     }
+    // The index.md files derive from the pages: one that differs fell behind them.
+    for (const { path } of await staleWikiIndexes(engine)) {
+      issues.push({
+        file: engine.relativePath(path),
+        title: "index",
+        errors: [],
+        warnings: ["index.md does not match the pages of its folder: rebuild the graph to write it"],
+      });
+      totalWarnings++;
+    }
   }
 
   for (const filePath of allFiles) {
@@ -186,7 +196,14 @@ export async function validateWikiCore(engine: Engine, opts: ValidateWikiOptions
       continue;
     }
 
-    const { errors, warnings } = await validateWikiPage(engine, fm, filePath, wikiDir, checkSources, sourceIdIndex);
+    const { errors, warnings } = await validateWikiPage(
+      engine,
+      fm,
+      filePath,
+      wikiRoot ?? wikiDir,
+      checkSources,
+      sourceIdIndex,
+    );
     if (errors.length || warnings.length) {
       issues.push({ file: relPath, title: (fm.title as string) || "?", errors, warnings });
       totalErrors += errors.length;

@@ -9,7 +9,7 @@ User provides wiki page path(s). Verify the files exist.
 ## 2. Find every reference
 
 Call `find_references` with the page's ID: its `id`, or `wiki/` and its path without `.md`, such
-as `wiki/guides/caching`. It lists every wiki page and source document that links to the page or
+as `wiki/<initiative>/caching`. It lists every wiki page and source document that links to the page or
 names its ID. It doesn't scan `output/`, so search that folder for the filename, such as
 `grep -rn "caching.md" output/`, and keep each hit whose link resolves to the page.
 
@@ -48,7 +48,8 @@ and wait for the answer.
 
 1. Clean every reference **before** deleting the page.
 2. Delete the page file.
-3. Run `rebuild_graph`, then `validate`, as "Finish with" in [SKILL.md](../SKILL.md) defines.
+3. Run `rebuild_graph`, which rewrites the folder's `index.md` without the page, then `validate`,
+   as "Finish with" in [SKILL.md](../SKILL.md) defines.
 4. Done means `validate` reports no `broken_body_link` that points at the removed page inside `wiki/`.
 
 ## Returns

@@ -92,7 +92,7 @@ export const plainTypeNames: MigrationStep = {
         "renamed the adr and rfc types to decision and question, and set version 2",
       );
     }
-    if (config.version !== 2) return;
+    if ((config.version ?? 0) < 2) return;
     const types = config.types!;
 
     // IDs change only where the type has the start this step gives it.

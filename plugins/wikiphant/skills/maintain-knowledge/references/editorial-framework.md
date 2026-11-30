@@ -71,7 +71,7 @@ The page produces cross-cutting knowledge that no single source contains.
 
 ## Guide Candidacy Supplement
 
-Guides serve a different purpose from rule and context pages. A guide may be justified even when it substantially overlaps with a rule page's sources, as long as it transforms reference knowledge into an execution path.
+Guides serve a different purpose from pages of constraints and pages of background. A guide may be justified even when it substantially overlaps with the sources of a page of constraints, as long as it transforms reference knowledge into an execution path.
 
 Create or keep a guide when all of the following are true:
 
@@ -88,14 +88,14 @@ Create or keep a guide when all of the following are true:
 3. **Likely Agent Task**
 
    - The task is likely to be performed by an external agent connected via MCP, or by a developer repeatedly consulting the wiki.
-   - Signals: frequent implementation work, high cost of mistakes, multiple decision points, or repeated need to combine several rule pages.
+   - Signals: frequent implementation work, high cost of mistakes, multiple decision points, or repeated need to combine several pages of constraints.
 
 4. **Meaningful Transformation**
 
    - The guide converts constraints, placement rules, APIs, or sequencing into an ordered execution path.
-   - A guide is not required if it merely repeats the same bullets as a rule page without increasing actionability.
+   - A guide is not required if it merely repeats the same bullets as a page of constraints without increasing actionability.
 
-Guide candidates may reuse the same tier-1/2 sources as companion rule pages. Distinct execution intent is sufficient justification if the above criteria are met.
+Guide candidates may reuse the same tier-1/2 sources as companion pages of constraints. A distinct execution question is sufficient justification if the above criteria are met.
 
 ## Overlap Detection
 
@@ -105,10 +105,10 @@ Before approving any page plan, compare candidates pairwise:
 | ------ | ------ |
 | Two pages answer substantially the same reader question | Merge into one |
 | >50% source set overlap between two candidates | Merge or scope-split with explicit boundary |
-| Same background narrative repeated across candidates | Extract shared background into one context page |
+| Same background narrative repeated across candidates | Extract shared background into one page of background |
 | One page is a subset of another's implementation section | Absorb the smaller into the larger |
 
-**Exception — companion guide:** if a rule page and a guide page share >50% of their sources but answer different reader questions (`What constrains this?` vs `How do I do this?`), keep both. Declare their relationship explicitly in the plan and cross-link them in the final content.
+**Exception — companion guide:** if a page of constraints and a guide share >50% of their sources but answer different reader questions (`What constrains this?` vs `How do I do this?`), keep both. Declare their relationship explicitly in the plan and cross-link them in the final content.
 
 Prefer fewer, denser, more useful pages over many thin ones.
 
@@ -120,8 +120,8 @@ Before finalizing a page plan, identify the top 3–5 likely external-agent task
 
 For each task, decide whether the wiki should provide:
 
-- a **rule page** only — enough when the task is mainly about constraints or decision criteria,
-- a **guide page** only — enough when the task is purely procedural,
+- a **page of constraints** only — enough when the task is mainly about constraints or decision criteria,
+- a **guide** only — enough when the task is purely procedural,
 - **both** — needed when the agent must understand constraints and then execute a repeatable procedure,
 - or **none yet** — acceptable only when source support is too weak or too provisional.
 
@@ -162,11 +162,11 @@ A good wiki page must:
 ### Warning (watch for)
 
 - **Over-splitting** — too many thin pages that could be one strong page. Merge when reader questions overlap.
-- **Background duplication** — the same historical narrative repeated across rule and context pages. Extract to one context page and cross-link. Specifically: tables (ownership, criteria, stakeholder tensions) must live in exactly one page. Other pages reference them via cross-link, not by inlining a copy.
+- **Background duplication** — the same historical narrative repeated across pages. Extract to one page of background and cross-link. Specifically: tables (ownership, criteria, stakeholder tensions) must live in exactly one page. Other pages reference them via cross-link, not by inlining a copy.
 - **Citation-only update** — adding a source to `sources` without changing content. If the source matters, the content should change.
 - **Scope creep** — a page that tries to cover too many topics. If >6 sources are needed, the scope is probably too broad.
 - **Reference-only wiki** — the page set explains architecture and constraints but leaves common implementation tasks to be reconstructed from multiple pages.
-- **Guide starvation** — high-frequency external-agent tasks are covered only by rule pages with no execution surface.
+- **Guide starvation** — high-frequency external-agent tasks are covered only by pages of constraints with no execution surface.
 
 ### Style (prefer to avoid)
 
@@ -174,24 +174,29 @@ A good wiki page must:
 - **Orphan cleanup without knowledge disposition** — deleting a page without a knowledge disposition in the removal plan and its result.
 - **Flat contradiction handling** — noting a contradiction in a callout without letting it influence page structure.
 
-## Page types and structure
+## Page type, place, and structure
 
-`get_config` lists the page types under `wiki.types`, each with its folder and default intent. The
-preset's types:
+A page is an Open Knowledge Format concept. OKF has no list of page types, no folder for a type,
+and no intent: `type` names the kind of knowledge the page holds, and folders group pages by topic.
 
-| Type | Folder | Intent | Holds |
-| --- | --- | --- | --- |
-| `rule` | `wiki/<initiative>/rules/` | `enforce` | Hard constraints, gates, and implementation patterns |
-| `guide` | `wiki/<initiative>/guides/` | `execute` | Step-by-step procedures for multi-step tasks |
-| `context` | `wiki/<initiative>/context/` | `understand` | Background: history, team model, rationale |
-| `initiative` | `wiki/<initiative>/overview.md` | `orient` | Where an initiative stands, and where to start |
+**Type.** Choose the word a reader would file the page under, in title case, such as `Standard`,
+`Policy`, `Architecture`, `Playbook`, `Guide`, `Reference`, or `Overview`. A kind from the
+initiative's own domain, such as `API Endpoint`, is as good. Before you coin a type, read the
+`index.md` of the initiative's folder: it groups the existing pages by type. One kind of knowledge
+keeps one name.
 
-A type the workspace adds, which this framework doesn't describe, follows the `context` structure
-unless the workspace's `AGENTS.md` sets another.
+**Place.** A page lives in its initiative's folder, `wiki/<initiative>/`, and the folder is the
+page's initiative. When three or more pages cover one topic, put them in a subfolder named for the
+topic, such as `wiki/<initiative>/caching/`. Never make a folder for a type. Filenames are
+kebab-case and descriptive. Each initiative has one entry page, `wiki/<initiative>/overview.md`,
+that says where the initiative stands and where to start.
 
-Filenames are kebab-case and descriptive. Type folders stay flat.
+**`index.md`.** The engine writes an `index.md` in every folder on `rebuild_graph`. Never edit one,
+and never name a page `index.md` or `log.md`: OKF reserves both names.
 
-**Rule pages:** constraints first, then implementation.
+**Structure.** The body follows what the reader does with the page.
+
+A page of constraints, such as a standard or a policy: constraints first, then implementation.
 
 ```markdown
 # <Title>
@@ -211,7 +216,7 @@ Filenames are kebab-case and descriptive. Type folders stay flat.
 ## Related Sources
 ```
 
-**Guide pages:** prerequisites, then numbered steps.
+A page for a task, such as a guide or a playbook: prerequisites, then numbered steps.
 
 ```markdown
 # <Title>
@@ -225,7 +230,7 @@ Filenames are kebab-case and descriptive. Type folders stay flat.
 ## Related Sources
 ```
 
-**Context and overview pages:** explanatory prose, then Related Sources.
+A page of background, such as an architecture or an overview: explanatory prose, then Related Sources.
 
 ## Citations and markers
 

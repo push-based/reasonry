@@ -1,9 +1,10 @@
 // ── Zod schema and rules for wiki page frontmatter ──────────────────────────
 //
-// A wiki page is a concept of an Open Knowledge Format v0.3 bundle: `type`
-// names the kind of page, `sources` lists the documents it rests on as `{ id, resource }`
-// entries, and `generated` records when and by whom it was derived. OKF lets a page carry
-// further keys, so the schema passes them through.
+// A wiki page is a concept of an Open Knowledge Format v0.3 bundle: `type` is a free
+// string that names the kind of page, `description` says what the page covers, `sources`
+// lists the documents it rests on as `{ id, resource }` entries, and `generated` records
+// when and by whom it was derived. OKF lets a page carry further keys, so the schema
+// passes them through. A page's initiative is the folder that holds it, never a key.
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { z } from "zod";
@@ -21,9 +22,7 @@ export const WikiFrontmatterSchema = z
   .object({
     type: z.string().min(1),
     title: z.string().min(1),
-    summary: z.string().min(1),
-    initiative: z.string().min(1),
-    intent: z.string().min(1).optional(),
+    description: z.string().min(1),
     sources: z
       .array(z.strictObject({ id: z.string().min(1), resource: z.string().min(1) }))
       .min(1, "sources must not be empty — every wiki page needs at least one source"),
@@ -35,8 +34,8 @@ export const WikiFrontmatterSchema = z
   .passthrough();
 
 export interface WikiValidationOpts {
-  parentDir?: string;
-  fileName?: string;
+  /** The folder under the wiki root that holds the page; `null` for a page at the wiki root. */
+  initiative?: string | null;
   /** The page's directory, absolute: a `resource` without a leading `/` resolves from it. */
   fileDir?: string;
   validInitiatives?: string[];
@@ -69,36 +68,16 @@ export function validateWikiFrontmatter(
   }
 
   const fm = result.success ? result.data : data;
-  const initiative = fm.initiative as string | undefined;
-  const type = fm.type as string | undefined;
-  const intent = fm.intent as string | undefined;
-  const types = engine.config.wiki.types;
-  const block = type ? types[type] : undefined;
 
-  // 2. Initiative validity
-  if (initiative && opts?.validInitiatives && !opts.validInitiatives.includes(initiative)) {
+  // 2. The page sits in an initiative's folder: the folder is the page's initiative
+  const initiative = opts?.initiative;
+  if (initiative === null) {
+    errors.push("A wiki page belongs in an initiative's folder under the wiki root, such as wiki/<initiative>/");
+  } else if (initiative && opts?.validInitiatives && !opts.validInitiatives.includes(initiative)) {
     warnings.push(`Non-standard initiative: "${initiative}" (expected: ${opts.validInitiatives.join(", ")})`);
   }
 
-  // 3. Type validity: one of the wiki types the configuration declares
-  if (type && !block) {
-    errors.push(`Invalid type: "${type}" (expected: ${Object.keys(types).join(", ")})`);
-  }
-
-  // 4. Intent matches the type's default
-  if (block && intent && intent !== block.intent) {
-    warnings.push(`Intent "${intent}" differs from type default "${block.intent}" for type "${type}"`);
-  }
-
-  // 5. Type matches directory or file name
-  if (block?.folder && opts?.parentDir && opts.parentDir !== block.folder) {
-    errors.push(`Type "${type}" expects directory "${block.folder}/" but file is in "${opts.parentDir}/"`);
-  }
-  if (block?.file && opts?.fileName && opts.fileName !== block.file) {
-    errors.push(`A "${type}" page must be named "${block.file}" (got "${opts.fileName}")`);
-  }
-
-  // 6. Sources: ID format, duplicates, resolution
+  // 3. Sources: ID format, duplicates, resolution
   const sources = Array.isArray(fm.sources) ? (fm.sources as Array<{ id?: unknown }>) : [];
   const ids = sources.map(s => s?.id).filter((id): id is string => typeof id === "string");
   for (const srcId of ids) {

@@ -23,8 +23,8 @@ Generate the pages the first time, and after a large change to the initiative.
    ```
 
 2. Read the page plan. Each line is one page, with its type, the question that the page answers,
-   and its sources. A page is a rule, a guide, a context page, or the initiative's overview. The
-   following plan is for the knowledge base from the
+   and its sources. The type is a short name for the kind of knowledge on the page, such as
+   `Standard`, `Guide`, or `Overview`. The following plan is for the knowledge base from the
    [tutorial](../tutorials/first-knowledge-base.md), with some columns left out:
 
    ```markdown
@@ -32,15 +32,16 @@ Generate the pages the first time, and after a large change to the initiative.
 
    | # | Page Path | Type | Reader Question | Canonical Sources |
    | --- | --- | --- | --- | --- |
-   | 1 | `wiki/team-tooling/overview.md` | initiative | Where does the team-tooling initiative stand, and where do I start? | team-tooling/CHARTER, DEC-TT-0001 |
-   | 2 | `wiki/team-tooling/rules/code-review-turnaround.md` | rule | What does the team require for pull-request review turnaround, and what's still open about it? | DEC-TT-0001 |
+   | 1 | `wiki/team-tooling/overview.md` | Overview | Where does the team-tooling initiative stand, and where do I start? | team-tooling/CHARTER, DEC-TT-0001 |
+   | 2 | `wiki/team-tooling/code-review-turnaround.md` | Standard | What does the team require for pull-request review turnaround, and what's still open about it? | DEC-TT-0001 |
    ```
 
    The plan also lists the pages that the agent decided against, with the reason for each one.
 
 3. Approve the plan, strike pages, or change them. The agent writes nothing before your answer.
 
-The agent writes the pages to `wiki/INITIATIVE/`, and validates the knowledge base.
+The agent writes the pages to `wiki/INITIATIVE/`, rebuilds the graph, which writes the folder's
+`index.md` file, and validates the knowledge base.
 
 ## Generate one page
 

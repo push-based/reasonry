@@ -197,24 +197,8 @@ export const TypesSchema = z.record(z.string(), TypeBlockSchema).superRefine((ty
   }
 });
 
-/**
- * One type of wiki page. A page of the type lives in `folder` under the
- * wiki root, or is named `file` inside an initiative's folder, and its `intent` is the
- * default the page's own `intent` is checked against.
- */
-export const WikiTypeSchema = z.strictObject({
-  folder: z.string().min(1).optional(),
-  file: z.string().min(1).optional(),
-  intent: z.string().min(1),
-});
-
-/** The wiki: an Open Knowledge Format v0.3 bundle whose concept `type`s are listed here. */
-export const WikiConfigSchema = z.strictObject({
-  types: z.record(z.string(), WikiTypeSchema),
-});
-
 /** The contract version this engine reads. `wikiphant migrate` brings older workspaces up to it. */
-export const CONFIG_VERSION = 2;
+export const CONFIG_VERSION = 3;
 
 /**
  * The workspace configuration, wikiphant.config.json. Every field is required and unknown
@@ -226,7 +210,6 @@ export const WikiphantConfigSchema = z.strictObject({
   version: z.literal(CONFIG_VERSION),
   roots: RootsSchema,
   types: TypesSchema,
-  wiki: WikiConfigSchema,
   search: SearchConfigSchema,
 });
 

@@ -12,7 +12,7 @@ Take the target from the request, or from `validate`:
 | None, or "refresh what's stale" | Each page `validate` warns about: `wiki_page_stale` (a source changed after the page was generated) and `wiki_source_drift` (a source was superseded or rejected) |
 | A page path | That page |
 | A source ID | `find_references` on the ID for the pages that cite it, and `search` on its key concepts for pages that cover it without citing it |
-| A type, such as "all guides" | Each page in that type's folder |
+| A type, such as "all guides" | Each page of the initiative with that `type` |
 
 ## 2. Audit the sources
 

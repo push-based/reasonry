@@ -1,9 +1,10 @@
 // ── File system traversal utilities ─────────────────────────────────────────
 import { readdir, readFile, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { parseFrontmatter, extractBody } from "../md/frontmatter.js";
 import { initiativeDir, listInitiativeSlugs } from "../config/layout.js";
 import { allTypeFolders } from "../config/types.js";
+import { WIKI_SKIP_FILES } from "../doc/constants.js";
 import type { Engine } from "../engine.js";
 import type { ParsedDocument } from "../types.js";
 
@@ -105,6 +106,32 @@ export async function walkMarkdown(
     }
   }
   return results;
+}
+
+/**
+ * The wiki's pages, with the fields the engine derives for each. A page is an Open Knowledge
+ * Format concept, so its ID is its path under the wiki root, its initiative is the folder
+ * under the wiki root that holds it, and its summary is its `description`.
+ */
+export async function walkWikiPages(wikiRoot: string): Promise<ParsedDocument[]> {
+  const docs = await walkMarkdown([wikiRoot], undefined, WIKI_SKIP_FILES);
+  for (const doc of docs) {
+    const fm = doc.frontmatter;
+    const rel = relative(wikiRoot, doc.path);
+    if (!fm.id) {
+      fm.id = `wiki/${rel.replace(/\.md$/, "")}`;
+      fm.doc_type = "wiki";
+    }
+    fm.initiative = wikiInitiative(wikiRoot, doc.path);
+    fm.summary = typeof fm.description === "string" ? fm.description : undefined;
+  }
+  return docs;
+}
+
+/** The initiative of a wiki page: the folder under the wiki root that holds it, if one does. */
+export function wikiInitiative(wikiRoot: string, pagePath: string): string | undefined {
+  const parts = relative(wikiRoot, pagePath).split(sep);
+  return parts.length > 1 && parts[0] !== ".." ? parts[0] : undefined;
 }
 
 /** Find a document by its ID across the given directories, or every source directory. */

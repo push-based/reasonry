@@ -253,7 +253,7 @@ describe("wikiphant compile", () => {
   it("prints the validated configuration as JSON", async () => {
     expect(await main(["compile"], io())).toBe(0);
     const printed = JSON.parse(logs.join(""));
-    expect(printed.config.version).toBe(2);
+    expect(printed.config.version).toBe(3);
     expect(printed.config.roots).toEqual({ source: "source/initiatives", wiki: "wiki" });
     expect(Object.keys(printed.config)).toEqual(
       Object.keys(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8"))),
@@ -288,7 +288,7 @@ describe("wikiphant migrate", () => {
     expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBeUndefined();
 
     expect(await main(["migrate", "--execute"], io())).toBe(0);
-    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(2);
+    expect(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")).version).toBe(3);
     logs = [];
     expect(await main(["migrate"], io())).toBe(0);
     expect(logs.join("")).toMatch(/up to date/);

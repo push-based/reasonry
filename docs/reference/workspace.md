@@ -48,8 +48,9 @@ source/
   raw/                     Raw material, analyses, research briefs, and the intake record
   reports/                 Reports about problems in the knowledge base
 wiki/
-  index.md                 The Open Knowledge Format version
+  index.md                 The Open Knowledge Format version, and the list of initiatives
   SLUG/                    The initiative's wiki pages
+    index.md               The list of the folder's pages, written by the engine
 output/
   documents/               Deliverables that people write from the knowledge base
   okf/                     Exported bundles
@@ -135,11 +136,10 @@ field are errors that name the file and the field, and the engine supplies no de
 The `wikiphant.config.json` file describes the whole workspace. It has these fields:
 
 - `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
-- `version`: The version of the configuration's format. The engine reads version `2`, and
+- `version`: The version of the configuration's format. The engine reads version `3`, and
   `wikiphant migrate` brings an earlier workspace up to it.
 - `roots`: The folders of the source documents and of the wiki.
 - `types`: The document types.
-- `wiki`: The wiki page types, in `wiki.types`.
 - `search`: The settings of the keyword search.
 
 The following fragment of the preset shows one type. The fragment is shortened: the file continues
@@ -261,16 +261,38 @@ configuration, and last, the patterns in existing documents.
 
 ## Wiki pages
 
-A wiki page is a Markdown file in Open Knowledge Format version 0.3. Its frontmatter names the
-page's type, title, summary, and initiative, the source documents that the page cites, and the
-time when the page was generated. The following table lists the page types of the preset:
+The wiki is a bundle in Open Knowledge Format (OKF) version 0.3, and a wiki page is a *concept* of
+the bundle: a Markdown file with frontmatter. The frontmatter names the page's type, title, and
+description, the source documents that the page cites, and the time when the page was generated.
+For each field, see [Wiki pages](document-fields.md#wiki-pages) in the reference of the document
+fields.
 
-| Type | Location | Intent | What the page is for |
-| --- | --- | --- | --- |
-| `rule` | `wiki/SLUG/rules/` | `enforce` | A hard constraint that a reader must follow |
-| `guide` | `wiki/SLUG/guides/` | `execute` | The steps of a task |
-| `context` | `wiki/SLUG/context/` | `understand` | Background: history, the team model, and the reasoning |
-| `initiative` | `wiki/SLUG/overview.md` | `orient` | Where the initiative stands, and where to start |
+OKF has no list of page types and no folder for a type. The `type` field is a short name for the
+kind of knowledge on the page, such as `Standard`, `Guide`, or `Overview`, and the agent chooses
+it. A page lives in the folder of its initiative, `wiki/SLUG/`, or in a subfolder that groups the
+pages on one topic. The folder under `wiki/` is the page's initiative.
+
+The following listing shows the wiki of one initiative with a topic subfolder:
+
+```text
+wiki/
+  index.md
+  SLUG/
+    index.md
+    overview.md
+    review-turnaround.md
+    caching/
+      index.md
+      cache-invalidation.md
+```
+
+Each folder that holds pages has an `index.md` file. The file lists the folder's pages by type,
+each with its description, and the folder's subfolders, so that a reader sees what a folder holds
+before opening a page. The engine writes these files when it rebuilds the graph, so don't edit
+them. The frontmatter of the `wiki/index.md` file holds the bundle's metadata: `okf_version`, and
+optionally a `title`, a `description`, and a `license`. The engine keeps that frontmatter as you
+wrote it. The validation warns about an `index.md` file that doesn't match the pages of its
+folder: to write the file again, run `npx -y @push-based/wikiphant@2 graph build`.
 
 ## Warnings about stale content
 

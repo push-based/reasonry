@@ -564,76 +564,61 @@ describe("validateReportFrontmatter", () => {
 // ── validateWikiFrontmatter ──────────────────────────────────────────────────
 
 describe("validateWikiFrontmatter", () => {
-  it("accepts a valid guide page with no errors or warnings", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki(), { parentDir: "guides", fileName: "foo.md" });
+  it("accepts a valid page with no errors or warnings", () => {
+    const r = validateWikiFrontmatter(ws.engine, wiki(), { initiative: "my-initiative" });
     expect(r.errors).toEqual([]);
     expect(r.warnings).toEqual([]);
   });
 
   it("reports missing required fields", () => {
     const r = validateWikiFrontmatter(ws.engine, {});
-    for (const f of ["type", "title", "summary", "initiative", "sources", "generated"]) {
+    for (const f of ["type", "title", "description", "sources", "generated"]) {
       expect(r.errors).toContain(`Missing required field: ${f}`);
     }
   });
 
-  it("flags a type the configuration does not declare", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "bogus" }), { parentDir: "guides" });
-    expect(r.errors.some(e => e.startsWith('Invalid type: "bogus"'))).toBe(true);
+  it("takes any non-empty type and passes further keys through", () => {
+    // OKF has no list of types, and a consumer never rejects a key it does not know.
+    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "BigQuery Table", tags: ["a"], intent: "x" }));
+    expect(r.errors).toEqual([]);
+    expect(validateWikiFrontmatter(ws.engine, wiki({ category: "" })).errors).not.toEqual([]);
   });
 
-  it("warns when intent differs from the type default", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ intent: "enforce" }), { parentDir: "guides" });
-    expect(r.warnings).toContain('Intent "enforce" differs from type default "execute" for type "guide"');
-  });
-
-  it("errors when the type does not match the parent directory", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ category: "rule", intent: "enforce" }), {
-      parentDir: "guides",
+  it("requires an initiative folder, and warns about one that is no initiative", () => {
+    const atRoot = validateWikiFrontmatter(ws.engine, wiki(), { initiative: null });
+    expect(atRoot.errors).toEqual([
+      "A wiki page belongs in an initiative's folder under the wiki root, such as wiki/<initiative>/",
+    ]);
+    const unknown = validateWikiFrontmatter(ws.engine, wiki(), {
+      initiative: "ghost",
+      validInitiatives: ["my-initiative"],
     });
-    expect(r.errors).toContain('Type "rule" expects directory "rules/" but file is in "guides/"');
-  });
-
-  it("requires an initiative page to have the file name its type sets", () => {
-    const bad = validateWikiFrontmatter(ws.engine, wiki({ category: "initiative", intent: "orient" }), {
-      fileName: "index.md",
-    });
-    expect(bad.errors).toContain('A "initiative" page must be named "overview.md" (got "index.md")');
-
-    const good = validateWikiFrontmatter(ws.engine, wiki({ category: "initiative", intent: "orient" }), {
-      fileName: "overview.md",
-    });
-    expect(good.errors.some(e => /must be named/.test(e))).toBe(false);
+    expect(unknown.errors).toEqual([]);
+    expect(unknown.warnings).toEqual(['Non-standard initiative: "ghost" (expected: my-initiative)']);
   });
 
   it("requires generated.at to be a date-time with an offset", () => {
     const r = validateWikiFrontmatter(
       ws.engine,
       wiki({ generated: { at: "2026-01-01", by: "process:test" } }, ["last_updated"]),
-      { parentDir: "guides" },
     );
     expect(r.errors.some(e => e.startsWith("generated.at: Expected an ISO 8601 date-time"))).toBe(true);
   });
 
   it("flags a source ID that does not match any known pattern", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-NOPE-9999"] }), {
-      parentDir: "guides",
-    });
+    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-NOPE-9999"] }));
     expect(r.errors.some(e => e.startsWith('Invalid source ID format: "DEC-NOPE-9999"'))).toBe(true);
     // the valid one is not flagged
     expect(r.errors.some(e => e.startsWith('Invalid source ID format: "DEC-PROJ-0001"'))).toBe(false);
   });
 
   it("warns about duplicate source IDs", () => {
-    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0001"] }), {
-      parentDir: "guides",
-    });
+    const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0001"] }));
     expect(r.warnings).toContain('Duplicate source ID: "DEC-PROJ-0001"');
   });
 
   it("warns about sources missing from the source index when checkSources is on", () => {
     const r = validateWikiFrontmatter(ws.engine, wiki({ sources: ["DEC-PROJ-0001", "DEC-PROJ-0002"] }), {
-      parentDir: "guides",
       checkSources: true,
       sourceIdIndex: new Set(["DEC-PROJ-0001"]),
     });

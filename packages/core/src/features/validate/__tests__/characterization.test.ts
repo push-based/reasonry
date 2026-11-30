@@ -27,6 +27,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { validateSourceCore } from "../source.js";
 import { validateWikiCore } from "../wiki.js";
+import { writeWikiIndexes } from "../../wiki/index-files.js";
 import { validateXrefsCore } from "../xrefs.js";
 import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
@@ -285,13 +286,13 @@ describe("validate() orchestrator", () => {
       }),
     );
     ws.writeWiki(
-      "rules/page.md",
+      "my-initiative/page.md",
       wikiPage({
         sources: [{ id: "DEC-PROJ-0001", resource: `../../${srcRel(INIT, "decisions", "DEC-PROJ-0001-a.md")}` }],
       }),
     );
-    // The wiki is an OKF bundle: its index.md declares the version and lists nothing.
-    ws.writeRaw(join(ws.wikiRoot, "index.md"), '---\nokf_version: "0.3"\n---\n');
+    // The wiki is an OKF bundle: its index.md files list the pages.
+    await writeWikiIndexes(ws.engine);
     // A directory under source/initiatives/ with no manifest is NOT an initiative: it
     // does not count, and validate warns once that its documents are not scanned.
     mkdirSync(join(ws.sourceRoot, "stray"), { recursive: true });
@@ -316,7 +317,8 @@ describe("validate() orchestrator", () => {
 
   it('validate("wiki") leaves the other three cores undefined', async () => {
     ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision({ status: "bogus-status" }));
-    ws.writeWiki("rules/page.md", wikiPage());
+    ws.writeWiki("my-initiative/page.md", wikiPage());
+    await writeWikiIndexes(ws.engine);
 
     const result = await validate(ws.engine, "wiki");
 
@@ -382,14 +384,16 @@ describe("validateWikiCore — page selection", () => {
   afterEach(() => ws.cleanup());
 
   it("skips the OKF reserved index.md and log.md, and validates every other page", async () => {
-    ws.writeWiki("rules/a.md", wikiPage());
+    ws.writeWiki("my-initiative/a.md", wikiPage());
     for (const name of ["SCHEMA.md", "log.md", "README.md"]) {
       ws.writeRaw(join(ws.wikiRoot, name), "# junk, no frontmatter\n");
     }
     // Only index.md and log.md are reserved; these two are pages.
-    ws.writeRaw(join(ws.wikiRoot, "rules", "index-of-pages.md"), "# junk, no frontmatter\n");
-    ws.writeRaw(join(ws.wikiRoot, "rules", "logbook.md"), "# junk, no frontmatter\n");
-    ws.writeRaw(join(ws.wikiRoot, "rules", "notes.txt"), "not markdown");
+    ws.writeRaw(join(ws.wikiRoot, INIT, "index-of-pages.md"), "# junk, no frontmatter\n");
+    ws.writeRaw(join(ws.wikiRoot, INIT, "logbook.md"), "# junk, no frontmatter\n");
+    ws.writeRaw(join(ws.wikiRoot, INIT, "notes.txt"), "not markdown");
+
+    await writeWikiIndexes(ws.engine);
 
     const result = await validateWikiCore(ws.engine);
 
@@ -398,25 +402,22 @@ describe("validateWikiCore — page selection", () => {
     expect(result.issues.map(i => i.file).sort()).toEqual([
       join("wiki", "README.md"),
       join("wiki", "SCHEMA.md"),
-      join("wiki", "rules", "index-of-pages.md"),
-      join("wiki", "rules", "logbook.md"),
+      join("wiki", INIT, "index-of-pages.md"),
+      join("wiki", INIT, "logbook.md"),
     ]);
     expect(result.issues.every(i => i.errors[0] === "No YAML frontmatter found")).toBe(true);
     expect(result.valid).toBe(false);
   });
 
-  it("checks the category against the IMMEDIATE parent directory only", async () => {
-    // Nested one level below guides/ → the immediate parent is "deeper", so it fails.
-    ws.writeWiki("guides/deeper/nested.md", wikiPage({ category: "guide", intent: "execute" }));
-    // Nested ANYWHERE, as long as the immediate parent is rules/ → it passes.
-    ws.writeWiki("extra/rules/page.md", wikiPage());
+  it("takes a page at any depth of its initiative's folder, whatever its type", async () => {
+    ws.writeWiki(`${INIT}/depots/charging/nested.md`, wikiPage({ category: "Playbook" }));
+    ws.writeWiki(`${INIT}/page.md`, wikiPage());
+    await writeWikiIndexes(ws.engine);
 
     const result = await validateWikiCore(ws.engine);
 
     expect(result.totalFiles).toBe(2);
-    expect(result.issues).toHaveLength(1);
-    expect(result.issues[0].file).toBe(join("wiki", "guides", "deeper", "nested.md"));
-    expect(result.issues[0].errors).toEqual(['Type "guide" expects directory "guides/" but file is in "deeper/"']);
+    expect(result.issues).toEqual([]);
   });
 
   it("reports totalFiles 0 and valid true for an existing but empty wiki tree", async () => {
@@ -443,7 +444,7 @@ describe("validateWikiCore — per-run source/index state", () => {
     ws.writeSource(`${INIT}/decisions/DEC-PROJ-0001-a.md`, decision());
     const resource = (file: string) => `../../${srcRel(INIT, "decisions", file)}`;
     ws.writeWiki(
-      "rules/page.md",
+      "my-initiative/page.md",
       wikiPage({
         sources: [
           { id: "DEC-PROJ-0001", resource: resource("DEC-PROJ-0001-a.md") },
@@ -451,6 +452,8 @@ describe("validateWikiCore — per-run source/index state", () => {
         ],
       }),
     );
+
+    await writeWikiIndexes(ws.engine);
 
     const before = await validateWikiCore(ws.engine, { checkSources: true });
     expect(before.issues.flatMap(i => i.warnings)).toEqual([
@@ -1074,21 +1077,21 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
   afterEach(() => ws.cleanup());
 
   it("identifies the offending page by its workspace-relative path, not an id", () => {
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002"] }));
+    ws.writeWiki("my-initiative/page.md", wikiPage({ sources: ["DEC-PROJ-0002"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
 
     expect(drift).toHaveLength(1);
-    expect(drift[0].file).toBe(join("wiki", "rules", "page.md"));
-    expect(drift[0].id).toBe(join("wiki", "rules", "page.md"));
+    expect(drift[0].file).toBe(join("wiki", INIT, "page.md"));
+    expect(drift[0].id).toBe(join("wiki", INIT, "page.md"));
     expect(drift[0].message).toBe(
       "sources cites superseded DEC-PROJ-0002 (superseded by DEC-PROJ-0003) — refresh or re-source this wiki page",
     );
   });
 
   it("emits one warning per `sources` entry, without deduplicating repeats", () => {
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0002"] }));
+    ws.writeWiki("my-initiative/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0002"] }));
     ws.reset();
 
     const drift = validateXrefsCore(ws.engine).issues.filter(i => i.type === "wiki_source_drift");
@@ -1126,7 +1129,7 @@ describe("validateXrefsCore — wiki_source_drift bookkeeping", () => {
       "",
       { conform: false },
     );
-    ws.writeWiki("rules/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0004"] }));
+    ws.writeWiki("my-initiative/page.md", wikiPage({ sources: ["DEC-PROJ-0002", "DEC-PROJ-0004"] }));
     ws.reset();
 
     ws.writeSource(
@@ -1260,7 +1263,7 @@ describe("validateXrefsCore — wiki_page_stale", () => {
   let ws: TempWorkspace;
   beforeEach(() => {
     ws = freshWorkspace();
-    ws.writeWiki("rules/page.md", wikiPage({ last_updated: "2026-02-01" }));
+    ws.writeWiki("my-initiative/page.md", wikiPage({ last_updated: "2026-02-01" }));
   });
   afterEach(() => ws.cleanup());
 

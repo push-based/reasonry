@@ -33,15 +33,17 @@ from.
 
 2. Read the page plan. The plan lists the pages that the agent wants to write, with the documents
    behind each page, and the pages that it leaves out. With one accepted decision, the plan is
-   short: an overview of the initiative, and often a rule page for the review target.
+   short: an overview of the initiative, and often a page for the review target.
 3. Approve the plan. The agent writes the pages, rebuilds the graph, and validates the knowledge
    base.
 
-Notice the new files in the `wiki/team-tooling/` folder. The overview is always there:
+Notice the new files in the `wiki/team-tooling/` folder. The overview is always there, and the
+engine writes the `index.md` file, which lists the folder's pages:
 
 ```text
+wiki/team-tooling/index.md
 wiki/team-tooling/overview.md
-wiki/team-tooling/rules/pull-request-review-sla.md
+wiki/team-tooling/pull-request-review-sla.md
 ```
 
 Open the overview. The lines at the top of the file list the documents that the page cites, and

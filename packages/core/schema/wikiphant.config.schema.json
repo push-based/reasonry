@@ -9,7 +9,7 @@
     },
     "version": {
       "type": "number",
-      "const": 2
+      "const": 3
     },
     "roots": {
       "type": "object",
@@ -130,38 +130,6 @@
         "additionalProperties": false
       }
     },
-    "wiki": {
-      "type": "object",
-      "properties": {
-        "types": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "folder": {
-                "type": "string",
-                "minLength": 1
-              },
-              "file": {
-                "type": "string",
-                "minLength": 1
-              },
-              "intent": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": ["intent"],
-            "additionalProperties": false
-          }
-        }
-      },
-      "required": ["types"],
-      "additionalProperties": false
-    },
     "search": {
       "type": "object",
       "properties": {
@@ -259,6 +227,6 @@
       "additionalProperties": false
     }
   },
-  "required": ["version", "roots", "types", "wiki", "search"],
+  "required": ["version", "roots", "types", "search"],
   "additionalProperties": false
 }
