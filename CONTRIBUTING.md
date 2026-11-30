@@ -252,9 +252,11 @@ To check the pages, build the site. The build fails on a broken link or a broken
 pnpm build
 ```
 
-No workflow builds or publishes the site. The `url` and `baseUrl` values in
-`website/docusaurus.config.js` name the address on GitHub Pages: change them if the site is
-published elsewhere.
+The `.github/workflows/docs.yml` workflow builds the site and publishes it to GitHub Pages on
+every push to `main` that changes `docs/` or `website/`. You can also start the workflow by hand
+from the **Actions** tab. The repository's Pages source must be **GitHub Actions**. The `url` and
+`baseUrl` values in `website/docusaurus.config.js` name the address on GitHub Pages: change them
+if the site is published elsewhere.
 
 ## Release the engine and the plugin
 

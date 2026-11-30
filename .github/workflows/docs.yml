@@ -1,0 +1,45 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, website/**, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+# GitHub Pages takes the site from this workflow: the repository's Pages source is "GitHub Actions".
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      # The site installs apart from the engine's workspace, with its own lockfile.
+      - run: pnpm install --frozen-lockfile
+        working-directory: website
+      # Fails on a broken link or a broken heading anchor.
+      - run: pnpm build
+        working-directory: website
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/build
+      - id: deploy
+        uses: actions/deploy-pages@v5

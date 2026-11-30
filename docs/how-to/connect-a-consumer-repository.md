@@ -33,7 +33,7 @@ root, and the registration needs no `cd` command.
    ```json
    {
      "mcpServers": {
-       "team-kb": {
+       "team-knowledge": {
          "command": "sh",
          "args": ["-c", "cd KB_DIR && exec npx -y @push-based/reasonry@2 serve --reader"]
        }
@@ -41,8 +41,8 @@ root, and the registration needs no `cd` command.
    }
    ```
 
-   Replace `KB_DIR` with the absolute path of the knowledge base's clone, and `team-kb` with the
-   name that the consumer's agent uses for the server.
+   Replace `KB_DIR` with the absolute path of the knowledge base's clone, and `team-knowledge`
+   with the name that the consumer's agent uses for the server.
 
 2. Restart your AI coding tool in the consumer repository, and approve the server when the tool
    asks.

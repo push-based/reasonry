@@ -288,7 +288,7 @@ follows them:
 🔍 Preview (dry run)
 
 **ID:** DEC-TT-0002 _(provisional — not reserved; re-run with execute:true one document at a time)_
-**File:** /path/to/team-kb/source/initiatives/team-tooling/decisions/DEC-TT-0002-a-reviewer-on-duty-rotates-each-week.md
+**File:** /path/to/team-knowledge/source/initiatives/team-tooling/decisions/DEC-TT-0002-a-reviewer-on-duty-rotates-each-week.md
 
 **Changes:**
 - create DEC-TT-0002

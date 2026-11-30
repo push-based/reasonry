@@ -25,7 +25,7 @@ CLI, OpenCode, and Kiro, see the [installation guide](docs/how-to/install-reason
 2. Create a folder with a git repository in it, and go to the folder:
 
    ```bash
-   mkdir team-kb && cd team-kb && git init
+   mkdir team-knowledge && cd team-knowledge && git init
    ```
 
 3. Create the knowledge base in the folder:

@@ -244,7 +244,7 @@ Replace `SLUG` with the name of the initiative's folder.
 If the engine refuses the configuration, the command names the file and the field instead:
 
 ```text
-reasonry: /path/to/team-kb/reasonry.config.json is invalid:
+reasonry: /path/to/team-knowledge/reasonry.config.json is invalid:
   types.decision.folder: Invalid input: expected string, received number
 ```
 

@@ -15,9 +15,9 @@ differ from the examples on this page. The kinds of document, their IDs, and the
 
 Make sure that you have the following:
 
-- The `team-kb` folder from the earlier tutorials, with the accepted decision `DEC-TT-0001`, the
-  open question `Q-TT-0001`, the wiki pages, and the summary in `output/documents/`.
-- Claude Code, started in the `team-kb` folder.
+- The `team-knowledge` folder from the earlier tutorials, with the accepted decision `DEC-TT-0001`,
+  the open question `Q-TT-0001`, the wiki pages, and the summary in `output/documents/`.
+- Claude Code, started in the `team-knowledge` folder.
 
 ## Add the new material
 
@@ -153,7 +153,7 @@ knowledge base a year later can see the first rule, why it changed, and what rep
 The agent updated the documents that pointed at the earlier decision. It didn't touch the wiki,
 because only the wiki skill changes wiki pages. The pages still describe the morning check.
 
-1. In a terminal, in the `team-kb` folder, run the check:
+1. In a terminal, in the `team-knowledge` folder, run the check:
 
    ```bash
    npx -y @push-based/reasonry@2 check
