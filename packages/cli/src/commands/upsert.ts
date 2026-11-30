@@ -12,10 +12,10 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { upsertDocument, type UpsertOptions } from "@push-based/wikiphant-core/features/documents/upsert.js";
-import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import { formatUpsertResult } from "@push-based/wikiphant-mcp/tools/upsert-document.js";
+import { upsertDocument, type UpsertOptions } from "@push-based/reasonry-core/features/documents/upsert.js";
+import { loadWorkspaceHooks } from "@push-based/reasonry-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import { formatUpsertResult } from "@push-based/reasonry-mcp/tools/upsert-document.js";
 import type { CliIo } from "../main.js";
 
 const FIELDS = new Set(["id", "type", "name", "initiative", "title", "frontmatter", "sections", "data"]);
@@ -29,12 +29,12 @@ export async function run(args: string[], io: CliIo): Promise<number> {
       strict: true,
     }));
   } catch (err) {
-    console.error(`wikiphant upsert: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry upsert: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   if (!values.spec) {
     console.error(
-      "wikiphant upsert: --spec=<file> is required (a JSON request: id | type + initiative + title, frontmatter, sections, data)",
+      "reasonry upsert: --spec=<file> is required (a JSON request: id | type + initiative + title, frontmatter, sections, data)",
     );
     return 2;
   }
@@ -44,17 +44,17 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     spec = JSON.parse(await readFile(resolve(io.cwd, values.spec), "utf-8"));
   } catch (err) {
     console.error(
-      `wikiphant upsert: could not read ${values.spec}: ${err instanceof Error ? err.message : String(err)}`,
+      `reasonry upsert: could not read ${values.spec}: ${err instanceof Error ? err.message : String(err)}`,
     );
     return 2;
   }
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) {
-    console.error("wikiphant upsert: the spec must be a JSON object");
+    console.error("reasonry upsert: the spec must be a JSON object");
     return 2;
   }
   const unknown = Object.keys(spec).filter(k => !FIELDS.has(k));
   if (unknown.length) {
-    console.error(`wikiphant upsert: unknown spec key "${unknown[0]}" (known: ${[...FIELDS].join(", ")})`);
+    console.error(`reasonry upsert: unknown spec key "${unknown[0]}" (known: ${[...FIELDS].join(", ")})`);
     return 2;
   }
 
@@ -70,7 +70,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     console.log(formatUpsertResult(result, warnings));
     return result.errors.length ? 1 : 0;
   } catch (err) {
-    console.error(`wikiphant upsert: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry upsert: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
 }

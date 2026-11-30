@@ -5,8 +5,8 @@
  */
 
 import { parseArgs } from "node:util";
-import { compileConfig } from "@push-based/wikiphant-core/features/config/compile.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
+import { compileConfig } from "@push-based/reasonry-core/features/config/compile.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
 import type { CliIo } from "../main.js";
 
 export async function run(args: string[], io: CliIo): Promise<number> {
@@ -17,14 +17,14 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     allowPositionals: true,
   });
   if (positionals.length) {
-    console.error(`wikiphant compile: unexpected argument "${positionals[0]}"`);
+    console.error(`reasonry compile: unexpected argument "${positionals[0]}"`);
     return 2;
   }
   const engine = createEngineFromDir(io.cwd, { configPath: values.config });
   try {
     process.stdout.write(`${JSON.stringify(compileConfig(engine, values.initiative), null, 2)}\n`);
   } catch (err) {
-    console.error(`wikiphant compile: ${(err as Error).message}`);
+    console.error(`reasonry compile: ${(err as Error).message}`);
     return 1;
   }
   return 0;

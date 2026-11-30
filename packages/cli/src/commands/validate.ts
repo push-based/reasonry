@@ -15,13 +15,13 @@
 
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { validateSourceCore } from "@push-based/wikiphant-core/features/validate/source.js";
-import { validateWikiCore } from "@push-based/wikiphant-core/features/validate/wiki.js";
-import { validate } from "@push-based/wikiphant-core/features/validate/run.js";
-import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import { uncommittedFiles } from "@push-based/wikiphant-host/git.js";
-import { formatValidationReport } from "@push-based/wikiphant-mcp/tools/validate.js";
+import { validateSourceCore } from "@push-based/reasonry-core/features/validate/source.js";
+import { validateWikiCore } from "@push-based/reasonry-core/features/validate/wiki.js";
+import { validate } from "@push-based/reasonry-core/features/validate/run.js";
+import { loadWorkspaceHooks } from "@push-based/reasonry-host/hooks-loader.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import { uncommittedFiles } from "@push-based/reasonry-host/git.js";
+import { formatValidationReport } from "@push-based/reasonry-mcp/tools/validate.js";
 import type { CliIo } from "../main.js";
 
 /** Corpus paths (workspace-relative, posix) the write-time guard covers: corpus markdown,
@@ -60,7 +60,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
       allowPositionals: true,
     });
   } catch (err) {
-    console.error(`wikiphant validate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry validate: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   const { values, positionals } = parsed;
@@ -70,13 +70,13 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   if (positionals.length) {
     console.error(
-      `wikiphant validate: unexpected argument "${positionals[0]}" (pass --files to validate specific files)`,
+      `reasonry validate: unexpected argument "${positionals[0]}" (pass --files to validate specific files)`,
     );
     return 2;
   }
   const target = (values.target ?? "all") as Target;
   if (!TARGETS.includes(target)) {
-    console.error(`wikiphant validate: unknown target "${target}" (expected: ${TARGETS.join(", ")})`);
+    console.error(`reasonry validate: unknown target "${target}" (expected: ${TARGETS.join(", ")})`);
     return 2;
   }
 
@@ -86,7 +86,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   try {
     result = await validate(engine, target, { strict, dirs: values.dirs, hooks: registry, committable });
   } catch (err) {
-    console.error(`wikiphant validate: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry validate: ${err instanceof Error ? err.message : String(err)}`);
     return 2;
   }
   console.log(formatValidationReport(target, result, warnings));
@@ -107,7 +107,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       if (error) {
         // Surface the failure rather than pretending the tree is clean.
         console.log(
-          `wikiphant validate --files: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
+          `reasonry validate --files: could not read git status (${error}); skipping. Pass file paths explicitly to validate.`,
         );
         return 0;
       }
@@ -155,8 +155,8 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     }
 
     const out: string[] = hits.length
-      ? [`wikiphant validate --files: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
-      : ["wikiphant validate --files: hook module problems"];
+      ? [`reasonry validate --files: ${errorCount} error(s), ${warnCount} warning(s) in ${hits.length} file(s)`]
+      : ["reasonry validate --files: hook module problems"];
     if (preface.length) out.push("", ...preface);
     for (const h of hits) {
       out.push(`\n${h.file}`);
@@ -164,7 +164,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
       for (const w of h.warnings) out.push(`  ⚠️  ${w}`);
     }
     out.push(
-      "\nThis form checks each file's frontmatter and hooks. For links between documents, run `wikiphant validate`.",
+      "\nThis form checks each file's frontmatter and hooks. For links between documents, run `reasonry validate`.",
     );
     console.log(out.join("\n"));
 
@@ -172,7 +172,7 @@ async function runFiles(paths: string[], strict: boolean, configPath: string | u
     return strict && (errorCount > 0 || warnCount > 0 || brokenHooks) ? 1 : 0;
   } catch (err) {
     // A guard must never wedge the editor: report and exit clean.
-    console.log(`wikiphant validate --files: skipped (${err instanceof Error ? err.message : String(err)})`);
+    console.log(`reasonry validate --files: skipped (${err instanceof Error ? err.message : String(err)})`);
     return 0;
   }
 }

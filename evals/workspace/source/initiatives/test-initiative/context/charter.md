@@ -23,7 +23,7 @@ This initiative records those decisions, the open questions, and the measurement
 documents, so that each rule has one current source.
 
 Veltmark, its transit authority, and its tram network are invented. The corpus exists as a fixture
-for Wikiphant evaluations. No document describes a real city, operator, vehicle, or person.
+for Reasonry evaluations. No document describes a real city, operator, vehicle, or person.
 
 ## Scope
 

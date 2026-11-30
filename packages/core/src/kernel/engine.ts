@@ -5,7 +5,7 @@
  * workspaces can live in one process, and a test needs no fork to isolate them.
  *
  * What the handle owns:
- *   - `config`, resolved once at creation (a changed wikiphant.config.json needs a new
+ *   - `config`, resolved once at creation (a changed reasonry.config.json needs a new
  *     engine, as it needed a restart before).
  *   - the manifest cache (stamp-revalidated per slug) and the ID patterns memoized
  *     from the manifests' prefixes, dropped together whenever a manifest load is
@@ -29,7 +29,7 @@ export interface EngineOptions {
   root: string;
   /** Raw file config (parsed JSON), pre-schema. Required: the engine has no defaults. */
   config: unknown;
-  /** Where the config came from, for error messages. Default: "wikiphant.config.json". */
+  /** Where the config came from, for error messages. Default: "reasonry.config.json". */
   configSource?: string;
   /** Instance hooks loaded by the host. Default: none. */
   hooks?: HookRegistry;

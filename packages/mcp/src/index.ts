@@ -1,5 +1,5 @@
 /**
- * The public surface of the MCP layer — what `@push-based/wikiphant-mcp` exports: the two server
+ * The public surface of the MCP layer — what `@push-based/reasonry-mcp` exports: the two server
  * factories, the tool registries, and the tool contract. A sanctioned barrel; no file
  * inside this repository imports from it.
  */

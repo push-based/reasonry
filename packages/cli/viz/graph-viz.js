@@ -1,4 +1,4 @@
-/* Force graph over the page data `wikiphant viz` builds (data.json). Node colours follow the
+/* Force graph over the page data `reasonry viz` builds (data.json). Node colours follow the
  * workspace's configured document types, so the page names no type of its own; wiki pages
  * are not a configured type and keep a fixed colour. Edge types are the graph builder's. */
 

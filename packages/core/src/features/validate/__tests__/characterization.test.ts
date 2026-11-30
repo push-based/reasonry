@@ -33,7 +33,7 @@ import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
 import { GRAPH_SCHEMA_VERSION } from "../../graph/version.js";
 import { INITIATIVE_CONFIG_FILE } from "../../../kernel/config/layout.js";
-import { TempWorkspace, okfPage, presetConfig } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace, okfPage, presetConfig } from "@push-based/reasonry-test-utils";
 import { createEngine } from "../../../kernel/engine.js";
 
 // ── Fixture builders ─────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@
 import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
 const TSX = join(REPO, "node_modules", ".bin", "tsx");
@@ -33,7 +33,7 @@ afterAll(() => ws.cleanup());
 
 describe("scripts/check.ts shim", () => {
   it("runs the check command against the cwd and exits with its status", () => {
-    const r = spawnSync(TSX, ["-C", "@push-based/wikiphant-source", CHECK], {
+    const r = spawnSync(TSX, ["-C", "@push-based/reasonry-source", CHECK], {
       cwd: ws.root,
       encoding: "utf-8",
       timeout: 60_000,
@@ -54,7 +54,7 @@ describe("scripts/check.ts shim", () => {
       reviewers: ["y"],
       links: [],
     });
-    const bad = spawnSync(TSX, ["-C", "@push-based/wikiphant-source", CHECK], {
+    const bad = spawnSync(TSX, ["-C", "@push-based/reasonry-source", CHECK], {
       cwd: ws.root,
       encoding: "utf-8",
       timeout: 60_000,

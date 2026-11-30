@@ -2,9 +2,9 @@
  * Reading the type blocks of a configuration: names, folders, statuses, liveness, and
  * templates. The configuration is the only source of these; nothing here has a default.
  */
-import type { WikiphantConfig, TemplateContract, TypeBlock } from "./schema.js";
+import type { ReasonryConfig, TemplateContract, TypeBlock } from "./schema.js";
 
-type WithTypes = Pick<WikiphantConfig, "types">;
+type WithTypes = Pick<ReasonryConfig, "types">;
 
 export function typeNames(config: WithTypes): string[] {
   return Object.keys(config.types);

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { search, invalidateIndex, type SearchResult } from "../search.js";
 import { getAllDocuments } from "../../documents/store.js";
 import type { ResolvedConfig } from "../../../kernel/config/resolve.js";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // index-builder.search / invalidateIndex

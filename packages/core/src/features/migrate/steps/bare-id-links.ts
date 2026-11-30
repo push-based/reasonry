@@ -12,7 +12,7 @@
 import { posix } from "node:path";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const LINK = /\[([^[\]\n]*)\]\(([^()\n]*)\)/g;
 const BARE_ID = /^[A-Z][A-Z0-9]*-(?:[A-Z][A-Z0-9]*-)?\d{3,5}$/;
 

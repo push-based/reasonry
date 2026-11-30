@@ -9,7 +9,7 @@ import { resolveCurrentId } from "../currency.js";
 import type { FieldResultList } from "../types.js";
 import { getAllDocuments, type DocumentEntry } from "../../documents/store.js";
 import type { ResolvedConfig } from "../../../kernel/config/resolve.js";
-import { TempWorkspace, presetConfig } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace, presetConfig } from "@push-based/reasonry-test-utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CHARACTERIZATION — features/search
@@ -577,7 +577,7 @@ describe("search — the limit boundary", () => {
 function retireAccepted(ws: TempWorkspace): void {
   const config = presetConfig();
   for (const s of config.types.decision.statuses) if (s.name === "accepted") s.live = false;
-  ws.writeRaw(join(ws.root, "wikiphant.config.json"), JSON.stringify(config));
+  ws.writeRaw(join(ws.root, "reasonry.config.json"), JSON.stringify(config));
   ws.reloadConfig();
 }
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { validateInitiativeCore } from "../initiative.js";
 import { validate } from "../run.js";
 import { charterFile, INITIATIVE_CONFIG_FILE } from "../../../kernel/config/layout.js";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 // validateInitiativeCore is the read-only manifest core.
 // It reports: JSON/type errors that the loader would otherwise swallow, typo-key

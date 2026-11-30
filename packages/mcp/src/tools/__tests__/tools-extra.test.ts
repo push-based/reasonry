@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { auditValuesTool } from "../audit-values.js";
 import { findReferencesTool } from "../find-references.js";
 import { queryGraphTool } from "../query-graph.js";

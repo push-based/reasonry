@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const docsDir = resolve(repoRoot, "docs");
-const repoUrl = "https://github.com/push-based/wikiphant";
+const repoUrl = "https://github.com/push-based/reasonry";
 
 /**
  * The docs link to the skills, ARCHITECTURE.md, and other files outside docs/. Those links work on
@@ -26,12 +26,12 @@ function linksOutsideDocsToGitHub() {
 }
 
 export default {
-  title: "Wikiphant",
+  title: "Reasonry",
   tagline: "A record of your team's decisions that AI agents can maintain and rely on",
   // The address of the site on GitHub Pages. Change both values if the site moves.
   url: "https://push-based.github.io",
-  baseUrl: "/wikiphant/",
-  favicon: "img/wikiphant-mark.png",
+  baseUrl: "/reasonry/",
+  favicon: "img/reasonry-icon.svg",
   // Geist and Geist Mono, the two families of the PushBased design system.
   stylesheets: [
     "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
@@ -60,8 +60,8 @@ export default {
     // Follow the reader's light or dark setting.
     colorMode: { respectPrefersColorScheme: true },
     navbar: {
-      title: "Wikiphant",
-      logo: { alt: "Wikiphant", src: "img/wikiphant-mark.avif" },
+      title: "Reasonry",
+      logo: { alt: "Reasonry", src: "img/reasonry-icon.svg", srcDark: "img/reasonry-icon-dark.svg" },
       items: [{ href: repoUrl, label: "GitHub", position: "right" }],
     },
   },

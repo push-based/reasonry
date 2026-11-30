@@ -1,11 +1,11 @@
 {
-  "name": "@push-based/wikiphant-core",
+  "name": "@push-based/reasonry-core",
   "version": "1.0.0",
-  "description": "The Wikiphant engine: configuration, documents, validation, graph, search, references, hooks, and skills",
+  "description": "The Reasonry engine: configuration, documents, validation, graph, search, references, hooks, and skills",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/wikiphant.git",
+    "url": "git+https://github.com/push-based/reasonry.git",
     "directory": "packages/core"
   },
   "files": [
@@ -17,11 +17,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@push-based/wikiphant-source": "./src/index.ts",
+      "@push-based/reasonry-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@push-based/wikiphant-source": "./src/*.ts",
+      "@push-based/reasonry-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"

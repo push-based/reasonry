@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "reasonry-keeper": {
+      "command": "npx",
+      "args": ["-y", "@push-based/reasonry@2", "serve"]
+    }
+  }
+}

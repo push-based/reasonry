@@ -69,7 +69,7 @@ describe("gitLastChanged", () => {
 
     writeFileSync(
       join(root, ".git-blame-ignore-revs"),
-      `# wikiphant migrate\n${git("2026-11-04T10:00:00+00:00", "rev-parse", "HEAD")}`,
+      `# reasonry migrate\n${git("2026-11-04T10:00:00+00:00", "rev-parse", "HEAD")}`,
     );
     expect(Date.parse(gitLastChanged(root, () => ["source"])(path)!)).toBe(Date.parse("2026-05-06T07:08:09Z"));
   });

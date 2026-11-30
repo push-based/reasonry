@@ -2,10 +2,10 @@ import { defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Workspace packages resolve to their src/ through the "@push-based/wikiphant-source" exports
+  // Workspace packages resolve to their src/ through the "@push-based/reasonry-source" exports
   // condition, so the suite never needs a build and never sees a stale dist/. Tests run
   // in Vite's ssr environment, which has its own condition list.
-  ssr: { resolve: { conditions: ["@push-based/wikiphant-source", ...defaultServerConditions] } },
+  ssr: { resolve: { conditions: ["@push-based/reasonry-source", ...defaultServerConditions] } },
   test: {
     include: ["packages/*/src/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts"],
     // Worker threads, not forked processes. Nothing under test reads or mutates

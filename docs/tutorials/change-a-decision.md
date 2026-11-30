@@ -40,7 +40,7 @@ on the days when nobody ran the morning check.
 2. Run intake on the file:
 
    ```text
-   /wikiphant:maintain-source intake source/raw/2026-03-02-review-turnaround-follow-up.md
+   /reasonry:maintain-source intake source/raw/2026-03-02-review-turnaround-follow-up.md
    ```
 
 3. Read the intake plan. The measurement becomes evidence, and the new agreement becomes a
@@ -68,7 +68,7 @@ you a map of the disagreement, and settles nothing.
 1. Ask the agent to research the question:
 
    ```text
-   /wikiphant:research-topic team-tooling: Who gives a pull request its first review: the owning team or a reviewer on duty?
+   /reasonry:research-topic team-tooling: Who gives a pull request its first review: the owning team or a reviewer on duty?
    ```
 
 2. Confirm the question and the boundary that the agent states. The agent reads nothing before
@@ -99,7 +99,7 @@ something to find.
 1. Ask the agent to accept the decision:
 
    ```text
-   /wikiphant:maintain-source accept DEC-TT-0002
+   /reasonry:maintain-source accept DEC-TT-0002
    ```
 
 2. Answer the findings. The agent brings them one at a time. Expect these two:
@@ -156,7 +156,7 @@ because only the wiki skill changes wiki pages. The pages still describe the mor
 1. In a terminal, in the `team-kb` folder, run the check:
 
    ```bash
-   npx -y @push-based/wikiphant@2 check
+   npx -y @push-based/reasonry@2 check
    ```
 
    The check passes, and it counts warnings. The number depends on what the cleanup changed:
@@ -168,7 +168,7 @@ because only the wiki skill changes wiki pages. The pages still describe the mor
 2. Ask the agent for the two steps of the review pass that look for outdated conclusions:
 
    ```text
-   /wikiphant:sweep-corpus only drift in conclusions and stale wiki pages, for the initiative team-tooling
+   /reasonry:sweep-corpus only drift in conclusions and stale wiki pages, for the initiative team-tooling
    ```
 
 3. If the agent asks for the date of the previous pass, answer that this pass is the first one.
@@ -195,7 +195,7 @@ The review pass ends with its own validation. Run the check yourself before you 
 1. Run the check again:
 
    ```bash
-   npx -y @push-based/wikiphant@2 check
+   npx -y @push-based/reasonry@2 check
    ```
 
    If the check still warns that a piece of evidence links the superseded decision, ask the agent

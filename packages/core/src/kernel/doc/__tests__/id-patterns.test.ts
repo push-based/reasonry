@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createEngine } from "../../engine.js";
 import { expectedIdPrefix } from "../id-patterns.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 // The ID patterns are memoized per ENGINE, derived from that engine's manifests. Each
 // case builds its own workspace and its own engine; nothing is shared across cases and

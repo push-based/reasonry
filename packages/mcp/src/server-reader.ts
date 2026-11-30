@@ -2,7 +2,7 @@
 /**
  * Reader Documentation MCP Server — the surface for consuming agents: read-only tools plus report_issue.
  *
- * Path contract: packages/mcp/dist/server-reader.js is the `wikiphant-reader` bin and what a
+ * Path contract: packages/mcp/dist/server-reader.js is the `reasonry-reader` bin and what a
  * consumer registers against; this file stays here and stays a shim over
  * ./serve-reader.ts, which the CLI's `serve --reader` shares.
  */

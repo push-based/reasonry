@@ -1,14 +1,14 @@
 /**
- * Turn a raw config object (the parsed JSON of wikiphant.config.json) into the resolved
+ * Turn a raw config object (the parsed JSON of reasonry.config.json) into the resolved
  * config an engine runs on: version checked, schema enforced, roots absolute against the
  * workspace root. Pure; discovery of the file lives in the host.
  */
 
 import { isAbsolute, join } from "node:path";
-import { CONFIG_VERSION, WikiphantConfigSchema, type WikiphantConfig } from "./schema.js";
+import { CONFIG_VERSION, ReasonryConfigSchema, type ReasonryConfig } from "./schema.js";
 
 /** Resolved config with roots as absolute paths. */
-export interface ResolvedConfig extends Omit<WikiphantConfig, "roots"> {
+export interface ResolvedConfig extends Omit<ReasonryConfig, "roots"> {
   roots: {
     source: string;
     wiki: string;
@@ -24,7 +24,7 @@ export class ConfigError extends Error {
  * The version is checked before the schema, so a workspace written for another contract
  * gets "migrate" or "upgrade" instead of a list of unknown fields.
  */
-export function resolveConfig(root: string, fileConfig: unknown, source = "wikiphant.config.json"): ResolvedConfig {
+export function resolveConfig(root: string, fileConfig: unknown, source = "reasonry.config.json"): ResolvedConfig {
   if (typeof fileConfig !== "object" || fileConfig === null || Array.isArray(fileConfig)) {
     throw new ConfigError(`${source}: expected a JSON object`);
   }
@@ -32,16 +32,16 @@ export function resolveConfig(root: string, fileConfig: unknown, source = "wikip
   if (version === undefined || (typeof version === "number" && version < CONFIG_VERSION)) {
     throw new ConfigError(
       `${source}: the workspace uses configuration version ${version ?? "0 (no version field)"}, ` +
-        `and this engine reads version ${CONFIG_VERSION}. Run \`wikiphant migrate\` to upgrade the workspace.`,
+        `and this engine reads version ${CONFIG_VERSION}. Run \`reasonry migrate\` to upgrade the workspace.`,
     );
   }
   if (typeof version === "number" && version > CONFIG_VERSION) {
     throw new ConfigError(
       `${source}: the workspace uses configuration version ${version}, ` +
-        `and this engine reads version ${CONFIG_VERSION}. Upgrade wikiphant.`,
+        `and this engine reads version ${CONFIG_VERSION}. Upgrade reasonry.`,
     );
   }
-  const result = WikiphantConfigSchema.safeParse(fileConfig);
+  const result = ReasonryConfigSchema.safeParse(fileConfig);
   if (!result.success) {
     const issues = result.error.issues.map(i => {
       const keys = i.code === "unrecognized_keys" ? i.keys : [];

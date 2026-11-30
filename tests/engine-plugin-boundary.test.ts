@@ -1,9 +1,9 @@
 /**
- * The boundary between the Wikiphant engine (packages/) and the Wikiphant plugin
- * (plugins/wikiphant/). It belongs to neither side.
+ * The boundary between the Reasonry engine (packages/) and the Reasonry plugin
+ * (plugins/reasonry/). It belongs to neither side.
  *
  * Three rules:
- *   1. engine-knows-plugin: no file in packages/ names plugins/wikiphant, the legacy
+ *   1. engine-knows-plugin: no file in packages/ names plugins/reasonry, the legacy
  *      .claude/skills or .claude/agents location, or a skill or brief of the plugin.
  *   2. plugin-knows-engine-internals: no file in the plugin names packages/, src/, scripts/,
  *      or tsx.
@@ -14,11 +14,11 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
-import { createTools, createReaderTools } from "@push-based/wikiphant-mcp/tools/index.js";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
+import { createTools, createReaderTools } from "@push-based/reasonry-mcp/tools/index.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const PLUGIN = join(ROOT, "plugins", "wikiphant");
+const PLUGIN = join(ROOT, "plugins", "reasonry");
 const TEXT = /\.(ts|js|mjs|cjs|json|md|html|css|ya?ml)$/;
 
 const rel = (abs: string) => relative(ROOT, abs).split("\\").join("/");
@@ -60,7 +60,7 @@ function violations(): string[] {
   const found = new Set<string>();
 
   const engineRule = new RegExp(
-    `plugins/wikiphant|\\.claude/(?:skills|agents)|(?<![\\w-])(?:${pluginNames().map(escape).join("|")})(?![\\w-])`,
+    `plugins/reasonry|\\.claude/(?:skills|agents)|(?<![\\w-])(?:${pluginNames().map(escape).join("|")})(?![\\w-])`,
     "g",
   );
   for (const file of files(join(ROOT, "packages"))) {

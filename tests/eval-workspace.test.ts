@@ -13,8 +13,8 @@ import { describe, it, expect, afterAll } from "vitest";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
-import { presetDir } from "@push-based/wikiphant-core/kernel/config/preset.js";
-import { runMigration } from "@push-based/wikiphant-core/features/migrate/run.js";
+import { presetDir } from "@push-based/reasonry-core/kernel/config/preset.js";
+import { runMigration } from "@push-based/reasonry-core/features/migrate/run.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const WORKSPACE = join(ROOT, "evals", "workspace");
@@ -103,6 +103,6 @@ describe("a legacy initiative copied into a migrated workspace", () => {
     const answers = JSON.parse(readFileSync(ANSWERS, "utf-8"));
     const report = runMigration(copy, { execute: true, answers });
     expect(report.steps.flatMap(s => s.questions)).toEqual([]);
-    expectWorkspaceExceptManualEdits(copy, ["wikiphant.config.json"]);
+    expectWorkspaceExceptManualEdits(copy, ["reasonry.config.json"]);
   });
 });

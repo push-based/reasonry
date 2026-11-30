@@ -1,11 +1,11 @@
 {
-  "name": "@push-based/wikiphant-host",
+  "name": "@push-based/reasonry-host",
   "version": "1.0.0",
-  "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for wikiphant",
+  "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for reasonry",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/push-based/wikiphant.git",
+    "url": "git+https://github.com/push-based/reasonry.git",
     "directory": "packages/host"
   },
   "files": [
@@ -15,11 +15,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@push-based/wikiphant-source": "./src/index.ts",
+      "@push-based/reasonry-source": "./src/index.ts",
       "default": "./dist/index.js"
     },
     "./*.js": {
-      "@push-based/wikiphant-source": "./src/*.ts",
+      "@push-based/reasonry-source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
@@ -31,7 +31,7 @@
     "build": "tsc -b tsconfig.lib.json"
   },
   "dependencies": {
-    "@push-based/wikiphant-core": "workspace:*"
+    "@push-based/reasonry-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.18"

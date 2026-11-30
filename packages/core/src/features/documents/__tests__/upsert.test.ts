@@ -6,8 +6,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
-import { loadHookRegistry } from "@push-based/wikiphant-host/hooks-loader.js";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
+import { loadHookRegistry } from "@push-based/reasonry-host/hooks-loader.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { upsertDocument } from "../upsert.js";
 import { getDocumentById } from "../store.js";

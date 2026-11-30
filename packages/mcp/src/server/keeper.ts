@@ -6,11 +6,11 @@
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
 import { createTools } from "../tools/index.js";
 import { registerPrompts } from "./prompts.js";
 import { workspaceNote } from "./workspace-note.js";
-import { typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
+import { typeNames } from "@push-based/reasonry-core/kernel/config/types.js";
 
 export interface ServerOptions {
   engine: Engine;

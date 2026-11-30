@@ -6,7 +6,7 @@ report, and remove a document that was created in error. For a first run of the 
 example data, see [Build your first knowledge base](../tutorials/first-knowledge-base.md).
 
 The status names in this guide are the ones in the engine's preset. If your knowledge base renamed
-them, its names are in the `wikiphant.config.json` file.
+them, its names are in the `reasonry.config.json` file.
 
 ## Start an initiative
 
@@ -20,7 +20,7 @@ doesn't become documents at this point: you add it as raw material after the ini
 1. Run the skill with a working name or a one-line purpose:
 
    ```text
-   /wikiphant:bootstrap-initiative NAME
+   /reasonry:bootstrap-initiative NAME
    ```
 
 2. If the agent says that an existing initiative covers the subject, choose between that
@@ -77,7 +77,7 @@ documents, and the engine doesn't index them.
 1. Run the skill with the file's path:
 
    ```text
-   /wikiphant:maintain-source intake source/raw/FILE
+   /reasonry:maintain-source intake source/raw/FILE
    ```
 
 2. Read the intake plan. The numbered lines are the documents that the agent wants to create. The
@@ -135,7 +135,7 @@ nobody has sorted yet, use [intake](#add-raw-material).
 1. Ask for the document, with the initiative and the subject:
 
    ```text
-   /wikiphant:maintain-source create a decision in INITIATIVE: SUBJECT
+   /reasonry:maintain-source create a decision in INITIATIVE: SUBJECT
    ```
 
 2. If the agent asks, confirm the type. The type follows what the content does:
@@ -153,12 +153,12 @@ A new decision is a draft: it records a proposal, and nobody has to follow it.
 ## Accept a decision
 
 A draft decision takes effect when you accept it. Before that, the agent tests the decision against
-the knowledge base, and you answer each finding. Wikiphant calls this the challenge gate.
+the knowledge base, and you answer each finding. Reasonry calls this the challenge gate.
 
 1. Ask the agent to accept the decision:
 
    ```text
-   /wikiphant:maintain-source accept DOCUMENT_ID
+   /reasonry:maintain-source accept DOCUMENT_ID
    ```
 
 2. Answer each finding. A finding is something that argues against the decision as written, such as
@@ -194,7 +194,7 @@ For the checks that the agent runs and the reason for each one, see
 
 ## Replace a decision
 
-Wikiphant never deletes a decision that was valid at some point. The new decision replaces it, and
+Reasonry never deletes a decision that was valid at some point. The new decision replaces it, and
 the earlier decision stays in the knowledge base with the status `superseded` and the ID of its
 replacement.
 
@@ -237,7 +237,7 @@ same day, or a test. Every other document retires through
 1. Ask the agent to remove the document, and give the reason:
 
    ```text
-   /wikiphant:maintain-source remove DOCUMENT_ID
+   /reasonry:maintain-source remove DOCUMENT_ID
    ```
 
 2. Read the list of documents that point to the document. If other documents point to it, retire

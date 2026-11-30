@@ -16,14 +16,14 @@ Make sure that the machine that runs the consumer's agent has the following:
 - Node.js 22.18 or later. The registration starts the engine with npx, which fetches the package
   from npm.
 
-The consumer needs no Wikiphant plugin. The skills are for the people who maintain the knowledge
+The consumer needs no Reasonry plugin. The skills are for the people who maintain the knowledge
 base.
 
 ## Register the Reader server
 
 The server reads the knowledge base in the folder where it starts. The registration therefore goes
 to the knowledge base's folder first, and then starts the server. If the knowledge base is the
-`wikiphant` folder of the consumer repository itself, the server uses it from the repository's
+`reasonry` folder of the consumer repository itself, the server uses it from the repository's
 root, and the registration needs no `cd` command.
 
 1. Add the server to the consumer repository's MCP configuration. For Claude Code, that is the
@@ -35,7 +35,7 @@ root, and the registration needs no `cd` command.
      "mcpServers": {
        "team-kb": {
          "command": "sh",
-         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/wikiphant@2 serve --reader"]
+         "args": ["-c", "cd KB_DIR && exec npx -y @push-based/reasonry@2 serve --reader"]
        }
      }
    }
@@ -103,5 +103,5 @@ agent's graph queries fail. The Reader server can't build the graph. Build it in
 each pull:
 
 ```bash
-npx -y @push-based/wikiphant@2 graph build
+npx -y @push-based/reasonry@2 graph build
 ```

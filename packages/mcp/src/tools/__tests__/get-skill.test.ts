@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { tmpdir } from "node:os";
-import { getSkillByName } from "@push-based/wikiphant-core/features/skills/index.js";
-import { createEngine } from "@push-based/wikiphant-core/kernel/engine.js";
+import { getSkillByName } from "@push-based/reasonry-core/features/skills/index.js";
+import { createEngine } from "@push-based/reasonry-core/kernel/engine.js";
 import { getSkillTool } from "../get-skill.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 // get_skill reads only the configuration; any workspace will do.
 const engine = createEngine({ root: tmpdir(), config: presetConfig() });

@@ -14,7 +14,7 @@
 import { createHash } from "node:crypto";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const INDEX = '---\nokf_version: "0.3"\n---\n';
 
 /** sha256 of the wiki files workspace templates shipped before version 1. */

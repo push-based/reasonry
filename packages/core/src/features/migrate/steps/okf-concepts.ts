@@ -18,7 +18,7 @@ import { posix } from "node:path";
 import { relink } from "../links.js";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const RESERVED = /^(index|log)\.md$/;
 const FRONTMATTER = /^---\r?\n[\s\S]*?\n---(?=[ \t]*\r?$)/m;
 /** A `resource` key and its path, as the step `okf-v0-3` reads it. */

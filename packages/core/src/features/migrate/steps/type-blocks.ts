@@ -10,7 +10,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 type Json = Record<string, unknown>;
 
 const BUILT_IN: Record<string, { label: string; id: { start: string; form: string }; folder?: string }> = {

@@ -11,7 +11,7 @@
 import type { MigrationStep } from "../run.js";
 import { relink } from "../links.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 
 type TypeBlock = { folder?: string };
 

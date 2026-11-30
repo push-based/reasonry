@@ -1,5 +1,5 @@
 {
-  "name": "@push-based/wikiphant-test-utils",
+  "name": "@push-based/reasonry-test-utils",
   "version": "1.0.0",
   "private": true,
   "description": "TempWorkspace: a real workspace in a temp directory and an engine over it, for tests. Source-only, never built or shipped.",
@@ -7,11 +7,11 @@
   "type": "module",
   "exports": {
     ".": {
-      "@push-based/wikiphant-source": "./src/workspace.ts"
+      "@push-based/reasonry-source": "./src/workspace.ts"
     }
   },
   "dependencies": {
-    "@push-based/wikiphant-core": "workspace:*",
-    "@push-based/wikiphant-host": "workspace:*"
+    "@push-based/reasonry-core": "workspace:*",
+    "@push-based/reasonry-host": "workspace:*"
   }
 }

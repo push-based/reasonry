@@ -1,15 +1,15 @@
 /**
  * The workspace configuration as the engine runs on it: the
- * validated `wikiphant.config.json` with its roots relative to the workspace, the list of
- * initiatives, and, for one initiative, its manifest. `wikiphant compile` prints it and the
+ * validated `reasonry.config.json` with its roots relative to the workspace, the list of
+ * initiatives, and, for one initiative, its manifest. `reasonry compile` prints it and the
  * `get_config` tool returns it, so the two answers are the same.
  */
 import type { Engine } from "../../kernel/engine.js";
-import type { WikiphantConfig, InitiativeConfig } from "../../kernel/config/schema.js";
+import type { ReasonryConfig, InitiativeConfig } from "../../kernel/config/schema.js";
 import { getInitiativeSlugs } from "../../kernel/fs/walk.js";
 
 export interface CompiledConfig {
-  config: WikiphantConfig;
+  config: ReasonryConfig;
   initiatives: string[];
   manifest?: InitiativeConfig;
 }
@@ -20,7 +20,7 @@ export function compileConfig(engine: Engine, initiative?: string): CompiledConf
   // Same keys in the same order as the file, roots relative to the workspace again.
   const config = Object.fromEntries(
     Object.entries(engine.config).map(([k, v]) => [k, k === "roots" ? relRoots : v]),
-  ) as WikiphantConfig;
+  ) as ReasonryConfig;
   const initiatives = getInitiativeSlugs(engine);
   if (initiative === undefined) return { config, initiatives };
   if (!initiatives.includes(initiative)) {

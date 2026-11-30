@@ -35,7 +35,7 @@ import { reportIssue } from "../report.js";
 import { recoverInitiativeManifest } from "../recover.js";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { today } from "../../../kernel/utils.js";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 
 let ws: TempWorkspace;
 

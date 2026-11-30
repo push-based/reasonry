@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { WikiphantConfigSchema } from "../schema.js";
+import { ReasonryConfigSchema } from "../schema.js";
 import { presetDir } from "../preset.js";
 
 // The preset is the only place configuration values live. These checks keep
@@ -10,14 +10,14 @@ import { presetDir } from "../preset.js";
 // covered by tag-vocab.test.ts.
 
 const readConfig = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
-const presetConfigPath = resolve(presetDir(), "wikiphant.config.json");
-const evalConfigPath = resolve(import.meta.dirname, "../../../../../..", "evals/workspace/wikiphant.config.json");
+const presetConfigPath = resolve(presetDir(), "reasonry.config.json");
+const evalConfigPath = resolve(import.meta.dirname, "../../../../../..", "evals/workspace/reasonry.config.json");
 
-const preset = WikiphantConfigSchema.parse(readConfig(presetConfigPath));
+const preset = ReasonryConfigSchema.parse(readConfig(presetConfigPath));
 
 describe("config ↔ code drift guard", () => {
   it("the preset's configuration satisfies the schema", () => {
-    expect(() => WikiphantConfigSchema.parse(readConfig(presetConfigPath))).not.toThrow();
+    expect(() => ReasonryConfigSchema.parse(readConfig(presetConfigPath))).not.toThrow();
   });
 
   it("the eval workspace carries the preset's configuration", () => {

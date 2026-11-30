@@ -6,7 +6,7 @@ import { graphCore } from "../query.js";
 import { GRAPH_SCHEMA_VERSION } from "../version.js";
 import type { GraphFile } from "../../../kernel/types.js";
 import { createEngine } from "../../../kernel/engine.js";
-import { presetConfig } from "@push-based/wikiphant-test-utils";
+import { presetConfig } from "@push-based/reasonry-test-utils";
 
 // Covers the graphology-backed commodity commands:
 // clusters (Louvain), components (connected components), centrality (PageRank),

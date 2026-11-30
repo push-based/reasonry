@@ -1,7 +1,7 @@
 /**
  * Step `plain-type-names`: the decision and question types carry plain names.
  *
- * | In docs-mcp | In Wikiphant |
+ * | In docs-mcp | In Reasonry |
  * | --- | --- |
  * | type `adr`, label ADR, IDs `ADR-VT-0001` | type `decision`, label Decision, IDs `DEC-VT-0001` |
  * | type `rfc`, label RFC, IDs `RFC-VT-0001`, folder `proposals/` | type `question`, label Question, IDs `Q-VT-0001`, folder `questions/` |
@@ -20,7 +20,7 @@ import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
 import { relink } from "../links.js";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 const RENAMES_FILE = "id-renames.md";
 
 interface Rename {
@@ -192,7 +192,7 @@ export const plainTypeNames: MigrationStep = {
       [
         "# Renamed document IDs",
         "",
-        "The migration from docs-mcp to Wikiphant renamed the ID starts of the decision and question",
+        "The migration from docs-mcp to Reasonry renamed the ID starts of the decision and question",
         "types. The following table lists each earlier ID, the ID that replaced it, and the document's",
         "file. To find a document from a reference written before the migration, search this file for",
         "the earlier ID.",

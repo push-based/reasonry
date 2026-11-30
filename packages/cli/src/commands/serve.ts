@@ -10,10 +10,10 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   const reader = args.includes("--reader");
   const argv = args.filter(a => a !== "--reader");
   if (reader) {
-    const { serveReader } = await import("@push-based/wikiphant-mcp/serve-reader.js");
+    const { serveReader } = await import("@push-based/reasonry-mcp/serve-reader.js");
     await serveReader({ cwd: io.cwd, argv });
   } else {
-    const { serveKeeper } = await import("@push-based/wikiphant-mcp/serve-keeper.js");
+    const { serveKeeper } = await import("@push-based/reasonry-mcp/serve-keeper.js");
     await serveKeeper({ cwd: io.cwd, argv });
   }
   return 0;

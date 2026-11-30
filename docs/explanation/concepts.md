@@ -1,6 +1,6 @@
 # Concepts
 
-Wikiphant has a small set of concepts: a knowledge base, initiatives, documents of a few types,
+Reasonry has a small set of concepts: a knowledge base, initiatives, documents of a few types,
 statuses, links, and a wiki. This page defines each term and explains how the concepts fit
 together. For the exact folders, IDs, and fields, see [Workspace](../reference/workspace.md) and
 [Document fields](../reference/document-fields.md).
@@ -108,7 +108,7 @@ document that it comes from. For the two, see
 
 Three actors work on a knowledge base, and each does what it can do reliably:
 
-- **The engine** is the `wikiphant` command. Its *check* validates what code can decide every
+- **The engine** is the `reasonry` command. Its *check* validates what code can decide every
   time, such as whether a linked document exists. The engine also serves the files to AI coding
   tools through two servers: the Keeper server for the agents that maintain the knowledge base,
   and the Reader server for agents in other repositories, which can read, search, and file a
@@ -120,12 +120,12 @@ Three actors work on a knowledge base, and each does what it can do reliably:
   drafts documents and looks for problems, and its findings are advice.
 - **A person** approves every plan and makes every decision binding.
 
-Wikiphant itself has two parts. The *plugin* holds the skills, and you install it in your AI
+Reasonry itself has two parts. The *plugin* holds the skills, and you install it in your AI
 coding tool. The plugin starts the engine. The installer's messages call an AI coding tool a
 *harness*.
 
 For the reasoning, see
-[Three kinds of check](why-wikiphant-is-built-this-way.md#three-kinds-of-check).
+[Three kinds of check](why-reasonry-is-built-this-way.md#three-kinds-of-check).
 
 ## How knowledge moves through the knowledge base
 

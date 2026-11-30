@@ -9,9 +9,9 @@
  * configuration when the skill is loaded, so a body never names a status
  * the workspace doesn't have.
  */
-import type { WikiphantConfig } from "../../kernel/config/schema.js";
+import type { ReasonryConfig } from "../../kernel/config/schema.js";
 
-export type SkillConfig = Pick<WikiphantConfig, "types">;
+export type SkillConfig = Pick<ReasonryConfig, "types">;
 
 export interface Skill {
   /** Stable identifier used as the `name` argument to `get_skill`. */

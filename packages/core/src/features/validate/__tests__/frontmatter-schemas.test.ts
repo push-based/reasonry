@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { TempWorkspace, okfPage } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace, okfPage } from "@push-based/reasonry-test-utils";
 import { parseFrontmatter } from "../../../kernel/md/frontmatter.js";
 import { validateSourceFrontmatter } from "../source-schema.js";
 import { validateReportFrontmatter } from "../report-schema.js";

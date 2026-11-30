@@ -15,7 +15,7 @@ import { join, posix, relative } from "node:path";
 import { presetDir } from "../../../kernel/config/preset.js";
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 
 /** sha256 of the README files workspace templates shipped before version 1. */
 const SHIPPED_READMES = new Set([

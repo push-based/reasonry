@@ -8,23 +8,23 @@ importers:
 
   .:
     dependencies:
-      '@push-based/wikiphant':
+      '@push-based/reasonry':
         specifier: workspace:*
         version: link:packages/cli
-      '@push-based/wikiphant-core':
+      '@push-based/reasonry-core':
         specifier: workspace:*
         version: link:packages/core
-      '@push-based/wikiphant-host':
+      '@push-based/reasonry-host':
         specifier: workspace:*
         version: link:packages/host
-      '@push-based/wikiphant-mcp':
+      '@push-based/reasonry-mcp':
         specifier: workspace:*
         version: link:packages/mcp
     devDependencies:
       '@nx/js':
         specifier: 23.2.1
         version: 23.2.1(@babel/traverse@7.29.14(supports-color@7.2.0))(nx@23.2.1)(supports-color@7.2.0)
-      '@push-based/wikiphant-test-utils':
+      '@push-based/reasonry-test-utils':
         specifier: workspace:*
         version: link:packages/test-utils
       '@types/node':
@@ -69,13 +69,13 @@ importers:
 
   packages/cli:
     dependencies:
-      '@push-based/wikiphant-core':
+      '@push-based/reasonry-core':
         specifier: workspace:*
         version: link:../core
-      '@push-based/wikiphant-host':
+      '@push-based/reasonry-host':
         specifier: workspace:*
         version: link:../host
-      '@push-based/wikiphant-mcp':
+      '@push-based/reasonry-mcp':
         specifier: workspace:*
         version: link:../mcp
 
@@ -132,7 +132,7 @@ importers:
 
   packages/host:
     dependencies:
-      '@push-based/wikiphant-core':
+      '@push-based/reasonry-core':
         specifier: workspace:*
         version: link:../core
 
@@ -141,10 +141,10 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
-      '@push-based/wikiphant-core':
+      '@push-based/reasonry-core':
         specifier: workspace:*
         version: link:../core
-      '@push-based/wikiphant-host':
+      '@push-based/reasonry-host':
         specifier: workspace:*
         version: link:../host
       zod:
@@ -157,14 +157,14 @@ importers:
 
   packages/test-utils:
     dependencies:
-      '@push-based/wikiphant-core':
+      '@push-based/reasonry-core':
         specifier: workspace:*
         version: link:../core
-      '@push-based/wikiphant-host':
+      '@push-based/reasonry-host':
         specifier: workspace:*
         version: link:../host
 
-  plugins/wikiphant: {}
+  plugins/reasonry: {}
 
 packages:
 

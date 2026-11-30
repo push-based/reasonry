@@ -34,15 +34,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { buildGraphCore, type BuildGraphOptions } from "@push-based/wikiphant-core/features/graph/build.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { parseFrontmatter } from "@push-based/wikiphant-core/kernel/md/frontmatter.js";
-import type { GraphEdge, GraphNode } from "@push-based/wikiphant-core/kernel/types.js";
-import { createEngineFromDir } from "@push-based/wikiphant-host/engine.js";
-import { gitHistory, gitVisibleFiles, type FileHistory } from "@push-based/wikiphant-host/git.js";
-import { loadWorkspaceHooks } from "@push-based/wikiphant-host/hooks-loader.js";
+import { buildGraphCore, type BuildGraphOptions } from "@push-based/reasonry-core/features/graph/build.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { parseFrontmatter } from "@push-based/reasonry-core/kernel/md/frontmatter.js";
+import type { GraphEdge, GraphNode } from "@push-based/reasonry-core/kernel/types.js";
+import { createEngineFromDir } from "@push-based/reasonry-host/engine.js";
+import { gitHistory, gitVisibleFiles, type FileHistory } from "@push-based/reasonry-host/git.js";
+import { loadWorkspaceHooks } from "@push-based/reasonry-host/hooks-loader.js";
 import type { CliIo } from "../main.js";
-import { allStatusNames, isLive, statusNames, typeNames } from "@push-based/wikiphant-core/kernel/config/types.js";
+import { allStatusNames, isLive, statusNames, typeNames } from "@push-based/reasonry-core/kernel/config/types.js";
 
 /** A wiki page's `generated` block, or an empty one. */
 const generated = (fm: Record<string, unknown>): Record<string, unknown> =>
@@ -179,7 +179,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   });
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    console.error(`wikiphant viz: --port must be an integer from 0 to 65535 (got "${values.port}")`);
+    console.error(`reasonry viz: --port must be an integer from 0 to 65535 (got "${values.port}")`);
     return 2;
   }
 
@@ -189,7 +189,7 @@ export async function run(args: string[], io: CliIo): Promise<number> {
     allowed = gitVisibleFiles(engine.root);
   } catch {
     console.error(
-      "wikiphant viz: git ls-files failed. The server answers only for files git would commit, so it cannot start outside a git work tree.",
+      "reasonry viz: git ls-files failed. The server answers only for files git would commit, so it cannot start outside a git work tree.",
     );
     return 1;
   }
@@ -197,10 +197,10 @@ export async function run(args: string[], io: CliIo): Promise<number> {
   let data: Buffer;
   try {
     const { registry, committable, warnings } = await loadWorkspaceHooks(engine);
-    for (const w of warnings) console.error(`wikiphant viz: ${w}`);
+    for (const w of warnings) console.error(`reasonry viz: ${w}`);
     data = Buffer.from(JSON.stringify(await buildVizData(engine, { visible: allowed, hooks: registry, committable })));
   } catch (err) {
-    console.error(`wikiphant viz: graph build failed: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`reasonry viz: graph build failed: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
   const assets = new Map(ASSETS.map(name => [`/${name}`, readFileSync(new URL(name, ASSET_DIR))]));
@@ -243,14 +243,14 @@ export async function run(args: string[], io: CliIo): Promise<number> {
 
   return new Promise(resolve => {
     server.on("error", err => {
-      console.error(`wikiphant viz: ${err.message}`);
+      console.error(`reasonry viz: ${err.message}`);
       resolve(1);
     });
     server.listen(port, "127.0.0.1", () => {
       const { port: bound } = server.address() as AddressInfo;
       console.log(
-        `wikiphant viz: http://127.0.0.1:${bound}/ (graph) · http://127.0.0.1:${bound}/board.html (board)\n` +
-          `wikiphant viz: serving ${allowed.size} git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop`,
+        `reasonry viz: http://127.0.0.1:${bound}/ (graph) · http://127.0.0.1:${bound}/board.html (board)\n` +
+          `reasonry viz: serving ${allowed.size} git-visible files under /files/ and the page data; loopback only; Ctrl+C to stop`,
       );
     });
   });

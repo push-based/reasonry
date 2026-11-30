@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TempWorkspace } from "@push-based/wikiphant-test-utils";
+import { TempWorkspace } from "@push-based/reasonry-test-utils";
 import { getConfigTool } from "../get-config.js";
 import { getActivationTool } from "../get-activation.js";
 import { createTools, createReaderTools } from "../index.js";
@@ -15,7 +15,7 @@ describe("get_config tool", () => {
     ws.addInitiative("my-initiative", { prefix: "PROJ" });
     const res = await getConfigTool(ws.engine).handler({});
     const answer = JSON.parse(res.content[0].text);
-    expect(answer.config).toEqual(JSON.parse(readFileSync(join(ws.root, "wikiphant.config.json"), "utf-8")));
+    expect(answer.config).toEqual(JSON.parse(readFileSync(join(ws.root, "reasonry.config.json"), "utf-8")));
     expect(answer.initiatives).toEqual(["my-initiative"]);
     expect(answer.manifest).toBeUndefined();
   });

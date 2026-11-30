@@ -2,22 +2,22 @@
 
 A workspace is one knowledge base, seen as files: a folder in git that holds the configuration,
 the documents, and the workspace's own rules. This page describes the layout and the values of a
-workspace that `wikiphant init` creates from the engine's preset. A workspace owns these values and
+workspace that `reasonry init` creates from the engine's preset. A workspace owns these values and
 can change them in its own files.
 
 To read the values that your workspace uses, ask the agent to call the `get_config` tool, or run
-`npx -y @push-based/wikiphant@2 compile`. To change them, see
+`npx -y @push-based/reasonry@2 compile`. To change them, see
 [Customize a workspace](../how-to/customize-a-workspace.md). For the fields of each document, see
 [Document fields](document-fields.md).
 
 ## Where a workspace lives
 
-A workspace is a repository of its own, or the `wikiphant` folder at the root of another
+A workspace is a repository of its own, or the `reasonry` folder at the root of another
 repository, such as an application's repository. The engine uses the folder where a command or a
-server starts when that folder holds a `wikiphant.config.json` file. Otherwise, the engine uses
-the `wikiphant` folder in the start folder. The engine looks in no other folder. A server that
-starts in the folder that holds the `wikiphant` folder tells the agent, in the server's
-instructions, that the paths in the knowledge base are relative to the `wikiphant` folder.
+server starts when that folder holds a `reasonry.config.json` file. Otherwise, the engine uses
+the `reasonry` folder in the start folder. The engine looks in no other folder. A server that
+starts in the folder that holds the `reasonry` folder tells the agent, in the server's
+instructions, that the paths in the knowledge base are relative to the `reasonry` folder.
 
 With the `--config` flag, the workspace is the start folder. The `init` and `migrate` commands
 take the folder as their `PATH` argument, and don't apply this rule.
@@ -28,7 +28,7 @@ The following listing shows the files and folders of a workspace with one initia
 the initiative's folder name:
 
 ```text
-wikiphant.config.json      The workspace's configuration: types, statuses, ID rules, search
+reasonry.config.json      The workspace's configuration: types, statuses, ID rules, search
 AGENTS.md                  The workspace's rules for agents
 CLAUDE.md                  Imports AGENTS.md for Claude Code
 README.md                  What the folder is, for a person who opens it
@@ -58,7 +58,7 @@ templates/
   initiative/              The skeleton that the engine copies for an initiative
 ```
 
-`wikiphant init` creates the `wikiphant.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
+`reasonry init` creates the `reasonry.config.json`, `AGENTS.md`, `CLAUDE.md`, `README.md`, and
 `wiki/index.md` files, the `templates/initiative/` folder, and the empty `source/initiatives/`,
 `source/raw/`, `source/reports/`, and `output/documents/` folders. Every other file and folder
 appears when the first initiative, document, or export needs it.
@@ -133,11 +133,11 @@ field are errors that name the file and the field, and the engine supplies no de
 
 ### The workspace's configuration
 
-The `wikiphant.config.json` file describes the whole workspace. It has these fields:
+The `reasonry.config.json` file describes the whole workspace. It has these fields:
 
 - `$schema`: Optional. The URL of the JSON schema of the file, for an editor.
 - `version`: The version of the configuration's format. The engine reads version `3`, and
-  `wikiphant migrate` brings an earlier workspace up to it.
+  `reasonry migrate` brings an earlier workspace up to it.
 - `roots`: The folders of the source documents and of the wiki.
 - `types`: The document types.
 - `search`: The settings of the keyword search.
@@ -256,7 +256,7 @@ order of precedence, the writing rules in the section "When you write", and the 
 initiative's own `AGENTS.md` file adds rules for that initiative.
 
 When two rules disagree, the closer one wins, in this order: your decision on the change at hand,
-the initiative's rules, the workspace's rules, the defaults of the Wikiphant skills, the code and the
+the initiative's rules, the workspace's rules, the defaults of the Reasonry skills, the code and the
 configuration, and last, the patterns in existing documents.
 
 ## Wiki pages
@@ -292,7 +292,7 @@ before opening a page. The engine writes these files when it rebuilds the graph,
 them. The frontmatter of the `wiki/index.md` file holds the bundle's metadata: `okf_version`, and
 optionally a `title`, a `description`, and a `license`. The engine keeps that frontmatter as you
 wrote it. The validation warns about an `index.md` file that doesn't match the pages of its
-folder: to write the file again, run `npx -y @push-based/wikiphant@2 graph build`.
+folder: to write the file again, run `npx -y @push-based/reasonry@2 graph build`.
 
 ## Warnings about stale content
 

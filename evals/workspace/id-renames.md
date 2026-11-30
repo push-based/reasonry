@@ -1,6 +1,6 @@
 # Renamed document IDs
 
-The migration from docs-mcp to Wikiphant renamed the ID starts of the decision and question
+The migration from docs-mcp to Reasonry renamed the ID starts of the decision and question
 types. The following table lists each earlier ID, the ID that replaced it, and the document's
 file. To find a document from a reference written before the migration, search this file for
 the earlier ID.

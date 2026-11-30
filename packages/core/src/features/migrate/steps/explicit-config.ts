@@ -1,5 +1,5 @@
 /**
- * Step `explicit-config`: write every configuration value into wikiphant.config.json, set
+ * Step `explicit-config`: write every configuration value into reasonry.config.json, set
  * `version: 1`, and point `$schema` at the configuration's JSON Schema.
  *
  * Before version 1 the engine filled a missing file, block, or field from defaults in its
@@ -10,7 +10,7 @@
 import type { MigrationStep } from "../run.js";
 import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 
 type Json = Record<string, unknown>;
 

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { defineTool, type ToolDef } from "../tool-types.js";
-import type { Engine } from "@push-based/wikiphant-core/kernel/engine.js";
-import { transitionStatus } from "@push-based/wikiphant-core/features/documents/transition.js";
-import { RESOLUTION_ACTIONS } from "@push-based/wikiphant-core/kernel/doc/constants.js";
+import type { Engine } from "@push-based/reasonry-core/kernel/engine.js";
+import { transitionStatus } from "@push-based/reasonry-core/features/documents/transition.js";
+import { RESOLUTION_ACTIONS } from "@push-based/reasonry-core/kernel/doc/constants.js";
 
 export function transitionStatusTool(engine: Engine): ToolDef {
   return defineTool({

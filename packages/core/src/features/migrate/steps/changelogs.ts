@@ -6,7 +6,7 @@
  */
 import type { MigrationStep } from "../run.js";
 
-const CONFIG = "wikiphant.config.json";
+const CONFIG = "reasonry.config.json";
 
 export const changelogs: MigrationStep = {
   id: "changelogs",

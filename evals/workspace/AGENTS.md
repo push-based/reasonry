@@ -1,11 +1,11 @@
 # Working in this knowledge base
 
-A Wikiphant workspace. Decisions, open questions, and evidence live under
+A Reasonry workspace. Decisions, open questions, and evidence live under
 `source/`, grouped into initiatives. A generated wiki summarizes them, and `output/` holds
 deliverables written on top. People supply the raw material, and you write the documents.
 
 This file holds this workspace's own rules. The general rules for reading and changing the
-corpus come from the Wikiphant Keeper server: load the `corpus-navigation` skill with `get_skill`
+corpus come from the Reasonry Keeper server: load the `corpus-navigation` skill with `get_skill`
 before you read, and `corpus-maintenance` before you change anything.
 
 ## Precedence
@@ -16,7 +16,7 @@ When two sources disagree, the higher one wins:
 2. The rules in the initiative's own `AGENTS.md`, in `source/initiatives/<slug>/`.
 3. The rules in this file.
 4. The defaults of the procedures that run the knowledge base.
-5. The code and config — schemas, validators, `wikiphant.config.json`.
+5. The code and config — schemas, validators, `reasonry.config.json`.
 6. Patterns in documents already in the corpus.
 
 The closer rule wins, not the stricter one: an initiative's rule overrides this file's for that
