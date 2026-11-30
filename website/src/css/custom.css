@@ -88,7 +88,12 @@ html:root {
   --ifm-breadcrumb-item-background-active: var(--pb-active-background);
 }
 
-html[data-theme="dark"] {
+/*
+ * :root raises this rule above html:root. Without it, the production build merges this rule into
+ * the theme's own html[data-theme="dark"] rule, which comes before html:root, and the light
+ * values win.
+ */
+html[data-theme="dark"]:root {
   /* Violet step 400 on neutral 900 is 6.4:1. */
   --ifm-color-primary: var(--pb-primary-400);
   --ifm-color-primary-dark: var(--pb-primary-500);
