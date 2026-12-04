@@ -267,7 +267,7 @@ release groups in `nx.json`:
 
 | Group | Packages | Version | Tag |
 | --- | --- | --- | --- |
-| `engine` | `@push-based/reasonry-core`, `@push-based/reasonry-host`, `@push-based/reasonry-mcp`, and `@push-based/reasonry` | One version that the 4 packages share | `PACKAGE_NAME@X.Y.Z` for each package |
+| `engine` | `@push-based/reasonry-core`, `@push-based/reasonry-host`, `@push-based/reasonry-mcp`, and `@push-based/reasonry` | One version that the 4 packages share | `vX.Y.Z`, one tag for the group |
 | `plugin` | `@push-based/reasonry-skills` | Its own version, in `plugins/reasonry/package.json` and in `plugins/reasonry/.claude-plugin/plugin.json` | `reasonry--vX.Y.Z`, the tag that `claude plugin tag` creates |
 
 A commit counts toward a group when the commit changes a file in one of the group's packages. A
@@ -280,7 +280,7 @@ To release, follow these steps:
 1. Merge the changes to `main`.
 2. On the repository's **Actions** tab, run the **Release** workflow on `main`. The workflow
    raises the versions, commits them as `chore(release): publish`, pushes the tags, and creates a
-   GitHub release with the changelog of each released package. A group without a `feat`, `fix`, or
+   GitHub release with the changelog of each released group. A group without a `feat`, `fix`, or
    breaking commit keeps its version.
 3. Run the **Publish** workflow on `main`. The workflow publishes each package whose version isn't
    on npm.

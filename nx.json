@@ -2,7 +2,9 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "defaultBase": "main",
   "pluginsConfig": {
-    "@nx/js": { "analyzeSourceFiles": false }
+    "@nx/js": {
+      "analyzeSourceFiles": false
+    }
   },
   "namedInputs": {
     "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/pnpm-lock.yaml"],
@@ -32,7 +34,15 @@
     "groups": {
       "engine": {
         "projects": ["packages/*", "!@push-based/reasonry-test-utils"],
-        "projectsRelationship": "fixed"
+        "projectsRelationship": "fixed",
+        "releaseTag": {
+          "pattern": "v{version}"
+        },
+        "changelog": {
+          "createRelease": "github",
+          "file": false,
+          "renderer": "{workspaceRoot}/tools/engine-changelog-renderer.cjs"
+        }
       },
       "plugin": {
         "projects": ["plugins/reasonry"],
@@ -63,7 +73,6 @@
       "conventionalCommits": true
     },
     "releaseTag": {
-      "pattern": "{projectName}@{version}",
       "requireSemver": true,
       "strictPreid": true,
       "checkAllBranchesWhen": "main"
@@ -79,5 +88,6 @@
       },
       "workspaceChangelog": false
     }
-  }
+  },
+  "analytics": false
 }
