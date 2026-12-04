@@ -11,7 +11,7 @@ import type { MigrationStep } from "../run.js";
 
 const PATH = "README.md";
 
-/** sha256 of the README versions the docs-mcp preset shipped, then the Wikiphant preset. */
+/** sha256 of the README versions that earlier presets shipped. */
 const SHIPPED = new Set([
   "1784d70fadd67887151ab62ef248606043057fdfb9b437a1af3b3649675dd4c2",
   "3e24d5ab118bfd016224e6c8be239bcf840556e8a5ee8d7103a012870dedf1c5",

@@ -23,8 +23,8 @@ export function parseConfigFlag(argv: string[]): string | undefined {
 /** The config file names, in the order discovery tries them. */
 const CONFIG_FILES = ["reasonry.config.json", ".reasonry.json"];
 
-/** The names the file had under the engine's earlier names. `reasonry migrate` renames them. */
-const EARLIER_CONFIG_FILES = ["wikiphant.config.json", ".wikiphant.json", "docs-mcp.config.json", ".docs-mcp.json"];
+/** The names the file had under the engine's earlier name. `reasonry migrate` renames them. */
+const EARLIER_CONFIG_FILES = ["docs-mcp.config.json", ".docs-mcp.json"];
 
 export interface DiscoveredConfig {
   /** Parsed JSON of the config file. */
