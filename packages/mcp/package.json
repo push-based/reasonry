@@ -1,6 +1,6 @@
 {
   "name": "@push-based/reasonry-mcp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "The Reasonry MCP servers: Keeper and Reader server factories, tools, resources, and prompts",
   "license": "MIT",
   "repository": {

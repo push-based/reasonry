@@ -1,6 +1,6 @@
 {
   "name": "@push-based/reasonry-host",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Workspace and configuration discovery, engine construction, the hook loader, and the git predicate for reasonry",
   "license": "MIT",
   "repository": {

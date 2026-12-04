@@ -1,6 +1,6 @@
 {
   "name": "@push-based/reasonry-skills",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Knowledge-base skills and the Reasonry Keeper server for Reasonry workspaces, for Claude Code and other agent harnesses.",
   "type": "module",
   "bin": {

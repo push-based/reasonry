@@ -1,6 +1,6 @@
 {
   "name": "@push-based/reasonry-core",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "The Reasonry engine: configuration, documents, validation, graph, search, references, hooks, and skills",
   "license": "MIT",
   "repository": {
