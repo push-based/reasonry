@@ -26,7 +26,7 @@ done and the server restarts. This skill uses the command line until then.
 ## 1. Prepare
 
 1. **Find the workspace root**: the folder with `reasonry.config.json`. In a workspace of an earlier
-   engine, the file is `wikiphant.config.json` or `docs-mcp.config.json`, and in a workspace older than that file, the root is
+   engine, the file is `docs-mcp.config.json`, and in a workspace older than that file, the root is
    the folder that holds `source/initiatives/`.
 2. **Check git.** The workspace must be a git checkout with no uncommitted changes: `--execute`
    writes in place, and git is the only undo. If the tree isn't clean, say so and stop until the

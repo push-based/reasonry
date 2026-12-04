@@ -116,14 +116,11 @@ describe("discoverConfig + resolveConfig", () => {
     expect(() => discoverConfig({ cwd: dir, configPath: join(dir, "nope.json") })).toThrow(/Config file not found/);
   });
 
-  it.each(["docs-mcp.config.json", "wikiphant.config.json"])(
-    "names the migration when the folder holds %s, an earlier engine's configuration",
-    name => {
-      const dir = makeDir();
-      writeFileSync(join(dir, name), "{}");
-      expect(() => discoverConfig({ cwd: dir })).toThrow(new RegExp(`${name}.*reasonry migrate`));
-    },
-  );
+  it("names the migration when the folder holds an earlier engine's configuration", () => {
+    const dir = makeDir();
+    writeFileSync(join(dir, "docs-mcp.config.json"), "{}");
+    expect(() => discoverConfig({ cwd: dir })).toThrow(/docs-mcp\.config\.json.*reasonry migrate/);
+  });
 
   it("falls back to .reasonry.json and prefers reasonry.config.json", () => {
     const dot = makeDir();

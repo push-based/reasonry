@@ -211,18 +211,6 @@ engine then refuses the knowledge base and names the command that brings it up t
 `reasonry migrate`: see
 [The reasonry command](../reference/commands-and-tools.md#the-reasonry-command).
 
-## Move a knowledge base from Wikiphant
-
-Wikiphant is the earlier name of Reasonry. If your knowledge base holds a `wikiphant.config.json`
-file, follow these steps:
-
-1. Remove the Wikiphant plugin, and install the Reasonry plugin as this guide describes.
-2. In the knowledge base's folder, run `npx -y @push-based/reasonry@2 migrate` to see what the
-   command changes. The command renames the file to `reasonry.config.json`.
-3. Run `npx -y @push-based/reasonry@2 migrate --execute`, and commit the result.
-4. If the knowledge base is the `wikiphant` folder of another repository, rename the folder to
-   `reasonry`.
-
 ## Remove Reasonry
 
 A knowledge base is a folder of Markdown files, and it stays readable without Reasonry. Removing

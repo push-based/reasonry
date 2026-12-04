@@ -13,7 +13,6 @@ import { untypedFiles } from "../steps/untyped-files.js";
 import { bareIdLinks } from "../steps/bare-id-links.js";
 import { agentsMd } from "../steps/agents-md.js";
 import { presetDir } from "../../../kernel/config/preset.js";
-import { CONFIG_SCHEMA_URL } from "../../../kernel/config/json-schema.js";
 import { ReasonryConfigSchema, type TypeBlock } from "../../../kernel/config/schema.js";
 
 let dirs: string[] = [];
@@ -57,24 +56,14 @@ describe("runMigration", () => {
     expect(formatMigrationReport(again)).toMatch(/up to date/);
   });
 
-  it.each(["docs-mcp.config.json", "wikiphant.config.json"])(
-    "renames %s, the configuration of an earlier engine, before any other step reads it",
-    name => {
-      const dir = workspace({ [name]: JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
-      const report = runMigration(dir, { execute: true });
-      expect(report.steps[0].changes).toMatchObject([{ action: "move", to: "reasonry.config.json" }]);
-      expect(existsSync(join(dir, name))).toBe(false);
-      expect(readJson(join(dir, "reasonry.config.json")).roots).toEqual({ source: "src", wiki: "w" });
-      expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
-    },
-  );
-
-  it("points the $schema of a Wikiphant configuration at the Reasonry package", () => {
-    const earlier = "https://unpkg.com/@push-based/wikiphant-core@1/schema/wikiphant.config.schema.json";
-    const dir = workspace({ "wikiphant.config.json": JSON.stringify({ $schema: earlier, version: 3 }) });
-    runMigration(dir, { execute: true, steps: until("config-file-name") });
-    expect(readJson(join(dir, "reasonry.config.json")).$schema).toBe(CONFIG_SCHEMA_URL);
-    expect(runMigration(dir, { steps: until("config-file-name") }).steps.flatMap(s => s.changes)).toEqual([]);
+  it("renames the configuration of an earlier engine before any other step reads it", () => {
+    const name = "docs-mcp.config.json";
+    const dir = workspace({ [name]: JSON.stringify({ roots: { source: "src", wiki: "w" } }) });
+    const report = runMigration(dir, { execute: true });
+    expect(report.steps[0].changes).toMatchObject([{ action: "move", to: "reasonry.config.json" }]);
+    expect(existsSync(join(dir, name))).toBe(false);
+    expect(readJson(join(dir, "reasonry.config.json")).roots).toEqual({ source: "src", wiki: "w" });
+    expect(runMigration(dir).steps.flatMap(s => s.changes)).toEqual([]);
   });
 
   it("lets each step see the changes the steps before it planned", () => {
